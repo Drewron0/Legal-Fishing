@@ -42,7 +42,8 @@ Assets/Scenes/            DockScene, CoralReefScene, OpenSeaScene (+ CoastalMang
 - Every scene: `World/{Environment, Props, Boats, NPCs, Fauna, Markers, Services}`, `Sun` (directional, soft shadows, the only shadow light),
   `Main Camera` (post on), `Environment/Water` (`WaterSurface` + per-scene `DL_Water_*.mat`), `PostProcessVolume` (`Assets/Settings/DL_Volume_*.asset`:
   ACES, bloom, colour adjustments, vignette, white balance), sky-only realtime reflection probe, procedural sky `DL_Sky.mat`,
-  `Services/{DayNightLighting, VfxLibrary, SfxLibrary, ReefHealthVisual}`. Generated terrain meshes in `Assets/Models/Generated/`.
+  `Services/{DayNightLighting, VfxLibrary, SfxLibrary, ScreenFx, WeatherFx, ReefHealthVisual}`, `CameraShake` on the camera,
+  night point lights (pier lamps, jukung nav light) and patrol light-bar point lights (no shadows). Generated terrain meshes in `Assets/Models/Generated/`.
 - Dock: 07:48 calm morning; hinterland hill + 2 horizon islands; seabed plane beyond the shore. Reef: 11:00, clear (clarity 14 m), sandbank island,
   6 coral clusters (42 corals + rocks + seaweed), 2 Bioreeftek, 2 ghost nets, 4 zone buoys, 5 floating trash, 38 swimmers incl. 2 turtles.
   Open sea: 14:30 windy, 3 islands, tuna/tongkol/tenggiri schools, 4 porpoising dolphins (eco > 75 %), manta, hammerhead (30 swimmers).

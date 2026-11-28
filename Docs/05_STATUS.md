@@ -1,5 +1,15 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-28 sore (Claude — sisa lane Claude dari 06)
+- Blender: `dl_assets_gear.py` → 5 FBX baru: `Gear_BubuLipat`, `Gear_JaringMataRapat`, `Gear_BomPotasium`, `Gear_Bobber`, `Prop_SignalFlare`
+  (materials existing, group blend `Fishing_Gear_Props.blend`). Prefabs + remap done; placed in DockScene (shop display, penadah cargo, flare on pier).
+- New world hooks (03 table): `CameraShake.Shake`, `ScreenFx.SetAlert01` / `Flash`, `WeatherFx` (rain + lightning auto in Storm,
+  `LightningNow()`), SFX `Thunder` + `RainLoop`, `DayNightLighting.StormAmount` / `lampIntensity`. World asmdef now references URP runtime.
+- Night: pier lamp + nav-light point lights; patrol light bar point lights. Verified by captures `Hook_Dock_Night`, `Hook_Dock_Storm_*`,
+  `Hook_Radar_Alert`, `Hook_CameraShake`, `Verify_Gear_*`. Play mode with Antigravity's bootstrap: 0 errors / 0 warnings.
+- ⚠ The `Blender/` folder was renamed to `New folder/` outside this session (git shows `Blender/*.blend` deleted). `dl_lib.BLEND_PATH`
+  still writes to `Blender/` — rename it back (or update the path) before the next commit.
+
 ## 2026-11-28 (Integrasi Gameplay, UI, Hukum & Tests — Antigravity)
 **Done**
 - **Integrasi penuh ke `My project (1)/Assets/`:** Seluruh skrip (`Core`, `Data`, `Fishing`, `LawAndEco`, `Narrative`, `UI`, `WorldBridge`, `GameplayEditor/Editor`, `GameplayEditor/Editor/Tests`) dan `Resources` (`StoryData.json`, `LawReferenceData.json`, `SpeciesPrefabRegistry.asset` 13/13 spesies + `Prop_SortingTable`) sudah terpasang di Unity.

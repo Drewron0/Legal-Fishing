@@ -28,6 +28,8 @@ namespace DermagaLestari.World
         public float hoursPerSecond = 0f;
         [Tooltip("Point/spot lights switched on at night (no shadows).")]
         public Light[] lampLights = new Light[0];
+        [Tooltip("Intensity of lamp lights at full night.")]
+        public float lampIntensity = 7f;
         [Tooltip("Scene-specific multiplier on fog density.")]
         public float fogMultiplier = 1f;
 
@@ -69,6 +71,8 @@ namespace DermagaLestari.World
         /// <summary>0 = full day, 1 = full night.</summary>
         public float Nightness { get; private set; }
         public bool IsNight => Nightness > 0.5f;
+        /// <summary>Current blended storm amount: 0 calm, ~0.35 windy, 1 full storm. Drives WeatherFx.</summary>
+        public float StormAmount => _weatherBlend;
 
         void OnEnable()
         {
@@ -204,7 +208,7 @@ namespace DermagaLestari.World
         void ApplyLamps(float on)
         {
             on = Mathf.Clamp01(on);
-            foreach (var l in lampLights) if (l != null) { l.enabled = on > 0.3f; l.intensity = 2.2f * on; }
+            foreach (var l in lampLights) if (l != null) { l.enabled = on > 0.3f; l.intensity = lampIntensity * on; }
             if (!Application.isPlaying) return;
             if (!_lampsCached) CacheLamps();
             for (int i = 0; i < _lampClones.Count; i++)

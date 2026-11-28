@@ -3,7 +3,47 @@ guid: cb8838f0ee310cb41936984ed428a7d9
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_BottleCap
+    second: {fileID: 2100000, guid: eb7df383b24a8ca4e8071bdc9af7c956, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Glass
+    second: {fileID: 2100000, guid: 82a4647ad7a6f6f44b7101e4783461cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PaintRed
+    second: {fileID: 2100000, guid: 83ef9fa2e944d03419af97a06de6e6f9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PaintYellow
+    second: {fileID: 2100000, guid: 16fe7af0108e31741a68a287250d9a8c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PlasticWhite
+    second: {fileID: 2100000, guid: 29552a5f83b0a464a8ae3a38bdcda999, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Rope
+    second: {fileID: 2100000, guid: 635cf0635c90d2e41bf68b3ac24cc0eb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Rubber
+    second: {fileID: 2100000, guid: 40f76ce56963f9843ad4dc11538bfa98, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SignTextDark
+    second: {fileID: 2100000, guid: 6c1b90575f717d241b6e1871544e088a, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace DermagaLestari.World
 {
-    public enum SfxId { WavesLoop, Splash, Reel, Coin, Siren, Alarm, Blast, Click }
+    public enum SfxId { WavesLoop, Splash, Reel, Coin, Siren, Alarm, Blast, Click, Thunder, RainLoop }
 
     /// <summary>
     /// Procedural sound effects: every clip is synthesised once in Awake (no audio files needed).
@@ -28,7 +28,7 @@ namespace DermagaLestari.World
         int _nextVoice;
         System.Random _rng;
 
-        static readonly float[] Volumes = { 1f, 0.9f, 0.6f, 0.7f, 0.55f, 0.5f, 1f, 0.5f };
+        static readonly float[] Volumes = { 1f, 0.9f, 0.6f, 0.7f, 0.55f, 0.5f, 1f, 0.5f, 1f, 0.6f };
 
         void Awake()
         {
@@ -110,6 +110,8 @@ namespace DermagaLestari.World
                 case SfxId.Siren: d = Siren(2f); loop = true; break;
                 case SfxId.Alarm: d = Alarm(1f); loop = true; break;
                 case SfxId.Blast: d = Blast(2.8f); break;
+                case SfxId.Thunder: d = Thunder(4f); break;
+                case SfxId.RainLoop: d = Rain(6f); loop = true; break;
                 default: d = Click(); break;
             }
             Normalize(d, 0.9f);
@@ -244,6 +246,40 @@ namespace DermagaLestari.World
                 float rain = Noise() * 0.15f * Mathf.Exp(-Mathf.Pow((t - 1.1f) * 1.8f, 2f)); // water falling back
                 d[i] = lp2 * 2.2f * env + thump * 0.9f + crack + rain;
             }
+            return d;
+        }
+
+        float[] Thunder(float seconds)
+        {
+            int n = (int)(seconds * Rate); var d = new float[n];
+            float lp = 0f, lp2 = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float env = Mathf.Clamp01(t * 30f) * Mathf.Exp(-t * 1.1f) * (0.6f + 0.4f * Mathf.PerlinNoise(t * 3f, 0.5f));
+                lp += (Noise() - lp) * 0.04f;
+                lp2 += (lp - lp2) * 0.15f;
+                float crack = Noise() * Mathf.Exp(-t * 25f) * 0.5f;
+                d[i] = lp2 * 3f * env + crack;
+            }
+            return d;
+        }
+
+        float[] Rain(float seconds)
+        {
+            int n = (int)(seconds * Rate); var d = new float[n];
+            float hp = 0f, prev = 0f, lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float x = Noise();
+                hp = x - prev; prev = x;                       // hiss
+                lp += (x - lp) * 0.25f;                        // body
+                float drop = _rng.NextDouble() < 0.0006 ? 1f : 0f; // occasional heavier drop
+                d[i] = hp * 0.25f + lp * 0.5f + drop * 0.6f;
+            }
+            int fade = Rate / 4;                                  // seamless loop
+            for (int i = 0; i < fade; i++) { float a = i / (float)fade; d[i] = d[i] * a + d[n - fade + i] * (1f - a); }
+            System.Array.Resize(ref d, n - fade);
             return d;
         }
 

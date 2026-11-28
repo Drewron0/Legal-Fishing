@@ -12,8 +12,8 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 
 | Area | Perkiraan | Kondisi |
 |---|---|---|
-| Aset 3D Blender (41 FBX, 47 tekstur) | ~85% | Kurang model alat tangkap opsional: Bubu Lipat, Jaring Mata Rapat, Bom/Potasium |
-| Scene Unity & visual (3 scene, air, cahaya, VFX/SFX) | ~85% | Selesai & terverifikasi; kurang polish cuaca badai/hujan, lampu malam |
+| Aset 3D Blender (46 FBX, 47 tekstur) | ~95% | Alat tangkap Tier 1 + pelampung pancing + suar sudah dibuat (2026-11-28 sore) |
+| Scene Unity & visual (3 scene, air, cahaya, VFX/SFX) | ~95% | Hujan, petir, camera shake, vignette radar, lampu malam sudah; tinggal dipicu dari gameplay |
 | Kode gameplay, ekonomi, hukum, cerita, UI | **100% terintegrasi** | Di `Assets/Scripts/`, **0 error / 0 warning** compile, `SpeciesPrefabRegistry` 13/13 spesies terhubung |
 | Cerita 7 hari + 4 ending (data & logic) | ✅ | `StoryData.json` tervalidasi + **5/5 EditMode unit test Passed** |
 | QA / playtest | 🟡 | **T0 (Compile + DockScene Play Smoke) & T1 (5/5 Unit Test) LULUS**; T2–T5 playtest rute penuh menyusul |
@@ -32,9 +32,9 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 - ✅ 8 spesies inti + 5 tambahan (cumi, ekor kuning, napoleon, manta, lumba-lumba), semua menghadap +Z, 1 m nominal
 - ✅ Karang 4 varian, batu, rumput laut, Bioreeftek, jaring hantu, sampah, pelampung zona, mangrove, palem
 - ✅ Meja Sortir + penggaris 0–100 cm (arah sudah diverifikasi: 0 cm di x lokal +0.5)
-- ❌ **Model alat tangkap Tier 1:** `Gear_BubuLipat`, `Gear_JaringMataRapat`, `Gear_BomPotasium` (botol/jeriken) — perlu untuk shop & animasi lempar
-- ❌ Kail lingkar / pelampung pancing (bobber) kecil di ujung tali (opsional, bisa primitif)
-- ❌ Suar sinyal PSDKP (Hari 6 klimaks A) — bisa VFX saja
+- ✅ **Model alat tangkap Tier 1:** `Gear_BubuLipat` (dipajang di depan Toko), `Gear_JaringMataRapat` + `Gear_BomPotasium` (kargo di kapal penadah, ikut aktif/nonaktif bersama kapal)
+- ✅ `Gear_Bobber` (pelampung pancing, pivot di garis air) — dipakai gameplay di ujung tali
+- ✅ `Prop_SignalFlare` (suar PSDKP, ada di dermaga dekat Larasati: `Prop_SignalFlare_Larasati`)
 - 🟡 Optimasi: atlas mata/sirip ikan ke tekstur badan (−2 draw call per bagian ikan)
 
 ### B. Scene Unity & dunia visual (👤 C)
@@ -43,10 +43,10 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 - ✅ Kapal/pelampung/sampah mengapung (`WaveFloater`), ikan berenang + ekor bergerak, lumba-lumba melompat
 - ✅ Hook teruji: `SetHealth01` (karang memutih, air keruh, ikan berkurang), `SetTime`, `SetWeather`, VFX, SFX, radar patroli
 - ✅ Marker untuk gameplay (`World/Markers`), tag `Interactable`, collider pada objek interaktif
-- 🟡 Badai (Hari 6): ombak & kabut sudah, **belum ada partikel hujan, kilat, camera shake**
-- 🟡 Malam: emisi lampu ada, **belum ada point light di lampu dermaga**, sorot lampu patroli belum ada
-- ❌ Efek "dentuman bom di kejauhan" Hari 3 (VFX `BombBlast` ada; perlu dipasang di event spot + camera shake)
-- ❌ Vignette biru-merah saat radar mendekat (post-process override; bisa C sediakan hook `SetAlertVignette01`)
+- ✅ Badai (Hari 6): ombak, kabut, **hujan + petir otomatis** saat `SetWeather(Storm)` (`WeatherFx`), suara hujan & guntur
+- ✅ Malam: 3 point light lampu dermaga + lampu navigasi KM HARAPAN II menyala otomatis; lampu bar merah/biru patroli berkedip (point light)
+- 🟡 Efek "dentuman bom di kejauhan" Hari 3: semua hook ada (`VfxLibrary.Play(BombBlast)`, `SfxLibrary.PlayAt(Blast)`, `CameraShake.Shake`, `ScreenFx.Flash`) — 👤 A memicunya di event
+- ✅ Vignette merah/biru radar: hook `ScreenFx.SetAlert01(float)` — 👤 A mengisi nilainya dari jarak ke patroli
 - ❌ Scene/menu utama terpisah (atau panel menu di DockScene — keputusan A)
 - 🟡 Zona Mangrove (Tier 2) — tidak dikerjakan sampai Tier 1 lulus QA
 
@@ -102,7 +102,7 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 - ✅ 8 SFX prosedural (ombak loop, splash, reel, koin, sirene, alarm, ledakan, klik) + 6 VFX berpool
 - ❌ Pemicu dari gameplay: reel saat tarik, koin saat jual, sirene saat radar dekat, ledakan Hari 3, klik UI
 - ❌ Musik latar (opsional; bisa `generate_audio` atau lisensi bebas)
-- ❌ Hit-stop / camera shake saat ikan besar & badai (MASTER §7)
+- 🟡 Camera shake: hook `CameraShake.Shake(strength, seconds)` siap (petir sudah memakainya) — 👤 A memicu saat ikan besar/ombak; hit-stop = `Time.timeScale` di sisi A
 
 ### J. Save / load & alur aplikasi (👤 A)
 - 🟡 `SaveManager` (JSON) ada
@@ -116,7 +116,7 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 - ❌ Build Windows (`.exe`) jalan di laptop lain, ≥ 60 fps di 1080p (target), tidak ada error di `Player.log`
 
 ### L. Rubrik, dokumentasi & demo (👤 U, dibantu C/A)
-- ❌ **`git init` + commit berkala** (MASTER §7 menjanjikan riwayat commit sebagai bukti proses 30%)
+- ✅ Repo Git + LFS di root `Legal_Fishing` (lihat baris status di §0); lanjutkan commit berkala
 - ✅ Dokumen desain (MASTER, Cerita, Katalog, Hukum) + docs teknis 01–05 + ini
 - ❌ Screenshot/video proses Blender → FBX → Unity (bukti proses)
 - ❌ Latihan demo 4–5 menit sesuai DOCS_CERITA Bab 9, siapkan save-state per babak
@@ -300,6 +300,12 @@ Prioritas: **P1** = wajib untuk demo, **P2** = penting, **P3** = polish.
 | VIS-04 | Tulisan papan & lambung | Tidak terbalik (TPI LESTARI, KM HARAPAN II, PSDKP, SPBUN) | P1 |
 | VIS-05 | Ikan & lumba-lumba | Berenang maju (moncong di depan), ekor bergerak, tidak keluar dari air (kecuali lumba-lumba melompat) | P1 |
 | VIS-06 | Air di garis pantai | Ada busa tipis, tidak ada titik-titik putih berpola grid | P2 |
+| VIS-07 | `SetWeather(Storm)` lalu tunggu 5 dtk | Hujan miring tertiup angin di sekitar kamera, suara hujan, petir acak 6–15 dtk (kilatan + guntur menyusul) | P1 |
+| VIS-08 | `SetTime(21.5)` di DockScene | Genangan cahaya hangat di dek dermaga, lampu navigasi kapal menyala; siang hari lampu mati | P1 |
+| VIS-09 | `ScreenFx.SetAlert01(1)` lalu `0` | Tepi layar berkedip merah/biru, lalu hilang halus | P1 |
+| VIS-10 | `CameraShake.Shake(1, 1)` saat kamera follow aktif | Layar bergetar ±1 dtk, kamera kembali tepat ke posisi follow (tidak melenceng) | P1 |
+| VIS-11 | Aktifkan `Boat_Penadah_Darma` | Jaring mata rapat + jeriken POTAS + botol terlihat di atas terpal, tidak menembus kapal | P2 |
+| VIS-12 | Lihat Toko Pancing | 2 bubu lipat dipajang di depan toko, bukan melayang/tenggelam | P3 |
 
 #### QA-PERF — Performa & build
 | ID | Langkah | Hasil diharapkan | P |
@@ -347,7 +353,7 @@ Pemilik: C (aset/scene/visual) / A (gameplay/UI/cerita)
 2. **A:** pindahkan staging → `Assets/`, perbaiki compile (catatan asmdef di §1C), unit test hijau → **T0 + T1**.
 3. **A (+C):** pasang komponen gameplay & UI di 3 scene lewat editor script yang dipanggil setelah scene builder C → SMK-04 lulus.
 4. **A:** jalankan Hari 1 penuh (NAV, FSH, SRT, ECO, STY-01/02) → perbaiki → lanjut Hari 2–7.
-5. **C:** model alat tangkap (bubu, jaring, bom), partikel hujan/kilat, camera shake + vignette radar hook, lampu malam.
+5. ~~**C:** model alat tangkap (bubu, jaring, bom), partikel hujan/kilat, camera shake + vignette radar hook, lampu malam.~~ Selesai 2026-11-28 — sisa C: atlas material ikan (perf), musik latar (opsional).
 6. **Semua:** T3 (4 rute ending) → T4 build & performa → T5 latihan demo.
 
 ### Catatan teknis integrasi scene

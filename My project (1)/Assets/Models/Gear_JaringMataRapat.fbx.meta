@@ -3,7 +3,27 @@ guid: 226fb721d4b814643b6bf680c3fe425f
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_MetalDark
+    second: {fileID: 2100000, guid: b52ea55da8c3d0040a5592ecbd65b59a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Net
+    second: {fileID: 2100000, guid: 80bc21564ed9f26479b4b4085dafe7db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PlasticWhite
+    second: {fileID: 2100000, guid: 29552a5f83b0a464a8ae3a38bdcda999, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Rope
+    second: {fileID: 2100000, guid: 635cf0635c90d2e41bf68b3ac24cc0eb, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

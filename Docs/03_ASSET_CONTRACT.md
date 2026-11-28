@@ -49,6 +49,16 @@ Tail pivots are at the tail joint; rotate around local up (Unity Y) ±15–25°.
 Coral materials: `M_CoralPink`, `M_CoralOrange`, `M_CoralPurple`, `M_CoralYellow` — bleaching is done by the world-visual
 service (planned `ReefHealthVisual.SetHealth01(float)`), **don't edit these shared materials at runtime**.
 
+## Fishing gear & small props (added 2026-11-28, `Tools/Blender/dl_assets_gear.py`)
+| FBX / prefab | Size | Use |
+|---|---|---|
+| `Gear_BubuLipat` | 0.70×0.32×0.50 m (+ float on a rope, +X side) | Legal folding trap. Two on display in DockScene (`Display_BubuLipat`, `_2`) in front of the shop. |
+| `Gear_JaringMataRapat` | 1.5×0.35×1.15 m bundle | ILLEGAL fine-mesh net (Pasal 85). In DockScene on Darma's boat: `Boat_Penadah_Darma/IllegalGear_Cargo`. |
+| `Gear_BomPotasium` | 0.43×0.33×0.13 m | ILLEGAL potassium jerrycan ("POTAS / BAHAYA" label faces +Z) + bottle with fuse (Pasal 84). Same cargo group. |
+| `Gear_Bobber` | Ø6 cm, antenna to +0.11 | Fishing float. **Pivot at the waterline**; line attaches at the stem (y ≈ -0.06). Put it at `WaterSurface.SampleHeight(pos)`. |
+| `Prop_SignalFlare` | Ø5×31 cm, pivot at base, stands +Y | PSDKP hand flare (Day-6 climax). One on the pier: `Prop_SignalFlare_Larasati`. Pair with `VfxLibrary.Play(Sparkle)` + a red light if lit. |
+All five: prefab in `Assets/Prefabs/`, BoxCollider, tag `Interactable`, not static.
+
 ## Props
 `Prop_SortingTable.fbx` — Meja Sortir with a 1 m wooden ruler (0–100 cm numerals) along the table's **+Z edge** (local z≈+0.2),
 ruler top at local y ≈ 0.562. **Verified in Unity 2026-11-28: 0 cm is at local x = +0.5, 100 cm at local x = -0.5** (X is mirrored
@@ -87,7 +97,11 @@ service is missing (static calls no-op). No per-frame allocations.
 | Fish density | `FishSchool.SetDensity01(float)` | Per school (`World/Fauna/School_*`). ReefHealthVisual also drives it. ≤ 40 swimmers per scene. |
 | Patrol | `PatrolBoatMover`: `Position`, `detectionRadius`, `IsInRange(Vector3)`, `SetPatrolling(bool)`, `SetLightsOn(bool)`, `ShowRadius(bool)`, `waypoints` | Red/blue light bar blinks; orange ring on the water = detection radius. Docked & off in DockScene. |
 | VFX | `VfxLibrary.Play(VfxId id, Vector3 pos[, float scale])` | `Splash, FishJump, Coin, Sparkle, Bubbles, BombBlast` (blast adds a light flash). Pooled, 3 per effect. |
-| SFX | `SfxLibrary.Play(SfxId)` · `PlayAt(SfxId, pos)` · `StartLoop(SfxId, vol)` / `StopLoop(SfxId)` | Procedural clips: `WavesLoop` (auto ambient), `Splash, Reel, Coin, Siren, Alarm, Blast, Click`. Real recordings can replace any clip via `overrides[]`. |
+| SFX | `SfxLibrary.Play(SfxId)` · `PlayAt(SfxId, pos)` · `StartLoop(SfxId, vol)` / `StopLoop(SfxId)` | Procedural clips: `WavesLoop` (auto ambient), `Splash, Reel, Coin, Siren, Alarm, Blast, Click, Thunder, RainLoop`. Real recordings can replace any clip via `overrides[]`. |
+| Camera shake | `CameraShake.Shake(float strength01, float seconds = 0.6f)` | Render-only offset (applied in beginCameraRendering, restored after) → never fights your camera follow. 0.2 big fish · 0.5 storm wave · 1 bomb. Auto-adds itself to `Camera.main` if missing. |
+| Screen alert / flash | `ScreenFx.SetAlert01(float)` · `ScreenFx.Flash(Color, seconds, strength)` | Alert = pulsing red/blue vignette (patrol radar tension; drive it from distance to `PatrolBoatMover`). Flash = exposure spike (bomb, lightning). Own runtime Volume, priority 50. |
+| Rain & lightning | automatic from `SetWeather(Storm)` · `WeatherFx.Active.LightningNow()` · `rainOverride` (-1 = follow weather) | Rain streaks follow the camera, `RainLoop` + `Thunder` SFX, lightning every 6–15 s in storms. |
+| Night lights | `DayNightLighting.lampLights` (+ `lampIntensity`) | Pier lamps (3), jukung nav light. Switch on with darkness/storm automatically. Patrol light bar: `PatrolBoatMover.redLight/blueLight`. |
 | Fish animation | `FishSwimmer` (auto on every pre-placed fish) | Animates parts by suffix: `_Tail` yaw, `_Fluke` pitch, `_Fins`/`_Wing*`/`_Flipper*` flap. Antigravity can add it to a caught-fish prop too (set `homeExtents` = 0 to keep it in place). |
 
 ### Scene objects gameplay can look up (`World/Markers`, names stable)

@@ -103,6 +103,7 @@ namespace DermagaLestari.EditorTools
             public Camera cam;
             public readonly List<FishSchool> schools = new List<FishSchool>();
             public readonly List<GameObject> dolphins = new List<GameObject>();
+            public readonly List<Light> lamps = new List<Light>();
         }
 
         class SceneLook
@@ -188,6 +189,7 @@ namespace DermagaLestari.EditorTools
             c.cam.nearClipPlane = 0.1f; c.cam.farClipPlane = 1500f; c.cam.fieldOfView = 55f;
             c.cam.clearFlags = CameraClearFlags.Skybox;
             camGo.AddComponent<AudioListener>();
+            camGo.AddComponent<CameraShake>();
             var camData = camGo.AddComponent<UniversalAdditionalCameraData>();
             camData.renderPostProcessing = true;
             camData.antialiasing = AntialiasingMode.None;
@@ -206,6 +208,11 @@ namespace DermagaLestari.EditorTools
             vfx.particleMaterial = ParticleMaterial("DL_Particle", SoftDotTexture());
             var sfx = new GameObject("SfxLibrary").AddComponent<SfxLibrary>();
             sfx.transform.SetParent(c.services, false);
+            var screenFx = new GameObject("ScreenFx").AddComponent<ScreenFx>();
+            screenFx.transform.SetParent(c.services, false);
+            var weather = new GameObject("WeatherFx").AddComponent<WeatherFx>();
+            weather.transform.SetParent(c.services, false);
+            weather.rainMaterial = vfx.particleMaterial;
 
             SceneManager_Save(scene, name, false);
             return c;
@@ -219,6 +226,7 @@ namespace DermagaLestari.EditorTools
             reef.schools = c.schools.ToArray();
             reef.dolphins = c.dolphins.ToArray();
             reef.startHealth = startHealth;
+            c.lighting.lampLights = c.lamps.ToArray();
             int combined = DLStaticCombiner.Combine(c.env, c.name);
             Debug.Log($"[DL] {c.name}: static environment merged into {combined} renderers");
             reef.coralRoots = new[] { c.env }; // corals live in the combined meshes now
@@ -279,14 +287,30 @@ namespace DermagaLestari.EditorTools
             // boats
             var jukung = Boat(c, "Boat_Jukung", new Vector3(0f, 0f, 31.6f), 90f, 3.4f, 2.2f);
             jukung.name = "KM_HARAPAN_II";
+            NavLight(c, jukung);
+            PierLamps(c);
             var penadah = Boat(c, "Boat_Penadah", new Vector3(-5.6f, 0f, 23.5f), 0f, 4.2f, 1.1f);
             penadah.name = "Boat_Penadah_Darma";
+            // illegal gear stowed on Darma's boat: visible only when the boat is enabled (black-market branch)
+            var cargo = new GameObject("IllegalGear_Cargo").transform;
+            cargo.SetParent(penadah.transform, false);
+            var net = Place("Gear_JaringMataRapat", cargo, Vector3.zero, 0f);
+            net.transform.localScale = Vector3.one * 0.6f;
+            DropOnto(penadah, net.transform, new Vector3(0.05f, 0f, 1.1f), 90f);   // on top of the tarp cargo
+            var bomb = Place("Gear_BomPotasium", cargo, Vector3.zero, 0f);
+            DropOnto(penadah, bomb.transform, new Vector3(0.1f, 0f, 0.2f), 100f);
             penadah.SetActive(false); // night / illegal branch only — Antigravity toggles it
             var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(3.1f, 0f, 9f), 180f, 3.8f, 1.2f);
             var mover = patrol.AddComponent<PatrolBoatMover>();
             mover.patrolling = false; mover.showRadius = false; mover.lightsOn = false; // docked
+            PatrolLights(mover);
+            Place("Prop_SignalFlare", c.props, new Vector3(1.6f, 1.03f, 9.2f), 0f).name = "Prop_SignalFlare_Larasati";
             mover.ringMaterial = RingMaterial();
             mover.waypoints = new[] { new Vector3(3.1f, 0, 9f), new Vector3(40, 0, 60), new Vector3(-40, 0, 70) };
+
+            // legal gear on display in front of Toko Pancing
+            Place("Gear_BubuLipat", c.props, new Vector3(-9.7f, 1.05f, -12.3f), 20f).name = "Display_BubuLipat";
+            Place("Gear_BubuLipat", c.props, new Vector3(-5.3f, 1.05f, -12.5f), -10f, 0.9f).name = "Display_BubuLipat_2";
 
             // floating trash near the shore for the beach clean-up
             Trash(c, new[] { new Vector3(-9, 0, 4), new Vector3(7, 0, 6), new Vector3(-16, 0, 9) }, rng);
@@ -388,6 +412,8 @@ namespace DermagaLestari.EditorTools
             var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(45, 0, 10), 0f, 3.8f, 1.2f);
             var mover = patrol.AddComponent<PatrolBoatMover>();
             mover.ringMaterial = RingMaterial();
+            PatrolLights(mover);
+            NavLight(c, jukung);
             mover.detectionRadius = 25f;
             mover.waypoints = Circle(new Vector3(0, 0, 16), 48f, 8);
             var trawler = Boat(c, "Trawler_Pukat", new Vector3(70, 0, 60), -120f, 6.5f, 3f);
@@ -437,6 +463,8 @@ namespace DermagaLestari.EditorTools
             var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(-60, 0, 30), 90f, 3.8f, 1.2f);
             var mover = patrol.AddComponent<PatrolBoatMover>();
             mover.ringMaterial = RingMaterial();
+            PatrolLights(mover);
+            NavLight(c, jukung);
             mover.detectionRadius = 35f;
             mover.speed = 6f;
             mover.waypoints = Circle(new Vector3(0, 0, 30), 85f, 10);
@@ -470,6 +498,90 @@ namespace DermagaLestari.EditorTools
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
             go.transform.localScale = Vector3.one * scale;
             return go;
+        }
+
+        static Light PointLight(string name, Transform parent, Vector3 worldPos, Color color, float range, float intensity)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, true);
+            go.transform.position = worldPos;
+            var l = go.AddComponent<Light>();
+            l.type = LightType.Point; l.color = color; l.range = range; l.intensity = intensity;
+            l.shadows = LightShadows.None;
+            return l;
+        }
+
+        /// <summary>Night light on the jukung's mandatory nav-light mast (driven by DayNightLighting).</summary>
+        static void NavLight(Ctx c, GameObject boat)
+        {
+            foreach (var t in boat.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name != "Boat_NavLight") continue;
+                var r = t.GetComponent<Renderer>();
+                Vector3 p = r != null ? r.bounds.center + Vector3.up * (r.bounds.extents.y + 0.1f) : t.position + Vector3.up * 0.2f;
+                var l = PointLight("NavLight_Point", t, p, new Color(1f, 0.92f, 0.75f), 7f, 0f);
+                l.enabled = false;
+                c.lamps.Add(l);
+                return;
+            }
+        }
+
+        /// <summary>Warm point lights at every lamp head of Dock_Pier (clusters of the M_LampGlow sub-mesh).</summary>
+        static void PierLamps(Ctx c)
+        {
+            var root = Child(c.env, "PierLampLights");
+            foreach (var mf in c.env.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.name != "Dock_Lamps") continue;
+                var mr = mf.GetComponent<MeshRenderer>();
+                var mesh = mf.sharedMesh;
+                int sub = System.Array.FindIndex(mr.sharedMaterials, m => m != null && m.name == "M_LampGlow");
+                if (sub < 0 || mesh == null) continue;
+                var verts = mesh.vertices; var idx = mesh.GetIndices(sub);
+                var sums = new List<Vector3>(); var counts = new List<int>();
+                foreach (int i in idx)
+                {
+                    var w = mf.transform.TransformPoint(verts[i]);
+                    int k = -1;
+                    for (int j = 0; j < sums.Count; j++) if ((sums[j] / counts[j] - w).sqrMagnitude < 0.64f) { k = j; break; }
+                    if (k < 0) { sums.Add(w); counts.Add(1); } else { sums[k] += w; counts[k]++; }
+                }
+                for (int i = 0; i < sums.Count; i++)
+                {
+                    var l = PointLight("PierLamp_" + i, root, sums[i] / counts[i] - Vector3.up * 0.2f, new Color(1f, 0.78f, 0.48f), 9f, 0f);
+                    l.enabled = false;
+                    c.lamps.Add(l);
+                }
+            }
+        }
+
+        /// <summary>Red/blue point lights on the PSDKP light bar (blinked by PatrolBoatMover).</summary>
+        static void PatrolLights(PatrolBoatMover m)
+        {
+            var b = new Bounds(); bool init = false;
+            foreach (var r in m.GetComponentsInChildren<Renderer>()) { if (!init) { b = r.bounds; init = true; } else b.Encapsulate(r.bounds); }
+            Vector3 top = new Vector3(b.center.x, b.max.y + 0.1f, b.center.z);
+            m.redLight = PointLight("LightBar_Red", m.transform, top - m.transform.right * 0.35f, new Color(1f, 0.1f, 0.08f), 14f, 3f);
+            m.blueLight = PointLight("LightBar_Blue", m.transform, top + m.transform.right * 0.35f, new Color(0.15f, 0.3f, 1f), 14f, 3f);
+            if (!m.lightsOn) { m.redLight.enabled = false; m.blueLight.enabled = false; }
+        }
+
+        /// <summary>Put <paramref name="item"/> at a boat-local XZ spot, resting on whatever surface of <paramref name="boat"/> is there.</summary>
+        static void DropOnto(GameObject boat, Transform item, Vector3 localXZ, float localYaw)
+        {
+            var temp = new List<MeshCollider>();
+            foreach (var mf in boat.GetComponentsInChildren<MeshFilter>(true))
+                if (!mf.transform.IsChildOf(item)) { var mc = mf.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; temp.Add(mc); }
+            Physics.SyncTransforms();
+            Vector3 top = boat.transform.TransformPoint(new Vector3(localXZ.x, 10f, localXZ.z));
+            float y = boat.transform.position.y;
+            float best = float.NegativeInfinity;
+            foreach (var mc in temp)
+                if (mc.Raycast(new Ray(top, Vector3.down), out var hit, 30f) && hit.point.y > best) best = hit.point.y;
+            if (!float.IsNegativeInfinity(best)) y = best;
+            foreach (var mc in temp) Object.DestroyImmediate(mc);
+            item.position = new Vector3(top.x, y, top.z);
+            item.rotation = boat.transform.rotation * Quaternion.Euler(0f, localYaw, 0f);
         }
 
         static void NoShadowCast(GameObject go)
