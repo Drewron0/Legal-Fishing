@@ -91,10 +91,11 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 - ❌ Visual dunia mengikuti ending (cerah + lumba-lumba vs memutih + kosong) — hook C sudah ada, tinggal dipanggil
 - ❌ Debug/skip hari untuk demo (DOCS_CERITA Bab 9 butuh save-state/chapter skip)
 
-### H. UI / UX (👤 A)
-- 🟡 Main menu, pause, pengaturan volume, kontrol — kode ada
-- 🟡 HUD (uang, energi, BBM, reputasi, suspicion, hari/jam, radar), modal TPI/Shop/SPBUN/Inn/Daily Report/Fishdex — kode ada
-- ❌ Teks semua dalam Bahasa Indonesia, terbaca di 1920×1080 & 1280×720
+### H. UI / UX (👤 C sejak 2026-11-28)
+- ✅ Main menu, pause, pengaturan volume, kontrol — tampil di play mode (`Captures/UI/`)
+- ✅ HUD pill metrik + modal TPI/Shop/SPBUN/Inn/Daily Report/Fishdex, gaya "Maritime Modern Glass" (07), teks TMP tajam
+- ✅ Tag legalitas Catch Sort & Fishdex; track minigame sejajar logika (bug offset zona diperbaiki)
+- 🟡 Teks Bahasa Indonesia terbaca di 1920×1080 ✅ — 1280×720 belum dicek
 - ❌ Tutorial/hint Hari 1 (cara menyetir, memancing, menyortir)
 - ❌ Layar ending + kredit
 

@@ -33,8 +33,8 @@ Last verified against the repo: 2026-11-28.
 | `My project (1)/Captures/*.png` | Reference screenshots (scene shots, `Verify_*`, `Hook_*`) | Claude |
 
 ## 3. Collaboration rules (agents + humans)
-- **Claude Code** = Blender assets, Unity scenes/lighting/water/VFX/SFX/world services, editor tooling, tech docs (`Docs/`).
-  **Antigravity** = gameplay C#, UI, story/dialogue, law validator. Claude never writes gameplay/UI/story C#; it exposes hooks
+- **Claude Code** = Blender assets, Unity scenes/lighting/water/VFX/SFX/world services, editor tooling, tech docs (`Docs/`), **UI** (`Assets/Scripts/UI/`, since 2026-11-28, style = `07_UI_STYLE_GUIDE.md`).
+  **Antigravity** = gameplay C#, story/dialogue, law validator. Claude never writes gameplay/story C#; it exposes hooks
   (table in `03_ASSET_CONTRACT.md`) instead. Root `MASTER_*`/`DOCS_*` files: read & link, don't edit.
 - Assets are code: edit `Tools/Blender/*.py` and re-run; **never hand-edit FBX**. Scenes are code: `DLSceneBuilder.cs`
   rebuilds all three scenes from scratch — **hand edits to the 3 scenes are lost**. Gameplay therefore spawns at runtime

@@ -1,8 +1,10 @@
 // Handles all dock & narrative modals: MapSelect, TPI/BlackMarket, Shop/Fuel, Sleep/Report,
 // HarborHelper, Dialogue/Choices, Reference Guide/Fishdex, and Ending Screen.
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Tone = DermagaLestari.UIStyleHelper.Tone;
 
 namespace DermagaLestari
 {
@@ -10,8 +12,9 @@ namespace DermagaLestari
     {
         Canvas modalCanvas;
         GameObject panelRoot;
-        Text headerTxt, bodyTxt;
+        TextMeshProUGUI headerTxt, bodyTxt;
         RectTransform contentList;
+        ScrollRect listScroll;
         DialogueRequest activeDialogue;
         int dialogueLineIdx;
 
@@ -43,27 +46,34 @@ namespace DermagaLestari
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             panelRoot = bg.gameObject;
 
-            var card = UIStyleHelper.CreatePanel(bg, "ModalCard", new Color(0.08f, 0.14f, 0.24f, 0.98f),
+            var card = UIStyleHelper.CreatePanel(bg, "ModalCard", UIStyleHelper.NavyCard,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820f, 620f));
+            UIStyleHelper.StyleCard(card);
+            UIStyleHelper.AddHeaderStrip(card, 68f);
 
-            headerTxt = UIStyleHelper.CreateText(card, "Header", "Menu", 24, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
-            headerTxt.rectTransform.offsetMin = new Vector2(24, 540);
-            headerTxt.rectTransform.offsetMax = new Vector2(-80, -18);
+            headerTxt = UIStyleHelper.CreateText(card, "Header", "Menu", 22, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+            headerTxt.rectTransform.offsetMin = new Vector2(24, 552);
+            headerTxt.rectTransform.offsetMax = new Vector2(-80, 0);
+            headerTxt.textWrappingMode = TextWrappingModes.NoWrap;
+            headerTxt.enableAutoSizing = true;
+            headerTxt.fontSizeMin = 16;
+            headerTxt.fontSizeMax = 22;
 
             var closeBtn = UIStyleHelper.CreateButton(card, "CloseBtn", "X", new Color(0.65f, 0.2f, 0.2f), Color.white, Close, new Vector2(44, 44));
             var cRt = closeBtn.GetComponent<RectTransform>();
             cRt.anchorMin = cRt.anchorMax = new Vector2(1, 1);
             cRt.anchoredPosition = new Vector2(-36, -34);
 
-            bodyTxt = UIStyleHelper.CreateText(card, "Body", "", 17, new Color(0.86f, 0.94f, 1f), TextAnchor.UpperLeft);
+            bodyTxt = UIStyleHelper.CreateText(card, "Body", "", 16, UIStyleHelper.TextBody, TextAnchor.UpperLeft);
             bodyTxt.rectTransform.offsetMin = new Vector2(24, 340);
-            bodyTxt.rectTransform.offsetMax = new Vector2(-24, -70);
+            bodyTxt.rectTransform.offsetMax = new Vector2(-24, -84);
+            bodyTxt.lineSpacing = 8f;
 
-            var listPanel = UIStyleHelper.CreatePanel(card, "ActionList", new Color(0.05f, 0.09f, 0.16f, 0.8f),
+            var listPanel = UIStyleHelper.CreatePanel(card, "ActionList", UIStyleHelper.NavyInset,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 175f), new Vector2(770f, 320f));
-            var lg = UIStyleHelper.AddVerticalLayout(listPanel.gameObject, 8, 12);
-            lg.childControlHeight = false;
-            contentList = listPanel;
+            UIStyleHelper.StyleCard(listPanel, false, UIStyleHelper.NavyInset);
+            contentList = UIStyleHelper.MakeScrollList(listPanel);
+            listScroll = listPanel.GetComponent<ScrollRect>();
 
             panelRoot.SetActive(false);
         }
@@ -71,8 +81,17 @@ namespace DermagaLestari
         void ClearList()
         {
             for (int i = contentList.childCount - 1; i >= 0; i--)
-                Destroy(contentList.GetChild(i).gameObject);
+            {
+                var child = contentList.GetChild(i);
+                child.SetParent(null, false); // leave the layout now; Destroy only happens at end of frame
+                Destroy(child.gameObject);
+            }
+            contentList.anchoredPosition = Vector2.zero;
+            listScroll.velocity = Vector2.zero;
         }
+
+        void AddRow(string title, string subtitle, string badge, Tone accent, Tone badgeTone, UnityEngine.Events.UnityAction onClick)
+            => UIStyleHelper.CreateRowCard(contentList, title, subtitle, badge, accent, badgeTone, onClick, string.IsNullOrEmpty(subtitle) ? 50f : 58f);
 
         void AddActionBtn(string label, Color col, UnityEngine.Events.UnityAction onClick)
         {
@@ -152,24 +171,28 @@ namespace DermagaLestari
             headerTxt.text = "Toko Alat Pancing, Perlengkapan & SPBUN";
             bodyTxt.text = $"Uang: Rp{s.money:N0} | BBM: {s.fuel}/20 (Rp{fuelPrice:N0}/unit{(EconomyManager.HasFuelSubsidy(s) ? " - Subsidi 30%" : "")}) | Utang Darma: Rp{s.tengkulakDebt:N0}";
 
-            AddActionBtn($"Isi +5 BBM (Rp{fuelPrice * 5:N0})", new Color(0.05f, 0.52f, 0.78f), () => { EconomyManager.BuyFuel(s, 5); OpenShop(); });
+            AddRow("Isi +5 BBM (SPBUN)", $"Stok BBM {s.fuel}/20", $"Rp{fuelPrice * 5:N0}", Tone.Ocean, Tone.Slate, () => { EconomyManager.BuyFuel(s, 5); OpenShop(); });
 
             if (s.tengkulakDebt > 0)
-                AddActionBtn($"Cicil Utang Darma Rp20.000 (Sisa Rp{s.tengkulakDebt:N0})", new Color(0.68f, 0.35f, 0.12f), () => { EconomyManager.PayDarmaDebt(s, 20000); OpenShop(); });
+                AddRow("Cicil Utang Darma", $"Sisa utang Rp{s.tengkulakDebt:N0}", "Rp20.000", Tone.Amber, Tone.Amber, () => { EconomyManager.PayDarmaDebt(s, 20000); OpenShop(); });
 
             foreach (var g in GameDatabase.Gears)
             {
                 if (g.requiresBlackMarket && !s.story.blackMarketUnlocked) continue;
                 bool owned = g.category != GearCategory.Destructive && s.HasGear(g.id);
-                string tag = s.equippedGearId == g.id ? " [TERPASANG]" : owned ? " [PASANG]" : $" (Rp{g.price:N0})";
-                AddActionBtn($"Alat: {g.name}{tag}", owned ? new Color(0.16f, 0.45f, 0.32f) : new Color(0.18f, 0.34f, 0.54f), () => { EconomyManager.BuyGear(s, g.id); OpenShop(); });
+                bool equipped = s.equippedGearId == g.id;
+                bool illegal = g.category == GearCategory.NetIllegal || g.category == GearCategory.Destructive;
+                string badge = equipped ? "TERPASANG" : owned ? "PASANG" : $"Rp{g.price:N0}";
+                Tone badgeTone = equipped ? Tone.Emerald : owned ? Tone.Ocean : Tone.Slate;
+                AddRow($"Alat: {g.name}", g.description, badge, illegal ? Tone.Crimson : owned ? Tone.Emerald : Tone.Ocean, badgeTone,
+                    () => { EconomyManager.BuyGear(s, g.id); OpenShop(); });
             }
 
             foreach (var item in GameDatabase.ShopItems)
             {
                 bool owned = item.isPermanent && (s.HasUpgrade(item.id) || s.HasDecoration(item.id) || (item.id == "cons_guide_kkp" && s.hasPocketGuide));
                 if (owned) continue;
-                AddActionBtn($"Beli {item.name} — Rp{item.price:N0}", new Color(0.22f, 0.38f, 0.52f), () => { EconomyManager.BuyShopItem(s, item.id); OpenShop(); });
+                AddRow(item.name, item.description, $"Rp{item.price:N0}", Tone.Ocean, Tone.Slate, () => { EconomyManager.BuyShopItem(s, item.id); OpenShop(); });
             }
 
             panelRoot.SetActive(true);
@@ -236,15 +259,16 @@ namespace DermagaLestari
             var s = GameManager.Instance.State;
             ClearList();
             headerTxt.text = "Buku Saku Hukum KKP & Fishdex";
-            string txt = "UKURAN LEGAL MINIMUM:\n";
+            bodyTxt.text = "Ukuran legal minimum & status perlindungan tiap spesies, beserta catatan tangkapanmu.\n" +
+                           "<color=#34D399>LEGAL</color> = boleh disimpan bila ≥ ukuran minimum · <color=#F87171>DILINDUNGI / CITES II</color> = wajib dilepas.";
             foreach (var sp in GameDatabase.Species)
             {
                 var fx = s.fishdex.Find(e => e.speciesId == sp.id);
-                string stat = sp.isProtected ? "DILINDUNGI PENUH" : sp.isCitesRestricted ? "CITES II (Dilarang Ekspor)" : $"Min {sp.minLegalSizeCm} cm";
-                string rec = fx != null ? $" | Tangkap: {fx.caughtCount}, Rekor: {fx.bestSizeCm} cm" : " | Belum tercatat";
-                txt += $"• {sp.localName}: {stat}{rec}\n";
+                bool banned = sp.isProtected || sp.isCitesRestricted;
+                string badge = sp.isProtected ? "DILINDUNGI" : sp.isCitesRestricted ? "CITES II" : $"LEGAL ≥ {sp.minLegalSizeCm} cm";
+                string rec = fx != null ? $"Tertangkap {fx.caughtCount}× · Rekor {fx.bestSizeCm} cm" : "Belum tercatat";
+                AddRow(sp.localName, $"{sp.scientificName}  ·  {rec}", badge, banned ? Tone.Crimson : Tone.Emerald, banned ? Tone.Crimson : Tone.Emerald, null);
             }
-            bodyTxt.text = txt;
             AddActionBtn("Tutup", new Color(0.25f, 0.35f, 0.5f), Close);
             panelRoot.SetActive(true);
         }

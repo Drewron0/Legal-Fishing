@@ -8,9 +8,11 @@ collaboration, how to run). Then `Docs/05_STATUS.md` (latest log) and only the d
 **Do not read the big design docs whole** — grep them by ID (`fish_kakap_merah`, `DAY3_`, `ENDING_C`, `Pasal 84`).
 
 ## Work split (agreed with the user, 2026-11-28)
-- **Claude Code** = Blender assets, Unity scenes (lighting, water, environment), world visuals, VFX/SFX services, editor tooling, tech docs (`Docs/`).
-- **Antigravity** = gameplay C# (`Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge,GameplayEditor}`, `Assets/Resources/`), UI, story/dialogue, law validator.
-- Never write gameplay/UI/story C# here. Expose hooks for Antigravity instead and record them in `Docs/03_ASSET_CONTRACT.md`.
+- **Claude Code** = Blender assets, Unity scenes (lighting, water, environment), world visuals, VFX/SFX services, editor tooling, tech docs (`Docs/`),
+  and **UI** (`Assets/Scripts/UI/`, style per `Docs/07_UI_STYLE_GUIDE.md`) — moved to Claude by the user on 2026-11-28.
+- **Antigravity** = gameplay C# (`Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,WorldBridge,GameplayEditor}`, `Assets/Resources/`), story/dialogue, law validator.
+- Never write gameplay/story C# here. Expose hooks for Antigravity instead and record them in `Docs/03_ASSET_CONTRACT.md`.
+  UI work keeps the existing public API of the UI classes (gameplay calls them) and doesn't change gameplay logic.
 - Root-level `MASTER_*`, `DOCS_*` design docs are owned by the user/Antigravity: read, link, don't edit.
 
 ## Golden rules

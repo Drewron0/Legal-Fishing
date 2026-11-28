@@ -1,4 +1,5 @@
 // Start Menu (Main Menu) and Pause / Settings / Controls Overlay using Input System & SfxLibrary.
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -13,7 +14,7 @@ namespace DermagaLestari
         Canvas menuCanvas;
         GameObject mainMenuPanel, pausePanel, controlsPanel;
         Button btnContinue;
-        Text volLabelTxt;
+        TextMeshProUGUI volLabelTxt;
 
         public bool IsMenuOpen => (mainMenuPanel != null && mainMenuPanel.activeSelf)
                                || (pausePanel != null && pausePanel.activeSelf)
@@ -37,13 +38,17 @@ namespace DermagaLestari
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             mainMenuPanel = mmRt.gameObject;
 
-            var card = UIStyleHelper.CreatePanel(mmRt, "MenuCard", new Color(0.06f, 0.14f, 0.25f, 0.96f),
+            var card = UIStyleHelper.CreatePanel(mmRt, "MenuCard", UIStyleHelper.NavyCard,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 470f));
+            UIStyleHelper.StyleCard(card);
 
+            // Hero title: the one place above the 20–24 px title range (07 §5).
             var title = UIStyleHelper.CreateText(card, "Title", "DERMAGA LESTARI 3D", 34, new Color(0.45f, 0.92f, 1f), TextAnchor.UpperCenter, FontStyle.Bold);
             title.rectTransform.offsetMin = new Vector2(20, 360);
+            title.rectTransform.offsetMax = new Vector2(-20, -28);
+            title.characterSpacing = 4f;
 
-            var sub = UIStyleHelper.CreateText(card, "Sub", "Simulasi Nelayan Berkelanjutan • SDG 14 & Hukum Perikanan RI\nKM HARAPAN II — Siklus 7 Hari", 16, new Color(0.85f, 0.94f, 1f), TextAnchor.UpperCenter);
+            var sub = UIStyleHelper.CreateText(card, "Sub", "Simulasi Nelayan Berkelanjutan • SDG 14 & Hukum Perikanan RI\nKM HARAPAN II — Siklus 7 Hari", 16, UIStyleHelper.TextBody, TextAnchor.UpperCenter);
             sub.rectTransform.offsetMin = new Vector2(24, 290);
             sub.rectTransform.offsetMax = new Vector2(-24, -95);
 
@@ -64,13 +69,16 @@ namespace DermagaLestari
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             pausePanel = pmRt.gameObject;
 
-            var pCard = UIStyleHelper.CreatePanel(pmRt, "PauseCard", new Color(0.07f, 0.14f, 0.24f, 0.98f),
+            var pCard = UIStyleHelper.CreatePanel(pmRt, "PauseCard", UIStyleHelper.NavyCard,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520f, 470f));
+            UIStyleHelper.StyleCard(pCard);
+            UIStyleHelper.AddHeaderStrip(pCard, 62f);
 
-            var pTitle = UIStyleHelper.CreateText(pCard, "Title", "MENU JEDA (ESC)", 26, Color.white, TextAnchor.UpperCenter, FontStyle.Bold);
-            pTitle.rectTransform.offsetMin = new Vector2(20, 395);
+            var pTitle = UIStyleHelper.CreateText(pCard, "Title", "MENU JEDA (ESC)", 24, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            pTitle.rectTransform.offsetMin = new Vector2(20, 408);
+            pTitle.rectTransform.offsetMax = new Vector2(-20, 0);
 
-            volLabelTxt = UIStyleHelper.CreateText(pCard, "VolTxt", "Volume Audio: 80%", 18, new Color(0.8f, 0.94f, 1f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            volLabelTxt = UIStyleHelper.CreateText(pCard, "VolTxt", "Volume Audio: 80%", 16, UIStyleHelper.TextBody, TextAnchor.MiddleCenter, FontStyle.Bold);
             volLabelTxt.rectTransform.anchoredPosition = new Vector2(0, 118);
 
             var btnVolDown = UIStyleHelper.CreateButton(pCard, "VolDown", "Audio -", new Color(0.22f, 0.35f, 0.48f), Color.white, () => AdjustVolume(-0.2f), new Vector2(120, 40));
@@ -89,7 +97,7 @@ namespace DermagaLestari
             btnBackMM.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -82);
 
             // Demo / QA quick jump buttons (for 4-5 min lecturer presentation)
-            var demoLbl = UIStyleHelper.CreateText(pCard, "DemoLbl", "DEMO & QA SHORTCUT (Presentasi):", 14, new Color(1f, 0.88f, 0.55f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            var demoLbl = UIStyleHelper.CreateText(pCard, "DemoLbl", "DEMO & QA SHORTCUT (Presentasi):", 13, new Color(0.99f, 0.83f, 0.42f), TextAnchor.MiddleCenter, FontStyle.Bold);
             demoLbl.rectTransform.anchoredPosition = new Vector2(0, -124);
 
             var d3 = UIStyleHelper.CreateButton(pCard, "DemoH3", "Hari 3", new Color(0.25f, 0.32f, 0.45f), Color.white, () => DemoJumpDay(3), new Vector2(104, 36));
@@ -111,18 +119,21 @@ namespace DermagaLestari
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             controlsPanel = cRt.gameObject;
 
-            var cCard = UIStyleHelper.CreatePanel(cRt, "ControlsCard", new Color(0.07f, 0.14f, 0.24f, 0.98f),
+            var cCard = UIStyleHelper.CreatePanel(cRt, "ControlsCard", UIStyleHelper.NavyCard,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 440f));
+            UIStyleHelper.StyleCard(cCard);
+            UIStyleHelper.AddHeaderStrip(cCard, 62f);
 
-            var cTitle = UIStyleHelper.CreateText(cCard, "Title", "KONTROL & PANDUAN SINGKAT", 24, Color.white, TextAnchor.UpperCenter, FontStyle.Bold);
-            cTitle.rectTransform.offsetMin = new Vector2(20, 370);
+            var cTitle = UIStyleHelper.CreateText(cCard, "Title", "KONTROL & PANDUAN SINGKAT", 22, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            cTitle.rectTransform.offsetMin = new Vector2(20, 378);
+            cTitle.rectTransform.offsetMax = new Vector2(-20, 0);
 
             var cBody = UIStyleHelper.CreateText(cCard, "Body",
                 "• DI DERMAGA: Klik langsung bangunan 3D (TPI hijau, Toko biru, SPBUN, Penginapan, Tong Sampah, atau kapal KM HARAPAN II) atau pakai tombol di bawah layar.\n\n" +
                 "• DI LAUT: Kemudikan kapal dengan W/A/S/D atau Panah. Tahan Klik Kanan untuk memutar kamera. Dekati gerombolan ikan yang berenang di air untuk menangkap ikan habitat tersebut!\n\n" +
                 "• MINIGAME & SORTIR 3D: Tekan SPASI saat jarum di zona hijau (emas = Grade-A!). Jika tarikan berat lambat (Penyu/Hiu), pakai 'Potong Tali'. Di Meja Sortir 3D, lepaskan (RELEASE) ikan kecil & satwa dilindungi.\n\n" +
                 "• JEDA: Tekan ESC kapan saja untuk membuka Menu Jeda & Audio.",
-                16, new Color(0.88f, 0.95f, 1f), TextAnchor.UpperLeft);
+                15, UIStyleHelper.TextBody, TextAnchor.UpperLeft);
             cBody.rectTransform.offsetMin = new Vector2(28, 90);
             cBody.rectTransform.offsetMax = new Vector2(-28, -75);
 

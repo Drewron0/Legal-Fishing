@@ -1,5 +1,22 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-28 malam (UI overhaul — Claude)
+- **UI sharp + "Maritime Modern Glass" applied** (07 §6): TMP replaces legacy `Text`, pixel-perfect canvases, runtime 9-slice
+  rounded sprites, borders, soft shadows, gradient+bevel buttons, HUD metric pills (tabular numbers, semantic colours),
+  Shop/Fishdex row cards in a ScrollRect, legality tag on Catch Sort, framed minigame track. Layout/anchors unchanged.
+- **Bug fixed:** minigame green zone / sweet spot were drawn half a width left of the logic (pivot 0.5 vs left-edge values).
+- Build default resolution 1920×1080. (Standalone quality was already PC.) TMP Essential Resources imported.
+- Verified in play mode (DockScene, two play sessions): 0 errors / 0 warnings; captures `My project (1)/Captures/UI/`.
+- UnityMCP: this Claude session reached it via direct HTTP; a new session loads the tools normally.
+
+## 2026-11-28 malam (UI style reference — Claude)
+- New **`Docs/07_UI_STYLE_GUIDE.md`**: "Maritime Modern Glass" UI style (palette + bevels, 9-slice rounded panels, shadows,
+  ColorBlock, HUD pills, row-card lists, legality tags, minigame track, typography). Visual only — keep existing layout/anchors.
+  Not implemented yet.
+- **Work split change (user):** UI (`Assets/Scripts/UI/`) is now Claude's lane (CLAUDE.md, 00 §3). Next: fix blurry UI
+  (legacy `Text`+`LegacyRuntime.ttf` → TextMeshPro, pixelPerfect, 9-slice sprites), apply 07, default quality PC, build 1920×1080.
+- UnityMCP config on this laptop pointed to 8080 → re-added on 8081 (01 updated). Needs a new Claude session to load tools.
+
 ## 2026-11-28 malam (docs consolidation — Claude)
 - New **`Docs/00_PROJECT_BRIEF.md`**: whole project on one page for fresh sessions/teammates (design, numbers, law table, species
   sizes, gear, characters, story flags, exact ending logic from code, architecture, hooks, controls, rebuild/run, gotchas, next steps).

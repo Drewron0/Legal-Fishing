@@ -20,6 +20,8 @@ MCP servers load when a Claude Code session **starts**. After changing config, s
 - Claude config, project `Legal_Fishing` (local): `UnityMCP` → http `http://127.0.0.1:8081/mcp`.
   The old broken entry `unity` → `uvx unity-mcp` (wrong package) was removed.
 - Check: `claude mcp get UnityMCP` → `✔ Connected`. Probe: POST `initialize` to the URL → `mcp-for-unity-server`.
+- **New laptop / fresh clone:** the Claude config is per machine (`~/.claude.json`) and may still say 8080 → fix with
+  `claude mcp remove UnityMCP -s local` + `claude mcp add --transport http -s local UnityMCP http://127.0.0.1:8081/mcp`, then a new session.
 - If it breaks again: is Unity open? Is the server started in the MCP for Unity window? Did XAMPP grab the new port?
   Run `netstat -ano | grep LISTENING | grep 808` to see who owns which port.
 
