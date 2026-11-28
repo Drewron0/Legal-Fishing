@@ -48,6 +48,8 @@ mono_crash.*
 *.unitypackage
 *.unitypackage.meta
 *.app
+/Build/
+/My project (1)/Build/
 
 # --- Blender Backups, Autosaves & Legacy Empty Folders ---
 *.blend1
