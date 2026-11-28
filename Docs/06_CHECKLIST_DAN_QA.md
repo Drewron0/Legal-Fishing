@@ -32,6 +32,7 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 - ✅ 8 spesies inti + 5 tambahan (cumi, ekor kuning, napoleon, manta, lumba-lumba), semua menghadap +Z, 1 m nominal
 - ✅ Karang 4 varian, batu, rumput laut, Bioreeftek, jaring hantu, sampah, pelampung zona, mangrove, palem
 - ✅ Meja Sortir + penggaris 0–100 cm (arah sudah diverifikasi: 0 cm di x lokal +0.5)
+- 🟡 `Gear_BubuLipat` diganti model buatan teammate (`Blender/Bubu_Lipat.blend`, lewat generator) — FBX sudah, cek di Unity (VIS-12) belum
 - ✅ **Model alat tangkap Tier 1:** `Gear_BubuLipat` (dipajang di depan Toko), `Gear_JaringMataRapat` + `Gear_BomPotasium` (kargo di kapal penadah, ikut aktif/nonaktif bersama kapal)
 - ✅ `Gear_Bobber` (pelampung pancing, pivot di garis air) — dipakai gameplay di ujung tali
 - ✅ `Prop_SignalFlare` (suar PSDKP, ada di dermaga dekat Larasati: `Prop_SignalFlare_Larasati`)

@@ -52,7 +52,7 @@ service (planned `ReefHealthVisual.SetHealth01(float)`), **don't edit these shar
 ## Fishing gear & small props (added 2026-11-28, `Tools/Blender/dl_assets_gear.py`)
 | FBX / prefab | Size | Use |
 |---|---|---|
-| `Gear_BubuLipat` | 0.70×0.32×0.50 m (+ float on a rope, +X side) | Legal folding trap. Two on display in DockScene (`Display_BubuLipat`, `_2`) in front of the shop. |
+| `Gear_BubuLipat` | 0.67 long × 0.37 Ø m cylinder (+ float on a rope, Blender +X / Unity −X side; total 1.04 m) | Legal folding trap, **teammate's model** (`Blender/Bubu_Lipat.blend`, parts `Cylinder`, `Cylinder.001`, `.002` — keep those names or update `BUBU_PARTS` in `dl_assets_gear.py`). One mesh, mats `M_PlasticGreen`/`M_Rope`/`M_PlasticOrange`, 13.5k tris. Two on display in DockScene (`Display_BubuLipat`, `_2`) in front of the shop. |
 | `Gear_JaringMataRapat` | 1.5×0.35×1.15 m bundle | ILLEGAL fine-mesh net (Pasal 85). In DockScene on Darma's boat: `Boat_Penadah_Darma/IllegalGear_Cargo`. |
 | `Gear_BomPotasium` | 0.43×0.33×0.13 m | ILLEGAL potassium jerrycan ("POTAS / BAHAYA" label faces +Z) + bottle with fuse (Pasal 84). Same cargo group. |
 | `Gear_Bobber` | Ø6 cm, antenna to +0.11 | Fishing float. **Pivot at the waterline**; line attaches at the stem (y ≈ -0.06). Put it at `WaterSurface.SampleHeight(pos)`. |

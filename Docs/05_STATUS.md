@@ -1,5 +1,12 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-28 malam (bubu teammate — Claude)
+- `Gear_BubuLipat` now comes from the teammate's hand-made `Blender/Bubu_Lipat.blend` (cylinder trap + 2 funnels): appended by
+  `dl_assets_gear.asset_bubu`, Subdivision 1→0 (45k → 11k tris), strands ≥ 5 mm, base z=0, green net + rope + orange float.
+  FBX re-exported (13.5k tris), `Fishing_Gear_Props.blend` + review blend updated. Old box bubu kept as `asset_bubu_procedural` fallback.
+- ⏳ Not yet verified in Unity (MCP server not running on 8081). Todo: `Dermaga Lestari/0 Full Rebuild` (prefab box collider
+  is still sized for the old model) → check `Display_BubuLipat` in front of the shop (VIS-12) and the console.
+
 ## 2026-11-28 malam (docs consolidation — Claude)
 - New **`Docs/00_PROJECT_BRIEF.md`**: whole project on one page for fresh sessions/teammates (design, numbers, law table, species
   sizes, gear, characters, story flags, exact ending logic from code, architecture, hooks, controls, rebuild/run, gotchas, next steps).

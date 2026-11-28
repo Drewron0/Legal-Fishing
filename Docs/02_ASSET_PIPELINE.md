@@ -34,6 +34,14 @@ dl_assets.run(["blends"])              # only rewrite per-group .blend files
 - Textures are tileable. Normal maps: OpenGL (+Y). **Never change an image's colorspace after writing pixels** (it blanks the buffer — fixed bug).
 - Text on signs is real geometry (Blender font → mesh).
 
+## Hand-modelled assets from teammates
+A teammate's `.blend` is used as a **source**, never edited by the pipeline. Example `asset_bubu` (`dl_assets_gear.py`):
+append the named parts from `Blender/Bubu_Lipat.blend` → set modifier levels for a game budget (Subdivision 0, wireframe ≥ 5 mm)
+→ bake into one `Builder` mesh → centre x/y, base on z=0 → project materials (`M_*`) → add gameplay bits (float) → export as usual.
+The teammate can keep improving their file; re-run `dl_assets.run(["gear_bubu", "blends"])` to pick it up. Falls back to
+`asset_bubu_procedural` if the file is missing. Can run headless:
+`blender -b Blender/DermagaLestari_Assets.blend --python <script that imports dl_assets and calls run>`.
+
 ## Adding an asset
 1. Write `asset_xxx(col)` (in `dl_assets_docs.py`), build with `Builder`, return the FBX filename.
 2. Register it in that file's `ASSETS` and in a `BLEND_GROUPS` entry in `dl_assets.py`.
@@ -41,5 +49,5 @@ dl_assets.run(["blends"])              # only rewrite per-group .blend files
 4. `dl_assets.run(["xxx", "blends"])`, check with `mcp__blender__look`, then add the asset to `03_ASSET_CONTRACT.md`.
 
 ## Polycount (tris)
-Gear: bubu 0.8k · net 1.5k · bomb 2.3k · bobber 0.3k · flare 0.1k · Boat 11.8k · Pier 15k · TPI 6.4k · Shop 4.2k · Inn 3.8k · Fuel 4.2k · Trawler 3.8k · Patrol 5.6k · Penadah 2.9k ·
+Gear: bubu 13.5k (teammate model, wireframe strands) · net 1.5k · bomb 2.3k · bobber 0.3k · flare 0.1k · Boat 11.8k · Pier 15k · TPI 6.4k · Shop 4.2k · Inn 3.8k · Fuel 4.2k · Trawler 3.8k · Patrol 5.6k · Penadah 2.9k ·
 fish 1.0–1.5k · NPC 2.2–2.9k · Coral branching 3.8k (others ≤1.3k) · Sorting table 7.9k (text numerals).
