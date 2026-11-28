@@ -46,9 +46,15 @@ namespace DermagaLestari
             SpeciesDef species = GameDatabase.RollSpeciesFor(mapDef.id, chosenRarity, rng, preferredSpeciesId);
             if (species == null) return null;
 
-            // 2. Roll Size (Fine Net biases heavily to juvenile; Circle Hook / Bubu biases upward)
+            // 2. Roll Size (Guaranteed Day 1 cast 2/3 juvenile Kakap for tutorial/QA-FSH-06)
             int sizeCm = rng.Next(species.sizeMinCm, species.sizeMaxCm + 1);
-            if (gear.category == GearCategory.NetIllegal && species.minLegalSizeCm > 0 && rng.NextDouble() < 0.70)
+            if (state != null && state.day == 1 && mapDef.id == "coral_reef" && state.reefCastsToday >= 2 && !state.HasFlag("seen_day1_juvenile"))
+            {
+                species = GameDatabase.GetSpecies("fish_kakap_merah") ?? species;
+                sizeCm = 23; // Below minLegalSizeCm (30)
+                state.story.storyFlags.Add("seen_day1_juvenile");
+            }
+            else if (gear.category == GearCategory.NetIllegal && species.minLegalSizeCm > 0 && rng.NextDouble() < 0.70)
             {
                 sizeCm = rng.Next(species.sizeMinCm, Mathf.Max(species.sizeMinCm, species.minLegalSizeCm));
             }

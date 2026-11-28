@@ -266,7 +266,7 @@ namespace DermagaLestari
         {
             var gm = GameManager.Instance;
             bool patrolNear = WorldVisualBridge.Instance != null && WorldVisualBridge.Instance.IsPlayerDetectedByPatrol(gm.State.equippedGearId == "gear_bomb_potas_illegal");
-            var boatMover = FindFirstObjectByType<BoatMovementAndScouting>();
+            var boatMover = FindAnyObjectByType<BoatMovementAndScouting>();
             string habitatSpeciesId = boatMover != null ? boatMover.GetNearestHabitatSpeciesId() : "";
             if (gm.TryStartCast(patrolNear, habitatSpeciesId) && gm.ActiveFishing.IsActive)
             {

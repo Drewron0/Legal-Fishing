@@ -72,11 +72,12 @@ namespace DermagaLestari
             }
             else
             {
-                if (playerBoatRoot == null) playerBoatRoot = GameObject.Find("KM_HARAPAN_II") ?? GameObject.Find("Boat_Jukung");
+                if (playerBoatRoot == null) playerBoatRoot = GameObject.Find("KM_HARAPAN_II");
+                if (playerBoatRoot == null) playerBoatRoot = GameObject.Find("Boat_Jukung");
                 if (penadahBoatRoot == null) penadahBoatRoot = GameObject.Find("Boat_Penadah_Darma");
                 if (trawlerBoatRoot == null) trawlerBoatRoot = GameObject.Find("Trawler_Pukat");
             }
-            if (patrolBoat == null) patrolBoat = FindFirstObjectByType<PatrolBoatMover>();
+            if (patrolBoat == null) patrolBoat = FindAnyObjectByType<PatrolBoatMover>();
 
             if (playerBoatRoot != null)
             {
@@ -89,7 +90,8 @@ namespace DermagaLestari
 
                 if (fishingLine == null)
                 {
-                    fishingLine = gameObject.GetComponent<LineRenderer>() ?? gameObject.AddComponent<LineRenderer>();
+                    fishingLine = gameObject.GetComponent<LineRenderer>();
+                    if (fishingLine == null) fishingLine = gameObject.AddComponent<LineRenderer>();
                     fishingLine.positionCount = 2;
                     fishingLine.startWidth = 0.025f;
                     fishingLine.endWidth = 0.02f;
@@ -112,12 +114,10 @@ namespace DermagaLestari
                 }
             }
 
-            if (GameManager.Instance != null && !GameManager.Instance.State.IsAtSea)
-            {
-                var envRoot = GameObject.Find("World/Environment");
-                if (envRoot != null && envRoot.GetComponent<DockInteractionController>() == null)
-                    envRoot.AddComponent<DockInteractionController>();
-            }
+            // Attach 3D click interaction in both Dock (buildings/boats) and Sea (GhostNet/Trash)
+            var envRoot = GameObject.Find("World/Environment");
+            if (envRoot != null && envRoot.GetComponent<DockInteractionController>() == null)
+                envRoot.AddComponent<DockInteractionController>();
 
             if (Camera.main != null)
             {
@@ -131,6 +131,9 @@ namespace DermagaLestari
             var gm = GameManager.Instance;
             if (gm == null || gm.State == null) return;
             var s = gm.State;
+
+            if (SfxLibrary.Active != null)
+                SfxLibrary.Active.masterVolume = s.masterVolume;
 
             // 1. Eco health -> ReefHealthVisual (bleaching, murk, fish schools, dolphins > 75%)
             if (ReefHealthVisual.Active != null)

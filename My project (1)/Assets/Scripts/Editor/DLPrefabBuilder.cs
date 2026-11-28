@@ -24,7 +24,7 @@ namespace DermagaLestari.EditorTools
             if (n.StartsWith("Boat_") || n.StartsWith("PatrolBoat") || n.StartsWith("Trawler")) return Kind.Boat;
             if (n.StartsWith("NPC_")) return Kind.Npc;
             if (n.StartsWith("Fish_") || n.StartsWith("Fauna_")) return Kind.Fauna;
-            if (n.StartsWith("Prop_") || n == "Trash" || n == "Buoy_Marker") return Kind.PropBox;
+            if (n.StartsWith("Prop_") || n.StartsWith("Gear_") || n == "Trash" || n == "Buoy_Marker") return Kind.PropBox;
             return Kind.Decor; // palms, corals, rocks, seaweed
         }
 

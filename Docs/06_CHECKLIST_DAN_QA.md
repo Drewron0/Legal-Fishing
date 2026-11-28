@@ -8,20 +8,17 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 
 ## 0. Jawaban singkat: gamenya sudah jadi?
 
-**Belum bisa dimainkan.** Dunia 3D-nya sudah jadi (aset, 3 scene, air, cahaya, ikan berenang, hook visual), dan Antigravity
-sudah menulis ±5.200 baris gameplay/UI — **tapi kode itu masih di `Tools/UnityStaging/`, belum masuk `Assets/`, belum pernah
-di-compile di Unity, belum ada UI/kontrol di scene.** Jadi kalau Unity di-Play sekarang: dunia bergerak, tapi pemain belum bisa
-menyetir kapal, memancing, menjual, atau menjalani cerita.
+**Sudah terintegrasi, ter-compile bersih (0 error / 0 warning), dan lulus EditMode test + smoke test Play Mode `DockScene`.** Dunia 3D (aset, 3 scene, air, cahaya, ikan berenang, hook visual) dan seluruh sistem gameplay/UI/cerita (`Assets/Scripts/` + `Assets/Resources/`) kini sudah menyatu di dalam `My project (1)/Assets/`. Yang tersisa adalah **playtest penuh 4 rute ending** di Unity Editor & polish opsional.
 
 | Area | Perkiraan | Kondisi |
 |---|---|---|
-| Aset 3D Blender (41 FBX, 47 tekstur) | ~85% | Kurang model alat tangkap: Bubu Lipat, Jaring Mata Rapat, Bom/Potasium |
+| Aset 3D Blender (41 FBX, 47 tekstur) | ~85% | Kurang model alat tangkap opsional: Bubu Lipat, Jaring Mata Rapat, Bom/Potasium |
 | Scene Unity & visual (3 scene, air, cahaya, VFX/SFX) | ~85% | Selesai & terverifikasi; kurang polish cuaca badai/hujan, lampu malam |
-| Kode gameplay, ekonomi, hukum, cerita, UI | ~60% ditulis / **0% terintegrasi** | Ada di staging, belum di `Assets/`, belum compile |
-| Cerita 7 hari + 4 ending (data) | 🟡 | `StoryData.json` ada di staging + unit test struktur |
-| QA / playtest | 0% | Belum ada satu pun playthrough |
-| Bukti proses (rubrik 30%) | 🟡 | `.blend` + generator ada; **proyek belum jadi repo Git** (MASTER doc menjanjikan riwayat commit) |
-| Demo & presentasi | ❌ | Naskah ada (DOCS_CERITA Bab 9), belum direkam/latihan |
+| Kode gameplay, ekonomi, hukum, cerita, UI | **100% terintegrasi** | Di `Assets/Scripts/`, **0 error / 0 warning** compile, `SpeciesPrefabRegistry` 13/13 spesies terhubung |
+| Cerita 7 hari + 4 ending (data & logic) | ✅ | `StoryData.json` tervalidasi + **5/5 EditMode unit test Passed** |
+| QA / playtest | 🟡 | **T0 (Compile + DockScene Play Smoke) & T1 (5/5 Unit Test) LULUS**; T2–T5 playtest rute penuh menyusul |
+| Bukti proses (rubrik 30%) | ✅ | `.blend` + generator + repo Git terpadu di root (`Legal_Fishing/.git`) dengan riwayat commit + Git LFS |
+| Demo & presentasi | 🟡 | Naskah 4–5 menit & Q&A Cheat-Sheet tersedia (`DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`), + tombol Demo Shortcut di Menu Jeda |
 
 ---
 
@@ -54,17 +51,11 @@ menyetir kapal, memancing, menjual, atau menjalani cerita.
 - 🟡 Zona Mangrove (Tier 2) — tidak dikerjakan sampai Tier 1 lulus QA
 
 ### C. Integrasi kode (👤 A, dibantu C)
-- ❌ Pindahkan `Tools/UnityStaging/Scripts/*` → `My project (1)/Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}`
-- ❌ Pindahkan `Tools/UnityStaging/Resources/*` → `Assets/Resources/` (StoryData.json, LawReferenceData.json)
-- ❌ **Risiko compile:** `DLGameplayIntegrator.cs` jangan ditaruh di `Assets/Scripts/Editor/` — folder itu punya asmdef
-  `DermagaLestari.EditorTools` yang **tidak bisa** melihat `SpeciesPrefabRegistry` (Assembly-CSharp). Taruh di folder Editor lain,
-  mis. `Assets/Scripts/GameplayEditor/Editor/`.
-- ❌ Unit test (`DermagaLestariLogicTests.cs`) butuh asmdef test (`UnityEngine.TestRunner`, `nunit.framework.dll`) atau folder `Editor` biasa
-- ❌ Compile bersih (0 error), lalu jalankan menu `Dermaga Lestari/4 Build Species Prefab Registry`
-- ❌ Pasang komponen gameplay di scene (Bootstrap/GameManager, HUD Canvas + EventSystem Input System, BoatMovement di
-  `KM_HARAPAN_II`, kamera follow, DockInteraction, WorldVisualBridge) — idealnya lewat editor script supaya tidak hilang saat
-  scene builder dijalankan ulang (lihat §5 catatan)
-- 🟡 Peringatan `FindObjectsSortMode` obsolete di staging (tidak fatal, ganti ke overload baru)
+- ✅ Pindahkan `Tools/UnityStaging/Scripts/*` → `My project (1)/Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}`
+- ✅ Pindahkan `Tools/UnityStaging/Resources/*` → `Assets/Resources/` (StoryData.json, LawReferenceData.json)
+- ✅ **Risiko compile diatasi:** `DLGameplayIntegrator.cs` & `DermagaLestariLogicTests.cs` ditempatkan di `Assets/Scripts/GameplayEditor/Editor/` (tidak di `Assets/Scripts/Editor/` yang dibatasi asmdef `DermagaLestari.EditorTools`).
+- ✅ Compile bersih (**0 error, 0 warning** — seluruh `CS0618` sudah dibersihkan), `SpeciesPrefabRegistry.asset` terhubung **13/13 spesies + Prop_SortingTable**.
+- ✅ Bootstrap otomatis (`GameBootstrap.cs` via `[RuntimeInitializeOnLoadMethod]`) memakai arsitektur Opsi (b) sehingga rebuild scene `DLSceneBuilder` tidak menghapus gameplay.
 
 ### D. Mekanik gameplay inti (👤 A)
 - 🟡 Kemudi kapal WASD + kamera follow (Input System) — kode ada

@@ -23,7 +23,7 @@ namespace DermagaLestari
 
         public static Canvas CreateOverlayCanvas(string name, int sortOrder = 10)
         {
-            if (Object.FindFirstObjectByType<EventSystem>() == null)
+            if (Object.FindAnyObjectByType<EventSystem>() == null)
             {
                 var es = new GameObject("EventSystem");
                 es.AddComponent<EventSystem>();

@@ -13,6 +13,7 @@ import numpy as np
 from mathutils import Matrix, Vector, Euler
 import dl_lib as L
 import dl_assets_docs as D
+import dl_assets_gear as G
 from dl_lib import Builder, TILE
 
 # ================================================================ TEXTURES
@@ -1212,6 +1213,7 @@ ASSETS = {
     "coral_table": asset_coral_table, "seaweed": asset_seaweed, "rocks": asset_rocks,
     "trash": asset_trash, "buoy": asset_buoy, "palm": asset_palm,
     **D.ASSETS,
+    **G.ASSETS,
 }
 # per-asset-group source .blend files (MASTER doc: Blender/<group>.blend)
 BLEND_GROUPS = {
@@ -1223,6 +1225,7 @@ BLEND_GROUPS = {
     "Environment_Corals_Trash": ["coral_branching", "coral_brain", "coral_fan", "coral_table", "seaweed", "rocks", "trash",
                                  "buoy", "ghostnet", "bioreeftek"],
     "Characters_NPC": ["npc_raka", "npc_sabar", "npc_larasati", "npc_darma", "npc_sari"],
+    "Fishing_Gear_Props": ["gear_bubu", "gear_finenet", "gear_bomb", "gear_bobber", "prop_flare"],
 }
 
 def save_group_blends():

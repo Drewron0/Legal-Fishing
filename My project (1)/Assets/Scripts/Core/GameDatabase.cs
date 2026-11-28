@@ -1,0 +1,339 @@
+// Tier 1 Core + extensible Tier 2 catalog definitions.
+// Synced with DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md and MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace DermagaLestari
+{
+    public enum ContentTier { Tier1Core, Tier2Expansion }
+    public enum Rarity { Common, Medium, High, Protected }
+    public enum PullStyle { Steady, Darting, HeavyBottom, ThrashingGiant, SlowSteadyProtected }
+    public enum GearCategory { Rod, Trap, NetIllegal, Destructive }
+    public enum GearLegalClass { LegalAllZones, LegalZoneRestricted, IllegalDestructive }
+    public enum ShopItemCategory { Consumable, Upgrade, Decoration }
+
+    [Serializable]
+    public class MapDef
+    {
+        public string id;
+        public string name;
+        public string localName;
+        public string sceneName;
+        public string description;
+        public int fuelCostBase;
+        public int fuelCostUpgraded;
+        public int maxPopulation;
+        public int sustainableLimit;
+        public int baseRecovery;
+        public int wCommon, wMedium, wHigh, wProtected;
+        public float minigameDifficulty;
+    }
+
+    [Serializable]
+    public class SpeciesDef
+    {
+        public string id;
+        public string localName;
+        public string scientificName;
+        public string mapId;
+        public string modelId; // Matches ASSET_CONTRACT.md model key
+        public int priceTPI;
+        public int blackMarketPrice;
+        public int minLegalSizeCm;
+        public int sizeMinCm;
+        public int sizeMaxCm;
+        public Rarity rarity;
+        public bool isProtected;       // Full domestic protection (Penyu Sisik)
+        public bool isCitesRestricted; // CITES II / Export ban without SAJI (Hiu Martil)
+        public PullStyle pullStyle;
+        public string favoriteBaitId;
+        public string educationalFact;
+        public Color tint = Color.white;
+        public Vector3 modelScale = Vector3.one;
+        public ContentTier tier = ContentTier.Tier1Core;
+    }
+
+    [Serializable]
+    public class GearDef
+    {
+        public string id;
+        public string name;
+        public string description;
+        public int price;
+        public GearCategory category;
+        public GearLegalClass legalClass;
+        public float greenZoneBonus;
+        public float needleSpeedMultiplier = 1f;
+        public float juvenileAvoidance;      // 0..1 chance to reroll/avoid undersized
+        public float protectedBycatchMod = 1f; // <1 reduces protected bycatch
+        public int coralEcoDamagePerUse;
+        public int minYield = 1;
+        public int maxYield = 1;
+        public int energyCost = 1;
+        public bool requiresBlackMarket;
+        public ContentTier tier = ContentTier.Tier1Core;
+    }
+
+    [Serializable]
+    public class ShopItemDef
+    {
+        public string id;
+        public string name;
+        public string description;
+        public int price;
+        public ShopItemCategory category;
+        public bool isPermanent;
+        public ContentTier tier = ContentTier.Tier1Core;
+    }
+
+    public static class GameDatabase
+    {
+        public static readonly Dictionary<string, MapDef> Maps = new Dictionary<string, MapDef>
+        {
+            ["coral_reef"] = new MapDef
+            {
+                id = "coral_reef",
+                name = "Terumbu Karang",
+                localName = "Coral Reef (Jalur IA)",
+                sceneName = "CoralReefScene",
+                description = "Perairan karang dangkal (0-2 mil). Biaya BBM rendah, kuota PIT 5 ekor/hari. Habitat Penyu Sisik.",
+                fuelCostBase = 5,
+                fuelCostUpgraded = 4,
+                maxPopulation = 20,
+                sustainableLimit = 5,
+                baseRecovery = 5,
+                wCommon = 50,
+                wMedium = 30,
+                wHigh = 17,
+                wProtected = 3,
+                minigameDifficulty = 1.0f
+            },
+            ["open_sea"] = new MapDef
+            {
+                id = "open_sea",
+                name = "Laut Lepas",
+                localName = "Open Sea (Jalur II-III)",
+                sceneName = "OpenSeaScene",
+                description = "Laut dalam berombak (>4 mil). Butuh Efficient Engine. Ikan pelagis bernilai tinggi, kuota PIT ketat 3 ekor/hari.",
+                fuelCostBase = 12,
+                fuelCostUpgraded = 10,
+                maxPopulation = 15,
+                sustainableLimit = 3,
+                baseRecovery = 3,
+                wCommon = 44,
+                wMedium = 30,
+                wHigh = 22,
+                wProtected = 4,
+                minigameDifficulty = 1.3f
+            }
+        };
+
+        // All 12 catchable species mapped directly to Claude Code's 3D models & scene habitats
+        public static readonly List<SpeciesDef> Species = new List<SpeciesDef>
+        {
+            // Coral Reef (7) — matches School_Kembung, EkorKuning, Kakap, Kerapu, Napoleon, Cumi, & Solo Penyu
+            new SpeciesDef
+            {
+                id = "fish_kembung", localName = "Ikan Kembung", scientificName = "Rastrelliger kanagurta",
+                mapId = "coral_reef", modelId = "Fish_Kembung", priceTPI = 8000, blackMarketPrice = 4000,
+                minLegalSizeCm = 20, sizeMinCm = 15, sizeMaxCm = 28, rarity = Rarity.Common,
+                pullStyle = PullStyle.Steady, favoriteBaitId = "cons_bait_udang",
+                educationalFact = "Kembung dewasa mulai memijah pada ukuran >= 20 cm. Melepas yang kecil menjaga pasokan besok."
+            },
+            new SpeciesDef
+            {
+                id = "fish_ekor_kuning", localName = "Ikan Ekor Kuning", scientificName = "Caesio cuning",
+                mapId = "coral_reef", modelId = "Fish_EkorKuning", priceTPI = 11000, blackMarketPrice = 5500,
+                minLegalSizeCm = 22, sizeMinCm = 16, sizeMaxCm = 32, rarity = Rarity.Common,
+                pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_udang",
+                educationalFact = "Ikan karang bergerombol; kehadirannya menjadi indikator kesehatan terumbu karang."
+            },
+            new SpeciesDef
+            {
+                id = "moll_cumi", localName = "Cumi-cumi Karang", scientificName = "Loligo spp.",
+                mapId = "coral_reef", modelId = "Fish_Cumi", priceTPI = 22000, blackMarketPrice = 12000,
+                minLegalSizeCm = 18, sizeMinCm = 14, sizeMaxCm = 32, rarity = Rarity.Medium,
+                pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_cumi",
+                educationalFact = "Cumi hidup di perairan dangkal berkarang hingga laut terbuka; minimal 18 cm agar regenerasi aman."
+            },
+            new SpeciesDef
+            {
+                id = "fish_kakap_merah", localName = "Kakap Merah", scientificName = "Lutjanus malabaricus",
+                mapId = "coral_reef", modelId = "Fish_Kakap", priceTPI = 15000, blackMarketPrice = 8000,
+                minLegalSizeCm = 30, sizeMinCm = 22, sizeMaxCm = 44, rarity = Rarity.Medium,
+                pullStyle = PullStyle.HeavyBottom, favoriteBaitId = "cons_bait_udang",
+                educationalFact = "Kakap Merah bergantung pada terumbu karang sehat. Karang rusak membuat stok kakap menghilang."
+            },
+            new SpeciesDef
+            {
+                id = "fish_kerapu_macan", localName = "Kerapu Macan", scientificName = "Epinephelus fuscoguttatus",
+                mapId = "coral_reef", modelId = "Fish_Kerapu", priceTPI = 20000, blackMarketPrice = 11000,
+                minLegalSizeCm = 30, sizeMinCm = 23, sizeMaxCm = 48, rarity = Rarity.High,
+                pullStyle = PullStyle.HeavyBottom, favoriteBaitId = "cons_bait_udang",
+                educationalFact = "Kerapu Macan bernilai tinggi—terutama jika ditangkap hidup dengan Bubu Lipat (+25% harga)."
+            },
+            new SpeciesDef
+            {
+                id = "fish_napoleon", localName = "Ikan Napoleon", scientificName = "Cheilinus undulatus",
+                mapId = "coral_reef", modelId = "Fish_Napoleon", priceTPI = 0, blackMarketPrice = 55000,
+                minLegalSizeCm = 0, sizeMinCm = 40, sizeMaxCm = 95, rarity = Rarity.Protected,
+                isCitesRestricted = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
+                educationalFact = "Dilindungi Terbatas (Kepmen KP 37/2013 & CITES II). Nelayan tanpa izin kuota khusus wajib melepasnya!"
+            },
+            new SpeciesDef
+            {
+                id = "fauna_penyu_sisik", localName = "Penyu Sisik", scientificName = "Eretmochelys imbricata",
+                mapId = "coral_reef", modelId = "Fish_Penyu", priceTPI = 0, blackMarketPrice = 65000,
+                minLegalSizeCm = 0, sizeMinCm = 45, sizeMaxCm = 75, rarity = Rarity.Protected,
+                isProtected = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
+                educationalFact = "Dilindungi Penuh (PP 7/1999 & CITES Appendix I). Tarikannya berat konstan—kenali polanya & segera lepaskan!"
+            },
+
+            // Open Sea (5) — matches School_Tuna, Tongkol, Tenggiri, Solo PariManta, & Solo HiuMartil
+            new SpeciesDef
+            {
+                id = "fish_tongkol", localName = "Tongkol Komo", scientificName = "Euthynnus affinis",
+                mapId = "open_sea", modelId = "Fish_Tongkol", priceTPI = 19000, blackMarketPrice = 10000,
+                minLegalSizeCm = 28, sizeMinCm = 22, sizeMaxCm = 42, rarity = Rarity.Common,
+                pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_cumi",
+                educationalFact = "Tongkol hidup bergerombol cepat di laut lepas; batas 28 cm memberi waktu ikan bertelur."
+            },
+            new SpeciesDef
+            {
+                id = "fish_tenggiri", localName = "Ikan Tenggiri", scientificName = "Scomberomorus commerson",
+                mapId = "open_sea", modelId = "Fish_Tenggiri", priceTPI = 28000, blackMarketPrice = 15000,
+                minLegalSizeCm = 40, sizeMinCm = 30, sizeMaxCm = 62, rarity = Rarity.Medium,
+                pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_cumi",
+                educationalFact = "Predator pelagis cepat; tarikan menyentak jauh. Minimal 40 cm agar populasi stabil."
+            },
+            new SpeciesDef
+            {
+                id = "fish_tuna_sirip_kuning", localName = "Tuna Sirip Kuning", scientificName = "Thunnus albacares",
+                mapId = "open_sea", modelId = "Fish_Tuna", priceTPI = 38000, blackMarketPrice = 22000,
+                minLegalSizeCm = 50, sizeMinCm = 38, sizeMaxCm = 85, rarity = Rarity.High,
+                pullStyle = PullStyle.ThrashingGiant, favoriteBaitId = "cons_bait_cumi",
+                educationalFact = "Komoditas utama PIT & ekspor Ekolabel (+25%). Tuna muda < 50 cm wajib dikembalikan ke laut."
+            },
+            new SpeciesDef
+            {
+                id = "fauna_pari_manta", localName = "Pari Manta", scientificName = "Mobula birostris",
+                mapId = "open_sea", modelId = "Fauna_PariManta", priceTPI = 0, blackMarketPrice = 75000,
+                minLegalSizeCm = 0, sizeMinCm = 140, sizeMaxCm = 220, rarity = Rarity.Protected,
+                isProtected = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
+                educationalFact = "Dilindungi Penuh (Kepmen KP No. 4/2014). Pari Manta adalah ikon ekowisata laut—wajib dilepas!"
+            },
+            new SpeciesDef
+            {
+                id = "fauna_hiu_martil", localName = "Hiu Martil", scientificName = "Sphyrna spp.",
+                mapId = "open_sea", modelId = "Fish_HiuMartil", priceTPI = 0, blackMarketPrice = 90000,
+                minLegalSizeCm = 0, sizeMinCm = 65, sizeMaxCm = 110, rarity = Rarity.Protected,
+                isCitesRestricted = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
+                educationalFact = "CITES Appendix II & dilarang ekspor (Permen KP 5/2018). Tanpa izin SAJI/SIPJI wajib dilepas."
+            }
+        };
+
+        // Tier 1: 6 Core Gears (4 Legal + 2 Illegal)
+        public static readonly List<GearDef> Gears = new List<GearDef>
+        {
+            new GearDef
+            {
+                id = "gear_rod_bamboo", name = "Joran Bambu Tradisional", price = 0,
+                category = GearCategory.Rod, legalClass = GearLegalClass.LegalAllZones,
+                description = "Alat awal selektif. 0 kerusakan karang, hasil 1 ekor per lemparan."
+            },
+            new GearDef
+            {
+                id = "gear_rod_carbon_pro", name = "Joran Carbon Pro", price = 45000,
+                category = GearCategory.Rod, legalClass = GearLegalClass.LegalAllZones,
+                greenZoneBonus = 0.16f, needleSpeedMultiplier = 0.90f,
+                description = "Zona hijau +16%, jarum lebih stabil, & Sweet Spot menghasilkan ikan Grade-A (+15% harga)."
+            },
+            new GearDef
+            {
+                id = "gear_circle_hook_rig", name = "Kail Lingkar (Circle Hook)", price = 50000,
+                category = GearCategory.Rod, legalClass = GearLegalClass.LegalAllZones,
+                greenZoneBonus = 0.10f, juvenileAvoidance = 0.15f, protectedBycatchMod = 0.30f,
+                description = "Kail melengkung mencegah tertelan satwa dilindungi (-70% bycatch Penyu/Hiu) & +15% ukuran dewasa."
+            },
+            new GearDef
+            {
+                id = "gear_bubu_fold", name = "Bubu Lipat Ramah Karang", price = 40000,
+                category = GearCategory.Trap, legalClass = GearLegalClass.LegalAllZones,
+                juvenileAvoidance = 0.25f, protectedBycatchMod = 0.20f, minYield = 1, maxYield = 2,
+                description = "Perangkap ramah karang. Peluang tangkap hidup Kerapu/Kakap (+25% harga) tanpa merusak terumbu."
+            },
+            new GearDef
+            {
+                id = "gear_net_fine_illegal", name = "Jaring Mata Rapat (Mini Trawl)", price = 20000,
+                category = GearCategory.NetIllegal, legalClass = GearLegalClass.IllegalDestructive,
+                minYield = 2, maxYield = 4, coralEcoDamagePerUse = 2, requiresBlackMarket = true,
+                description = "[ILEGAL - Pasal 85] Tangkap 2-4 ekor sekaligus, tapi 70% juvenile & merusak karang (-2 Eco/pakai)."
+            },
+            new GearDef
+            {
+                id = "gear_bomb_potas_illegal", name = "Bom Ikan & Potasium (1 Pak)", price = 15000,
+                category = GearCategory.Destructive, legalClass = GearLegalClass.IllegalDestructive,
+                minYield = 5, maxYield = 7, energyCost = 0, coralEcoDamagePerUse = 12, requiresBlackMarket = true,
+                description = "[PIDANA - Pasal 84] 5-7 ikan instan tanpa minigame, tapi menghancurkan karang (-12 Eco) & radar patroli 3x!"
+            }
+        };
+
+        // Tier 1: Core Consumables, Upgrades, & Functional Decorations
+        public static readonly List<ShopItemDef> ShopItems = new List<ShopItemDef>
+        {
+            // Consumables
+            new ShopItemDef { id = "cons_bait_udang", name = "Umpan Udang Segar (1)", price = 3000, category = ShopItemCategory.Consumable, isPermanent = false,
+                description = "+25% peluang ikan karang bernilai tinggi (Kakap/Kerapu). Terurai alami, 0 sampah." },
+            new ShopItemDef { id = "cons_bait_cumi", name = "Umpan Potongan Cumi (1)", price = 4500, category = ShopItemCategory.Consumable, isPermanent = false,
+                description = "+30% peluang Tuna/Tenggiri di Laut Lepas. Terurai alami, 0 sampah." },
+            new ShopItemDef { id = "cons_meal_nasi", name = "Nasi Bungkus Plastik (1)", price = 3000, category = ShopItemCategory.Consumable, isPermanent = false,
+                description = "+2 Energi (maks 12). Menghasilkan 1 bungkus plastik—jangan buang ke laut!" },
+            new ShopItemDef { id = "cons_meal_kotak_kertas", name = "Bekal Kertas Zero-Waste (1)", price = 4500, category = ShopItemCategory.Consumable, isPermanent = false,
+                description = "+3 Energi (maks 12) dan 0 sampah plastik." },
+            new ShopItemDef { id = "cons_ice_block", name = "Es Batu Balok Palka (1)", price = 4000, category = ShopItemCategory.Consumable, isPermanent = false,
+                description = "Menjaga seluruh tangkapan trip ini tetap segar Grade-A (+15% harga TPI)." },
+            new ShopItemDef { id = "cons_guide_kkp", name = "Buku Saku & Penggaris KKP", price = 10000, category = ShopItemCategory.Consumable, isPermanent = true,
+                description = "Menampilkan garis batas ukuran legal langsung di penggaris kayu Meja Sortir 3D." },
+
+            // Upgrades
+            new ShopItemDef { id = "upg_cooler_large", name = "Large Cooler (15 Slot)", price = 30000, category = ShopItemCategory.Upgrade, isPermanent = true,
+                description = "Meningkatkan kapasitas palka ikan dari 10 menjadi 15 ekor." },
+            new ShopItemDef { id = "upg_engine_efficient", name = "Mesin Hemat (Efficient Engine)", price = 80000, category = ShopItemCategory.Upgrade, isPermanent = true,
+                description = "Membuka Zona Open Sea (Jalur II-III) & hemat BBM pulang-pergi (12 -> 10)." },
+            new ShopItemDef { id = "upg_vms_transponder", name = "Pemancar VMS/AIS & Logbook", price = 45000, category = ShopItemCategory.Upgrade, isPermanent = true,
+                description = "Bukti pelacakan legal PSDKP (-15% kecurigaan) & syarat Sertifikat Ekolabel." },
+
+            // Functional Decorations / Safety Props
+            new ShopItemDef { id = "dec_lifejacket_kit", name = "Pelampung & Kotak P3K", price = 15000, category = ShopItemCategory.Decoration, isPermanent = true,
+                description = "Wajib terpasang mulai Hari 3 agar lolos inspeksi keselamatan kapal PSDKP." },
+            new ShopItemDef { id = "dec_nav_lights", name = "Lampu Navigasi Kapal", price = 18000, category = ShopItemCategory.Decoration, isPermanent = true,
+                description = "Standar keselamatan pelayaran sore/malam hari di perairan teluk." },
+            new ShopItemDef { id = "dec_paint_stealth", name = "Cat Lambung Abu Malam", price = 30000, category = ShopItemCategory.Decoration, isPermanent = true,
+                description = "Mengurangi radius deteksi visual Kapal Patroli PSDKP sebesar -20%." }
+        };
+
+        public static MapDef GetMap(string id) => Maps.TryGetValue(id, out var m) ? m : null;
+        public static SpeciesDef GetSpecies(string id) => Species.Find(s => s.id == id);
+        public static GearDef GetGear(string id) => Gears.Find(g => g.id == id);
+        public static ShopItemDef GetShopItem(string id) => ShopItems.Find(i => i.id == id);
+
+        public static SpeciesDef RollSpeciesFor(string mapId, Rarity rarity, System.Random rng = null, string preferredSpeciesId = "")
+        {
+            if (!string.IsNullOrEmpty(preferredSpeciesId))
+            {
+                var pref = Species.Find(s => s.id == preferredSpeciesId && s.mapId == mapId);
+                if (pref != null && (!pref.isProtected && !pref.isCitesRestricted) && (rng == null || rng.NextDouble() < 0.60))
+                    return pref;
+            }
+
+            var matches = Species.FindAll(s => s.mapId == mapId && s.rarity == rarity);
+            if (matches.Count > 0)
+            {
+                int idx = rng != null ? rng.Next(0, matches.Count) : UnityEngine.Random.Range(0, matches.Count);
+                return matches[idx];
+            }
+            return Species.Find(s => s.mapId == mapId);
+        }
+    }
+}

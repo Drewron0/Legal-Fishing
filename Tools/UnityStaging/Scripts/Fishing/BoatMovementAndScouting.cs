@@ -41,7 +41,7 @@ namespace DermagaLestari
             }
 
             // Bind directly to Claude Code's visible FishSchools in CoralReefScene & OpenSeaScene
-            foreach (var school in FindObjectsByType<FishSchool>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (var school in FindObjectsByType<FishSchool>(FindObjectsInactive.Exclude))
             {
                 string sid = MapSchoolNameToSpeciesId(school.gameObject.name);
                 if (!string.IsNullOrEmpty(sid))

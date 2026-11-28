@@ -65,9 +65,10 @@ namespace DermagaLestari
             var mapState = State.GetMap(mapId);
             if (mapDef == null || mapState == null) return false;
 
-            if (mapId == "open_sea" && !State.HasUpgrade("upg_engine_efficient"))
+            bool canOpenSeaByCoop = State.day >= 5 && State.reputation >= 50;
+            if (mapId == "open_sea" && !State.HasUpgrade("upg_engine_efficient") && !canOpenSeaByCoop)
             {
-                GameEvents.RaiseToast("Laut Lepas terkunci! Beli Mesin Hemat (Rp80.000) terlebih dahulu.", ToastType.Warn);
+                GameEvents.RaiseToast("Laut Lepas terkunci! Beli Mesin Hemat (Rp80.000) atau capai Reputasi >= 50 di Hari 5.", ToastType.Warn);
                 return false;
             }
 
@@ -91,7 +92,8 @@ namespace DermagaLestari
             GameEvents.RaiseSfx(SfxType.Engine);
             GameEvents.RaiseLocationChanged(mapId);
             GameEvents.RaiseStateChanged();
-            GameEvents.RaiseToast($"Berlayar ke {mapDef.name} (-{reqFuel} BBM pulang-pergi).", ToastType.Success);
+            string hint = State.day == 1 ? " (Tip: Kemudikan kapal pakai WASD ke gerombolan ikan!)" : "";
+            GameEvents.RaiseToast($"Berlayar ke {mapDef.name} (-{reqFuel} BBM pulang-pergi).{hint}", ToastType.Success);
             sceneLoader?.Invoke(mapDef.sceneName);
             return true;
         }

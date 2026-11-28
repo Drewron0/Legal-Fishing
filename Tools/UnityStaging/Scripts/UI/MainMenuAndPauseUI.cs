@@ -65,28 +65,44 @@ namespace DermagaLestari
             pausePanel = pmRt.gameObject;
 
             var pCard = UIStyleHelper.CreatePanel(pmRt, "PauseCard", new Color(0.07f, 0.14f, 0.24f, 0.98f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(480f, 380f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520f, 470f));
 
             var pTitle = UIStyleHelper.CreateText(pCard, "Title", "MENU JEDA (ESC)", 26, Color.white, TextAnchor.UpperCenter, FontStyle.Bold);
-            pTitle.rectTransform.offsetMin = new Vector2(20, 305);
+            pTitle.rectTransform.offsetMin = new Vector2(20, 395);
 
             volLabelTxt = UIStyleHelper.CreateText(pCard, "VolTxt", "Volume Audio: 80%", 18, new Color(0.8f, 0.94f, 1f), TextAnchor.MiddleCenter, FontStyle.Bold);
-            volLabelTxt.rectTransform.anchoredPosition = new Vector2(0, 62);
+            volLabelTxt.rectTransform.anchoredPosition = new Vector2(0, 118);
 
-            var btnVolDown = UIStyleHelper.CreateButton(pCard, "VolDown", "Audio -", new Color(0.22f, 0.35f, 0.48f), Color.white, () => AdjustVolume(-0.2f), new Vector2(120, 42));
-            btnVolDown.GetComponent<RectTransform>().anchoredPosition = new Vector2(-100, 14);
+            var btnVolDown = UIStyleHelper.CreateButton(pCard, "VolDown", "Audio -", new Color(0.22f, 0.35f, 0.48f), Color.white, () => AdjustVolume(-0.2f), new Vector2(120, 40));
+            btnVolDown.GetComponent<RectTransform>().anchoredPosition = new Vector2(-100, 74);
 
-            var btnVolUp = UIStyleHelper.CreateButton(pCard, "VolUp", "Audio +", new Color(0.22f, 0.35f, 0.48f), Color.white, () => AdjustVolume(0.2f), new Vector2(120, 42));
-            btnVolUp.GetComponent<RectTransform>().anchoredPosition = new Vector2(100, 14);
+            var btnVolUp = UIStyleHelper.CreateButton(pCard, "VolUp", "Audio +", new Color(0.22f, 0.35f, 0.48f), Color.white, () => AdjustVolume(0.2f), new Vector2(120, 40));
+            btnVolUp.GetComponent<RectTransform>().anchoredPosition = new Vector2(100, 74);
 
-            var btnResume = UIStyleHelper.CreateButton(pCard, "BtnResume", "LANJUTKAN", new Color(0.08f, 0.62f, 0.42f), Color.white, TogglePause, new Vector2(320, 46));
-            btnResume.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -48);
+            var btnResume = UIStyleHelper.CreateButton(pCard, "BtnResume", "LANJUTKAN", new Color(0.08f, 0.62f, 0.42f), Color.white, TogglePause, new Vector2(340, 44));
+            btnResume.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 18);
 
-            var btnHelp = UIStyleHelper.CreateButton(pCard, "BtnHelp", "LIHAT KONTROL", new Color(0.05f, 0.48f, 0.78f), Color.white, () => controlsPanel.SetActive(true), new Vector2(320, 44));
-            btnHelp.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -104);
+            var btnHelp = UIStyleHelper.CreateButton(pCard, "BtnHelp", "LIHAT KONTROL", new Color(0.05f, 0.48f, 0.78f), Color.white, () => controlsPanel.SetActive(true), new Vector2(340, 42));
+            btnHelp.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -32);
 
-            var btnBackMM = UIStyleHelper.CreateButton(pCard, "BtnMM", "KEMBALI KE MENU UTAMA", new Color(0.60f, 0.25f, 0.18f), Color.white, OpenMainMenu, new Vector2(320, 44));
-            btnBackMM.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -158);
+            var btnBackMM = UIStyleHelper.CreateButton(pCard, "BtnMM", "KEMBALI KE MENU UTAMA", new Color(0.60f, 0.25f, 0.18f), Color.white, OpenMainMenu, new Vector2(340, 42));
+            btnBackMM.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -82);
+
+            // Demo / QA quick jump buttons (for 4-5 min lecturer presentation)
+            var demoLbl = UIStyleHelper.CreateText(pCard, "DemoLbl", "DEMO & QA SHORTCUT (Presentasi):", 14, new Color(1f, 0.88f, 0.55f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            demoLbl.rectTransform.anchoredPosition = new Vector2(0, -124);
+
+            var d3 = UIStyleHelper.CreateButton(pCard, "DemoH3", "Hari 3", new Color(0.25f, 0.32f, 0.45f), Color.white, () => DemoJumpDay(3), new Vector2(104, 36));
+            d3.GetComponent<RectTransform>().anchoredPosition = new Vector2(-115, -162);
+            var d5 = UIStyleHelper.CreateButton(pCard, "DemoH5", "Hari 5", new Color(0.25f, 0.32f, 0.45f), Color.white, () => DemoJumpDay(5), new Vector2(104, 36));
+            d5.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -162);
+            var d6 = UIStyleHelper.CreateButton(pCard, "DemoH6", "Hari 6", new Color(0.25f, 0.32f, 0.45f), Color.white, () => DemoJumpDay(6), new Vector2(104, 36));
+            d6.GetComponent<RectTransform>().anchoredPosition = new Vector2(115, -162);
+
+            var ecoLow = UIStyleHelper.CreateButton(pCard, "DemoEcoLow", "Eco 30% (Bleach)", new Color(0.55f, 0.25f, 0.22f), Color.white, () => DemoSetEco(0.25f), new Vector2(165, 36));
+            ecoLow.GetComponent<RectTransform>().anchoredPosition = new Vector2(-88, -204);
+            var ecoHigh = UIStyleHelper.CreateButton(pCard, "DemoEcoHigh", "Eco 85% (Lumba)", new Color(0.12f, 0.52f, 0.36f), Color.white, () => DemoSetEco(0.85f), new Vector2(165, 36));
+            ecoHigh.GetComponent<RectTransform>().anchoredPosition = new Vector2(88, -204);
 
             pausePanel.SetActive(false);
 
@@ -138,7 +154,48 @@ namespace DermagaLestari
 
         public void TogglePause()
         {
-            pausePanel.SetActive(!pausePanel.activeSelf);
+            bool next = !pausePanel.activeSelf;
+            pausePanel.SetActive(next);
+            if (next && GameManager.Instance?.State != null)
+            {
+                float vol = GameManager.Instance.State.masterVolume;
+                volLabelTxt.text = $"Volume Audio: {Mathf.RoundToInt(vol * 100f)}%";
+            }
+        }
+
+        void DemoJumpDay(int targetDay)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.State == null) return;
+            gm.State.day = targetDay;
+            gm.State.energy = GameConfig.MaxEnergy;
+            if (targetDay >= 5 && !gm.State.HasUpgrade("upg_engine_efficient"))
+            {
+                gm.State.ownedUpgradeIds.Add("upg_engine_efficient");
+                var open = gm.State.GetMap("open_sea");
+                if (open != null) open.unlocked = true;
+            }
+            SaveManager.Save(gm.State);
+            TogglePause();
+            GameEvents.RaiseDayAdvanced(targetDay);
+            GameEvents.RaiseStateChanged();
+            gm.Story.TryTriggerStory(gm.State, "OnMorningDock");
+            GameEvents.RaiseToast($"[DEMO] Melompat ke Hari {targetDay}.", ToastType.Info);
+        }
+
+        void DemoSetEco(float ratio)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.State == null) return;
+            foreach (var m in gm.State.maps)
+            {
+                var def = GameDatabase.GetMap(m.id);
+                if (def != null) m.population = Mathf.RoundToInt(def.maxPopulation * ratio);
+            }
+            SaveManager.Save(gm.State);
+            TogglePause();
+            GameEvents.RaiseStateChanged();
+            GameEvents.RaiseToast($"[DEMO] EcoHealth diset ke {Mathf.RoundToInt(ratio * 100)}%.", ToastType.Info);
         }
 
         void ContinueGame()
@@ -166,9 +223,19 @@ namespace DermagaLestari
 
         void AdjustVolume(float delta)
         {
-            if (SfxLibrary.Active == null) return;
-            SfxLibrary.Active.masterVolume = Mathf.Clamp01(SfxLibrary.Active.masterVolume + delta);
-            volLabelTxt.text = $"Volume Audio: {Mathf.RoundToInt(SfxLibrary.Active.masterVolume * 100f)}%";
+            float nextVol = GameManager.Instance?.State != null
+                ? Mathf.Clamp01(GameManager.Instance.State.masterVolume + delta)
+                : (SfxLibrary.Active != null ? Mathf.Clamp01(SfxLibrary.Active.masterVolume + delta) : 0.8f);
+
+            if (GameManager.Instance?.State != null)
+            {
+                GameManager.Instance.State.masterVolume = nextVol;
+                SaveManager.Save(GameManager.Instance.State);
+            }
+            if (SfxLibrary.Active != null)
+                SfxLibrary.Active.masterVolume = nextVol;
+
+            volLabelTxt.text = $"Volume Audio: {Mathf.RoundToInt(nextVol * 100f)}%";
             SfxLibrary.Play(SfxId.Click);
         }
 

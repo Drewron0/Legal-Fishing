@@ -102,6 +102,7 @@ namespace DermagaLestari
         public int suspicion = GameConfig.StartingSuspicion;
         public int tengkulakDebt = 0;
         public int totalViolationPoints = 0;
+        public float masterVolume = 0.8f;
 
         // Inventory & Gear
         public string equippedGearId = "gear_rod_bamboo";

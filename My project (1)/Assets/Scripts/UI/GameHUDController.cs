@@ -1,0 +1,401 @@
+// Persistent HUD, Dock/Sea action bars, Minigame overlay, Catch Keep/Release popup,
+// Patrol Radar Vignette, and Toast notifications.
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace DermagaLestari
+{
+    public class GameHUDController : MonoBehaviour
+    {
+        public static GameHUDController Instance { get; private set; }
+
+        public DockModalsController modals;
+        public SortingTable3DController sortingTable;
+
+        Canvas hudCanvas;
+        Text dayLocTxt, statsTxt, ecoRepTxt, toastTxt;
+        GameObject dockBar, seaBar, toastBox, radarVignette;
+        Button btnHarborHelper, btnDisposeTrash, btnBlackMarket, btnCollectTrash, btnCast;
+
+        // Minigame UI
+        GameObject minigamePanel;
+        RectTransform mgGreenZone, mgSweetSpot, mgPointer;
+        Text mgPullHintTxt;
+
+        // Catch Sort UI
+        GameObject catchPanel;
+        Text catchTitleTxt, catchInfoTxt, catchWarningTxt;
+        FishItem pendingSortFish;
+
+        // Wrapper Choice UI
+        GameObject wrapperPanel;
+
+        float toastTimer;
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+
+            BuildUI();
+            if (modals == null) modals = gameObject.AddComponent<DockModalsController>();
+            if (sortingTable == null) sortingTable = gameObject.AddComponent<SortingTable3DController>();
+        }
+
+        void OnEnable()
+        {
+            GameEvents.StateChanged += RefreshHUD;
+            GameEvents.Toast += ShowToast;
+            GameEvents.FishCaught += OpenCatchSortPanel;
+        }
+
+        void OnDisable()
+        {
+            GameEvents.StateChanged -= RefreshHUD;
+            GameEvents.Toast -= ShowToast;
+            GameEvents.FishCaught -= OpenCatchSortPanel;
+        }
+
+        void Start() => RefreshHUD();
+
+        void BuildUI()
+        {
+            hudCanvas = UIStyleHelper.CreateOverlayCanvas("GameHUDCanvas", 10);
+            hudCanvas.transform.SetParent(transform, false);
+
+            // Red-blue edge vignette when patrol is very close
+            var vigRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "PatrolVignette", new Color(0.85f, 0.1f, 0.15f, 0.14f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            vigRt.GetComponent<Image>().raycastTarget = false;
+            radarVignette = vigRt.gameObject;
+            radarVignette.SetActive(false);
+
+            // Top Bar
+            var topBar = UIStyleHelper.CreatePanel(hudCanvas.transform, "TopHUD", new Color(0.06f, 0.12f, 0.22f, 0.88f),
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -45f), new Vector2(-24f, 76f));
+            var topLayout = UIStyleHelper.AddHorizontalLayout(topBar.gameObject, 24, 16);
+            topLayout.childControlWidth = true;
+            topLayout.childForceExpandWidth = true;
+
+            dayLocTxt = UIStyleHelper.CreateText(topBar, "DayLoc", "Hari 1 | Dermaga", 19, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+            statsTxt = UIStyleHelper.CreateText(topBar, "Stats", "Uang: Rp50.000 | Energi: 10/10 | BBM: 10/20 | Palka: 0/10", 18, new Color(0.75f, 0.96f, 1f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            ecoRepTxt = UIStyleHelper.CreateText(topBar, "EcoRep", "Eco: 100% | Rep: 30 | Curiga: 0", 18, new Color(0.65f, 1f, 0.78f), TextAnchor.MiddleRight, FontStyle.Bold);
+
+            // Toast Banner
+            var tRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "ToastBanner", new Color(0.08f, 0.16f, 0.28f, 0.95f),
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(820f, 46f));
+            toastTxt = UIStyleHelper.CreateText(tRt, "ToastText", "", 18, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            toastBox = tRt.gameObject;
+            toastBox.SetActive(false);
+
+            // Bottom Dock Bar
+            var dockRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "DockBar", new Color(0.06f, 0.12f, 0.22f, 0.90f),
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 46f), new Vector2(1380f, 68f));
+            UIStyleHelper.AddHorizontalLayout(dockRt.gameObject, 10, 10);
+            dockBar = dockRt.gameObject;
+
+            UIStyleHelper.CreateButton(dockRt, "BtnTPI", "TPI (Jual Legal)", new Color(0.06f, 0.62f, 0.42f), Color.white, () => modals.OpenMarket(false), new Vector2(165, 48));
+            btnBlackMarket = UIStyleHelper.CreateButton(dockRt, "BtnTikus", "Dermaga Tikus", new Color(0.45f, 0.16f, 0.24f), Color.white, () => modals.OpenMarket(true), new Vector2(150, 48));
+            UIStyleHelper.CreateButton(dockRt, "BtnShop", "Toko & SPBUN", new Color(0.05f, 0.48f, 0.78f), Color.white, () => modals.OpenShop(), new Vector2(155, 48));
+            UIStyleHelper.CreateButton(dockRt, "BtnSleep", "Penginapan (Tidur)", new Color(0.75f, 0.44f, 0.08f), Color.white, () => modals.OpenSleep(), new Vector2(175, 48));
+            btnHarborHelper = UIStyleHelper.CreateButton(dockRt, "BtnHelper", "Kerja Dermaga", new Color(0.85f, 0.62f, 0.10f), Color.black, () => modals.OpenHarborHelper(), new Vector2(150, 48));
+            btnDisposeTrash = UIStyleHelper.CreateButton(dockRt, "BtnTrash", "Buang Sampah", new Color(0.15f, 0.55f, 0.35f), Color.white, () => EcoPopulationManager.DisposeWrappersAtDock(GameManager.Instance.State), new Vector2(155, 48));
+            UIStyleHelper.CreateButton(dockRt, "BtnGuide", "Buku KKP & Fishdex", new Color(0.24f, 0.32f, 0.45f), Color.white, () => modals.OpenReference(), new Vector2(175, 48));
+            UIStyleHelper.CreateButton(dockRt, "BtnDepart", "MELAUT >>", new Color(0.02f, 0.60f, 0.85f), Color.white, () => modals.OpenMapSelect(), new Vector2(150, 48));
+
+            // Bottom Sea Bar
+            var seaRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "SeaBar", new Color(0.06f, 0.12f, 0.22f, 0.90f),
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 46f), new Vector2(1140f, 68f));
+            UIStyleHelper.AddHorizontalLayout(seaRt.gameObject, 12, 10);
+            seaBar = seaRt.gameObject;
+
+            btnCast = UIStyleHelper.CreateButton(seaRt, "BtnCast", "Lempar Alat (-1 Energi)", new Color(0.02f, 0.55f, 0.85f), Color.white, OnCastClicked, new Vector2(220, 48));
+            UIStyleHelper.CreateButton(seaRt, "BtnBait", "Pakai Umpan", new Color(0.22f, 0.44f, 0.62f), Color.white, ToggleBait, new Vector2(150, 48));
+            UIStyleHelper.CreateButton(seaRt, "BtnMeal", "Makan Bekal", new Color(0.75f, 0.44f, 0.08f), Color.white, EatMealAtSea, new Vector2(150, 48));
+            btnCollectTrash = UIStyleHelper.CreateButton(seaRt, "BtnClean", "Pungut Sampah", new Color(0.08f, 0.64f, 0.42f), Color.white, () => EcoPopulationManager.CollectOceanTrash(GameManager.Instance.State, GameManager.Instance.State.currentLocation), new Vector2(170, 48));
+            UIStyleHelper.CreateButton(seaRt, "BtnReturn", "Kembali ke Dermaga", new Color(0.32f, 0.38f, 0.48f), Color.white, () => GameManager.Instance.ReturnToDock(LoadUnityScene), new Vector2(200, 48));
+
+            BuildMinigamePanel();
+            BuildCatchSortPanel();
+            BuildWrapperChoicePanel();
+        }
+
+        void BuildMinigamePanel()
+        {
+            var rt = UIStyleHelper.CreatePanel(hudCanvas.transform, "MinigamePanel", new Color(0.05f, 0.10f, 0.18f, 0.95f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(540f, 240f));
+            minigamePanel = rt.gameObject;
+
+            var title = UIStyleHelper.CreateText(rt, "Title", "Ikan Menyambar! Tekan SPASI atau TARIK di zona hijau", 20, Color.white, TextAnchor.UpperCenter, FontStyle.Bold);
+            title.rectTransform.offsetMin = new Vector2(16, 175);
+
+            mgPullHintTxt = UIStyleHelper.CreateText(rt, "PullHint", "Pola Tarikan: ...", 16, new Color(0.7f, 0.92f, 1f), TextAnchor.MiddleCenter);
+            mgPullHintTxt.rectTransform.anchoredPosition = new Vector2(0, 42);
+
+            var track = UIStyleHelper.CreatePanel(rt, "Track", new Color(0.2f, 0.25f, 0.35f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(460f, 38f));
+
+            mgGreenZone = UIStyleHelper.CreatePanel(track, "GreenZone", new Color(0.15f, 0.80f, 0.45f, 0.85f),
+                new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+            mgSweetSpot = UIStyleHelper.CreatePanel(track, "SweetSpot", new Color(1f, 0.82f, 0.15f, 0.95f),
+                new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+            mgPointer = UIStyleHelper.CreatePanel(track, "Pointer", new Color(1f, 0.35f, 0.15f),
+                new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(10f, 0f));
+
+            var btnReel = UIStyleHelper.CreateButton(rt, "BtnReel", "TARIK! (SPASI)", new Color(0.08f, 0.68f, 0.42f), Color.white, FinishMinigame, new Vector2(220, 46));
+            btnReel.GetComponent<RectTransform>().anchoredPosition = new Vector2(-115, -72);
+
+            var btnCut = UIStyleHelper.CreateButton(rt, "BtnCut", "Potong Tali (Lepas Cepat)", new Color(0.75f, 0.28f, 0.22f), Color.white, CutLineEarly, new Vector2(220, 46));
+            btnCut.GetComponent<RectTransform>().anchoredPosition = new Vector2(115, -72);
+
+            minigamePanel.SetActive(false);
+        }
+
+        void BuildCatchSortPanel()
+        {
+            var rt = UIStyleHelper.CreatePanel(hudCanvas.transform, "CatchSortPanel", new Color(0.05f, 0.10f, 0.18f, 0.95f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(560f, 320f));
+            catchPanel = rt.gameObject;
+
+            catchTitleTxt = UIStyleHelper.CreateText(rt, "Title", "Hasil Tangkapan", 22, Color.white, TextAnchor.UpperCenter, FontStyle.Bold);
+            catchTitleTxt.rectTransform.offsetMin = new Vector2(18, 250);
+
+            catchInfoTxt = UIStyleHelper.CreateText(rt, "Info", "", 17, new Color(0.85f, 0.95f, 1f), TextAnchor.MiddleCenter);
+            catchInfoTxt.rectTransform.offsetMin = new Vector2(20, 120);
+            catchInfoTxt.rectTransform.offsetMax = new Vector2(-20, -60);
+
+            catchWarningTxt = UIStyleHelper.CreateText(rt, "Warn", "", 15, new Color(1f, 0.85f, 0.4f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            catchWarningTxt.rectTransform.offsetMin = new Vector2(20, 75);
+            catchWarningTxt.rectTransform.offsetMax = new Vector2(-20, -175);
+
+            var btnRel = UIStyleHelper.CreateButton(rt, "BtnRelease", "RELEASE (Lepas)", new Color(0.08f, 0.68f, 0.42f), Color.white, () => ResolveSort(false), new Vector2(220, 50));
+            btnRel.GetComponent<RectTransform>().anchoredPosition = new Vector2(-120, -115);
+
+            var btnKeep = UIStyleHelper.CreateButton(rt, "BtnKeep", "KEEP (Simpan)", new Color(0.05f, 0.50f, 0.82f), Color.white, () => ResolveSort(true), new Vector2(220, 50));
+            btnKeep.GetComponent<RectTransform>().anchoredPosition = new Vector2(120, -115);
+
+            catchPanel.SetActive(false);
+        }
+
+        void BuildWrapperChoicePanel()
+        {
+            var rt = UIStyleHelper.CreatePanel(hudCanvas.transform, "WrapperPanel", new Color(0.05f, 0.10f, 0.18f, 0.96f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(480f, 220f));
+            wrapperPanel = rt.gameObject;
+
+            var t = UIStyleHelper.CreateText(rt, "Msg", "Energi +2! Ada 1 bungkus plastik bekas nasi bungkus.\nApa yang akan kamu lakukan?", 18, Color.white, TextAnchor.UpperCenter, FontStyle.Bold);
+            t.rectTransform.offsetMin = new Vector2(20, 95);
+
+            var b1 = UIStyleHelper.CreateButton(rt, "Store", "Simpan di Kapal\n(Buang di Tong)", new Color(0.08f, 0.65f, 0.42f), Color.white, () => ResolveWrapper(true), new Vector2(200, 56));
+            b1.GetComponent<RectTransform>().anchoredPosition = new Vector2(-110, -55);
+
+            var b2 = UIStyleHelper.CreateButton(rt, "Throw", "Buang ke Laut\n(Polusi + Pelanggaran)", new Color(0.80f, 0.22f, 0.22f), Color.white, () => ResolveWrapper(false), new Vector2(200, 56));
+            b2.GetComponent<RectTransform>().anchoredPosition = new Vector2(110, -55);
+
+            wrapperPanel.SetActive(false);
+        }
+
+        public void RefreshHUD()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.State == null) return;
+            var s = gm.State;
+
+            string locName = s.currentLocation == "dock" ? "Dermaga" : (GameDatabase.GetMap(s.currentLocation)?.name ?? s.currentLocation);
+            int hour = Mathf.FloorToInt(GameConfig.DayStartHour + s.energyUsedToday * GameConfig.HoursPerEnergy);
+            dayLocTxt.text = $"Hari {s.day}/{GameConfig.CampaignDays} ({hour:00}:00) | {locName}";
+
+            int maxStore = EconomyManager.GetMaxStorage(s);
+            statsTxt.text = $"Rp{s.money:N0} | Energi: {s.energy}/10 | BBM: {s.fuel}/20 | Palka: {s.storage.Count}/{maxStore}";
+
+            int eco = EcoPopulationManager.CalculateEcoPercent(s);
+            string ecoTag = EconomyManager.HasEcolabelBonus(s) ? " [EKOLABEL +25%]" : "";
+            ecoRepTxt.text = $"Eco: {eco}% | Rep: {s.reputation}{ecoTag} | Curiga: {s.suspicion}%";
+
+            bool atDock = !s.IsAtSea;
+            dockBar.SetActive(atDock);
+            seaBar.SetActive(!atDock);
+
+            if (atDock)
+            {
+                btnBlackMarket.gameObject.SetActive(s.story.blackMarketUnlocked);
+                btnHarborHelper.gameObject.SetActive(s.money < GameConfig.HarborHelperThreshold && !s.harborHelperUsedToday);
+                btnDisposeTrash.gameObject.SetActive(s.wrappersOnBoat > 0);
+            }
+            else
+            {
+                var map = s.GetMap(s.currentLocation);
+                btnCollectTrash.gameObject.SetActive(map != null && map.trashCount > 0);
+            }
+        }
+
+        void Update()
+        {
+            if (toastTimer > 0f)
+            {
+                toastTimer -= Time.deltaTime;
+                if (toastTimer <= 0f) toastBox.SetActive(false);
+            }
+
+            var gm = GameManager.Instance;
+            if (gm == null || gm.State == null) return;
+
+            // Update patrol proximity vignette at sea
+            if (gm.State.IsAtSea && WorldVisualBridge.Instance != null)
+            {
+                bool near = WorldVisualBridge.Instance.IsPlayerDetectedByPatrol(false);
+                if (radarVignette.activeSelf != near) radarVignette.SetActive(near);
+            }
+            else if (radarVignette.activeSelf)
+            {
+                radarVignette.SetActive(false);
+            }
+
+            // Tick Fishing Minigame
+            if (gm.ActiveFishing != null && gm.ActiveFishing.IsActive)
+            {
+                gm.ActiveFishing.Tick(Time.deltaTime);
+                UpdateMinigameVisuals(gm.ActiveFishing);
+                if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) FinishMinigame();
+            }
+        }
+
+        void OnCastClicked()
+        {
+            var gm = GameManager.Instance;
+            bool patrolNear = WorldVisualBridge.Instance != null && WorldVisualBridge.Instance.IsPlayerDetectedByPatrol(gm.State.equippedGearId == "gear_bomb_potas_illegal");
+            var boatMover = FindAnyObjectByType<BoatMovementAndScouting>();
+            string habitatSpeciesId = boatMover != null ? boatMover.GetNearestHabitatSpeciesId() : "";
+            if (gm.TryStartCast(patrolNear, habitatSpeciesId) && gm.ActiveFishing.IsActive)
+            {
+                minigamePanel.SetActive(true);
+                string habitatLabel = string.IsNullOrEmpty(habitatSpeciesId) ? "" : $" [Area: {GameDatabase.GetSpecies(habitatSpeciesId)?.localName}]";
+                mgPullHintTxt.text = "Pola Tarikan: " + DescribePullStyle(gm.ActiveFishing.CurrentPullStyle) + habitatLabel;
+            }
+        }
+
+        void UpdateMinigameVisuals(FishingSession f)
+        {
+            const float trackW = 460f;
+            mgGreenZone.anchoredPosition = new Vector2(f.GreenZoneStart * trackW, 0);
+            mgGreenZone.sizeDelta = new Vector2(f.GreenZoneWidth * trackW, 0);
+            mgSweetSpot.anchoredPosition = new Vector2(f.SweetSpotStart * trackW, 0);
+            mgSweetSpot.sizeDelta = new Vector2(f.SweetSpotWidth * trackW, 0);
+            mgPointer.anchoredPosition = new Vector2(f.PointerPos * trackW, 0);
+        }
+
+        void FinishMinigame()
+        {
+            minigamePanel.SetActive(false);
+            GameManager.Instance.ActiveFishing.FinishReelIn(out _);
+        }
+
+        void CutLineEarly()
+        {
+            minigamePanel.SetActive(false);
+            GameManager.Instance.ActiveFishing.CutLineReleaseEarly(GameManager.Instance.State);
+        }
+
+        void OpenCatchSortPanel(FishItem fish)
+        {
+            pendingSortFish = fish;
+            if (sortingTable != null) sortingTable.ShowFishOnTable(fish);
+
+            var spec = GameDatabase.GetSpecies(fish.speciesId);
+            catchTitleTxt.text = $"{fish.speciesName} — {fish.sizeCm} cm";
+
+            string statusStr = fish.status == FishLegalStatus.LegalSize
+                ? $"LEGAL (Min {fish.minLegalSizeCm} cm) | Harga TPI: Rp{EconomyManager.GetLegalTpiPrice(GameManager.Instance.State, fish):N0}"
+                : fish.status == FishLegalStatus.TooSmall
+                    ? $"TERLALU KECIL (< {fish.minLegalSizeCm} cm) — Wajib Lepas!"
+                    : "SATWA DILINDUNGI / CITES II — Wajib Lepas!";
+
+            catchInfoTxt.text = $"{statusStr}\n\n{(spec != null ? spec.educationalFact : "")}";
+            catchWarningTxt.text = fish.status != FishLegalStatus.LegalSize
+                ? "Menyimpan ikan ini berisiko disita & didenda saat pemeriksaan!"
+                : (fish.isGradeA ? "Grade-A (+15% harga TPI)!" : "");
+            catchPanel.SetActive(true);
+        }
+
+        void ResolveSort(bool keep)
+        {
+            catchPanel.SetActive(false);
+            if (sortingTable != null) sortingTable.ClearTable();
+            GameManager.Instance.ResolveCatchDecision(pendingSortFish, keep);
+            pendingSortFish = null;
+        }
+
+        void ToggleBait()
+        {
+            var s = GameManager.Instance.State;
+            if (string.IsNullOrEmpty(s.activeBaitId))
+            {
+                if (s.currentLocation == "coral_reef" && s.baitUdangPacks > 0) s.activeBaitId = "cons_bait_udang";
+                else if (s.currentLocation == "open_sea" && s.baitCumiPacks > 0) s.activeBaitId = "cons_bait_cumi";
+                else if (s.baitUdangPacks > 0) s.activeBaitId = "cons_bait_udang";
+                else if (s.baitCumiPacks > 0) s.activeBaitId = "cons_bait_cumi";
+                else { ShowToast("Tidak ada umpan di tas! Beli di Toko Pancing.", ToastType.Warn); return; }
+                ShowToast($"Umpan aktif: {GameDatabase.GetShopItem(s.activeBaitId)?.name}", ToastType.Info);
+            }
+            else
+            {
+                s.activeBaitId = "";
+                ShowToast("Umpan dinonaktifkan.", ToastType.Info);
+            }
+            RefreshHUD();
+        }
+
+        void EatMealAtSea()
+        {
+            var gm = GameManager.Instance;
+            if (gm.State.bekalKertasPacks > 0)
+            {
+                gm.UseMealPack(true);
+            }
+            else if (gm.State.nasiBungkusPacks > 0)
+            {
+                if (gm.UseMealPack(false)) wrapperPanel.SetActive(true);
+            }
+            else
+            {
+                ShowToast("Tidak membawa bekal! Beli di Toko Pancing.", ToastType.Warn);
+            }
+        }
+
+        void ResolveWrapper(bool storeOnBoat)
+        {
+            wrapperPanel.SetActive(false);
+            bool patrolNear = WorldVisualBridge.Instance != null && WorldVisualBridge.Instance.IsPlayerDetectedByPatrol(false);
+            GameManager.Instance.ResolveWrapperChoice(storeOnBoat, patrolNear);
+        }
+
+        void ShowToast(string msg, ToastType type)
+        {
+            toastTxt.text = msg;
+            toastBox.GetComponent<Image>().color = type == ToastType.Danger ? new Color(0.68f, 0.14f, 0.16f, 0.95f)
+                : type == ToastType.Success ? new Color(0.06f, 0.52f, 0.34f, 0.95f)
+                : type == ToastType.Warn ? new Color(0.72f, 0.45f, 0.06f, 0.95f)
+                : new Color(0.08f, 0.16f, 0.28f, 0.95f);
+            toastBox.SetActive(true);
+            toastTimer = 4f;
+        }
+
+        static string DescribePullStyle(PullStyle p) => p switch
+        {
+            PullStyle.Steady => "Stabil & ringan (Ikan Karang)",
+            PullStyle.Darting => "Gesit menyentak tiba-tiba (Pelagis Cepat)",
+            PullStyle.HeavyBottom => "Menahan berat di dasar (Kakap/Kerapu)",
+            PullStyle.ThrashingGiant => "Tarikan raksasa liar (Tuna!)",
+            PullStyle.SlowSteadyProtected => "Sangat berat tapi lambat konstan (Awas Satwa Dilindungi!)",
+            _ => "Normal"
+        };
+
+        public static void LoadUnityScene(string sceneName)
+        {
+            if (Application.CanStreamedLevelBeLoaded(sceneName))
+                UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
+        }
+    }
+}

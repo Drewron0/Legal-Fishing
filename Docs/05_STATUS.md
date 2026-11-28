@@ -1,5 +1,23 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-28 (Integrasi Gameplay, UI, Hukum & Tests — Antigravity)
+**Done**
+- **Integrasi penuh ke `My project (1)/Assets/`:** Seluruh skrip (`Core`, `Data`, `Fishing`, `LawAndEco`, `Narrative`, `UI`, `WorldBridge`, `GameplayEditor/Editor`, `GameplayEditor/Editor/Tests`) dan `Resources` (`StoryData.json`, `LawReferenceData.json`, `SpeciesPrefabRegistry.asset` 13/13 spesies + `Prop_SortingTable`) sudah terpasang di Unity.
+- **Perbaikan QA dari 06_CHECKLIST:**
+  - `SortingTable3DController`: menyesuaikan arah penggaris `Prop_SortingTable` yang ter-mirror di Unity (`0 cm` di `x = +0.5`, `100 cm` di `x = -0.5`).
+  - Migrasi penuh ke **New Input System** (`activeInputHandler: 1`) + 12 spesies sesuai habitat `FishSchool` di `CoralReefScene` & `OpenSeaScene`.
+  - Main Menu, Pause Menu (`ESC` + kontrol volume tersimpan + Demo/QA shortcut Hari 3/5/6 & Eco), Random Events UI, klik 3D bangunan dermaga + GhostNet/Trash laut, tali pancing 3D `LineRenderer`, & guaranteed Day 1 juvenile fish.
+  - Penanganan asmdef: `DLGameplayIntegrator.cs` & `DermagaLestariLogicTests.cs` ditempatkan di `Assets/Scripts/GameplayEditor/Editor/` (bukan `Assets/Scripts/Editor/`).
+- **Verifikasi Unity MCP:**
+  - Compile bersih: **0 errors, 0 warnings** (`CS0618` sudah dibersihkan).
+  - Unity EditMode Test Runner: **5/5 tests Passed** (`Economy`, `EndingEvaluator` A/B/C/D, `LawValidator` Pasal 84 vs 85, `StoryData.json` integrity).
+  - Play Mode smoke test (`DockScene`): **0 runtime errors**.
+- **Git & Kolaborasi:** Repo terpadu di root `Legal_Fishing/` dengan `.gitignore` (mengecualikan `Library/`, `Temp/`, `Logs/`, `*.blend1`), Git LFS (`.fbx`, `.blend`, `.png`, `.pdf`), `COLLABORATION_GUIDE.md`, dan `Tools/Export_Clean_Share_Zip.ps1`.
+
+**Next (Uji Manual & Demo)**
+1. Playtest langsung di Unity Editor: rute `DockScene` → `CoralReefScene` (memancing + Meja Sortir 3D) → `OpenSeaScene` → 4 Ending.
+2. (Opsional Claude Code): Model 3D alat tangkap (`Bubu Lipat`, `Jaring Mata Rapat`, `Bom`) & partikel hujan/kilat badai.
+
 ## 2026-11-28 (checklist & QA)
 - New **`06_CHECKLIST_DAN_QA.md`**: honest status (game **not playable yet** — gameplay/UI code is still in `Tools/UnityStaging`,
   never compiled in Unity), full checklist per area/owner, rubric gap table, QA plan (smoke → unit → functional → 4 ending routes →

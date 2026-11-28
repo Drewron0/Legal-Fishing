@@ -69,14 +69,15 @@ namespace DermagaLestari
             {
                 activeModelInstance = Instantiate(prefab, sortSpawnPoint);
 
-                // Per 03_ASSET_CONTRACT: nominal 1m -> sizeCm/100; Penyu 1.37m -> sizeCm/137
+                // Per 03_ASSET_CONTRACT (verified in Unity 2026-11-28):
+                // 0 cm is at local x = +0.5, 100 cm at local x = -0.5; table top y ≈ 0.562 -> fish y ≈ 0.60
                 float divisor = spec.modelId == "Fish_Penyu" ? 137f : 100f;
                 float scaleFactor = Mathf.Max(0.12f, fish.sizeCm / divisor);
                 activeModelInstance.transform.localScale = Vector3.Scale(Vector3.one * scaleFactor, spec.modelScale);
 
-                // Place snout near the 0 cm mark (local x = -0.5m) shifted by half body length
+                // Snout -> +X (+90 deg yaw), snout at x = +0.5 -> pivot x = 0.5 - 0.5 * (sizeCm / 100)
                 float halfLen = (fish.sizeCm / 100f) * 0.5f;
-                activeModelInstance.transform.localPosition = new Vector3(-0.5f + halfLen, 0.08f, 0f);
+                activeModelInstance.transform.localPosition = new Vector3(0.5f - halfLen, 0.60f, 0.12f);
                 activeModelInstance.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
             }
 
@@ -89,8 +90,8 @@ namespace DermagaLestari
                 legalMarkIndicator.gameObject.SetActive(showMark);
                 if (showMark)
                 {
-                    float normX = -0.5f + Mathf.Clamp01(fish.minLegalSizeCm / 100f);
-                    legalMarkIndicator.localPosition = new Vector3(normX, 0.03f, 0f);
+                    float normX = 0.5f - Mathf.Clamp01(fish.minLegalSizeCm / 100f);
+                    legalMarkIndicator.localPosition = new Vector3(normX, 0.58f, 0.20f);
                 }
             }
         }

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aed9426fc3d369a48acc946b7a5589e0, type: 3}
+  m_Name: SpeciesPrefabRegistry
+  m_EditorClassIdentifier: Assembly-CSharp::DermagaLestari.SpeciesPrefabRegistry
+  sortingTablePrefab: {fileID: 1965275472436378900, guid: f5f6777132203a24fa1945e9a37487fa, type: 3}
+  speciesPrefabs:
+  - modelId: Fish_Kembung
+    prefab: {fileID: 5210607913843510337, guid: 77cff582749bfca4aacd033b4b11816a, type: 3}
+  - modelId: Fish_EkorKuning
+    prefab: {fileID: 5015979506066521615, guid: 1992b053ac7f53946a7b3838df905f7f, type: 3}
+  - modelId: Fish_Cumi
+    prefab: {fileID: 8065563634206468716, guid: 53a197f337942d1459345814bdd49b31, type: 3}
+  - modelId: Fish_Kakap
+    prefab: {fileID: 1903008756594402269, guid: 8b694d399f089884d80ffd6bc2cc9dc7, type: 3}
+  - modelId: Fish_Kerapu
+    prefab: {fileID: 1993769921902241138, guid: 8608e36a843316242b73b82c493bfc3b, type: 3}
+  - modelId: Fish_Napoleon
+    prefab: {fileID: 5976061777570460249, guid: a5e2cfdb5c69c6e43893d9f78815e21a, type: 3}
+  - modelId: Fish_Penyu
+    prefab: {fileID: 4112056111967939984, guid: 982db1f6bbfa15c4c925412685c5e5ad, type: 3}
+  - modelId: Fish_Tongkol
+    prefab: {fileID: 3493185977390603991, guid: cc80be8b7457c8e4287f2d6e34b60d1a, type: 3}
+  - modelId: Fish_Tenggiri
+    prefab: {fileID: 4302458157080087248, guid: 37313f693d244cc4a995312008903e7d, type: 3}
+  - modelId: Fish_Tuna
+    prefab: {fileID: 8437047018563359804, guid: 60d3ca2ba135f6f489136a74f10872c1, type: 3}
+  - modelId: Fauna_PariManta
+    prefab: {fileID: 7484099129175339570, guid: 10fde3a1683ed2047b6759bcb0be7c93, type: 3}
+  - modelId: Fish_HiuMartil
+    prefab: {fileID: 8344564102069971232, guid: 195272e22d584b84ca089f4083251ffd, type: 3}
+  - modelId: Fauna_LumbaLumba
+    prefab: {fileID: 1044988772272512781, guid: ccf455982ee70d448944768386a83138, type: 3}
