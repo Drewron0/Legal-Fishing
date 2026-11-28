@@ -1,5 +1,12 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-28 malam (docs consolidation — Claude)
+- New **`Docs/00_PROJECT_BRIEF.md`**: whole project on one page for fresh sessions/teammates (design, numbers, law table, species
+  sizes, gear, characters, story flags, exact ending logic from code, architecture, hooks, controls, rebuild/run, gotchas, next steps).
+- `CLAUDE.md` points to it first; `INDEX.md` adds the brief, COLLABORATION_GUIDE, presentation guide and code-as-truth files;
+  `01` gains MCP testing gotchas; `06` ending conditions now match `EndingEvaluator.cs`; README tree updated.
+- `Blender/` restored (had been renamed to `New folder/`; contents identical to the committed files).
+
 ## 2026-11-28 sore (Claude — sisa lane Claude dari 06)
 - Blender: `dl_assets_gear.py` → 5 FBX baru: `Gear_BubuLipat`, `Gear_JaringMataRapat`, `Gear_BomPotasium`, `Gear_Bobber`, `Prop_SignalFlare`
   (materials existing, group blend `Fishing_Gear_Props.blend`). Prefabs + remap done; placed in DockScene (shop display, penadah cargo, flare on pier).

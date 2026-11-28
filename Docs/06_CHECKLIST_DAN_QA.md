@@ -276,10 +276,10 @@ Prioritas: **P1** = wajib untuk demo, **P2** = penting, **P3** = polish.
 #### QA-END — Ending (lihat rute §3.4)
 | ID | Kondisi | Hasil diharapkan | P |
 |---|---|---|---|
-| END-A | eco ≥ 70, rep ≥ 70, utang 0, bersih / `darma_arrested` | "Nakhoda Teluk Lestari": cerah, karang penuh warna, lumba-lumba | P1 |
-| END-B | eco ≥ 45, pernah berutang/melanggar ringan atau whistleblower, utang lunas | "Bangkit dari Garis Batas" | P1 |
+| END-A | eco ≥ 70, rep ≥ 70, utang ≤ 0, tanpa flag `smuggled_turtle` / `kept_hammerhead` | "Nakhoda Teluk Lestari": cerah, karang penuh warna, lumba-lumba | P1 |
+| END-B | Semua kondisi lain (di kode = sisa setelah D/C/A; cerita: eco ≥ 45, bertobat / whistleblower) | "Bangkit dari Garis Batas" | P1 |
 | END-C | eco < 40 atau `betrayed_reef_day6` | "Laut yang Bisu": karang putih, air keruh, ikan hilang | P1 |
-| END-D | Tertangkap pelanggaran berat Hari 6 / poin berulang | "Besi Berkarat di Dermaga": sirene, kapal disita | P1 |
+| END-D | `caughtByPatrolMajor`, atau flag `ran_blockade_day6`, atau total poin pelanggaran ≥ 8 | "Besi Berkarat di Dermaga": sirene, kapal disita | P1 |
 | END-05 | Prioritas bila syarat tumpang tindih | Urutan evaluator: D → C → A → B (sesuai `EndingEvaluator`) — dokumentasikan & uji | P1 |
 
 #### QA-SAV — Save, menu, pause

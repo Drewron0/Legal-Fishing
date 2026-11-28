@@ -26,4 +26,12 @@ MCP servers load when a Claude Code session **starts**. After changing config, s
 ## Without Unity MCP (fallback)
 - Unity's log is live at `My project (1)/Logs/Editor.log` (compile errors land there).
 - Project uses **Input System only** (`activeInputHandler: 1`): use `UnityEngine.InputSystem`, never `Input.GetKey`.
-- Editor-script menus (planned, see 04) can rebuild scenes without MCP.
+- Editor menus `Dermaga Lestari/…` rebuild materials, prefabs and scenes without MCP (see 04).
+
+## Testing through Unity MCP — gotchas
+- The editor is usually unfocused, so play mode renders ~1 frame and stalls. Read `UnityStats` right after entering play mode.
+- `EditorApplication.Step()` from `execute_code` logs "PlayerLoop internal function has been called recursively" and can stop
+  `Update` — a test artifact, not a scene bug. To test effects, call the component's update via reflection, then capture.
+- Screenshots: use `DLCapture.Capture(cam, w, h, name)` / menu `Capture All Scenes` (the Game view may be a tiny portrait).
+- Never edit scripts while in play mode: the hot reload resets non-serialized fields and throws NullReferenceExceptions.
+- `execute_code` uses CodeDom (C# 6): write `UnityEngine.Object` explicitly (ambiguous `Object`), no `out var`.

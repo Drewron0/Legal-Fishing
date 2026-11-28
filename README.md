@@ -12,6 +12,9 @@ Berbeda dari kuis penyuluhan biasa, **Dermaga Lestari 3D** adalah *Simulator Dil
 
 ---
 
+## Mulai dari sini
+**[Docs/00_PROJECT_BRIEF.md](Docs/00_PROJECT_BRIEF.md)** — ringkasan seluruh proyek dalam satu halaman (desain, angka, hukum, cerita, ending, arsitektur, cara kolaborasi & menjalankan). Indeks lengkap: [Docs/INDEX.md](Docs/INDEX.md).
+
 ## Dokumentasi Desain (*Single Source of Truth*)
 1. **[MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md](MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md)** — Dokumen induk, *Core Loop*, Tabel Angka Resmi, pembagian *Scope Tier 1 vs Tier 2*, dan kontrak kerja.
 2. **[DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md](DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md)** — Alur cerita 4 babak (Hari 1–7), 4 NPC, skenario bercabang, 4 Ending, & naskah demo presentasi.
@@ -33,11 +36,13 @@ Legal_Fishing/
 ├── Tools/
 │   ├── Blender/                                       # Script generator aset (dl_assets.py, dl_lib.py)
 │   ├── UnityDraft/                                    # Arsip draf C# awal (di luar Assets/)
-│   └── UnityStaging/                                  # Data JSON & modul C# murni siap integrasi
+│   └── UnityStaging/                                  # Arsip staging (sudah dipindah ke Assets/, tidak dipakai)
 └── My project (1)/                                    # Proyek Unity 3D (URP)
     └── Assets/
-        ├── Models/                                    # 26+ FBX + Textures/ PBR
-        └── Scenes/                                    # DockScene, ReefScene, OpenSeaScene
+        ├── Models/                                    # 46 FBX + Textures/ PBR (hasil generator Blender)
+        ├── Scripts/                                   # World/ + Editor/ (Claude), Core/Fishing/LawAndEco/Narrative/UI/WorldBridge (Antigravity)
+        ├── Resources/                                 # StoryData.json, LawReferenceData.json, SpeciesPrefabRegistry
+        └── Scenes/                                    # DockScene, CoralReefScene, OpenSeaScene
 ```
 
 ---
