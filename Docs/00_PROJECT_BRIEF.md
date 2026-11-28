@@ -33,9 +33,9 @@ Last verified against the repo: 2026-11-28.
 | `My project (1)/Captures/*.png` | Reference screenshots (scene shots, `Verify_*`, `Hook_*`) | Claude |
 
 ## 3. Collaboration rules (agents + humans)
-- **Claude Code** = Blender assets, Unity scenes/lighting/water/VFX/SFX/world services, editor tooling, tech docs (`Docs/`), **UI** (`Assets/Scripts/UI/`, since 2026-11-28, style = `07_UI_STYLE_GUIDE.md`).
-  **Antigravity** = gameplay C#, story/dialogue, law validator. Claude never writes gameplay/story C#; it exposes hooks
-  (table in `03_ASSET_CONTRACT.md`) instead. Root `MASTER_*`/`DOCS_*` files: read & link, don't edit.
+- **Claude Code** (since 2026-11-28, set by the user) owns all code: Blender assets, scenes/lighting/water/VFX/SFX, editor tooling,
+  tech docs, UI (`07_UI_STYLE_GUIDE.md`) and gameplay/story/law C#. **Antigravity** only on explicit request, coordinating via 06.
+  World hooks stay documented in `03_ASSET_CONTRACT.md`. Root `MASTER_*`/`DOCS_*` files: read & link, don't edit.
 - Assets are code: edit `Tools/Blender/*.py` and re-run; **never hand-edit FBX**. Scenes are code: `DLSceneBuilder.cs`
   rebuilds all three scenes from scratch — **hand edits to the 3 scenes are lost**. Gameplay therefore spawns at runtime
   (`GameBootstrap` → `RuntimeInitializeOnLoadMethod`) and finds scene objects by stable names/markers.
@@ -139,7 +139,9 @@ Sabar SOS, restaurant order, surprise inspection, dolphin guides, fin collector,
 ## 7. Status & what's next (details: `05_STATUS.md`, `06_CHECKLIST_DAN_QA.md`)
 - Done: all Tier-1 assets (46 FBX incl. gear), 3 scenes with water/lighting/weather/VFX/SFX, gameplay + UI + story integrated,
   0 compile errors, EditMode tests pass, play-mode smoke test clean.
-- Next: full playtests of the **4 ending routes** (06 §3.4), trigger remaining feedback from gameplay (Day-3 blast + shake, radar
-  vignette value, big-fish shake), build `.exe` + perf check on the demo laptop, rehearse the 4–5 min demo.
-- Open design items (owner: user/Antigravity): unify ecolabel/subsidy/upkeep numbers across docs; re-check sanction numbers after
-  UU 6/2023; random events 6/8 in JSON; optional fish material atlas (Claude) and background music.
+- Also done (2026-11-28): UI overhaul (07), all feedback hooks triggered (blast/flash/shake, radar vignette + siren, reel/coin SFX),
+  8/8 random events, Fishdex progress, Day-1 tutorial, ending screen + credits, T2 scripted playtest passed (06 §3.7).
+- Next: playtest the **4 ending routes** (06 §3.4, T3), manual keyboard steering, build `.exe` + perf + 1280×720 on the demo laptop,
+  put team names in `DockModalsController.CreditsTeam`, rehearse the 4–5 min demo.
+- Open design items (owner: user): unify ecolabel/subsidy/upkeep numbers across docs; re-check sanction numbers after
+  UU 6/2023; optional fish material atlas and background music.

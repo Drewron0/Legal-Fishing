@@ -433,9 +433,12 @@ namespace DermagaLestari
                 State.fuel -= evt.fuelCost;
                 State.money = Mathf.Max(0, State.money + evt.moneyDelta);
                 State.reputation = Mathf.Clamp(State.reputation + evt.reputationDelta, GameConfig.MinReputation, GameConfig.MaxReputation);
+                State.suspicion = Mathf.Clamp(State.suspicion + evt.suspicionDelta, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
                 if (evt.ecoDelta != 0) EcoPopulationManager.ApplyDirectEcoDelta(State, evt.ecoDelta);
 
                 if (evt.eventId == "EVT_PAK_SABAR_SOS") State.baitUdangPacks++;
+                if (evt.eventId == "EVT_DOLPHIN_GUIDE") State.dolphinGuideDay = State.day;
+                if (evt.eventId == "EVT_FIN_COLLECTOR_OFFER") State.story.storyFlags.Add("took_fin_collector_advance");
                 if (evt.eventId == "EVT_EXPORT_DEMAND")
                 {
                     State.bonusDemandSpeciesId = "fish_kerapu_macan";
@@ -447,6 +450,12 @@ namespace DermagaLestari
             {
                 State.reputation = Mathf.Clamp(State.reputation - 10, GameConfig.MinReputation, GameConfig.MaxReputation);
                 GameEvents.RaiseToast("Kamu mengabaikan sinyal SOS Pak Sabar (-10 Reputasi).", ToastType.Warn);
+            }
+            else if (evt.eventId == "EVT_FIN_COLLECTOR_OFFER")
+            {
+                State.reputation = Mathf.Clamp(State.reputation + 3, GameConfig.MinReputation, GameConfig.MaxReputation);
+                State.suspicion = Mathf.Clamp(State.suspicion - 5, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
+                GameEvents.RaiseToast("Kamu menolak tawaran kolektor sirip (+3 Reputasi, -5 Kecurigaan).", ToastType.Success);
             }
 
             SaveManager.Save(State);
@@ -460,6 +469,8 @@ namespace DermagaLestari
             {
                 entry = new FishdexEntry { speciesId = fish.speciesId };
                 State.fishdex.Add(entry);
+                GameEvents.RaiseSfx(SfxType.Success);
+                GameEvents.RaiseToast($"Spesies baru tercatat di Fishdex: {fish.speciesName} ({State.fishdex.Count}/{GameDatabase.Species.Count})!", ToastType.Success);
             }
             entry.caughtCount++;
             if (released) entry.releasedCount++;

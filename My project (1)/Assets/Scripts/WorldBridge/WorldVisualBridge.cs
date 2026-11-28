@@ -21,11 +21,7 @@ namespace DermagaLestari
         Transform rodTip;
         Transform navLight;
         Transform lifeJacket;
-        Transform camTransform;
         LineRenderer fishingLine;
-        Vector3 camBaseLocalPos;
-        float shakeTimer;
-        float shakeAmp;
 
         void Awake()
         {
@@ -118,12 +114,6 @@ namespace DermagaLestari
             var envRoot = GameObject.Find("World/Environment");
             if (envRoot != null && envRoot.GetComponent<DockInteractionController>() == null)
                 envRoot.AddComponent<DockInteractionController>();
-
-            if (Camera.main != null)
-            {
-                camTransform = Camera.main.transform;
-                camBaseLocalPos = camTransform.localPosition;
-            }
         }
 
         public void SyncVisuals()
@@ -181,6 +171,24 @@ namespace DermagaLestari
         {
             Vector3 pos = playerBoatRoot != null ? playerBoatRoot.transform.position + playerBoatRoot.transform.forward * 4f : Vector3.zero;
             VfxLibrary.Play(VfxId.FishJump, pos);
+            // Big fish (tuna, kakap/kerapu besar, protected giants) land with a heavy thump
+            if (fish != null && fish.sizeCm >= BigFishCm)
+            {
+                CameraShake.Shake(Mathf.Clamp01(0.35f + (fish.sizeCm - BigFishCm) / 150f), 0.5f);
+                VfxLibrary.Play(VfxId.Splash, pos);
+            }
+        }
+
+        const int BigFishCm = 60;
+
+        /// <summary>0 = patrol far, 1 = inside detection radius; fades in from 2.5× radius (drives the radar vignette).</summary>
+        public float GetPatrolAlert01()
+        {
+            if (patrolBoat == null || playerBoatRoot == null) return 0f;
+            float r = patrolBoat.detectionRadius;
+            var gm = GameManager.Instance;
+            if (gm != null && gm.State != null && gm.State.HasDecoration("dec_paint_stealth")) r *= GameConfig.StealthPaintRadarMultiplier;
+            return Mathf.Clamp01(1f - (GetPatrolDistance() - r) / (r * 1.5f));
         }
 
         /// <summary>Checks whether the player boat is currently inside the PSDKP patrol detection zone.</summary>
@@ -225,8 +233,12 @@ namespace DermagaLestari
                 case SfxType.Coin:
                 case SfxType.Purchase: SfxLibrary.Play(SfxId.Coin); break;
                 case SfxType.Alarm: SfxLibrary.Play(SfxId.Alarm); break;
-                case SfxType.Explosion: SfxLibrary.Play(SfxId.Blast); break;
+                case SfxType.Explosion:
+                    SfxLibrary.Play(SfxId.Blast);
+                    ScreenFx.Flash(new Color(1f, 0.62f, 0.25f), 0.35f, 0.9f);
+                    break;
                 case SfxType.Success: SfxLibrary.Play(SfxId.Coin, 0.6f); break;
+                case SfxType.TrashPickup: SfxLibrary.Play(SfxId.Splash, 0.6f); break;
                 case SfxType.LineSnap:
                 case SfxType.Fail: SfxLibrary.Play(SfxId.Splash, 0.5f); break;
             }
@@ -245,11 +257,8 @@ namespace DermagaLestari
             }
         }
 
-        void OnCameraShake(float amp, float dur)
-        {
-            shakeAmp = amp;
-            shakeTimer = dur;
-        }
+        // World CameraShake offsets only during rendering, so it never fights BoatCameraFollow. amp is in metres (~0.1–0.5).
+        void OnCameraShake(float amp, float dur) => CameraShake.Shake(Mathf.Clamp01(amp * 1.6f), dur + 0.2f);
 
         void Update()
         {
@@ -266,14 +275,6 @@ namespace DermagaLestari
                     fishingLine.SetPosition(0, start);
                     fishingLine.SetPosition(1, end);
                 }
-            }
-
-            if (shakeTimer > 0f && camTransform != null)
-            {
-                shakeTimer -= Time.deltaTime;
-                Vector2 rnd = Random.insideUnitCircle * shakeAmp;
-                camTransform.localPosition = camBaseLocalPos + new Vector3(rnd.x, rnd.y, 0f);
-                if (shakeTimer <= 0f) camTransform.localPosition = camBaseLocalPos;
             }
         }
     }

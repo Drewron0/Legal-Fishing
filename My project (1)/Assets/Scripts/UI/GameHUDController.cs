@@ -17,7 +17,30 @@ namespace DermagaLestari
 
         Canvas hudCanvas;
         TextMeshProUGUI pillDay, pillMoney, pillEnergy, pillFuel, pillHold, pillEco, pillRep, pillSus, toastTxt;
-        GameObject dockBar, seaBar, toastBox, radarVignette;
+        GameObject dockBar, seaBar, toastBox;
+        bool patrolWasNear;
+        float reelSfxTimer;
+        GameObject tutorialBox;
+        TextMeshProUGUI tutorialTxt;
+        int tutorialStep = -1;
+
+        static readonly string[] TutorialSteps =
+        {
+            "<b>TUTORIAL 1/5</b>  Klik <b>MELAUT</b> (atau kapal KM HARAPAN II) lalu pilih <b>Terumbu Karang</b>.",
+            "<b>TUTORIAL 2/5</b>  Kemudikan kapal dengan <b>W/A/S/D</b> ke gerombolan ikan, lalu tekan <b>Lempar Alat</b>.",
+            "<b>TUTORIAL 3/5</b>  Tekan <b>SPASI</b> saat jarum di <color=#34D399>zona hijau</color> (<color=#FACC15>emas</color> = Grade-A).",
+            "<b>TUTORIAL 4/5</b>  Cek ukuran di Meja Sortir: <b>lepas</b> ikan di bawah ukuran minimum & satwa dilindungi.",
+            "<b>TUTORIAL 5/5</b>  Pulang, jual ikan legal di <b>TPI</b>, lalu tidur di <b>Penginapan</b> untuk lanjut ke Hari 2."
+        };
+
+        int CurrentTutorialStep(GameState s)
+        {
+            if (s.day != 1 || s.story.endingShown) return -1;
+            if (catchPanel.activeSelf) return 3;
+            if (minigamePanel.activeSelf) return 2;
+            if (s.IsAtSea) return s.storage.Count > 0 || s.dailyLedger.fishReleasedCount > 0 ? 4 : 1;
+            return s.storage.Count > 0 || s.dailyLedger.fishReleasedCount > 0 ? 4 : 0;
+        }
         Button btnHarborHelper, btnDisposeTrash, btnBlackMarket, btnCollectTrash, btnCast;
 
         // Minigame UI
@@ -67,12 +90,7 @@ namespace DermagaLestari
             hudCanvas = UIStyleHelper.CreateOverlayCanvas("GameHUDCanvas", 10);
             hudCanvas.transform.SetParent(transform, false);
 
-            // Red-blue edge vignette when patrol is very close
-            var vigRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "PatrolVignette", new Color(0.85f, 0.1f, 0.15f, 0.14f),
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            vigRt.GetComponent<Image>().raycastTarget = false;
-            radarVignette = vigRt.gameObject;
-            radarVignette.SetActive(false);
+            // Radar vignette = post-process ScreenFx.SetAlert01 (see Update), not a UI panel.
 
             // Top Bar
             var topBar = UIStyleHelper.CreatePanel(hudCanvas.transform, "TopHUD", UIStyleHelper.Navy,
@@ -103,6 +121,21 @@ namespace DermagaLestari
             toastTxt.fontSizeMax = 16;
             toastBox = tRt.gameObject;
             toastBox.SetActive(false);
+
+            // Day-1 tutorial hint card (top-left, under the HUD); text follows the player's current step
+            var hRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "TutorialHint", UIStyleHelper.NavyCard,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(430f, 74f));
+            hRt.pivot = new Vector2(0f, 1f);
+            hRt.anchoredPosition = new Vector2(24f, -96f);
+            UIStyleHelper.StyleCard(hRt);
+            var accent = UIStyleHelper.CreatePanel(hRt, "Accent", UIStyleHelper.ToneColor(Tone.Amber),
+                new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(10f, 0f), new Vector2(5f, -16f));
+            accent.GetComponent<Image>().raycastTarget = false;
+            tutorialTxt = UIStyleHelper.CreateText(hRt, "Hint", "", 14, UIStyleHelper.TextBody, TextAnchor.MiddleLeft);
+            tutorialTxt.rectTransform.offsetMin = new Vector2(24, 6);
+            tutorialTxt.rectTransform.offsetMax = new Vector2(-14, -6);
+            tutorialBox = hRt.gameObject;
+            tutorialBox.SetActive(false);
 
             // Bottom Dock Bar
             var dockRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "DockBar", UIStyleHelper.Navy,
@@ -311,22 +344,37 @@ namespace DermagaLestari
             var gm = GameManager.Instance;
             if (gm == null || gm.State == null) return;
 
-            // Update patrol proximity vignette at sea
-            if (gm.State.IsAtSea && WorldVisualBridge.Instance != null)
+            int step = CurrentTutorialStep(gm.State);
+            if (step != tutorialStep) // only touches UI when the step changes
             {
-                bool near = WorldVisualBridge.Instance.IsPlayerDetectedByPatrol(false);
-                if (radarVignette.activeSelf != near) radarVignette.SetActive(near);
+                tutorialStep = step;
+                tutorialBox.SetActive(step >= 0);
+                if (step >= 0) tutorialTxt.text = TutorialSteps[step];
             }
-            else if (radarVignette.activeSelf)
+
+            // Patrol radar: red/blue vignette grows as PSDKP closes in; siren once when entering detection range
+            var bridge = WorldVisualBridge.Instance;
+            bool atSea = gm.State.IsAtSea && bridge != null;
+            DermagaLestari.World.ScreenFx.SetAlert01(atSea ? bridge.GetPatrolAlert01() : 0f);
+            bool detected = atSea && bridge.IsPlayerDetectedByPatrol(false);
+            if (detected && !patrolWasNear)
             {
-                radarVignette.SetActive(false);
+                DermagaLestari.World.SfxLibrary.Play(DermagaLestari.World.SfxId.Siren);
+                ShowToast("Kapal Patroli PSDKP mendekat! Pastikan alat & tangkapanmu legal.", ToastType.Warn);
             }
+            patrolWasNear = detected;
 
             // Tick Fishing Minigame
             if (gm.ActiveFishing != null && gm.ActiveFishing.IsActive)
             {
                 gm.ActiveFishing.Tick(Time.deltaTime);
                 UpdateMinigameVisuals(gm.ActiveFishing);
+                reelSfxTimer -= Time.deltaTime;
+                if (reelSfxTimer <= 0f) // reel clicks while the fish fights
+                {
+                    reelSfxTimer = 0.55f;
+                    DermagaLestari.World.SfxLibrary.Play(DermagaLestari.World.SfxId.Reel, 0.35f);
+                }
                 if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) FinishMinigame();
             }
         }

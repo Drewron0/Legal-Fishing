@@ -107,7 +107,7 @@ namespace DermagaLestari.Tests
             Assert.IsNotNull(db);
             Assert.AreEqual(4, db.endings.Count);
             Assert.GreaterOrEqual(db.storyNodes.Count, 20);
-            Assert.GreaterOrEqual(db.randomEvents.Count, 6);
+            Assert.GreaterOrEqual(db.randomEvents.Count, 8);
 
             var ids = new HashSet<string>();
             foreach (var n in db.storyNodes) ids.Add(n.nodeId);
