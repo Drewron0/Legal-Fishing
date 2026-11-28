@@ -67,8 +67,14 @@
 *.physicsMaterial2D     unity-yaml
 
 # Exclude from GitHub stats and diffs: third-party plugins, packages lock file
-Assets/Plugins/**           linguist-generated
-Packages/packages-lock.json linguist-generated
+"My project (1)/Assets/Plugins/**"           linguist-generated
+"My project (1)/Packages/packages-lock.json" linguist-generated
+
+# Docs & Python scripts (consistent LF endings across Windows/macOS)
+*.md                    text eol=lf
+*.py                    text eol=lf
+*.ps1                   text eol=crlf
+*.json                  unity-json
 
 # Unity LFS
 *.cubemap               lfs

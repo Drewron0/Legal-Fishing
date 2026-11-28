@@ -1,0 +1,72 @@
+# Panduan Kolaborasi Tim & Berbagi Proyek Ringan: **DERMAGA LESTARI 3D**
+
+Dokumen ini menjelaskan cara agar seluruh anggota tim bisa mendapatkan **semua aset penting** (proyek Unity, model `.blend` Blender, tekstur PBR, skrip, dan dokumentasi) **tanpa ikut mengunduh file cache raksasa (~1,04 GB)** yang tidak diperlukan.
+
+---
+
+## 1. Kenapa Ukuran Proyek Terlihat Besar, dan Apa yang Sebenarnya Penting?
+
+Berdasarkan pengecekan langsung di proyek:
+* **Total di disk saat ini:** ~1.07 GB
+  * `My project (1)/Library/` = **~1,04 GB** *(Hanya cache lokal Unity — TIDAK PERLU dibagi/di-upload!)*
+  * `My project (1)/Temp/` + `Logs/` = **~5,8 MB** *(File sementara)*
+* **Total file penting yang benar-benar dibutuhkan tim:** hanya **~46 MB**!
+  * `My project (1)/Assets/` (`Models/`, `Textures/`, `Scenes/`, `Scripts/`, `Settings/`): **~27,6 MB**
+  * `My project (1)/ProjectSettings/` & `Packages/`: **~0,07 MB**
+  * `Blender/` (file mentah `.blend`): **~15,6 MB** *(di luar `.blend1` backup)*
+  * `Tools/` + `Docs/` + `MASTER_*.md` + `DOCS_*.md`: **~0,7 MB**
+
+File cache (`Library/`, `Temp/`, `Logs/`, `UserSettings/`, `*.csproj`, `*.blend1`, `__pycache__/`) **sudah diblokir otomatis oleh `.gitignore`**, sehingga saat kamu push ke GitHub, ukuran repo yang di-download temanmu tetap ringan (~46 MB).
+
+---
+
+## 2. Cara A: Berbagi Lewat GitHub + Git LFS *(Paling Disarankan)*
+
+Karena proyek ini berisi file biner (`.fbx`, `.blend`, `.png`, `.pdf`), repositori sudah dikonfigurasi menggunakan **Git LFS** (`.gitattributes`).
+
+### Langkah untuk Pemilik Repo (Kamu) — Saat Siap Push:
+1. Pastikan seluruh anggota tim diundang sebagai *Collaborator* di repo GitHub `Drewron0/Legal-Fishing` (atau ubah repo menjadi *Private* + tambah kolaborator).
+2. Jika ingin push ke GitHub setelah sesi pengerjaan selesai:
+   ```powershell
+   git push -u origin main
+   ```
+
+### Langkah Wajib untuk Teman Tim (Saat Pertama Kali Download):
+1. **Install Git + Git LFS** (Git for Windows sudah membawa `git lfs`; pastikan aktif dengan menjalankan perintah ini **sebelum** clone):
+   ```powershell
+   git lfs install
+   ```
+2. **Clone repositori:**
+   ```powershell
+   git clone https://github.com/Drewron0/Legal-Fishing.git
+   ```
+   > *(Jika temanmu terlanjur `git clone` tanpa `git lfs install` dan file `.fbx`/`.blend`/`.png` terlihat rusak/cuma 1 KB, suruh jalankan `git lfs install` lalu `git lfs pull` di dalam folder hasil clone.)*
+3. **Buka di Unity Hub:**
+   * Gunakan versi Unity yang sama: **`6000.6.7f1` (Unity 6)**.
+   * Klik **Add $\rightarrow$ Add project from disk** $\rightarrow$ pilih folder **`My project (1)`** (bukan folder induknya).
+   * Saat pertama dibuka, Unity akan membangun folder `Library/` secara otomatis di PC temanmu (tunggu 2–5 menit).
+4. **Buka Aset Blender:**
+   * Semua file mentah ada di folder `Blender/` (bukan di dalam Unity), agar tidak bentrok dengan *auto-import* Unity.
+
+---
+
+## 3. Cara B: Kirim Cepat Lewat ZIP Ringan (~45 MB) Tanpa Git
+
+Jika ada anggota tim yang belum terbiasa memakai Git dan butuh paket file bersih untuk Google Drive / Discord, jalankan skrip berikut di PowerShell dari folder root `Legal_Fishing`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Tools\Export_Clean_Share_Zip.ps1
+```
+
+Skrip ini otomatis mengemas **hanya file penting** (`My project (1)/Assets`, `ProjectSettings`, `Packages`, `Blender/*.blend`, `Tools`, `Docs`, dan semua `*.md`/`*.html`/`*.pdf`) ke satu file `.zip` ringan (**tanpa `Library/`, `Temp/`, `Logs/`, `.git/`, atau `*.blend1`**).
+
+---
+
+## 4. Aturan Kerja Tim Anti-Konflik
+
+1. **Selalu Commit `.meta` Bersamaan dengan Asetnya:** Di Unity, setiap file/folder di `Assets/` punya pasangan `.meta` (menyimpan GUID referensi prefab/material/script). Jangan hapus atau pisahkan file `.meta`.
+2. **Jangan Edit File `.unity` Scene yang Sama Secara Bersamaan:** File scene (`DockScene.unity`, `ReefScene.unity`, `OpenSeaScene.unity`) susah di-merge jika diedit 2 orang serentak. Gunakan pembagian:
+   * 1 orang / sesi mengedit Scene atau Prefab.
+   * Orang lain mengedit file `.cs` terpisah atau file `.blend` terpisah di `Blender/`.
+3. **Selalu `git pull` Sebelum Mulai & `Ctrl + S` di Unity Sebelum Commit:** Unity terkadang menyimpan perubahan scene/prefab di memori sampai kamu menekan `Ctrl + S`.
+4. **Aset Serialization Sudah Aman:** `ProjectSettings/EditorSettings.asset` sudah disetel ke **`Force Text`** (`m_SerializationMode: 2`) sehingga perubahan Unity tersimpan sebagai YAML teks yang rapi untuk Git.

@@ -49,11 +49,16 @@ mono_crash.*
 *.unitypackage.meta
 *.app
 
-# --- Blender Backups & Autosaves ---
+# --- Blender Backups, Autosaves & Legacy Empty Folders ---
 *.blend1
 *.blend2
 *.blend@
 *.blend1.meta
+My project (1)/Blender_Assets/
+My project (1)/Blender_Assets.meta
+
+# --- Local Exported Share Zips ---
+*_CleanShare_*.zip
 
 # --- Python Cache (Tools/Blender) ---
 __pycache__/
