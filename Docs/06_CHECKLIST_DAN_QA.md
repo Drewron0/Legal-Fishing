@@ -32,7 +32,7 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 - ✅ 8 spesies inti + 5 tambahan (cumi, ekor kuning, napoleon, manta, lumba-lumba), semua menghadap +Z, 1 m nominal
 - ✅ Karang 4 varian, batu, rumput laut, Bioreeftek, jaring hantu, sampah, pelampung zona, mangrove, palem
 - ✅ Meja Sortir + penggaris 0–100 cm (arah sudah diverifikasi: 0 cm di x lokal +0.5)
-- 🟡 `Gear_BubuLipat` diganti model buatan teammate (`Blender/Bubu_Lipat.blend`, lewat generator) — FBX sudah, cek di Unity (VIS-12) belum
+- ✅ `Gear_BubuLipat` = model buatan teammate (`Blender/Bubu_Lipat.blend`, lewat generator), 13.5k tris, terverifikasi di Unity (VIS-12, 2026-11-28)
 - ✅ **Model alat tangkap Tier 1:** `Gear_BubuLipat` (dipajang di depan Toko), `Gear_JaringMataRapat` + `Gear_BomPotasium` (kargo di kapal penadah, ikut aktif/nonaktif bersama kapal)
 - ✅ `Gear_Bobber` (pelampung pancing, pivot di garis air) — dipakai gameplay di ujung tali
 - ✅ `Prop_SignalFlare` (suar PSDKP, ada di dermaga dekat Larasati: `Prop_SignalFlare_Larasati`)
@@ -119,7 +119,7 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 ### L. Rubrik, dokumentasi & demo (👤 U, dibantu C/A)
 - ✅ Repo Git + LFS di root `Legal_Fishing` (lihat baris status di §0); lanjutkan commit berkala
 - ✅ Dokumen desain (MASTER, Cerita, Katalog, Hukum) + docs teknis 01–05 + ini
-- ❌ Screenshot/video proses Blender → FBX → Unity (bukti proses)
+- 🟡 Bukti proses Blender → FBX → Unity: contoh bubu teammate di `Docs/Bukti_Proses/` (5 gambar + README); video rekaman belum
 - ❌ Latihan demo 4–5 menit sesuai DOCS_CERITA Bab 9, siapkan save-state per babak
 - ❌ Jawaban tanya-jawab dosen (cara modelling prosedural, shader air, validator hukum) — tiap anggota paham bagiannya
 
@@ -362,3 +362,24 @@ Pemilik: C (aset/scene/visual) / A (gameplay/UI/cerita)
 (a) Antigravity menambah langkah editor "Attach Gameplay" yang dipanggil setelah `Dermaga Lestari/3 Build All Scenes`, atau
 (b) gameplay hidup di prefab/scene sendiri (mis. `GameplayRoot.prefab` atau scene `Bootstrap` yang dimuat additive).
 Opsi (b) paling aman — keputusan ada di Antigravity.
+
+---
+
+## 5. Hasil QA terakhir (catat di sini, terbaru di atas)
+
+### 2026-11-28 malam — Orang 1 (Claude Code), Play Mode `DockScene` setelah Full Rebuild
+| Kasus | Hasil | Catatan |
+|---|---|---|
+| SMK-01 | ✅ | Compile 0 error / 0 warning (termasuk `PerfProbe.cs` baru) |
+| SMK-04 | ✅ | Full Rebuild → Play: `GameManager`, HUD, `WorldVisualBridge`, `DockInteractionController`, menu ada; 0 error/warning |
+| VIS-07 | ✅ | Badai + hujan + petir tampil bersama HUD (`Captures/QA_Play_Dock_Storm_Alert_HUD.png`) |
+| VIS-08 | ✅ | Malam 21.5 di Play Mode (`QA_Play_Dock_Night_HUD.png`) |
+| VIS-09 | ✅ | Vignette merah/biru tampil (dipanggil manual — lihat temuan G-2) |
+| VIS-12 | ✅ | 2 bubu teammate di depan Toko, alas ±2 cm masuk pasir (wajar) (`Verify_BubuTeammate_Shop.png`) |
+
+**Temuan untuk Orang 2 (gameplay — file milik A, tidak diubah Claude):**
+- **G-1 (P1, PAT-04):** `WorldVisualBridge.cs:165` mengaktifkan Kapal Penadah bila `blackMarketUnlocked || day >= 2` → muncul juga di rute legal. Seharusnya hanya `blackMarketUnlocked` (+ malam).
+- **G-2 (P2, PAT-02):** `ScreenFx.SetAlert01` tidak pernah dipanggil gameplay → vignette radar tidak pernah muncul. Isi dari `GetPatrolDistance()` (mis. `1 - jarak/(radius*1.5)`), dan bunyikan `SfxId.Siren` saat masuk radius (belum ada pemicu sirene).
+- **G-3 (P2, VIS-10):** `WorldVisualBridge` menggoyang kamera sendiri lewat `localPosition` (bisa bentrok dengan `BoatCameraFollow`). Pakai hook `CameraShake.Shake(strength01, seconds)` yang aman untuk follow.
+- **G-4 (P3):** Bom Hari 3 belum memakai `ScreenFx.Flash` (kilatan) — tinggal tambah 1 baris di `GameManager.cs:173`.
+- **G-5 (P3, UI):** Saat Main Menu terbuka, tombol bawah dermaga (TPI/Toko/…) tetap terlihat di belakang panel.
