@@ -1,15 +1,15 @@
-# Asset contract — what C# (Antigravity) can rely on
+# Asset contract - what C# (Antigravity) can rely on
 
 Folder: `My project (1)/Assets/Models/` (prefab variant per FBX in `Assets/Prefabs/`, same name). Unity axes: **+Z forward, +Y up**,
 1 unit = 1 m, pivot at base/waterline unless noted. **World layout (verified in Unity 2026-11-28): the sea is +Z, the shore is -Z.**
 Everything that "faces the sea" (buildings, signs, NPC defaults) faces **+Z**.
-Names below are child GameObject names inside each FBX — **stable; find them by suffix**, e.g. `t.Find(...)` or
+Names below are child GameObject names inside each FBX - **stable; find them by suffix**, e.g. `t.Find(...)` or
 `GetComponentsInChildren<Transform>().First(c => c.name.EndsWith("_Tail"))`.
 
 ## Boats
 | FBX | Children | Notes |
 |---|---|---|
-| `Boat_Jukung.fbx` (KM HARAPAN II, player) | `Boat_Hull`, `Boat_RodBasic`, `Boat_RodPro`, `Boat_RodTip` (empty), `Boat_NavLight`, `Boat_LifeJacket`, `Boat_SortPoint` (empty) | Waterline z=0, bow → +Z. Show **one** rod (basic vs pro gear); both share pivot at the rod butt. `Boat_RodTip` = line start; re-parent it under the visible rod at runtime. `Boat_NavLight` = mandatory night light (toggle). `Boat_SortPoint` = where `Prop_SortingTable` sits on deck. |
+| `Boat_Jukung.fbx` (KM HARAPAN II, player) | `Boat_Hull`, `Boat_RodBasic`, `Boat_RodPro`, `Boat_RodTip` (empty), `Boat_NavLight`, `Boat_LifeJacket`, `Boat_SortPoint` (empty) | Waterline z=0, bow -> +Z. Show **one** rod (basic vs pro gear); both share pivot at the rod butt. `Boat_RodTip` = line start; re-parent it under the visible rod at runtime. `Boat_NavLight` = mandatory night light (toggle). `Boat_SortPoint` = where `Prop_SortingTable` sits on deck. |
 | `Trawler_Pukat.fbx` | `Trawler` | Unmarked (story Day 3: "kapal tanpa identitas"). Nets, drum, booms. |
 | `Boat_Penadah.fbx` | `Boat_Penadah` | Juragan Darma's black-market boat: dark paint, tarp cargo, no nav lights. |
 | `PatrolBoat_PSDKP.fbx` | `PatrolBoat` | White/orange, "PSDKP" on hull, red+blue light bar (emissive `M_LightRed`/`M_LightBlue`). |
@@ -17,15 +17,15 @@ Names below are child GameObject names inside each FBX — **stable; find them b
 ## Dock & buildings (front faces Blender -Y = **Unity +Z = toward the sea**)
 | FBX | Children | Use |
 |---|---|---|
-| `Dock_Pier.fbx` | `Dock_Pier`, `Dock_Lamps` (emissive, night), `Prop_TrashBin` (pilah: green + blue "PLASTIK", at local (0.8, 1.0, -2.6)), `Prop_Crates` | Deck top y=1.03. **Unity: stem x∈[-1.5, 1.5] from z=-4 (shore) to z=+20, T-head x∈[-4, 4], z∈[20, 28].** MeshCollider on `Dock_Pier` (walkable). |
-| `Dock_Shore.fbx` | `Dock_Shore` | Sand terrain + rocks, 90×60 m, **flat y≈1.05 for z<-10**, waterline (y=0) at z≈0, seabed -4 at z=+20. MeshCollider. |
+| `Dock_Pier.fbx` | `Dock_Pier`, `Dock_Lamps` (emissive, night), `Prop_TrashBin` (pilah: green + blue "PLASTIK", at local (0.8, 1.0, -2.6)), `Prop_Crates` | Deck top y=1.03. **Unity: stem xin[-1.5, 1.5] from z=-4 (shore) to z=+20, T-head xin[-4, 4], zin[20, 28].** MeshCollider on `Dock_Pier` (walkable). |
+| `Dock_Shore.fbx` | `Dock_Shore` | Sand terrain + rocks, 90x60 m, **flat y~1.05 for z<-10**, waterline (y=0) at z~0, seabed -4 at z=+20. MeshCollider. |
 | `Bldg_TPI.fbx` | `Bldg_TPI` | Green roof, auction tables, scale, price board "HARGA HARI INI". |
 | `Bldg_Shop.fbx` | `Bldg_Shop` | Toko Pancing, blue roof, rod rack, buoys. |
 | `Bldg_Inn.fbx` | `Bldg_Inn` | Penginapan on stilts, wooden roof, veranda (door at front). |
 | `Bldg_FuelStation.fbx` | `Bldg_FuelStation` | SPBUN "SOLAR NELAYAN": tank + 2 dispensers. |
 | `Palm.fbx`, `Prop_Mangrove.fbx` | `Palm`, `Prop_Mangrove` | Decoration / mangrove restoration item. |
 
-## Species (all: body length 1 m nominal → `localScale = sizeCm/100`)
+## Species (all: body length 1 m nominal -> `localScale = sizeCm/100`)
 | FBX | Animated parts | Catalog id |
 |---|---|---|
 | `Fish_Kembung.fbx` | `Kembung_Tail` (yaw) | fish_kembung |
@@ -33,37 +33,37 @@ Names below are child GameObject names inside each FBX — **stable; find them b
 | `Fish_Kakap.fbx` | `Kakap_Tail` | fish_kakap_merah |
 | `Fish_Kerapu.fbx` | `Kerapu_Tail` | fish_kerapu_macan |
 | `Fish_Napoleon.fbx` | `Napoleon_Tail` | fish_napoleon |
-| `Fish_Penyu.fbx` | `Penyu_FlipperFL/FR/BL/BR` (flap) | fauna_penyu_sisik — total length 1.37 m incl. head: scale = sizeCm/137 |
+| `Fish_Penyu.fbx` | `Penyu_FlipperFL/FR/BL/BR` (flap) | fauna_penyu_sisik - total length 1.37 m incl. head: scale = sizeCm/137 |
 | `Fish_Cumi.fbx` | `Cumi_Fins` (flap) | moll_cumi |
 | `Fish_Tongkol.fbx` | `Tongkol_Tail` | fish_tongkol |
 | `Fish_Tenggiri.fbx` | `Tenggiri_Tail` | fish_tenggiri |
 | `Fish_Tuna.fbx` | `Tuna_Tail` | fish_tuna_sirip_kuning |
 | `Fish_HiuMartil.fbx` | `Hiu_Tail` | fauna_hiu_martil |
-| `Fauna_PariManta.fbx` | `Manta_WingL/WingR` (roll flap) | fauna_pari_manta — 1 m long body, wingspan 2 m |
+| `Fauna_PariManta.fbx` | `Manta_WingL/WingR` (roll flap) | fauna_pari_manta - 1 m long body, wingspan 2 m |
 | `Fauna_LumbaLumba.fbx` | `Lumba_Fluke` (**pitch**, not yaw) | eco > 75% visual |
-Tail pivots are at the tail joint; rotate around local up (Unity Y) ±15–25°. Not modelled yet (coastal zone, stretch): bandeng, belanak, kepiting, rajungan, lobster, dugong.
+Tail pivots are at the tail joint; rotate around local up (Unity Y) +/-15-25 derajat. Not modelled yet (coastal zone, stretch): bandeng, belanak, kepiting, rajungan, lobster, dugong.
 
 ## Reef & environment
 `Coral_Branching`, `Coral_Brain`, `Coral_Fan`, `Coral_Table`, `Seaweed`, `Reef_Rock`, `Prop_Bioreeftek`, `Prop_GhostNet`,
 `Trash.fbx` (`Trash_Bottle`, `Trash_Bag`), `Buoy_Marker.fbx` (conservation zone marker, emissive top).
-Coral materials: `M_CoralPink`, `M_CoralOrange`, `M_CoralPurple`, `M_CoralYellow` — bleaching is done by the world-visual
+Coral materials: `M_CoralPink`, `M_CoralOrange`, `M_CoralPurple`, `M_CoralYellow` - bleaching is done by the world-visual
 service (planned `ReefHealthVisual.SetHealth01(float)`), **don't edit these shared materials at runtime**.
 
 ## Fishing gear & small props (added 2026-11-28, `Tools/Blender/dl_assets_gear.py`)
 | FBX / prefab | Size | Use |
 |---|---|---|
-| `Gear_BubuLipat` | 0.67 long × 0.37 Ø m cylinder (+ float on a rope, Blender +X / Unity −X side; total 1.04 m) | Legal folding trap, **teammate's model** (`Blender/Bubu_Lipat.blend`, parts `Cylinder`, `Cylinder.001`, `.002` — keep those names or update `BUBU_PARTS` in `dl_assets_gear.py`). One mesh, mats `M_PlasticGreen`/`M_Rope`/`M_PlasticOrange`, 13.5k tris. Two on display in DockScene (`Display_BubuLipat`, `_2`) in front of the shop. |
-| `Gear_JaringMataRapat` | 1.5×0.35×1.15 m bundle | ILLEGAL fine-mesh net (Pasal 85). In DockScene on Darma's boat: `Boat_Penadah_Darma/IllegalGear_Cargo`. |
-| `Gear_BomPotasium` | 0.43×0.33×0.13 m | ILLEGAL potassium jerrycan ("POTAS / BAHAYA" label faces +Z) + bottle with fuse (Pasal 84). Same cargo group. |
-| `Gear_Bobber` | Ø6 cm, antenna to +0.11 | Fishing float. **Pivot at the waterline**; line attaches at the stem (y ≈ -0.06). Put it at `WaterSurface.SampleHeight(pos)`. |
-| `Prop_SignalFlare` | Ø5×31 cm, pivot at base, stands +Y | PSDKP hand flare (Day-6 climax). One on the pier: `Prop_SignalFlare_Larasati`. Pair with `VfxLibrary.Play(Sparkle)` + a red light if lit. |
+| `Gear_BubuLipat` | 0.67 long x 0.37 diameter  m cylinder (+ float on a rope, Blender +X / Unity -X side; total 1.04 m) | Legal folding trap, **teammate's model** (`Blender/Bubu_Lipat.blend`, parts `Cylinder`, `Cylinder.001`, `.002` - keep those names or update `BUBU_PARTS` in `dl_assets_gear.py`). One mesh, mats `M_PlasticGreen`/`M_Rope`/`M_PlasticOrange`, 13.5k tris. Two on display in DockScene (`Display_BubuLipat`, `_2`) in front of the shop. |
+| `Gear_JaringMataRapat` | 1.5x0.35x1.15 m bundle | ILLEGAL fine-mesh net (Pasal 85). In DockScene on Darma's boat: `Boat_Penadah_Darma/IllegalGear_Cargo`. |
+| `Gear_BomPotasium` | 0.43x0.33x0.13 m | ILLEGAL potassium jerrycan ("POTAS / BAHAYA" label faces +Z) + bottle with fuse (Pasal 84). Same cargo group. |
+| `Gear_Bobber` | diameter 6 cm, antenna to +0.11 | Fishing float. **Pivot at the waterline**; line attaches at the stem (y ~ -0.06). Put it at `WaterSurface.SampleHeight(pos)`. |
+| `Prop_SignalFlare` | diameter 5x31 cm, pivot at base, stands +Y | PSDKP hand flare (Day-6 climax). One on the pier: `Prop_SignalFlare_Larasati`. Pair with `VfxLibrary.Play(Sparkle)` + a red light if lit. |
 All five: prefab in `Assets/Prefabs/`, BoxCollider, tag `Interactable`, not static.
 
 ## Props
-`Prop_SortingTable.fbx` — Meja Sortir with a 1 m wooden ruler (0–100 cm numerals) along the table's **+Z edge** (local z≈+0.2),
-ruler top at local y ≈ 0.562. **Verified in Unity 2026-11-28: 0 cm is at local x = +0.5, 100 cm at local x = -0.5** (X is mirrored
-by the FBX import; numerals read correctly when viewed from the +Z side). To measure a fish: yaw it +90° (snout → +X),
-scale `sizeCm/100`, put its snout at local x = +0.5 (pivot x ≈ 0.5 − 0.5·scale), y ≈ 0.6; the tail then lands on the right cm mark.
+`Prop_SortingTable.fbx` - Meja Sortir with a 1 m wooden ruler (0-100 cm numerals) along the table's **+Z edge** (local z~+0.2),
+ruler top at local y ~ 0.562. **Verified in Unity 2026-11-28: 0 cm is at local x = +0.5, 100 cm at local x = -0.5** (X is mirrored
+by the FBX import; numerals read correctly when viewed from the +Z side). To measure a fish: yaw it +90 derajat (snout -> +X),
+scale `sizeCm/100`, put its snout at local x = +0.5 (pivot x ~ 0.5 - 0.5,scale), y ~ 0.6; the tail then lands on the right cm mark.
 On the jukung, `Boat_SortPoint` is where the table goes.
 
 ## NPCs (1.75 m tall, face +Z)
@@ -74,42 +74,42 @@ On the jukung, `Boat_SortPoint` is where the table goes.
 | `NPC_Larasati.fbx` | `NPCLarasati_*` | Inspektur Larasati, PSDKP navy + hijab |
 | `NPC_Darma.fbx` | `NPCDarma_*` | Juragan Darma, batik merah, peci |
 | `NPC_MbakSari.fbx` | `NPCSari_*` | Mbak Sari, hijab, apron |
-`*_Head` pivot is at the neck → nod/turn by rotating it.
+`*_Head` pivot is at the neck -> nod/turn by rotating it.
 
 ## Verified in Unity (2026-11-28, screenshots in `My project (1)/Captures/Verify_*.png`)
 - **Sign text not mirrored**: "TPI LESTARI / TEMPAT PELELANGAN IKAN", "KM HARAPAN II" hull, shop/SPBUN signs read left-to-right.
 - **Fish face +Z**: every species' snout is +Z, tail pivot at local z = -0.48 (1 m nominal). `Quaternion.LookRotation(velocity)` is correct.
 - **Ruler**: 0 cm at local x = +0.5, 100 cm at x = -0.5 (see Props above).
-- **Materials**: all 41 FBX remapped to `Assets/Materials/M_*.mat` (URP Lit, GPU instancing on). Don't edit them at runtime — use the hooks.
+- **Materials**: all 41 FBX remapped to `Assets/Materials/M_*.mat` (URP Lit, GPU instancing on). Don't edit them at runtime - use the hooks.
 
-## World-visual hooks (built — namespace `DermagaLestari.World`, assembly `DermagaLestari.World`, auto-referenced)
+## World-visual hooks (built - namespace `DermagaLestari.World`, assembly `DermagaLestari.World`, auto-referenced)
 Every service sits under `World/Services` in each scene and exposes a static `Active` instance. All are safe to call when the
 service is missing (static calls no-op). No per-frame allocations.
 
 | Hook | Signature | Notes |
 |---|---|---|
-| Water height | `WaterSurface.SampleHeight(Vector3 worldPos) → float` · `WaterSurface.SampleNormal(Vector3)` | Exact C# mirror of the GPU Gerstner waves (DL_Water.shader). Use for bobbers, hooks, splash points. |
+| Water height | `WaterSurface.SampleHeight(Vector3 worldPos) -> float`, `WaterSurface.SampleNormal(Vector3)` | Exact C# mirror of the GPU Gerstner waves (DL_Water.shader). Use for bobbers, hooks, splash points. |
 | Wave strength | `WaterSurface.Active.SetAmplitude(float mul, bool instant=false)` | 1 = scene default; capped so waves never self-intersect. Normally driven by `SetWeather`. |
 | Boat bob | `WaveFloater` component (`halfLength`, `halfWidth`, `draft`) | Owns **Y, pitch, roll only**. Move boats with X/Z + yaw freely. On every boat, buoy and floating trash. |
-| Day/night | `DayNightLighting.Active.SetTime(float hour)` · `SetPreset(TimePreset.Pagi/Siang/Sore/Malam)` | Sun/moon, trilight ambient, fog, sky, lamp emission (`M_LampGlow`). `IsNight`, `Nightness` (0..1), `CurrentHour`. `hoursPerSecond` for auto clock (default 0). |
-| Weather | `DayNightLighting.Active.SetWeather(Weather.Calm/Windy/Storm)` | Storm = "badai": grey fog, dim sun, waves ×2.2 (capped). Blends over ~3 s. |
+| Day/night | `DayNightLighting.Active.SetTime(float hour)`, `SetPreset(TimePreset.Pagi/Siang/Sore/Malam)` | Sun/moon, trilight ambient, fog, sky, lamp emission (`M_LampGlow`). `IsNight`, `Nightness` (0..1), `CurrentHour`. `hoursPerSecond` for auto clock (default 0). |
+| Weather | `DayNightLighting.Active.SetWeather(Weather.Calm/Windy/Storm)` | Storm = "badai": grey fog, dim sun, waves x2.2 (capped). Blends over ~3 s. |
 | Reef health | `ReefHealthVisual.Active.SetHealth01(float)` | Corals bleach below 0.6 (full at 0.1), water murks below 0.5, fish thin to 25 % at 0, dolphins only when > 0.75. Blends over `blendTime` (1.5 s). |
-| Fish density | `FishSchool.SetDensity01(float)` | Per school (`World/Fauna/School_*`). ReefHealthVisual also drives it. ≤ 40 swimmers per scene. |
+| Fish density | `FishSchool.SetDensity01(float)` | Per school (`World/Fauna/School_*`). ReefHealthVisual also drives it. <= 40 swimmers per scene. |
 | Patrol | `PatrolBoatMover`: `Position`, `detectionRadius`, `IsInRange(Vector3)`, `SetPatrolling(bool)`, `SetLightsOn(bool)`, `ShowRadius(bool)`, `waypoints` | Red/blue light bar blinks; orange ring on the water = detection radius. Docked & off in DockScene. |
 | VFX | `VfxLibrary.Play(VfxId id, Vector3 pos[, float scale])` | `Splash, FishJump, Coin, Sparkle, Bubbles, BombBlast` (blast adds a light flash). Pooled, 3 per effect. |
-| SFX | `SfxLibrary.Play(SfxId)` · `PlayAt(SfxId, pos)` · `StartLoop(SfxId, vol)` / `StopLoop(SfxId)` | Procedural clips: `WavesLoop` (auto ambient), `Splash, Reel, Coin, Siren, Alarm, Blast, Click, Thunder, RainLoop`. Real recordings can replace any clip via `overrides[]`. |
-| Camera shake | `CameraShake.Shake(float strength01, float seconds = 0.6f)` | Render-only offset (applied in beginCameraRendering, restored after) → never fights your camera follow. 0.2 big fish · 0.5 storm wave · 1 bomb. Auto-adds itself to `Camera.main` if missing. |
-| Screen alert / flash | `ScreenFx.SetAlert01(float)` · `ScreenFx.Flash(Color, seconds, strength)` | Alert = pulsing red/blue vignette (patrol radar tension; drive it from distance to `PatrolBoatMover`). Flash = exposure spike (bomb, lightning). Own runtime Volume, priority 50. |
-| Rain & lightning | automatic from `SetWeather(Storm)` · `WeatherFx.Active.LightningNow()` · `rainOverride` (-1 = follow weather) | Rain streaks follow the camera, `RainLoop` + `Thunder` SFX, lightning every 6–15 s in storms. |
+| SFX | `SfxLibrary.Play(SfxId)`, `PlayAt(SfxId, pos)`, `StartLoop(SfxId, vol)` / `StopLoop(SfxId)` | Procedural clips: `WavesLoop` (auto ambient), `Splash, Reel, Coin, Siren, Alarm, Blast, Click, Thunder, RainLoop`. Real recordings can replace any clip via `overrides[]`. |
+| Camera shake | `CameraShake.Shake(float strength01, float seconds = 0.6f)` | Render-only offset (applied in beginCameraRendering, restored after) -> never fights your camera follow. 0.2 big fish, 0.5 storm wave, 1 bomb. Auto-adds itself to `Camera.main` if missing. |
+| Screen alert / flash | `ScreenFx.SetAlert01(float)`, `ScreenFx.Flash(Color, seconds, strength)` | Alert = pulsing red/blue vignette (patrol radar tension; drive it from distance to `PatrolBoatMover`). Flash = exposure spike (bomb, lightning). Own runtime Volume, priority 50. |
+| Rain & lightning | automatic from `SetWeather(Storm)`, `WeatherFx.Active.LightningNow()`, `rainOverride` (-1 = follow weather) | Rain streaks follow the camera, `RainLoop` + `Thunder` SFX, lightning every 6-15 s in storms. |
 | Night lights | `DayNightLighting.lampLights` (+ `lampIntensity`) | Pier lamps (3), jukung nav light. Switch on with darkness/storm automatically. Patrol light bar: `PatrolBoatMover.redLight/blueLight`. |
 | Fish animation | `FishSwimmer` (auto on every pre-placed fish) | Animates parts by suffix: `_Tail` yaw, `_Fluke` pitch, `_Fins`/`_Wing*`/`_Flipper*` flap. Antigravity can add it to a caught-fish prop too (set `homeExtents` = 0 to keep it in place). |
 
 ### Scene objects gameplay can look up (`World/Markers`, names stable)
 - **DockScene**: `Spawn_Player_Pier`, `Mooring_KM_HARAPAN_II`, `Door_TPI`, `Door_Shop`, `Door_Inn`, `Pump_SPBUN`, `Exit_ToSea`.
-  Boats: `KM_HARAPAN_II`, `Boat_Penadah_Darma` (**inactive** — enable for the night/illegal branch), `PatrolBoat_PSDKP` (docked).
+  Boats: `KM_HARAPAN_II`, `Boat_Penadah_Darma` (**inactive** - enable for the night/illegal branch), `PatrolBoat_PSDKP` (docked).
   NPCs: `NPC_PakSabar` (TPI), `NPC_MbakSari` (shop), `NPC_Larasati` (pier), `NPC_Darma` (T-head). Raka is not placed (player controller).
 - **CoralReefScene**: `Spawn_Boat`, `EventSpot_Trawler` (+ `Trawler_Pukat` **inactive**), `FishingSpot_Reef_A/B`,
-  `ConservationZone_Center` (localScale = zone size 48×52 m, buoys at the corners), `Exit_ToDock`. Ghost nets `GhostNet_A/B`, trash `Trash_0..4`.
+  `ConservationZone_Center` (localScale = zone size 48x52 m, buoys at the corners), `Exit_ToDock`. Ghost nets `GhostNet_A/B`, trash `Trash_0..4`.
 - **OpenSeaScene**: `Spawn_Boat`, `EventSpot_Trawler` (+ inactive trawler), `FishingSpot_Tuna`, `FishingSpot_Tongkol`, `Exit_ToDock`.
 - Interactables carry tag **`Interactable`** and a collider (buildings, boats, NPCs, props, trash bin). Fish have no colliders.
 - Static scenery is merged into `Environment/_StaticCombined` at build time; the original objects keep their colliders/tags with renderers off.

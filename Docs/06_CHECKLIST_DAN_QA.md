@@ -1,7 +1,7 @@
-# Checklist Penyelesaian & Rencana QA — Dermaga Lestari 3D
+# Checklist Penyelesaian & Rencana QA - Dermaga Lestari 3D
 
 Dibuat 2026-11-28 (Claude). Status dicek langsung dari isi repo & Unity, bukan dari rencana.
-Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji · ❌ belum ada · 👤 pemilik tugas
+Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ ] belum ada, Pemilik: pemilik tugas
 (**C** = Claude Code, **A** = Antigravity, **U** = User/tim).
 
 ---
@@ -15,130 +15,130 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 | Aset 3D Blender (46 FBX, 47 tekstur) | ~95% | Alat tangkap Tier 1 + pelampung pancing + suar sudah dibuat (2026-11-28 sore) |
 | Scene Unity & visual (3 scene, air, cahaya, VFX/SFX) | ~95% | Hujan, petir, camera shake, vignette radar, lampu malam sudah; tinggal dipicu dari gameplay |
 | Kode gameplay, ekonomi, hukum, cerita, UI | **100% terintegrasi** | Di `Assets/Scripts/`, **0 error / 0 warning** compile, `SpeciesPrefabRegistry` 13/13 spesies terhubung |
-| Cerita 7 hari + 4 ending (data & logic) | ✅ | `StoryData.json` tervalidasi + **5/5 EditMode unit test Passed** |
-| QA / playtest | 🟡 | **T0 (Compile + DockScene Play Smoke) & T1 (5/5 Unit Test) LULUS**; T2–T5 playtest rute penuh menyusul |
-| Bukti proses (rubrik 30%) | ✅ | `.blend` + generator + repo Git terpadu di root (`Legal_Fishing/.git`) dengan riwayat commit + Git LFS |
-| Demo & presentasi | 🟡 | Naskah 4–5 menit & Q&A Cheat-Sheet tersedia (`DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`), + tombol Demo Shortcut di Menu Jeda |
+| Cerita 7 hari + 4 ending (data & logic) | [x] | `StoryData.json` tervalidasi + **5/5 EditMode unit test Passed** |
+| QA / playtest | [~] | **T0 (Compile + DockScene Play Smoke) & T1 (5/5 Unit Test) LULUS**; T2-T5 playtest rute penuh menyusul |
+| Bukti proses (rubrik 30%) | [x] | `.blend` + generator + repo Git terpadu di root (`Legal_Fishing/.git`) dengan riwayat commit + Git LFS |
+| Demo & presentasi | [~] | Naskah 4-5 menit & Q&A Cheat-Sheet tersedia (`DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`), + tombol Demo Shortcut di Menu Jeda |
 
 ---
 
 ## 1. Checklist lengkap
 
-### A. Aset 3D (👤 C)
-- ✅ Kapal KM HARAPAN II (rod Basic/Pro, nav light, life jacket, cooler, titik sortir)
-- ✅ Kapal Patroli PSDKP, Trawler tanpa identitas, Kapal Penadah Darma
-- ✅ Dermaga + lampu + tong sampah pilah, pantai, TPI (atap hijau), Toko (atap biru), Penginapan, SPBUN
-- ✅ 5 NPC (Raka, Pak Haji Sabar, Larasati, Darma, Mbak Sari), kepala bisa diputar
-- ✅ 8 spesies inti + 5 tambahan (cumi, ekor kuning, napoleon, manta, lumba-lumba), semua menghadap +Z, 1 m nominal
-- ✅ Karang 4 varian, batu, rumput laut, Bioreeftek, jaring hantu, sampah, pelampung zona, mangrove, palem
-- ✅ Meja Sortir + penggaris 0–100 cm (arah sudah diverifikasi: 0 cm di x lokal +0.5)
-- ✅ `Gear_BubuLipat` = model buatan teammate (`Blender/Bubu_Lipat.blend`, lewat generator), 13.5k tris, terverifikasi di Unity (VIS-12, 2026-11-28)
-- ✅ **Model alat tangkap Tier 1:** `Gear_BubuLipat` (dipajang di depan Toko), `Gear_JaringMataRapat` + `Gear_BomPotasium` (kargo di kapal penadah, ikut aktif/nonaktif bersama kapal)
-- ✅ `Gear_Bobber` (pelampung pancing, pivot di garis air) — dipakai gameplay di ujung tali
-- ✅ `Prop_SignalFlare` (suar PSDKP, ada di dermaga dekat Larasati: `Prop_SignalFlare_Larasati`)
-- 🟡 Optimasi: atlas mata/sirip ikan ke tekstur badan (−2 draw call per bagian ikan)
+### A. Aset 3D (Pemilik: C)
+- [x] Kapal KM HARAPAN II (rod Basic/Pro, nav light, life jacket, cooler, titik sortir)
+- [x] Kapal Patroli PSDKP, Trawler tanpa identitas, Kapal Penadah Darma
+- [x] Dermaga + lampu + tong sampah pilah, pantai, TPI (atap hijau), Toko (atap biru), Penginapan, SPBUN
+- [x] 5 NPC (Raka, Pak Haji Sabar, Larasati, Darma, Mbak Sari), kepala bisa diputar
+- [x] 8 spesies inti + 5 tambahan (cumi, ekor kuning, napoleon, manta, lumba-lumba), semua menghadap +Z, 1 m nominal
+- [x] Karang 4 varian, batu, rumput laut, Bioreeftek, jaring hantu, sampah, pelampung zona, mangrove, palem
+- [x] Meja Sortir + penggaris 0-100 cm (arah sudah diverifikasi: 0 cm di x lokal +0.5)
+- [x] `Gear_BubuLipat` = model buatan teammate (`Blender/Bubu_Lipat.blend`, lewat generator), 13.5k tris, terverifikasi di Unity (VIS-12, 2026-11-28)
+- [x] **Model alat tangkap Tier 1:** `Gear_BubuLipat` (dipajang di depan Toko), `Gear_JaringMataRapat` + `Gear_BomPotasium` (kargo di kapal penadah, ikut aktif/nonaktif bersama kapal)
+- [x] `Gear_Bobber` (pelampung pancing, pivot di garis air) - dipakai gameplay di ujung tali
+- [x] `Prop_SignalFlare` (suar PSDKP, ada di dermaga dekat Larasati: `Prop_SignalFlare_Larasati`)
+- [~] Optimasi: atlas mata/sirip ikan ke tekstur badan (-2 draw call per bagian ikan)
 
-### B. Scene Unity & dunia visual (👤 C)
-- ✅ `DockScene`, `CoralReefScene`, `OpenSeaScene` dibangun dari kode, masuk Build Settings, 0 error konsol
-- ✅ Shader air Gerstner + warna kedalaman + busa + kabut; `WaterSurface.SampleHeight` cocok dengan GPU
-- ✅ Kapal/pelampung/sampah mengapung (`WaveFloater`), ikan berenang + ekor bergerak, lumba-lumba melompat
-- ✅ Hook teruji: `SetHealth01` (karang memutih, air keruh, ikan berkurang), `SetTime`, `SetWeather`, VFX, SFX, radar patroli
-- ✅ Marker untuk gameplay (`World/Markers`), tag `Interactable`, collider pada objek interaktif
-- ✅ Badai (Hari 6): ombak, kabut, **hujan + petir otomatis** saat `SetWeather(Storm)` (`WeatherFx`), suara hujan & guntur
-- ✅ Malam: 3 point light lampu dermaga + lampu navigasi KM HARAPAN II menyala otomatis; lampu bar merah/biru patroli berkedip (point light)
-- 🟡 Efek "dentuman bom di kejauhan" Hari 3: semua hook ada (`VfxLibrary.Play(BombBlast)`, `SfxLibrary.PlayAt(Blast)`, `CameraShake.Shake`, `ScreenFx.Flash`) — 👤 A memicunya di event
-- ✅ Vignette merah/biru radar: hook `ScreenFx.SetAlert01(float)` — 👤 A mengisi nilainya dari jarak ke patroli
-- ❌ Scene/menu utama terpisah (atau panel menu di DockScene — keputusan A)
-- 🟡 Zona Mangrove (Tier 2) — tidak dikerjakan sampai Tier 1 lulus QA
+### B. Scene Unity & dunia visual (Pemilik: C)
+- [x] `DockScene`, `CoralReefScene`, `OpenSeaScene` dibangun dari kode, masuk Build Settings, 0 error konsol
+- [x] Shader air Gerstner + warna kedalaman + busa + kabut; `WaterSurface.SampleHeight` cocok dengan GPU
+- [x] Kapal/pelampung/sampah mengapung (`WaveFloater`), ikan berenang + ekor bergerak, lumba-lumba melompat
+- [x] Hook teruji: `SetHealth01` (karang memutih, air keruh, ikan berkurang), `SetTime`, `SetWeather`, VFX, SFX, radar patroli
+- [x] Marker untuk gameplay (`World/Markers`), tag `Interactable`, collider pada objek interaktif
+- [x] Badai (Hari 6): ombak, kabut, **hujan + petir otomatis** saat `SetWeather(Storm)` (`WeatherFx`), suara hujan & guntur
+- [x] Malam: 3 point light lampu dermaga + lampu navigasi KM HARAPAN II menyala otomatis; lampu bar merah/biru patroli berkedip (point light)
+- [~] Efek "dentuman bom di kejauhan" Hari 3: semua hook ada (`VfxLibrary.Play(BombBlast)`, `SfxLibrary.PlayAt(Blast)`, `CameraShake.Shake`, `ScreenFx.Flash`) - Pemilik: A memicunya di event
+- [x] Vignette merah/biru radar: hook `ScreenFx.SetAlert01(float)` - Pemilik: A mengisi nilainya dari jarak ke patroli
+- [ ] Scene/menu utama terpisah (atau panel menu di DockScene - keputusan A)
+- [~] Zona Mangrove (Tier 2) - tidak dikerjakan sampai Tier 1 lulus QA
 
-### C. Integrasi kode (👤 A, dibantu C)
-- ✅ Pindahkan `Tools/UnityStaging/Scripts/*` → `My project (1)/Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}`
-- ✅ Pindahkan `Tools/UnityStaging/Resources/*` → `Assets/Resources/` (StoryData.json, LawReferenceData.json)
-- ✅ **Risiko compile diatasi:** `DLGameplayIntegrator.cs` & `DermagaLestariLogicTests.cs` ditempatkan di `Assets/Scripts/GameplayEditor/Editor/` (tidak di `Assets/Scripts/Editor/` yang dibatasi asmdef `DermagaLestari.EditorTools`).
-- ✅ Compile bersih (**0 error, 0 warning** — seluruh `CS0618` sudah dibersihkan), `SpeciesPrefabRegistry.asset` terhubung **13/13 spesies + Prop_SortingTable**.
-- ✅ Bootstrap otomatis (`GameBootstrap.cs` via `[RuntimeInitializeOnLoadMethod]`) memakai arsitektur Opsi (b) sehingga rebuild scene `DLSceneBuilder` tidak menghapus gameplay.
+### C. Integrasi kode (Pemilik: A, dibantu C)
+- [x] Pindahkan `Tools/UnityStaging/Scripts/*` -> `My project (1)/Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}`
+- [x] Pindahkan `Tools/UnityStaging/Resources/*` -> `Assets/Resources/` (StoryData.json, LawReferenceData.json)
+- [x] **Risiko compile diatasi:** `DLGameplayIntegrator.cs` & `DermagaLestariLogicTests.cs` ditempatkan di `Assets/Scripts/GameplayEditor/Editor/` (tidak di `Assets/Scripts/Editor/` yang dibatasi asmdef `DermagaLestari.EditorTools`).
+- [x] Compile bersih (**0 error, 0 warning** - seluruh `CS0618` sudah dibersihkan), `SpeciesPrefabRegistry.asset` terhubung **13/13 spesies + Prop_SortingTable**.
+- [x] Bootstrap otomatis (`GameBootstrap.cs` via `[RuntimeInitializeOnLoadMethod]`) memakai arsitektur Opsi (b) sehingga rebuild scene `DLSceneBuilder` tidak menghapus gameplay.
 
-### D. Mekanik gameplay inti (👤 A)
-- 🟡 Kemudi kapal WASD + kamera follow (Input System) — kode ada
-- 🟡 Deteksi titik mancing / gerombolan ikan terdekat (pakai `FishSchool` & `World/Markers`) — kode ada
-- 🟡 Minigame tarik-ulur (green zone + sweet spot, pola tarikan per spesies, putus tali) — kode ada
-- 🟡 Meja Sortir 3D: ikan diskalakan `sizeCm/100` di samping penggaris, tombol Release/Keep — kode ada
-- 🟡 Pungut sampah laut & jaring hantu → buang di tong dermaga
-- 🟡 Radar patroli PSDKP (jarak ke `PatrolBoatMover`, radius 3× untuk bom)
-- 🟡 Kuota PIT per zona (Reef 5/hari, Open Sea 3/hari), tutup zona 1 hari bila poin ≥ 3
-- 🟡 Pasar gelap malam (Kapal Penadah aktif hanya di cabang ilegal)
-- 🟡 Energi, BBM, perpindahan zona (Dock ↔ Reef ↔ Open Sea), syarat Efficient Engine untuk Open Sea
-- ❌ Event acak (8 skenario sampingan, maks 1/hari) — belum terlihat di staging
-- ❌ Fishdex lengkap (UI ada di modals; data/unlock perlu dicek)
+### D. Mekanik gameplay inti (Pemilik: A)
+- [~] Kemudi kapal WASD + kamera follow (Input System) - kode ada
+- [~] Deteksi titik mancing / gerombolan ikan terdekat (pakai `FishSchool` & `World/Markers`) - kode ada
+- [~] Minigame tarik-ulur (green zone + sweet spot, pola tarikan per spesies, putus tali) - kode ada
+- [~] Meja Sortir 3D: ikan diskalakan `sizeCm/100` di samping penggaris, tombol Release/Keep - kode ada
+- [~] Pungut sampah laut & jaring hantu -> buang di tong dermaga
+- [~] Radar patroli PSDKP (jarak ke `PatrolBoatMover`, radius 3x untuk bom)
+- [~] Kuota PIT per zona (Reef 5/hari, Open Sea 3/hari), tutup zona 1 hari bila poin >= 3
+- [~] Pasar gelap malam (Kapal Penadah aktif hanya di cabang ilegal)
+- [~] Energi, BBM, perpindahan zona (Dock <-> Reef <-> Open Sea), syarat Efficient Engine untuk Open Sea
+- [ ] Event acak (8 skenario sampingan, maks 1/hari) - belum terlihat di staging
+- [ ] Fishdex lengkap (UI ada di modals; data/unlock perlu dicek)
 
-### E. Ekonomi & angka resmi (👤 A) — sumber: MASTER §3
-- 🟡 Modal Rp50.000, Energi 10/10, BBM 10/20, harga BBM Rp1.000 (Hari 4 Rp1.500, subsidi Rp700)
-- 🟡 Upkeep Rp15.000 (Rp20.000 Hari 4–6), Emergency Rest bila uang kurang (Energi 5/10)
-- 🟡 Harbor Helper (uang < Rp10.000 → +Rp12.000, 1×/hari) — pengaman anti-softlock
-- 🟡 Reputasi 0–100 (mulai 30), Ekolabel = rep ≥ 70 + 0 pelanggaran aktif → +25% harga TPI & −30% BBM
-- 🟡 Suspicion 0–100 (≥ 60 patroli agresif), utang Darma Rp50.000 → Rp60.000 (Rp80.000 bila nunggak Hari 4)
+### E. Ekonomi & angka resmi (Pemilik: A) - sumber: MASTER bagian 3
+- [~] Modal Rp50.000, Energi 10/10, BBM 10/20, harga BBM Rp1.000 (Hari 4 Rp1.500, subsidi Rp700)
+- [~] Upkeep Rp15.000 (Rp20.000 Hari 4-6), Emergency Rest bila uang kurang (Energi 5/10)
+- [~] Harbor Helper (uang < Rp10.000 -> +Rp12.000, 1x/hari) - pengaman anti-softlock
+- [~] Reputasi 0-100 (mulai 30), Ekolabel = rep >= 70 + 0 pelanggaran aktif -> +25% harga TPI & -30% BBM
+- [~] Suspicion 0-100 (>= 60 patroli agresif), utang Darma Rp50.000 -> Rp60.000 (Rp80.000 bila nunggak Hari 4)
 
-### F. Hukum & validator (👤 A) — sumber: DOCS_HUKUM
-- 🟡 Ukuran minimum per spesies, satwa dilindungi/CITES, alat ilegal, sampah — `FishingLawValidator` + 2 unit test
-- 🟡 Denda & poin sesuai tabel MASTER §3B (lihat matriks uji QA-LAW)
-- ❌ Koreksi dokumen hukum yang tercatat di 05_STATUS (Pasal 84 vs 85, status Hiu Martil) sudah dipakai di kode? — cek
+### F. Hukum & validator (Pemilik: A) - sumber: DOCS_HUKUM
+- [~] Ukuran minimum per spesies, satwa dilindungi/CITES, alat ilegal, sampah - `FishingLawValidator` + 2 unit test
+- [~] Denda & poin sesuai tabel MASTER bagian 3B (lihat matriks uji QA-LAW)
+- [ ] Koreksi dokumen hukum yang tercatat di 05_STATUS (Pasal 84 vs 85, status Hiu Martil) sudah dipakai di kode? - cek
 
-### G. Cerita 7 hari & 4 ending (👤 A) — sumber: DOCS_CERITA §4–5
-- 🟡 Node cerita Hari 1–7 + 4 ending di `StoryData.json` (unit test: semua `nextNodeId` valid & 4 ending ada)
-- 🟡 `EndingEvaluator` (A/B/C/D) + unit test
-- ❌ Dialog tampil di dermaga dengan NPC yang benar (nama/portrait), pilihan memengaruhi flag
-- ❌ Event wajib: Hari 1 ikan juvenile ke-2/3, Hari 2 sampah 3–4, Hari 3 penyu terjerat + dentuman, Hari 4 krisis BBM,
+### G. Cerita 7 hari & 4 ending (Pemilik: A) - sumber: DOCS_CERITA bagian 4-5
+- [~] Node cerita Hari 1-7 + 4 ending di `StoryData.json` (unit test: semua `nextNodeId` valid & 4 ending ada)
+- [~] `EndingEvaluator` (A/B/C/D) + unit test
+- [ ] Dialog tampil di dermaga dengan NPC yang benar (nama/portrait), pilihan memengaruhi flag
+- [ ] Event wajib: Hari 1 ikan juvenile ke-2/3, Hari 2 sampah 3-4, Hari 3 penyu terjerat + dentuman, Hari 4 krisis BBM,
   Hari 5 Hiu Martil + radio, Hari 6 klimaks A/B, Hari 7 audit di dermaga
-- ❌ Visual dunia mengikuti ending (cerah + lumba-lumba vs memutih + kosong) — hook C sudah ada, tinggal dipanggil
-- ❌ Debug/skip hari untuk demo (DOCS_CERITA Bab 9 butuh save-state/chapter skip)
+- [ ] Visual dunia mengikuti ending (cerah + lumba-lumba vs memutih + kosong) - hook C sudah ada, tinggal dipanggil
+- [ ] Debug/skip hari untuk demo (DOCS_CERITA Bab 9 butuh save-state/chapter skip)
 
-### H. UI / UX (👤 A)
-- 🟡 Main menu, pause, pengaturan volume, kontrol — kode ada
-- 🟡 HUD (uang, energi, BBM, reputasi, suspicion, hari/jam, radar), modal TPI/Shop/SPBUN/Inn/Daily Report/Fishdex — kode ada
-- ❌ Teks semua dalam Bahasa Indonesia, terbaca di 1920×1080 & 1280×720
-- ❌ Tutorial/hint Hari 1 (cara menyetir, memancing, menyortir)
-- ❌ Layar ending + kredit
+### H. UI / UX (Pemilik: A)
+- [~] Main menu, pause, pengaturan volume, kontrol - kode ada
+- [~] HUD (uang, energi, BBM, reputasi, suspicion, hari/jam, radar), modal TPI/Shop/SPBUN/Inn/Daily Report/Fishdex - kode ada
+- [ ] Teks semua dalam Bahasa Indonesia, terbaca di 1920x1080 & 1280x720
+- [ ] Tutorial/hint Hari 1 (cara menyetir, memancing, menyortir)
+- [ ] Layar ending + kredit
 
-### I. Audio & feedback (👤 C layanan, 👤 A pemicu)
-- ✅ 8 SFX prosedural (ombak loop, splash, reel, koin, sirene, alarm, ledakan, klik) + 6 VFX berpool
-- ❌ Pemicu dari gameplay: reel saat tarik, koin saat jual, sirene saat radar dekat, ledakan Hari 3, klik UI
-- ❌ Musik latar (opsional; bisa `generate_audio` atau lisensi bebas)
-- 🟡 Camera shake: hook `CameraShake.Shake(strength, seconds)` siap (petir sudah memakainya) — 👤 A memicu saat ikan besar/ombak; hit-stop = `Time.timeScale` di sisi A
+### I. Audio & feedback (Pemilik: C layanan, Pemilik: A pemicu)
+- [x] 8 SFX prosedural (ombak loop, splash, reel, koin, sirene, alarm, ledakan, klik) + 6 VFX berpool
+- [ ] Pemicu dari gameplay: reel saat tarik, koin saat jual, sirene saat radar dekat, ledakan Hari 3, klik UI
+- [ ] Musik latar (opsional; bisa `generate_audio` atau lisensi bebas)
+- [~] Camera shake: hook `CameraShake.Shake(strength, seconds)` siap (petir sudah memakainya) - Pemilik: A memicu saat ikan besar/ombak; hit-stop = `Time.timeScale` di sisi A
 
-### J. Save / load & alur aplikasi (👤 A)
-- 🟡 `SaveManager` (JSON) ada
-- ❌ Teruji: save setelah tidur, lanjut dari menu, hapus save, save rusak tidak crash
-- ❌ Free Play setelah Hari 7
+### J. Save / load & alur aplikasi (Pemilik: A)
+- [~] `SaveManager` (JSON) ada
+- [ ] Teruji: save setelah tidur, lanjut dari menu, hapus save, save rusak tidak crash
+- [ ] Free Play setelah Hari 7
 
-### K. Build & performa (👤 C + A)
-- ✅ Anggaran: air 14.6k vert, ≤ 40 ikan, static scenery digabung, ikan instancing, SSAO off (detail di 04)
-- 🟡 Draw call Dock 263 / Reef 232 / Open Sea 143 (termasuk shadow + post) — main pass ~100–130
-- ❌ Ukur ulang setelah UI & gameplay masuk (Canvas, garis pancing, dsb.)
-- ❌ Build Windows (`.exe`) jalan di laptop lain, ≥ 60 fps di 1080p (target), tidak ada error di `Player.log`
+### K. Build & performa (Pemilik: C + A)
+- [x] Anggaran: air 14.6k vert, <= 40 ikan, static scenery digabung, ikan instancing, SSAO off (detail di 04)
+- [~] Draw call Dock 263 / Reef 232 / Open Sea 143 (termasuk shadow + post) - main pass ~100-130
+- [ ] Ukur ulang setelah UI & gameplay masuk (Canvas, garis pancing, dsb.)
+- [ ] Build Windows (`.exe`) jalan di laptop lain, >= 60 fps di 1080p (target), tidak ada error di `Player.log`
 
-### L. Rubrik, dokumentasi & demo (👤 U, dibantu C/A)
-- ✅ Repo Git + LFS di root `Legal_Fishing` (lihat baris status di §0); lanjutkan commit berkala
-- ✅ Dokumen desain (MASTER, Cerita, Katalog, Hukum) + docs teknis 01–05 + ini
-- 🟡 Bukti proses Blender → FBX → Unity: contoh bubu teammate di `Docs/Bukti_Proses/` (5 gambar + README); video rekaman belum
-- ❌ Latihan demo 4–5 menit sesuai DOCS_CERITA Bab 9, siapkan save-state per babak
-- ❌ Jawaban tanya-jawab dosen (cara modelling prosedural, shader air, validator hukum) — tiap anggota paham bagiannya
+### L. Rubrik, dokumentasi & demo (Pemilik: U, dibantu C/A)
+- [x] Repo Git + LFS di root `Legal_Fishing` (lihat baris status di bagian 0); lanjutkan commit berkala
+- [x] Dokumen desain (MASTER, Cerita, Katalog, Hukum) + docs teknis 01-05 + ini
+- [~] Bukti proses Blender -> FBX -> Unity: contoh bubu teammate di `Docs/Bukti_Proses/` (5 gambar + README); video rekaman belum
+- [ ] Latihan demo 4-5 menit sesuai DOCS_CERITA Bab 9, siapkan save-state per babak
+- [ ] Jawaban tanya-jawab dosen (cara modelling prosedural, shader air, validator hukum) - tiap anggota paham bagiannya
 
 ---
 
-## 2. Pemetaan rubrik (GAME) → status sekarang
+## 2. Pemetaan rubrik (GAME) -> status sekarang
 
-| Kriteria (bobot) | Target 85–100 | Status sekarang | Yang masih kurang |
+| Kriteria (bobot) | Target 85-100 | Status sekarang | Yang masih kurang |
 |---|---|---|---|
-| Understanding of process (30%) | Jawab detail + tunjukkan bukti | 🟡 | Git history, rekaman proses, latihan tanya-jawab |
-| 3D Geometry (bagian 30%) | Model kompleks, material/tekstur konsisten | ✅ | Model alat tangkap |
-| Game Mechanics | ≥ 3 mekanik saling terkait | 🟡 kode | Integrasi + uji (mancing, sortir, ekonomi, patroli, sampah, cerita) |
-| Gameplay Design | Menantang + pilihan bermakna | 🟡 kode | Balancing angka, playtest |
-| Player interaction & feedback | Kontrol responsif + feedback jelas | ❌ | UI di scene, SFX/VFX dipicu, camera shake |
-| Story structure / conflict (20%) | Narasi terhubung, konflik berkembang | 🟡 data | Dialog tampil & bercabang di game |
-| Story–gameplay integration | Aksi pemain mengubah cerita | 🟡 | Flag dari aksi nyata (bukan hanya pilihan dialog) |
-| SDG relevance / problem / solution (10%) | Target SDG 14.4/14.b, sebab-akibat jelas | ✅ desain | Harus terlihat saat dimainkan (sortir, dunia memutih) |
-| Impact on player | Konsekuensi keputusan terasa | 🟡 | Visual ending + Daily Report |
-| Presentation (10%) | Demo mulus, narasi jelas | ❌ | Latihan, save-state, video cadangan |
+| Understanding of process (30%) | Jawab detail + tunjukkan bukti | [~] | Git history, rekaman proses, latihan tanya-jawab |
+| 3D Geometry (bagian 30%) | Model kompleks, material/tekstur konsisten | [x] | Model alat tangkap |
+| Game Mechanics | >= 3 mekanik saling terkait | [~] kode | Integrasi + uji (mancing, sortir, ekonomi, patroli, sampah, cerita) |
+| Gameplay Design | Menantang + pilihan bermakna | [~] kode | Balancing angka, playtest |
+| Player interaction & feedback | Kontrol responsif + feedback jelas | [ ] | UI di scene, SFX/VFX dipicu, camera shake |
+| Story structure / conflict (20%) | Narasi terhubung, konflik berkembang | [~] data | Dialog tampil & bercabang di game |
+| Story-gameplay integration | Aksi pemain mengubah cerita | [~] | Flag dari aksi nyata (bukan hanya pilihan dialog) |
+| SDG relevance / problem / solution (10%) | Target SDG 14.4/14.b, sebab-akibat jelas | [x] desain | Harus terlihat saat dimainkan (sortir, dunia memutih) |
+| Impact on player | Konsekuensi keputusan terasa | [~] | Visual ending + Daily Report |
+| Presentation (10%) | Demo mulus, narasi jelas | [ ] | Latihan, save-state, video cadangan |
 
 ---
 
@@ -146,50 +146,50 @@ Legenda: ✅ selesai & terverifikasi · 🟡 ada tapi belum terintegrasi/teruji 
 
 ### 3.1 Lingkungan & alat
 - Unity 6000.6.7f1, URP PC_RPAsset, Windows 11. Input: keyboard + mouse (Input System saja).
-- Resolusi uji: 1920×1080, 1280×720, dan 1366×768 (laptop dosen).
+- Resolusi uji: 1920x1080, 1280x720, dan 1366x768 (laptop dosen).
 - Build: Windows x64 Development (untuk log) + Release (untuk demo).
 - Log: Unity Console, `%USERPROFILE%\AppData\LocalLow\<Company>\<Product>\Player.log` untuk build.
-- Screenshot pembanding: menu `Dermaga Lestari/Capture All Scenes` → `My project (1)/Captures/`.
-- Unit test: Window → General → Test Runner (EditMode).
+- Screenshot pembanding: menu `Dermaga Lestari/Capture All Scenes` -> `My project (1)/Captures/`.
+- Unit test: Window -> General -> Test Runner (EditMode).
 
 ### 3.2 Tahapan & kriteria lulus
 | Tahap | Kapan | Lulus bila |
 |---|---|---|
 | T0 Compile & smoke | Setiap integrasi | 0 error konsol, 3 scene terbuka, Play 60 detik tanpa error |
 | T1 Unit test logika | Setiap ubah kode A | Semua EditMode test hijau |
-| T2 Fungsional per fitur | Setelah integrasi | Semua kasus **P1** di §3.3 lulus |
-| T3 Playthrough 4 ending | Setelah T2 | Ke-4 rute di §3.4 mencapai ending yang benar |
-| T4 Performa & build | Sebelum demo | §3.3 QA-PERF lulus di build Release |
-| T5 Uji demo | H-2 presentasi | Naskah 4–5 menit jalan mulus 2× berturut-turut |
+| T2 Fungsional per fitur | Setelah integrasi | Semua kasus **P1** di bagian 3.3 lulus |
+| T3 Playthrough 4 ending | Setelah T2 | Ke-4 rute di bagian 3.4 mencapai ending yang benar |
+| T4 Performa & build | Sebelum demo | bagian 3.3 QA-PERF lulus di build Release |
+| T5 Uji demo | H-2 presentasi | Naskah 4-5 menit jalan mulus 2x berturut-turut |
 
 Prioritas: **P1** = wajib untuk demo, **P2** = penting, **P3** = polish.
 
 ### 3.3 Kasus uji
 
-#### QA-SMK — Smoke
+#### QA-SMK - Smoke
 | ID | Langkah | Hasil diharapkan | P |
 |---|---|---|---|
 | SMK-01 | Buka proyek, tunggu compile | 0 error, 0 warning merah | P1 |
-| SMK-02 | Buka DockScene → Play 60 dtk | Air bergerak, kapal mengapung, ikan berenang, 0 error | P1 |
+| SMK-02 | Buka DockScene -> Play 60 dtk | Air bergerak, kapal mengapung, ikan berenang, 0 error | P1 |
 | SMK-03 | Sama untuk CoralReefScene & OpenSeaScene | Sama | P1 |
 | SMK-04 | Menu `Dermaga Lestari/0 Full Rebuild` lalu SMK-02 | Scene terbangun ulang tanpa error, komponen gameplay tidak hilang | P1 |
 | SMK-05 | Jalankan build `.exe` | Masuk menu utama < 10 dtk, tidak crash | P1 |
 
-#### QA-NAV — Kapal, kamera, perpindahan zona
+#### QA-NAV - Kapal, kamera, perpindahan zona
 | ID | Langkah | Hasil diharapkan | P |
 |---|---|---|---|
 | NAV-01 | W/A/S/D di laut | Kapal maju/belok/mundur halus, haluan = arah maju (+Z) | P1 |
 | NAV-02 | Menyetir di ombak | Kapal tetap ikut ombak (WaveFloater), tidak tenggelam/terbang | P1 |
 | NAV-03 | Menabrak dermaga/pulau/batas peta | Tertahan, tidak tembus, tidak macet | P2 |
 | NAV-04 | Kamera follow | Tidak menembus air/objek, tidak jitter | P2 |
-| NAV-05 | Berangkat Dock → Reef → Dock → Open Sea | Scene pindah, BBM berkurang sesuai, posisi spawn = marker `Spawn_*` | P1 |
-| NAV-06 | Open Sea tanpa Efficient Engine (Hari ≤ 4) | Ditolak dengan pesan jelas (kecuali pengecualian Hari 5 rep ≥ 50) | P1 |
+| NAV-05 | Berangkat Dock -> Reef -> Dock -> Open Sea | Scene pindah, BBM berkurang sesuai, posisi spawn = marker `Spawn_*` | P1 |
+| NAV-06 | Open Sea tanpa Efficient Engine (Hari <= 4) | Ditolak dengan pesan jelas (kecuali pengecualian Hari 5 rep >= 50) | P1 |
 | NAV-07 | BBM 0 di laut | Ada jalan pulang (tidak softlock): pesan + derek/pulang paksa | P1 |
 
-#### QA-FSH — Memancing & minigame
+#### QA-FSH - Memancing & minigame
 | ID | Langkah | Hasil diharapkan | P |
 |---|---|---|---|
-| FSH-01 | Lempar di titik mancing Reef | Energi −1, spesies sesuai habitat zona (Reef: kembung/kakap/kerapu/penyu…) | P1 |
+| FSH-01 | Lempar di titik mancing Reef | Energi -1, spesies sesuai habitat zona (Reef: kembung/kakap/kerapu/penyu...) | P1 |
 | FSH-02 | Tahan pointer di green zone sampai selesai | Ikan didapat, SFX reel + VFX FishJump/Splash | P1 |
 | FSH-03 | Lepas dari zona terlalu lama | Tali putus, tidak dapat ikan, energi tetap terpakai | P1 |
 | FSH-04 | Kena sweet spot | Bonus (grade/ukuran) sesuai desain | P2 |
@@ -198,10 +198,10 @@ Prioritas: **P1** = wajib untuk demo, **P2** = penting, **P3** = polish.
 | FSH-07 | Energi 0 | Tidak bisa memancing, pesan jelas | P1 |
 | FSH-08 | Garis pancing | Mulai dari `Boat_RodTip`, ikut joran yang tampil (Basic/Pro) | P3 |
 
-#### QA-SRT — Meja Sortir 3D
+#### QA-SRT - Meja Sortir 3D
 | ID | Langkah | Hasil diharapkan | P |
 |---|---|---|---|
-| SRT-01 | Dapat ikan → meja muncul di `Boat_SortPoint` | Ikan di samping penggaris, moncong di angka 0 | P1 |
+| SRT-01 | Dapat ikan -> meja muncul di `Boat_SortPoint` | Ikan di samping penggaris, moncong di angka 0 | P1 |
 | SRT-02 | Kakap 23 cm | Ekor tepat di 23 cm pada penggaris (skala `sizeCm/100`) | P1 |
 | SRT-03 | Penyu (1.37 m nominal) | Skala `sizeCm/137`, tampil proporsional | P2 |
 | SRT-04 | Release ikan | Ikan hilang ke laut (VFX splash), tidak masuk palka, reputasi/eco sesuai | P1 |
@@ -209,7 +209,7 @@ Prioritas: **P1** = wajib untuk demo, **P2** = penting, **P3** = polish.
 | SRT-06 | Keep ikan undersized | Tercatat pelanggaran saat inspeksi / radar | P1 |
 | SRT-07 | Palka penuh | Keep ditolak atau harus release, tidak hilang diam-diam | P2 |
 
-#### QA-LAW — Matriks validator (pakai `sizeCm` batas & batas−1)
+#### QA-LAW - Matriks validator (pakai `sizeCm` batas & batas-1)
 | ID | Spesies / aksi | Input | Diharapkan |
 |---|---|---|---|
 | LAW-01 | Kembung | 19 cm / 20 cm | Undersized / Legal |
@@ -223,76 +223,76 @@ Prioritas: **P1** = wajib untuk demo, **P2** = penting, **P3** = polish.
 | LAW-09 | Simpan Penyu Sisik | 1 ekor | Denda Rp15.000, +2 poin, suspicion +35 (PP 7/1999) |
 | LAW-10 | Simpan Hiu Martil | 1 ekor | Denda Rp15.000, +2 poin, suspicion +35 (CITES II, **bukan** "dilindungi penuh") |
 | LAW-11 | Simpan undersized | 1 ekor | Rp3.000/ekor, +1 poin, suspicion +10 |
-| LAW-12 | Buang sampah ke laut (terdeteksi) | 1× | Rp2.000, +1 poin, suspicion +5; ≥ 3 sampah di peta → pemulihan −2/hari |
-| LAW-13 | Jaring Mata Rapat dalam radar | 1× | Rp15.000, +2 poin, suspicion +25, rujukan **Pasal 85** |
-| LAW-14 | Bom/Potasium dalam radius 3× | 1× | Rp60.000 + sita palka, +3 poin (tutup zona), suspicion +50, rujukan **Pasal 84 jo. Pasal 8** |
-| LAW-15 | Total poin ≥ 3 | — | Zona ditutup 1 hari penuh, tidak bisa masuk zona itu besok |
-| LAW-16 | Alat ilegal di luar radar | — | Tidak didenda langsung, tetapi eco turun & suspicion naik sesuai desain |
+| LAW-12 | Buang sampah ke laut (terdeteksi) | 1x | Rp2.000, +1 poin, suspicion +5; >= 3 sampah di peta -> pemulihan -2/hari |
+| LAW-13 | Jaring Mata Rapat dalam radar | 1x | Rp15.000, +2 poin, suspicion +25, rujukan **Pasal 85** |
+| LAW-14 | Bom/Potasium dalam radius 3x | 1x | Rp60.000 + sita palka, +3 poin (tutup zona), suspicion +50, rujukan **Pasal 84 jo. Pasal 8** |
+| LAW-15 | Total poin >= 3 | - | Zona ditutup 1 hari penuh, tidak bisa masuk zona itu besok |
+| LAW-16 | Alat ilegal di luar radar | - | Tidak didenda langsung, tetapi eco turun & suspicion naik sesuai desain |
 
-#### QA-ECO — Ekonomi & hari
+#### QA-ECO - Ekonomi & hari
 | ID | Langkah | Hasil diharapkan | P |
 |---|---|---|---|
 | ECO-01 | Game baru | Uang Rp50.000, Energi 10/10, BBM 10/20, Rep 30, Suspicion 0, Hari 1 | P1 |
 | ECO-02 | Beli BBM Hari 1 / Hari 4 / dengan subsidi | Rp1.000 / Rp1.500 / Rp700 per unit | P1 |
-| ECO-03 | Tidur Hari 1–3 / Hari 4–6 | Upkeep −Rp15.000 / −Rp20.000 | P1 |
+| ECO-03 | Tidur Hari 1-3 / Hari 4-6 | Upkeep -Rp15.000 / -Rp20.000 | P1 |
 | ECO-04 | Tidur dengan uang < upkeep | Emergency Rest gratis, Energi 5/10 | P1 |
-| ECO-05 | Uang < Rp10.000 | Harbor Helper +Rp12.000, hanya 1×/hari | P1 |
-| ECO-06 | Rep ≥ 70 & 0 pelanggaran | Ekolabel aktif: harga TPI +25%, BBM −30% | P1 |
-| ECO-07 | Pinjam Darma Hari 1 | Uang +50.000, utang 60.000; nunggak Hari 4 → 80.000 | P1 |
+| ECO-05 | Uang < Rp10.000 | Harbor Helper +Rp12.000, hanya 1x/hari | P1 |
+| ECO-06 | Rep >= 70 & 0 pelanggaran | Ekolabel aktif: harga TPI +25%, BBM -30% | P1 |
+| ECO-07 | Pinjam Darma Hari 1 | Uang +50.000, utang 60.000; nunggak Hari 4 -> 80.000 | P1 |
 | ECO-08 | Jual di TPI | Harga sesuai papan harga hari itu, SFX koin + VFX Coin | P1 |
-| ECO-09 | Beli/upgrade di Shop (Carbon Pro, Bubu, Efficient Engine) | Uang berkurang, joran di kapal berganti (Basic→Pro) | P2 |
+| ECO-09 | Beli/upgrade di Shop (Carbon Pro, Bubu, Efficient Engine) | Uang berkurang, joran di kapal berganti (Basic->Pro) | P2 |
 | ECO-10 | Daily Report setelah tidur | Ringkasan uang, tangkapan, pelanggaran, eco per zona benar | P1 |
 | ECO-11 | Tidak ada jalan buntu | Dari kondisi terburuk (uang 0, BBM 0) tetap bisa lanjut ke hari berikutnya | P1 |
 
-#### QA-PAT — Patroli & pasar gelap
+#### QA-PAT - Patroli & pasar gelap
 | ID | Langkah | Hasil diharapkan | P |
 |---|---|---|---|
 | PAT-01 | Masuk lingkar oranye patroli | Deteksi aktif hanya di dalam `detectionRadius` | P1 |
 | PAT-02 | Patroli mendekat | Sirene + (target) vignette biru-merah | P2 |
-| PAT-03 | Suspicion ≥ 60 | Patroli lebih agresif/radius lebih besar | P2 |
+| PAT-03 | Suspicion >= 60 | Patroli lebih agresif/radius lebih besar | P2 |
 | PAT-04 | Cabang legal | Kapal Penadah **tidak** muncul | P1 |
 | PAT-05 | `black_market_unlocked` + malam | Kapal Penadah aktif di dermaga, bisa jual ilegal | P1 |
 | PAT-06 | Hari 3 event trawler | `Trawler_Pukat` aktif di `EventSpot_Trawler` + dentuman + camera shake | P1 |
 
-#### QA-TRS — Sampah & eco
+#### QA-TRS - Sampah & eco
 | ID | Langkah | Hasil diharapkan | P |
 |---|---|---|---|
 | TRS-01 | Pungut sampah apung | Objek hilang, inventori sampah +1 | P1 |
 | TRS-02 | Buang di tong dermaga | Bonus/reputasi sesuai, sampah dihapus dari inventori | P1 |
-| TRS-03 | Potong jaring hantu | Energi −1, +Rp10.000, eco +4 | P2 |
+| TRS-03 | Potong jaring hantu | Energi -1, +Rp10.000, eco +4 | P2 |
 | TRS-04 | Eco turun < 60% / < 40% / naik > 75% | Karang mulai pucat / putih & air keruh / lumba-lumba muncul (Open Sea) | P1 |
 
-#### QA-STY — Cerita & dialog
+#### QA-STY - Cerita & dialog
 | ID | Langkah | Hasil diharapkan | P |
 |---|---|---|---|
 | STY-01 | Hari 1 pagi | Dialog Pak Sabar, Larasati (buku saku PIT), Mbak Sari, urut & bisa di-skip | P1 |
-| STY-02 | Hari 1 sore, tiap opsi 1A/1B/1C | Flag & angka berubah sesuai DOCS_CERITA §4 | P1 |
+| STY-02 | Hari 1 sore, tiap opsi 1A/1B/1C | Flag & angka berubah sesuai DOCS_CERITA bagian 4 | P1 |
 | STY-03 | Hari 2 dengan & tanpa `took_darma_loan` | Tawaran jaring hanya muncul bila flag ada | P1 |
 | STY-04 | Hari 3 opsi 3A/3B/3C | Reputasi/eco/uang/flag sesuai; 3C hanya bila black market terbuka | P1 |
-| STY-05 | Hari 4 dua jalur (subsidi vs ultimatum) | Syarat rep ≥ 45 & 0 poin vs utang/rep < 25 | P1 |
+| STY-05 | Hari 4 dua jalur (subsidi vs ultimatum) | Syarat rep >= 45 & 0 poin vs utang/rep < 25 | P1 |
 | STY-06 | Hari 5 Hiu Martil 5A/5B | 5B memunculkan patroli mendekat | P1 |
-| STY-07 | Hari 6 jalur A (rep ≥ 40) & jalur B (suspicion ≥ 50) | Misi & keputusan klimaks benar, langit badai | P1 |
+| STY-07 | Hari 6 jalur A (rep >= 40) & jalur B (suspicion >= 50) | Misi & keputusan klimaks benar, langit badai | P1 |
 | STY-08 | Teks | Tidak ada typo kunci, nama NPC & kapal konsisten (KM HARAPAN II) | P2 |
 
-#### QA-END — Ending (lihat rute §3.4)
+#### QA-END - Ending (lihat rute bagian 3.4)
 | ID | Kondisi | Hasil diharapkan | P |
 |---|---|---|---|
-| END-A | eco ≥ 70, rep ≥ 70, utang ≤ 0, tanpa flag `smuggled_turtle` / `kept_hammerhead` | "Nakhoda Teluk Lestari": cerah, karang penuh warna, lumba-lumba | P1 |
-| END-B | Semua kondisi lain (di kode = sisa setelah D/C/A; cerita: eco ≥ 45, bertobat / whistleblower) | "Bangkit dari Garis Batas" | P1 |
+| END-A | eco >= 70, rep >= 70, utang <= 0, tanpa flag `smuggled_turtle` / `kept_hammerhead` | "Nakhoda Teluk Lestari": cerah, karang penuh warna, lumba-lumba | P1 |
+| END-B | Semua kondisi lain (di kode = sisa setelah D/C/A; cerita: eco >= 45, bertobat / whistleblower) | "Bangkit dari Garis Batas" | P1 |
 | END-C | eco < 40 atau `betrayed_reef_day6` | "Laut yang Bisu": karang putih, air keruh, ikan hilang | P1 |
-| END-D | `caughtByPatrolMajor`, atau flag `ran_blockade_day6`, atau total poin pelanggaran ≥ 8 | "Besi Berkarat di Dermaga": sirene, kapal disita | P1 |
-| END-05 | Prioritas bila syarat tumpang tindih | Urutan evaluator: D → C → A → B (sesuai `EndingEvaluator`) — dokumentasikan & uji | P1 |
+| END-D | `caughtByPatrolMajor`, atau flag `ran_blockade_day6`, atau total poin pelanggaran >= 8 | "Besi Berkarat di Dermaga": sirene, kapal disita | P1 |
+| END-05 | Prioritas bila syarat tumpang tindih | Urutan evaluator: D -> C -> A -> B (sesuai `EndingEvaluator`) - dokumentasikan & uji | P1 |
 
-#### QA-SAV — Save, menu, pause
+#### QA-SAV - Save, menu, pause
 | ID | Langkah | Hasil diharapkan | P |
 |---|---|---|---|
-| SAV-01 | Tidur → keluar → Lanjutkan | Hari, uang, flag, inventori, eco sama persis | P1 |
+| SAV-01 | Tidur -> keluar -> Lanjutkan | Hari, uang, flag, inventori, eco sama persis | P1 |
 | SAV-02 | Game Baru saat ada save | Konfirmasi, save lama terhapus | P2 |
 | SAV-03 | File save dirusak manual | Tidak crash; mulai baru dengan pesan | P2 |
 | SAV-04 | Esc saat memancing/dialog | Pause, waktu berhenti, resume normal | P1 |
 | SAV-05 | Volume di pengaturan | `SfxLibrary.masterVolume` berubah, tersimpan | P3 |
 
-#### QA-VIS — Visual & dunia (👤 C)
+#### QA-VIS - Visual & dunia (Pemilik: C)
 | ID | Langkah | Hasil diharapkan | P |
 |---|---|---|---|
 | VIS-01 | `Capture All Scenes` | Mirip screenshot acuan di `Captures/`; tidak ada objek pink/hitam | P1 |
@@ -301,31 +301,31 @@ Prioritas: **P1** = wajib untuk demo, **P2** = penting, **P3** = polish.
 | VIS-04 | Tulisan papan & lambung | Tidak terbalik (TPI LESTARI, KM HARAPAN II, PSDKP, SPBUN) | P1 |
 | VIS-05 | Ikan & lumba-lumba | Berenang maju (moncong di depan), ekor bergerak, tidak keluar dari air (kecuali lumba-lumba melompat) | P1 |
 | VIS-06 | Air di garis pantai | Ada busa tipis, tidak ada titik-titik putih berpola grid | P2 |
-| VIS-07 | `SetWeather(Storm)` lalu tunggu 5 dtk | Hujan miring tertiup angin di sekitar kamera, suara hujan, petir acak 6–15 dtk (kilatan + guntur menyusul) | P1 |
+| VIS-07 | `SetWeather(Storm)` lalu tunggu 5 dtk | Hujan miring tertiup angin di sekitar kamera, suara hujan, petir acak 6-15 dtk (kilatan + guntur menyusul) | P1 |
 | VIS-08 | `SetTime(21.5)` di DockScene | Genangan cahaya hangat di dek dermaga, lampu navigasi kapal menyala; siang hari lampu mati | P1 |
 | VIS-09 | `ScreenFx.SetAlert01(1)` lalu `0` | Tepi layar berkedip merah/biru, lalu hilang halus | P1 |
-| VIS-10 | `CameraShake.Shake(1, 1)` saat kamera follow aktif | Layar bergetar ±1 dtk, kamera kembali tepat ke posisi follow (tidak melenceng) | P1 |
+| VIS-10 | `CameraShake.Shake(1, 1)` saat kamera follow aktif | Layar bergetar +/-1 dtk, kamera kembali tepat ke posisi follow (tidak melenceng) | P1 |
 | VIS-11 | Aktifkan `Boat_Penadah_Darma` | Jaring mata rapat + jeriken POTAS + botol terlihat di atas terpal, tidak menembus kapal | P2 |
 | VIS-12 | Lihat Toko Pancing | 2 bubu lipat dipajang di depan toko, bukan melayang/tenggelam | P3 |
 
-#### QA-PERF — Performa & build
+#### QA-PERF - Performa & build
 | ID | Langkah | Hasil diharapkan | P |
 |---|---|---|---|
-| PERF-01 | Build Release 1080p, tiap scene 2 menit | ≥ 60 fps rata-rata (≥ 30 fps minimum) di laptop demo | P1 |
+| PERF-01 | Build Release 1080p, tiap scene 2 menit | >= 60 fps rata-rata (>= 30 fps minimum) di laptop demo | P1 |
 | PERF-02 | Profiler: GC Alloc per frame saat berlayar & memancing | 0 B di world services; gameplay < 1 KB/frame | P2 |
-| PERF-03 | Draw calls setelah UI masuk | Main pass ≤ 150; SetPass ≤ 80 | P2 |
-| PERF-04 | Pindah scene 10× | Memori tidak naik terus (tidak bocor) | P2 |
+| PERF-03 | Draw calls setelah UI masuk | Main pass <= 150; SetPass <= 80 | P2 |
+| PERF-04 | Pindah scene 10x | Memori tidak naik terus (tidak bocor) | P2 |
 | PERF-05 | `Player.log` build | 0 exception | P1 |
 
 ### 3.4 Rute playthrough per ending (skrip tester)
-1. **Rute A (Golden):** H1 tolak Darma (1A), lepas semua undersized, pungut & buang sampah → H2 bersih laut (2A) →
-   H3 selamatkan penyu + lapor (3A) → H4 ambil subsidi, tanda tangan petisi → H5 lepas Hiu Martil (5A), tangkap Tuna ≥ 50 cm →
-   H6 jalur A, tolak suap, nyalakan suar → H7 cek: rep ≥ 70, eco ≥ 70, utang 0 → **Ending A**.
-2. **Rute B (Redemption):** H1 pinjam Darma (1B) → H2 pakai jaring sekali di luar radar → H3 3B (uang tutup mulut) →
-   H4 bayar utang → H5 5A → H6 jalur B, whistleblower (B1) → **Ending B**.
-3. **Rute C (Eco-collapse):** H1 1C (black market) → H2 jaring berkali-kali + buang sampah → H3 3C selundupkan penyu, lolos radar →
-   H5 5B lolos → H6 terima suap (pengkhianatan) → **Ending C**.
-4. **Rute D (Hukum):** H1 1C → H3 3C → H5 5B → H6 jalur B, kabur menerobos blokade dan tertangkap di radius radar → **Ending D**.
+1. **Rute A (Golden):** H1 tolak Darma (1A), lepas semua undersized, pungut & buang sampah -> H2 bersih laut (2A) ->
+   H3 selamatkan penyu + lapor (3A) -> H4 ambil subsidi, tanda tangan petisi -> H5 lepas Hiu Martil (5A), tangkap Tuna >= 50 cm ->
+   H6 jalur A, tolak suap, nyalakan suar -> H7 cek: rep >= 70, eco >= 70, utang 0 -> **Ending A**.
+2. **Rute B (Redemption):** H1 pinjam Darma (1B) -> H2 pakai jaring sekali di luar radar -> H3 3B (uang tutup mulut) ->
+   H4 bayar utang -> H5 5A -> H6 jalur B, whistleblower (B1) -> **Ending B**.
+3. **Rute C (Eco-collapse):** H1 1C (black market) -> H2 jaring berkali-kali + buang sampah -> H3 3C selundupkan penyu, lolos radar ->
+   H5 5B lolos -> H6 terima suap (pengkhianatan) -> **Ending C**.
+4. **Rute D (Hukum):** H1 1C -> H3 3C -> H5 5B -> H6 jalur B, kabur menerobos blokade dan tertangkap di radius radar -> **Ending D**.
 
 Catat untuk tiap rute: nilai uang/rep/suspicion/eco/utang di akhir tiap hari (tabel), screenshot dunia Hari 7.
 
@@ -333,7 +333,7 @@ Catat untuk tiap rute: nilai uang/rep/suspicion/eco/utang di akhir tiap hari (ta
 ```
 ID: BUG-###            Tanggal:            Tester:
 Scene / Hari / jam game:
-Langkah reproduksi: 1) … 2) … 3) …
+Langkah reproduksi: 1) ... 2) ... 3) ...
 Hasil sebenarnya:
 Hasil diharapkan (rujuk ID kasus uji / dokumen):
 Frekuensi: selalu / kadang (x dari 10)      Prioritas: P1 / P2 / P3
@@ -343,43 +343,43 @@ Pemilik: C (aset/scene/visual) / A (gameplay/UI/cerita)
 
 ### 3.6 Definition of Done (siap presentasi)
 - Semua kasus **P1** lulus di build Release; tidak ada bug P1 terbuka.
-- Ke-4 rute ending tercapai minimal 1× masing-masing, hasil dicatat.
-- Demo 4–5 menit lancar 2× berturut-turut, dengan save-state per babak dan video cadangan.
-- Repo Git berisi riwayat kerja; docs 01–06 mutakhir; 05_STATUS ditutup dengan versi final.
+- Ke-4 rute ending tercapai minimal 1x masing-masing, hasil dicatat.
+- Demo 4-5 menit lancar 2x berturut-turut, dengan save-state per babak dan video cadangan.
+- Repo Git berisi riwayat kerja; docs 01-06 mutakhir; 05_STATUS ditutup dengan versi final.
 
 ---
 
 ## 4. Urutan kerja yang disarankan (paling cepat menuju "bisa dimainkan")
 1. **U:** `git init` di root `Legal_Fishing` + `.gitignore` Unity, commit pertama (bukti proses, juga pengaman sebelum integrasi).
-2. **A:** pindahkan staging → `Assets/`, perbaiki compile (catatan asmdef di §1C), unit test hijau → **T0 + T1**.
-3. **A (+C):** pasang komponen gameplay & UI di 3 scene lewat editor script yang dipanggil setelah scene builder C → SMK-04 lulus.
-4. **A:** jalankan Hari 1 penuh (NAV, FSH, SRT, ECO, STY-01/02) → perbaiki → lanjut Hari 2–7.
-5. ~~**C:** model alat tangkap (bubu, jaring, bom), partikel hujan/kilat, camera shake + vignette radar hook, lampu malam.~~ Selesai 2026-11-28 — sisa C: atlas material ikan (perf), musik latar (opsional).
-6. **Semua:** T3 (4 rute ending) → T4 build & performa → T5 latihan demo.
+2. **A:** pindahkan staging -> `Assets/`, perbaiki compile (catatan asmdef di bagian 1C), unit test hijau -> **T0 + T1**.
+3. **A (+C):** pasang komponen gameplay & UI di 3 scene lewat editor script yang dipanggil setelah scene builder C -> SMK-04 lulus.
+4. **A:** jalankan Hari 1 penuh (NAV, FSH, SRT, ECO, STY-01/02) -> perbaiki -> lanjut Hari 2-7.
+5. ~~**C:** model alat tangkap (bubu, jaring, bom), partikel hujan/kilat, camera shake + vignette radar hook, lampu malam.~~ Selesai 2026-11-28 - sisa C: atlas material ikan (perf), musik latar (opsional).
+6. **Semua:** T3 (4 rute ending) -> T4 build & performa -> T5 latihan demo.
 
 ### Catatan teknis integrasi scene
 `DLSceneBuilder` membangun ulang ketiga scene dari nol. Agar komponen gameplay tidak hilang saat rebuild, pilih salah satu:
 (a) Antigravity menambah langkah editor "Attach Gameplay" yang dipanggil setelah `Dermaga Lestari/3 Build All Scenes`, atau
 (b) gameplay hidup di prefab/scene sendiri (mis. `GameplayRoot.prefab` atau scene `Bootstrap` yang dimuat additive).
-Opsi (b) paling aman — keputusan ada di Antigravity.
+Opsi (b) paling aman - keputusan ada di Antigravity.
 
 ---
 
 ## 5. Hasil QA terakhir (catat di sini, terbaru di atas)
 
-### 2026-11-28 malam — Orang 1 (Claude Code), Play Mode `DockScene` setelah Full Rebuild
+### 2026-11-28 malam - Orang 1 (Claude Code), Play Mode `DockScene` setelah Full Rebuild
 | Kasus | Hasil | Catatan |
 |---|---|---|
-| SMK-01 | ✅ | Compile 0 error / 0 warning (termasuk `PerfProbe.cs` baru) |
-| SMK-04 | ✅ | Full Rebuild → Play: `GameManager`, HUD, `WorldVisualBridge`, `DockInteractionController`, menu ada; 0 error/warning |
-| VIS-07 | ✅ | Badai + hujan + petir tampil bersama HUD (`Captures/QA_Play_Dock_Storm_Alert_HUD.png`) |
-| VIS-08 | ✅ | Malam 21.5 di Play Mode (`QA_Play_Dock_Night_HUD.png`) |
-| VIS-09 | ✅ | Vignette merah/biru tampil (dipanggil manual — lihat temuan G-2) |
-| VIS-12 | ✅ | 2 bubu teammate di depan Toko, alas ±2 cm masuk pasir (wajar) (`Verify_BubuTeammate_Shop.png`) |
+| SMK-01 | [x] | Compile 0 error / 0 warning (termasuk `PerfProbe.cs` baru) |
+| SMK-04 | [x] | Full Rebuild -> Play: `GameManager`, HUD, `WorldVisualBridge`, `DockInteractionController`, menu ada; 0 error/warning |
+| VIS-07 | [x] | Badai + hujan + petir tampil bersama HUD (`Captures/QA_Play_Dock_Storm_Alert_HUD.png`) |
+| VIS-08 | [x] | Malam 21.5 di Play Mode (`QA_Play_Dock_Night_HUD.png`) |
+| VIS-09 | [x] | Vignette merah/biru tampil (dipanggil manual - lihat temuan G-2) |
+| VIS-12 | [x] | 2 bubu teammate di depan Toko, alas +/-2 cm masuk pasir (wajar) (`Verify_BubuTeammate_Shop.png`) |
 
-**Temuan untuk Orang 2 (gameplay — file milik A, tidak diubah Claude):**
-- **G-1 (P1, PAT-04):** `WorldVisualBridge.cs:165` mengaktifkan Kapal Penadah bila `blackMarketUnlocked || day >= 2` → muncul juga di rute legal. Seharusnya hanya `blackMarketUnlocked` (+ malam).
-- **G-2 (P2, PAT-02):** `ScreenFx.SetAlert01` tidak pernah dipanggil gameplay → vignette radar tidak pernah muncul. Isi dari `GetPatrolDistance()` (mis. `1 - jarak/(radius*1.5)`), dan bunyikan `SfxId.Siren` saat masuk radius (belum ada pemicu sirene).
+**Temuan untuk Orang 2 (gameplay - file milik A, tidak diubah Claude):**
+- **G-1 (P1, PAT-04):** `WorldVisualBridge.cs:165` mengaktifkan Kapal Penadah bila `blackMarketUnlocked || day >= 2` -> muncul juga di rute legal. Seharusnya hanya `blackMarketUnlocked` (+ malam).
+- **G-2 (P2, PAT-02):** `ScreenFx.SetAlert01` tidak pernah dipanggil gameplay -> vignette radar tidak pernah muncul. Isi dari `GetPatrolDistance()` (mis. `1 - jarak/(radius*1.5)`), dan bunyikan `SfxId.Siren` saat masuk radius (belum ada pemicu sirene).
 - **G-3 (P2, VIS-10):** `WorldVisualBridge` menggoyang kamera sendiri lewat `localPosition` (bisa bentrok dengan `BoatCameraFollow`). Pakai hook `CameraShake.Shake(strength01, seconds)` yang aman untuk follow.
-- **G-4 (P3):** Bom Hari 3 belum memakai `ScreenFx.Flash` (kilatan) — tinggal tambah 1 baris di `GameManager.cs:173`.
-- **G-5 (P3, UI):** Saat Main Menu terbuka, tombol bawah dermaga (TPI/Toko/…) tetap terlihat di belakang panel.
+- **G-4 (P3):** Bom Hari 3 belum memakai `ScreenFx.Flash` (kilatan) - tinggal tambah 1 baris di `GameManager.cs:173`.
+- **G-5 (P3, UI):** Saat Main Menu terbuka, tombol bawah dermaga (TPI/Toko/...) tetap terlihat di belakang panel.
