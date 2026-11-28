@@ -1,0 +1,78 @@
+// Displays the caught 3D fish model on Prop_SortingTable next to the 1m ruler (0-100 cm)
+// using exact scaling rules from Docs/03_ASSET_CONTRACT.md.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace DermagaLestari
+{
+    [Serializable]
+    public class SpeciesPrefabEntry
+    {
+        public string modelId; // e.g., "Fish_Kembung", "Fish_Penyu"
+        public GameObject prefab;
+    }
+
+    public class SortingTable3DController : MonoBehaviour
+    {
+        [Header("Contract References")]
+        public Transform sortSpawnPoint; // Boat_SortPoint or top of Prop_SortingTable
+        public Transform legalMarkIndicator; // Optional visual line at minLegalSizeCm on ruler
+        public List<SpeciesPrefabEntry> speciesPrefabs = new List<SpeciesPrefabEntry>();
+
+        GameObject activeModelInstance;
+        FishItem activeFish;
+
+        public void ShowFishOnTable(FishItem fish)
+        {
+            ClearTable();
+            activeFish = fish;
+            if (fish == null || sortSpawnPoint == null) return;
+
+            var spec = GameDatabase.GetSpecies(fish.speciesId);
+            if (spec == null) return;
+
+            var entry = speciesPrefabs.Find(p => p.modelId == spec.modelId);
+            if (entry != null && entry.prefab != null)
+            {
+                activeModelInstance = Instantiate(entry.prefab, sortSpawnPoint);
+
+                // Per 03_ASSET_CONTRACT: nominal 1m -> sizeCm/100; Penyu 1.37m -> sizeCm/137
+                float divisor = spec.modelId == "Fish_Penyu" ? 137f : 100f;
+                float scaleFactor = Mathf.Max(0.12f, fish.sizeCm / divisor);
+                activeModelInstance.transform.localScale = Vector3.Scale(Vector3.one * scaleFactor, spec.modelScale);
+
+                // Place snout near the 0 cm mark (local x = -0.5m) shifted by half body length
+                float halfLen = (fish.sizeCm / 100f) * 0.5f;
+                activeModelInstance.transform.localPosition = new Vector3(-0.5f + halfLen, 0.08f, 0f);
+                activeModelInstance.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            }
+
+            // Show legal size threshold mark on ruler ONLY if player bought Buku Saku KKP
+            if (legalMarkIndicator != null)
+            {
+                bool showMark = GameManager.Instance != null
+                    && GameManager.Instance.State.hasPocketGuide
+                    && fish.minLegalSizeCm > 0;
+                legalMarkIndicator.gameObject.SetActive(showMark);
+                if (showMark)
+                {
+                    float normX = -0.5f + Mathf.Clamp01(fish.minLegalSizeCm / 100f);
+                    legalMarkIndicator.localPosition = new Vector3(normX, 0.03f, 0f);
+                }
+            }
+        }
+
+        public void ClearTable()
+        {
+            if (activeModelInstance != null)
+            {
+                Destroy(activeModelInstance);
+                activeModelInstance = null;
+            }
+            if (legalMarkIndicator != null)
+                legalMarkIndicator.gameObject.SetActive(false);
+            activeFish = null;
+        }
+    }
+}
