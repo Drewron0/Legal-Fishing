@@ -1,4 +1,5 @@
-// Handles light WASD/Arrow boat steering at sea + 3D water ripple scouting spots.
+// Handles light WASD/Arrow boat steering at sea + 3D FishingSpot markers from DLSceneBuilder.
+using System.Collections.Generic;
 using UnityEngine;
 using DermagaLestari.World;
 
@@ -7,29 +8,39 @@ namespace DermagaLestari
     public class BoatMovementAndScouting : MonoBehaviour
     {
         [Header("Boat Steering")]
-        public float moveSpeed = 6.5f;
+        public float moveSpeed = 7.0f;
         public float turnSpeed = 95f;
-        public float seaBoundsRadius = 35f;
+        public float seaBoundsRadius = 48f;
+        public float spotRadius = 6.5f;
 
-        [Header("Scouting Spots")]
-        public int spotCount = 3;
-        public float spotRadius = 4.5f;
-
-        Vector3[] scoutingSpots = new Vector3[0];
+        readonly List<Vector3> scoutingSpots = new List<Vector3>();
 
         void Start()
         {
-            RespawnScoutingSpots();
+            BindSceneFishingMarkers();
         }
 
-        public void RespawnScoutingSpots()
+        public void BindSceneFishingMarkers()
         {
-            scoutingSpots = new Vector3[spotCount];
-            for (int i = 0; i < spotCount; i++)
+            scoutingSpots.Clear();
+            var markersRoot = GameObject.Find("World/Markers")?.transform;
+            if (markersRoot != null)
             {
-                float angle = (i / (float)spotCount) * Mathf.PI * 2f + Random.Range(-0.4f, 0.4f);
-                float dist = Random.Range(8f, seaBoundsRadius * 0.75f);
-                scoutingSpots[i] = new Vector3(Mathf.Cos(angle) * dist, 0f, Mathf.Sin(angle) * dist);
+                foreach (Transform child in markersRoot)
+                {
+                    if (child.name.StartsWith("FishingSpot_"))
+                    {
+                        Vector3 p = child.position;
+                        p.y = 0f;
+                        scoutingSpots.Add(p);
+                    }
+                }
+            }
+
+            if (scoutingSpots.Count == 0)
+            {
+                scoutingSpots.Add(new Vector3(-9f, 0f, 12f));
+                scoutingSpots.Add(new Vector3(9f, 0f, 16f));
             }
         }
 
@@ -42,19 +53,6 @@ namespace DermagaLestari
                 if (Vector3.Distance(p, spot) <= spotRadius) return true;
             }
             return false;
-        }
-
-        public Vector3 GetNearestSpotDirection()
-        {
-            Vector3 best = Vector3.zero;
-            float bestDist = float.MaxValue;
-            Vector3 p = transform.position; p.y = 0f;
-            foreach (var spot in scoutingSpots)
-            {
-                float d = Vector3.Distance(p, spot);
-                if (d < bestDist) { bestDist = d; best = spot - p; }
-            }
-            return best;
         }
 
         void Update()
@@ -71,7 +69,6 @@ namespace DermagaLestari
             transform.Rotate(0f, h * turnSpeed * dt, 0f);
             Vector3 next = transform.position + transform.forward * (v * moveSpeed * dt);
 
-            // Clamp within sea play zone
             Vector2 flat = new Vector2(next.x, next.z);
             if (flat.magnitude > seaBoundsRadius)
             {
@@ -80,7 +77,6 @@ namespace DermagaLestari
                 next.z = flat.y;
             }
 
-            // Sample wave height if WaterSurface is active
             if (WaterSurface.Active != null)
                 next.y = WaterSurface.Active.WaterLevel;
 

@@ -59,9 +59,19 @@ namespace DermagaLestari
 
         public void AutoBindSceneObjects()
         {
-            if (playerBoatRoot == null) playerBoatRoot = GameObject.Find("Boat_Jukung");
-            if (penadahBoatRoot == null) penadahBoatRoot = GameObject.Find("Boat_Penadah");
-            if (trawlerBoatRoot == null) trawlerBoatRoot = GameObject.Find("Trawler_Pukat");
+            var boatsRoot = GameObject.Find("World/Boats")?.transform;
+            if (boatsRoot != null)
+            {
+                playerBoatRoot = boatsRoot.Find("KM_HARAPAN_II")?.gameObject;
+                penadahBoatRoot = boatsRoot.Find("Boat_Penadah_Darma")?.gameObject;
+                trawlerBoatRoot = boatsRoot.Find("Trawler_Pukat")?.gameObject;
+            }
+            else
+            {
+                if (playerBoatRoot == null) playerBoatRoot = GameObject.Find("KM_HARAPAN_II") ?? GameObject.Find("Boat_Jukung");
+                if (penadahBoatRoot == null) penadahBoatRoot = GameObject.Find("Boat_Penadah_Darma");
+                if (trawlerBoatRoot == null) trawlerBoatRoot = GameObject.Find("Trawler_Pukat");
+            }
             if (patrolBoat == null) patrolBoat = FindFirstObjectByType<PatrolBoatMover>();
 
             if (playerBoatRoot != null)
@@ -71,6 +81,25 @@ namespace DermagaLestari
                 rodPro = children.FirstOrDefault(t => t.name.EndsWith("Boat_RodPro"));
                 navLight = children.FirstOrDefault(t => t.name.EndsWith("Boat_NavLight"));
                 lifeJacket = children.FirstOrDefault(t => t.name.EndsWith("Boat_LifeJacket"));
+
+                // Attach sea steering + camera follow on KM_HARAPAN_II when at sea
+                if (GameManager.Instance != null && GameManager.Instance.State.IsAtSea)
+                {
+                    if (playerBoatRoot.GetComponent<BoatMovementAndScouting>() == null)
+                        playerBoatRoot.AddComponent<BoatMovementAndScouting>();
+                    if (Camera.main != null && Camera.main.GetComponent<BoatCameraFollow>() == null)
+                    {
+                        var follow = Camera.main.gameObject.AddComponent<BoatCameraFollow>();
+                        follow.target = playerBoatRoot.transform;
+                    }
+                }
+            }
+
+            if (GameManager.Instance != null && !GameManager.Instance.State.IsAtSea)
+            {
+                var envRoot = GameObject.Find("World/Environment");
+                if (envRoot != null && envRoot.GetComponent<DockInteractionController>() == null)
+                    envRoot.AddComponent<DockInteractionController>();
             }
 
             if (Camera.main != null)

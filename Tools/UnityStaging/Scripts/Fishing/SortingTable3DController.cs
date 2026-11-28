@@ -20,22 +20,45 @@ namespace DermagaLestari
         public Transform legalMarkIndicator; // Optional visual line at minLegalSizeCm on ruler
         public List<SpeciesPrefabEntry> speciesPrefabs = new List<SpeciesPrefabEntry>();
 
+        SpeciesPrefabRegistry registry;
         GameObject activeModelInstance;
         FishItem activeFish;
+
+        void Awake()
+        {
+            registry = Resources.Load<SpeciesPrefabRegistry>("Data/SpeciesPrefabRegistry");
+        }
 
         public void ShowFishOnTable(FishItem fish)
         {
             ClearTable();
             activeFish = fish;
-            if (fish == null || sortSpawnPoint == null) return;
+            if (fish == null) return;
+
+            if (sortSpawnPoint == null)
+            {
+                var boat = GameObject.Find("KM_HARAPAN_II");
+                if (boat != null)
+                {
+                    foreach (var t in boat.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (t.name.EndsWith("Boat_SortPoint")) { sortSpawnPoint = t; break; }
+                    }
+                }
+            }
+            if (sortSpawnPoint == null) return;
 
             var spec = GameDatabase.GetSpecies(fish.speciesId);
             if (spec == null) return;
 
+            GameObject prefab = null;
             var entry = speciesPrefabs.Find(p => p.modelId == spec.modelId);
-            if (entry != null && entry.prefab != null)
+            if (entry != null) prefab = entry.prefab;
+            if (prefab == null && registry != null) prefab = registry.GetSpeciesPrefab(spec.modelId);
+
+            if (prefab != null)
             {
-                activeModelInstance = Instantiate(entry.prefab, sortSpawnPoint);
+                activeModelInstance = Instantiate(prefab, sortSpawnPoint);
 
                 // Per 03_ASSET_CONTRACT: nominal 1m -> sizeCm/100; Penyu 1.37m -> sizeCm/137
                 float divisor = spec.modelId == "Fish_Penyu" ? 137f : 100f;

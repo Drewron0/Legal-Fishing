@@ -96,7 +96,7 @@ namespace DermagaLestari
                 id = "coral_reef",
                 name = "Terumbu Karang",
                 localName = "Coral Reef (Jalur IA)",
-                sceneName = "ReefScene",
+                sceneName = "CoralReefScene",
                 description = "Perairan karang dangkal (0-2 mil). Biaya BBM rendah, kuota PIT 5 ekor/hari. Habitat Penyu Sisik.",
                 fuelCostBase = 5,
                 fuelCostUpgraded = 4,
