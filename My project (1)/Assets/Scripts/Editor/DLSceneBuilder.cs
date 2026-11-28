@@ -80,14 +80,33 @@ namespace DermagaLestari.EditorTools
             }
 
             // SSAO forces a DepthNormals prepass over every opaque (≈2x draws). The bright stylised look doesn't need it.
+            // REMOVE the feature, don't just deactivate it: in player builds URP strips the SSAO resources when the
+            // feature is inactive, then ScreenSpaceAmbientOcclusion.Create() throws a NullReference, the pipeline is
+            // never created and every frame logs "Blitter is already initialized" (found 2026-11-28, 117 MB Player.log).
             PlayerSettings.runInBackground = true;
             foreach (var guid in AssetDatabase.FindAssets("t:UniversalRendererData", new[] { SettingsRoot }))
             {
                 var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(AssetDatabase.GUIDToAssetPath(guid));
                 if (data == null) continue;
-                foreach (var f in data.rendererFeatures)
-                    if (f != null && f.name.Contains("AmbientOcclusion") && f.isActive) { f.SetActive(false); EditorUtility.SetDirty(f); }
+                var so = new SerializedObject(data);
+                var feats = so.FindProperty("m_RendererFeatures");
+                var map = so.FindProperty("m_RendererFeatureMap");
+                var removed = new List<ScriptableRendererFeature>();
+                for (int i = feats.arraySize - 1; i >= 0; i--)
+                {
+                    var el = feats.GetArrayElementAtIndex(i);
+                    var f = el.objectReferenceValue as ScriptableRendererFeature;
+                    if (f == null || !f.name.Contains("AmbientOcclusion")) continue;
+                    el.objectReferenceValue = null;
+                    feats.DeleteArrayElementAtIndex(i);
+                    if (map != null && i < map.arraySize) map.DeleteArrayElementAtIndex(i);
+                    removed.Add(f);
+                }
+                if (removed.Count == 0) continue;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                foreach (var f in removed) { AssetDatabase.RemoveObjectFromAsset(f); Object.DestroyImmediate(f, true); }
                 EditorUtility.SetDirty(data);
+                Debug.Log($"[DL] {data.name}: removed {removed.Count} SSAO renderer feature(s)");
             }
             AssetDatabase.SaveAssets();
         }
