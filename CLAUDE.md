@@ -1,6 +1,6 @@
 # Dermaga Lestari 3D — Claude Code entry point
 
-Game kuliah (rubrik `20261-CG-Penilaian ALP.pdf`, target 85–100): simulator nelayan legal fishing / SDG 14, Blender → Unity 6 URP.
+Game kuliah (rubrik `Docs/Referensi/20261-CG-Penilaian ALP.pdf`, target 85–100): simulator nelayan legal fishing / SDG 14, Blender → Unity 6 URP.
 Unity project lives in `My project (1)/` (folder name kept on purpose — renaming breaks Unity Hub). Repo: GitHub `Drewron0/Legal-Fishing`, `main`, Git LFS.
 
 **Start here:** read `Docs/00_PROJECT_BRIEF.md` (whole project on one page: design, numbers, law, story, endings, architecture,

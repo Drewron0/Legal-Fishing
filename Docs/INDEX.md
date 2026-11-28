@@ -16,8 +16,8 @@
 | Item / species / gear numbers (73 objects) | [../DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](../DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md) | User/Antigravity |
 | Indonesian fishery law per object, validator logic | [../DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md](../DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md) | User/Antigravity |
 | Gameplay code (truth for numbers/logic) | `My project (1)/Assets/Scripts/Core/GameConfig.cs`, `GameDatabase.cs`, `Narrative/EndingEvaluator.cs`, `Resources/Story/StoryData.json` | Antigravity |
-| Original prototype numbers / behaviour | `../dermaga_lestari_revised.html` (logic: lines 541–1720) | reference |
-| Design audit that motivated the docs | [../analisis_roadmap_desain_game_dermaga_lestari_3d.md](../analisis_roadmap_desain_game_dermaga_lestari_3d.md) | reference |
+| Original prototype numbers / behaviour | `Referensi/dermaga_lestari_revised.html` (logic: lines 541–1720) | reference |
+| Design audit that motivated the docs | [Referensi/analisis_roadmap_desain_game_dermaga_lestari_3d.md](Referensi/analisis_roadmap_desain_game_dermaga_lestari_3d.md) | reference |
 
 Tip: the big design docs are 15–40 KB. Grep for the ID you need (e.g. `fish_kerapu_macan`, `DAY3_`) instead of reading them whole.
 When docs and code disagree on a number, the code (`GameConfig.cs`) is what the game does — flag the mismatch in `05_STATUS.md`.

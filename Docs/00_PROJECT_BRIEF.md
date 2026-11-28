@@ -7,7 +7,7 @@ Last verified against the repo: 2026-11-28.
 ---
 
 ## 1. What & why
-- University Computer Graphics project (rubric `20261-CG-Penilaian ALP.pdf`, GAME table, **target 85–100**).
+- University Computer Graphics project (rubric `Docs/Referensi/20261-CG-Penilaian ALP.pdf`, GAME table, **target 85–100**).
   Weights: Understanding of process **30%** · Complexity/quality (3D, mechanics, gameplay, feedback) **30%** ·
   Story–SDG match **20%** · Problem & message **10%** · Presentation **10%**.
 - Game: 3D **legal-fishing survival-dilemma simulator**, SDG 14 (targets 14.1, 14.4, 14.b) + real Indonesian fisheries law.
@@ -29,7 +29,7 @@ Last verified against the repo: 2026-11-28.
 | `My project (1)/` | **The Unity project** (folder name kept on purpose — renaming breaks Unity Hub) | both |
 | `…/Assets/Models, Materials, Prefabs, Shaders, Scenes, Scripts/World, Scripts/Editor` | Generated assets, water shader, world services, editor tooling | Claude |
 | `…/Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge,GameplayEditor}`, `…/Assets/Resources/` | Gameplay, UI, story data, tests | Antigravity |
-| `Tools/UnityDraft/`, `Tools/UnityStaging/` | Old drafts / pre-integration staging — **archive, not compiled** | — |
+| `Arsip/UnityDraft/`, `Arsip/UnityStaging/` | Old drafts / pre-integration staging — **archive, not compiled** | — |
 | `My project (1)/Captures/*.png` | Reference screenshots (scene shots, `Verify_*`, `Hook_*`) | Claude |
 
 ## 3. Collaboration rules (agents + humans)
