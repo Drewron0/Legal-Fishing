@@ -54,6 +54,10 @@ button{font:inherit;color:inherit}
 .bubble b{font-family:var(--display);font-weight:600;color:var(--laut2)}
 .bubble.warn{background:#FFF1F2;box-shadow:0 5px 0 #FFC9CF}
 .bubble.good{background:#ECFFF9;box-shadow:0 5px 0 #B3F2E2}
+.scene:focus{outline:none}
+.scene:focus-visible{outline:3px solid var(--matahari);outline-offset:3px}
+.kbhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;border:0;cursor:pointer;border-radius:999px;
+  padding:12px 20px;font-family:var(--display);font-weight:600;font-size:17px;color:#5A3A00;background:linear-gradient(180deg,#FFE07A,#FFB020);box-shadow:0 6px 0 #C98100,0 12px 24px rgba(19,48,92,.25)}
 .tag-tl{position:absolute;right:16px;top:16px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:45%}
 .chipmini{background:rgba(255,255,255,.85);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;color:var(--lautTua)}
 
@@ -176,8 +180,9 @@ kbd{font-family:var(--display);background:#fff;border-radius:8px;padding:1px 7px
   </header>
 
   <section class="main">
-    <div class="card scene" id="scene">
+    <div class="card scene" id="scene" tabindex="0">
       <canvas id="cv" aria-label="Pemandangan laut tempat memancing"></canvas>
+      <button class="kbhint" id="kbhint" hidden>Klik di sini dulu supaya tombol Spasi aktif</button>
       <div class="bubble" id="bubble">Pilih alat dan umpan di kanan, lalu tekan <b>Lempar</b>.</div>
       <div class="tag-tl" id="tags"></div>
       <div class="fightbar" id="fightbar" hidden>
@@ -794,15 +799,23 @@ function bindMain(){const b=$("mainBtn");
   b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{holding=false;b.classList.remove("pressed");};
   b.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();mainPress();}};
   setMain();}
-document.addEventListener("keydown",e=>{
+const isSpace=e=>e.code==="Space"||e.key===" "||e.key==="Spacebar";
+// Keep keyboard focus on the scene so Space never re-presses the last clicked chip/button.
+const sceneEl=$("scene");
+function grabFocus(){try{sceneEl.focus({preventScroll:true});}catch(_){sceneEl.focus();}}
+document.addEventListener("pointerup",e=>{if(!$("modal").hidden)return;if(e.target.closest("input"))return;setTimeout(grabFocus,0);});
+function kbHint(){const h=$("kbhint");if(h)h.hidden=document.hasFocus();}
+$("kbhint").onclick=()=>{grabFocus();kbHint();};
+window.addEventListener("focus",kbHint);window.addEventListener("blur",kbHint);setInterval(kbHint,800);
+window.addEventListener("keyup",e=>{if(isSpace(e)){holding=false;$("mainBtn")&&$("mainBtn").classList.remove("pressed");if($("modal").hidden)e.preventDefault();}},true);
+window.addEventListener("keydown",e=>{
   if(!$("modal").hidden)return;
-  if(e.code==="Space"){e.preventDefault();if(e.repeat){return;}if(S.mode==="fight")holding=true;else mainPress();}
+  if(isSpace(e)){e.preventDefault();e.stopPropagation();if(e.repeat){return;}if(S.mode==="fight"){holding=true;$("mainBtn")&&$("mainBtn").classList.add("pressed");}else mainPress();return;}
   if(e.code==="KeyA"&&S.mode==="ulur")pull("L");
   if(e.code==="KeyD"&&S.mode==="ulur")pull("R");
   if(e.code==="KeyQ"){S.drag=Math.max(1,S.drag-1);$("drag").value=S.drag;$("dragv").textContent=S.drag;}
   if(e.code==="KeyE"){S.drag=Math.min(5,S.drag+1);$("drag").value=S.drag;$("dragv").textContent=S.drag;}
-});
-document.addEventListener("keyup",e=>{if(e.code==="Space")holding=false;});
+},true);
 cv.addEventListener("pointerdown",e=>{if(S.mode==="fight"){holding=true;}else if(["cast","wait","bite"].includes(S.mode))strike();});
 window.addEventListener("pointerup",()=>{holding=false;});
 $("drag").oninput=e=>{S.drag=+e.target.value;$("dragv").textContent=S.drag;};
@@ -823,7 +836,7 @@ function loop(now){
 // init
 chips("cGear",OPT.gear,"gear","gear");chips("cZone",OPT.zone,"zone");chips("cDepth",OPT.depth,"depth");chips("cTime",OPT.time,"time");
 chips("cBait",OPT.bait,"bait");chips("cHook",OPT.hook,"hook");chips("cLine",OPT.line,"line");chips("cSoak",OPT.soak,"soak");
-resize();bindMain();refresh();log("Selamat datang, Raka. Coba: karang, dasar, udang hidup, pagi. Lalu coba malam + jig untuk cumi.");
+resize();bindMain();refresh();grabFocus();kbHint();log("Selamat datang, Raka. Coba: karang, dasar, udang hidup, pagi. Lalu coba malam + jig untuk cumi.");
 requestAnimationFrame(loop);
 })();
 </script>
