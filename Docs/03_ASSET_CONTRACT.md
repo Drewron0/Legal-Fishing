@@ -1,6 +1,8 @@
 # Asset contract — what C# (Antigravity) can rely on
 
-Folder: `My project (1)/Assets/Models/`. Unity axes: **+Z forward, +Y up**, 1 unit = 1 m, pivot at base/waterline unless noted.
+Folder: `My project (1)/Assets/Models/` (prefab variant per FBX in `Assets/Prefabs/`, same name). Unity axes: **+Z forward, +Y up**,
+1 unit = 1 m, pivot at base/waterline unless noted. **World layout (verified in Unity 2026-11-28): the sea is +Z, the shore is -Z.**
+Everything that "faces the sea" (buildings, signs, NPC defaults) faces **+Z**.
 Names below are child GameObject names inside each FBX — **stable; find them by suffix**, e.g. `t.Find(...)` or
 `GetComponentsInChildren<Transform>().First(c => c.name.EndsWith("_Tail"))`.
 
@@ -12,11 +14,11 @@ Names below are child GameObject names inside each FBX — **stable; find them b
 | `Boat_Penadah.fbx` | `Boat_Penadah` | Juragan Darma's black-market boat: dark paint, tarp cargo, no nav lights. |
 | `PatrolBoat_PSDKP.fbx` | `PatrolBoat` | White/orange, "PSDKP" on hull, red+blue light bar (emissive `M_LightRed`/`M_LightBlue`). |
 
-## Dock & buildings (front faces -Z in Blender terms = **toward the sea, Unity -Z**)
+## Dock & buildings (front faces Blender -Y = **Unity +Z = toward the sea**)
 | FBX | Children | Use |
 |---|---|---|
-| `Dock_Pier.fbx` | `Dock_Pier`, `Dock_Lamps` (emissive, night), `Prop_TrashBin` (pilah: green + blue "PLASTIK"), `Prop_Crates` | Deck top at y=1.0. Pier runs from z=+4 (shore) to z=-28 (T-head). |
-| `Dock_Shore.fbx` | `Dock_Shore` | Sand terrain + rocks, flat at y≈1.0 for z>9. |
+| `Dock_Pier.fbx` | `Dock_Pier`, `Dock_Lamps` (emissive, night), `Prop_TrashBin` (pilah: green + blue "PLASTIK", at local (0.8, 1.0, -2.6)), `Prop_Crates` | Deck top y=1.03. **Unity: stem x∈[-1.5, 1.5] from z=-4 (shore) to z=+20, T-head x∈[-4, 4], z∈[20, 28].** MeshCollider on `Dock_Pier` (walkable). |
+| `Dock_Shore.fbx` | `Dock_Shore` | Sand terrain + rocks, 90×60 m, **flat y≈1.05 for z<-10**, waterline (y=0) at z≈0, seabed -4 at z=+20. MeshCollider. |
 | `Bldg_TPI.fbx` | `Bldg_TPI` | Green roof, auction tables, scale, price board "HARGA HARI INI". |
 | `Bldg_Shop.fbx` | `Bldg_Shop` | Toko Pancing, blue roof, rod rack, buoys. |
 | `Bldg_Inn.fbx` | `Bldg_Inn` | Penginapan on stilts, wooden roof, veranda (door at front). |
@@ -48,9 +50,11 @@ Coral materials: `M_CoralPink`, `M_CoralOrange`, `M_CoralPurple`, `M_CoralYellow
 service (planned `ReefHealthVisual.SetHealth01(float)`), **don't edit these shared materials at runtime**.
 
 ## Props
-`Prop_SortingTable.fbx` — Meja Sortir with a 1 m wooden ruler (0–100 cm numerals) along the table front edge, top at y ≈ 0.56.
-In Blender 0 cm is at local x = -0.5 and 100 cm at x = +0.5. **Unverified in Unity** (FBX import may mirror X) — 05_STATUS tracks it;
-once checked, write the final sign here. Place a fish with its snout at the 0 mark, scaled sizeCm/100, and it reads correctly.
+`Prop_SortingTable.fbx` — Meja Sortir with a 1 m wooden ruler (0–100 cm numerals) along the table's **+Z edge** (local z≈+0.2),
+ruler top at local y ≈ 0.562. **Verified in Unity 2026-11-28: 0 cm is at local x = +0.5, 100 cm at local x = -0.5** (X is mirrored
+by the FBX import; numerals read correctly when viewed from the +Z side). To measure a fish: yaw it +90° (snout → +X),
+scale `sizeCm/100`, put its snout at local x = +0.5 (pivot x ≈ 0.5 − 0.5·scale), y ≈ 0.6; the tail then lands on the right cm mark.
+On the jukung, `Boat_SortPoint` is where the table goes.
 
 ## NPCs (1.75 m tall, face +Z)
 | FBX | Children | Character |
@@ -62,7 +66,36 @@ once checked, write the final sign here. Place a fish with its snout at the 0 ma
 | `NPC_MbakSari.fbx` | `NPCSari_*` | Mbak Sari, hijab, apron |
 `*_Head` pivot is at the neck → nod/turn by rotating it.
 
-## Planned world-visual hooks (Claude builds, Antigravity calls) — status in 05_STATUS
-`ReefHealthVisual.SetHealth01(float)` · `DayNightLighting.SetTime(hour)` / `SetWeather(Calm|Windy|Storm)` ·
-`FishSchool.SetDensity01(float)` · `PatrolBoatMover` (exposes position + `detectionRadius`) · `WaterSurface.SampleHeight(Vector3)` ·
-`VfxLibrary.Play(VfxId, pos)` · `SfxLibrary.Play(SfxId)`.
+## Verified in Unity (2026-11-28, screenshots in `My project (1)/Captures/Verify_*.png`)
+- **Sign text not mirrored**: "TPI LESTARI / TEMPAT PELELANGAN IKAN", "KM HARAPAN II" hull, shop/SPBUN signs read left-to-right.
+- **Fish face +Z**: every species' snout is +Z, tail pivot at local z = -0.48 (1 m nominal). `Quaternion.LookRotation(velocity)` is correct.
+- **Ruler**: 0 cm at local x = +0.5, 100 cm at x = -0.5 (see Props above).
+- **Materials**: all 41 FBX remapped to `Assets/Materials/M_*.mat` (URP Lit, GPU instancing on). Don't edit them at runtime — use the hooks.
+
+## World-visual hooks (built — namespace `DermagaLestari.World`, assembly `DermagaLestari.World`, auto-referenced)
+Every service sits under `World/Services` in each scene and exposes a static `Active` instance. All are safe to call when the
+service is missing (static calls no-op). No per-frame allocations.
+
+| Hook | Signature | Notes |
+|---|---|---|
+| Water height | `WaterSurface.SampleHeight(Vector3 worldPos) → float` · `WaterSurface.SampleNormal(Vector3)` | Exact C# mirror of the GPU Gerstner waves (DL_Water.shader). Use for bobbers, hooks, splash points. |
+| Wave strength | `WaterSurface.Active.SetAmplitude(float mul, bool instant=false)` | 1 = scene default; capped so waves never self-intersect. Normally driven by `SetWeather`. |
+| Boat bob | `WaveFloater` component (`halfLength`, `halfWidth`, `draft`) | Owns **Y, pitch, roll only**. Move boats with X/Z + yaw freely. On every boat, buoy and floating trash. |
+| Day/night | `DayNightLighting.Active.SetTime(float hour)` · `SetPreset(TimePreset.Pagi/Siang/Sore/Malam)` | Sun/moon, trilight ambient, fog, sky, lamp emission (`M_LampGlow`). `IsNight`, `Nightness` (0..1), `CurrentHour`. `hoursPerSecond` for auto clock (default 0). |
+| Weather | `DayNightLighting.Active.SetWeather(Weather.Calm/Windy/Storm)` | Storm = "badai": grey fog, dim sun, waves ×2.2 (capped). Blends over ~3 s. |
+| Reef health | `ReefHealthVisual.Active.SetHealth01(float)` | Corals bleach below 0.6 (full at 0.1), water murks below 0.5, fish thin to 25 % at 0, dolphins only when > 0.75. Blends over `blendTime` (1.5 s). |
+| Fish density | `FishSchool.SetDensity01(float)` | Per school (`World/Fauna/School_*`). ReefHealthVisual also drives it. ≤ 40 swimmers per scene. |
+| Patrol | `PatrolBoatMover`: `Position`, `detectionRadius`, `IsInRange(Vector3)`, `SetPatrolling(bool)`, `SetLightsOn(bool)`, `ShowRadius(bool)`, `waypoints` | Red/blue light bar blinks; orange ring on the water = detection radius. Docked & off in DockScene. |
+| VFX | `VfxLibrary.Play(VfxId id, Vector3 pos[, float scale])` | `Splash, FishJump, Coin, Sparkle, Bubbles, BombBlast` (blast adds a light flash). Pooled, 3 per effect. |
+| SFX | `SfxLibrary.Play(SfxId)` · `PlayAt(SfxId, pos)` · `StartLoop(SfxId, vol)` / `StopLoop(SfxId)` | Procedural clips: `WavesLoop` (auto ambient), `Splash, Reel, Coin, Siren, Alarm, Blast, Click`. Real recordings can replace any clip via `overrides[]`. |
+| Fish animation | `FishSwimmer` (auto on every pre-placed fish) | Animates parts by suffix: `_Tail` yaw, `_Fluke` pitch, `_Fins`/`_Wing*`/`_Flipper*` flap. Antigravity can add it to a caught-fish prop too (set `homeExtents` = 0 to keep it in place). |
+
+### Scene objects gameplay can look up (`World/Markers`, names stable)
+- **DockScene**: `Spawn_Player_Pier`, `Mooring_KM_HARAPAN_II`, `Door_TPI`, `Door_Shop`, `Door_Inn`, `Pump_SPBUN`, `Exit_ToSea`.
+  Boats: `KM_HARAPAN_II`, `Boat_Penadah_Darma` (**inactive** — enable for the night/illegal branch), `PatrolBoat_PSDKP` (docked).
+  NPCs: `NPC_PakSabar` (TPI), `NPC_MbakSari` (shop), `NPC_Larasati` (pier), `NPC_Darma` (T-head). Raka is not placed (player controller).
+- **CoralReefScene**: `Spawn_Boat`, `EventSpot_Trawler` (+ `Trawler_Pukat` **inactive**), `FishingSpot_Reef_A/B`,
+  `ConservationZone_Center` (localScale = zone size 48×52 m, buoys at the corners), `Exit_ToDock`. Ghost nets `GhostNet_A/B`, trash `Trash_0..4`.
+- **OpenSeaScene**: `Spawn_Boat`, `EventSpot_Trawler` (+ inactive trawler), `FishingSpot_Tuna`, `FishingSpot_Tongkol`, `Exit_ToDock`.
+- Interactables carry tag **`Interactable`** and a collider (buildings, boats, NPCs, props, trash bin). Fish have no colliders.
+- Static scenery is merged into `Environment/_StaticCombined` at build time; the original objects keep their colliders/tags with renderers off.

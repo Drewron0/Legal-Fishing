@@ -3,7 +3,117 @@ guid: 2d9f209cc8411cd428cec02318443a88
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Awning
+    second: {fileID: 2100000, guid: 5ebaf2b289b4e5b4bb0e0341b13d35be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_ClothDark
+    second: {fileID: 2100000, guid: fcb5eee528a5fab418ec57a6fb46f520, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Concrete
+    second: {fileID: 2100000, guid: 7f43f5c16cc074d44b6ac25c26beee43, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Glass
+    second: {fileID: 2100000, guid: 82a4647ad7a6f6f44b7101e4783461cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Metal
+    second: {fileID: 2100000, guid: 21de1f1e03a9fce4890d4fae05b905c6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_MetalDark
+    second: {fileID: 2100000, guid: b52ea55da8c3d0040a5592ecbd65b59a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Net
+    second: {fileID: 2100000, guid: 80bc21564ed9f26479b4b4085dafe7db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PaintBlue
+    second: {fileID: 2100000, guid: 534a73b6390ad7a49a725e791f7092fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PaintGreen
+    second: {fileID: 2100000, guid: 1525eb23705098c4bba1cf81ce192c78, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PaintRed
+    second: {fileID: 2100000, guid: 83ef9fa2e944d03419af97a06de6e6f9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PaintWhite
+    second: {fileID: 2100000, guid: 78e2cc250a3fc054184cc56680e92c83, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PaintYellow
+    second: {fileID: 2100000, guid: 16fe7af0108e31741a68a287250d9a8c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PlasterYellow
+    second: {fileID: 2100000, guid: caa22615500884d4e9c1461edc84bc96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PlasticBlue
+    second: {fileID: 2100000, guid: b0dd0824f65e652438d963fefeeb2967, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PlasticGreen
+    second: {fileID: 2100000, guid: 99527dce682dc2c448855950dcf9ff25, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PlasticOrange
+    second: {fileID: 2100000, guid: 3b8f20dc28309814794d08c65ebdcdae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PlasticWhite
+    second: {fileID: 2100000, guid: 29552a5f83b0a464a8ae3a38bdcda999, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Rope
+    second: {fileID: 2100000, guid: 635cf0635c90d2e41bf68b3ac24cc0eb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_SignText
+    second: {fileID: 2100000, guid: ae0bf114727fb424dab45eaa86270d40, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Wood
+    second: {fileID: 2100000, guid: d3fc066fd7e3aa64c80c82e4c15cd5a8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_WoodDark
+    second: {fileID: 2100000, guid: c193b4d6845caa24ba0e047c371556c7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_ZincBlue
+    second: {fileID: 2100000, guid: bce2540badf80f14e96fd8229eee75e3, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -42,10 +152,10 @@ ModelImporter:
     preBakeConvexCollisionMesh: 0
     preBakeTriangleCollisionMesh: 0
     importPhysicalCameras: 1
-    importVisibility: 1
-    importBlendShapes: 1
-    importCameras: 1
-    importLights: 1
+    importVisibility: 0
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
     nodeNameCollisionStrategy: 1
     fileIdsGeneration: 2
     swapUVChannels: 0
@@ -85,7 +195,7 @@ ModelImporter:
     normalSmoothingSource: 0
     calculateBlendshapeNormalsDeltaFromImportedNormals: 0
   referencedClips: []
-  importAnimation: 1
+  importAnimation: 0
   humanDescription:
     serializedVersion: 3
     human: []
@@ -104,7 +214,7 @@ ModelImporter:
     skeletonHasParents: 1
   lastHumanDescriptionAvatarSource: {instanceID: 0}
   autoGenerateAvatarMappingIfUnspecified: 1
-  animationType: 2
+  animationType: 0
   humanoidOversampling: 1
   avatarSetup: 0
   addHumanoidExtraRootOnlyWhenUsingAvatar: 1

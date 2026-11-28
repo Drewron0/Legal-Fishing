@@ -7,6 +7,7 @@
 | Rebuild, edit or add a 3D asset / texture / material | [02_ASSET_PIPELINE.md](02_ASSET_PIPELINE.md) | Claude |
 | Use an asset from C# (object names, pivots, animated parts, scale, hooks) | [03_ASSET_CONTRACT.md](03_ASSET_CONTRACT.md) | Claude ↔ Antigravity |
 | Build/modify Unity scenes, lighting, water, perf budget | [04_UNITY_SCENES.md](04_UNITY_SCENES.md) | Claude |
+| What is left, full checklist, QA test plan, ending playthrough routes | [06_CHECKLIST_DAN_QA.md](06_CHECKLIST_DAN_QA.md) | Claude ↔ Antigravity ↔ User |
 | Game vision, core loop, rubric mapping, folder plan | [../MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md](../MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md) | User/Antigravity |
 | Story, NPCs, 7-day branches, endings, dialogue JSON, demo script | [../DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md](../DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md) | User/Antigravity |
 | Item / species / gear numbers (73 objects) | [../DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](../DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md) | User/Antigravity |

@@ -1,0 +1,830 @@
+using System.Collections.Generic;
+using DermagaLestari.World;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace DermagaLestari.EditorTools
+{
+    /// <summary>
+    /// Rebuilds DockScene, CoralReefScene and OpenSeaScene from code (Docs/04_UNITY_SCENES.md).
+    /// Re-running overwrites the scenes — hand edits to these three scenes are lost, change this file instead.
+    /// Gameplay objects (player controller, UI, managers) belong to Antigravity: add them in their own
+    /// prefabs/scenes or load additively; markers under "Markers" give them positions to use.
+    /// Unity axes: +Z = toward the sea, shore at -Z (verified on Dock_Pier/Dock_Shore import).
+    /// </summary>
+    public static class DLSceneBuilder
+    {
+        const string ScenesRoot = "Assets/Scenes";
+        const string EnvRoot = "Assets/Materials/Env";
+        const string GenRoot = "Assets/Models/Generated";
+        const string SettingsRoot = "Assets/Settings";
+
+        // ------------------------------------------------------------------ menu
+
+        [MenuItem("Dermaga Lestari/3 Build All Scenes", priority = 3)]
+        public static void BuildAllMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            BuildAll();
+        }
+
+        [MenuItem("Dermaga Lestari/0 Full Rebuild (materials, prefabs, scenes)", priority = 0)]
+        public static void FullRebuild()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            DLMaterialBuilder.BuildAndRemap();
+            DLPrefabBuilder.BuildAll();
+            BuildAll();
+        }
+
+        public static void BuildAll()
+        {
+            ConfigurePipeline();
+            BuildDock();
+            BuildReef();
+            BuildOpenSea();
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene($"{ScenesRoot}/DockScene.unity", true),
+                new EditorBuildSettingsScene($"{ScenesRoot}/CoralReefScene.unity", true),
+                new EditorBuildSettingsScene($"{ScenesRoot}/OpenSeaScene.unity", true),
+            };
+            EditorSceneManager.OpenScene($"{ScenesRoot}/DockScene.unity");
+            Debug.Log("[DL] Scenes built: DockScene, CoralReefScene, OpenSeaScene (added to Build Settings)");
+        }
+
+        [MenuItem("Dermaga Lestari/Build Scene/Dock", priority = 20)] static void MenuDock() { ConfigurePipeline(); BuildDock(); }
+        [MenuItem("Dermaga Lestari/Build Scene/Coral Reef", priority = 21)] static void MenuReef() { ConfigurePipeline(); BuildReef(); }
+        [MenuItem("Dermaga Lestari/Build Scene/Open Sea", priority = 22)] static void MenuSea() { ConfigurePipeline(); BuildOpenSea(); }
+
+        static void ConfigurePipeline()
+        {
+            // static batching ON for the desktop target (perf budget, Docs/04). Public setter is not exposed on every
+            // Unity version, so go through the internal SetBatchingForPlatform(target, static, dynamic).
+            var setBatching = typeof(PlayerSettings).GetMethod("SetBatchingForPlatform",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            foreach (var target in new[] { BuildTarget.StandaloneWindows64, BuildTarget.StandaloneWindows, BuildTarget.StandaloneOSX, BuildTarget.StandaloneLinux64 })
+                setBatching?.Invoke(null, new object[] { target, 1, 0 });
+
+            foreach (var guid in AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset", new[] { SettingsRoot }))
+            {
+                var rp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(AssetDatabase.GUIDToAssetPath(guid));
+                if (rp == null) continue;
+                rp.supportsCameraDepthTexture = true;
+                rp.supportsCameraOpaqueTexture = true;
+                if (rp.name.StartsWith("PC")) { rp.msaaSampleCount = 4; rp.shadowDistance = 45f; rp.shadowCascadeCount = 2; }
+                EditorUtility.SetDirty(rp);
+            }
+
+            // SSAO forces a DepthNormals prepass over every opaque (≈2x draws). The bright stylised look doesn't need it.
+            PlayerSettings.runInBackground = true;
+            foreach (var guid in AssetDatabase.FindAssets("t:UniversalRendererData", new[] { SettingsRoot }))
+            {
+                var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (data == null) continue;
+                foreach (var f in data.rendererFeatures)
+                    if (f != null && f.name.Contains("AmbientOcclusion") && f.isActive) { f.SetActive(false); EditorUtility.SetDirty(f); }
+                EditorUtility.SetDirty(data);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        // ------------------------------------------------------------------ shared scene scaffolding
+
+        class Ctx
+        {
+            public string name;
+            public Transform env, props, boats, npcs, fauna, markers, services;
+            public WaterSurface water;
+            public DayNightLighting lighting;
+            public Camera cam;
+            public readonly List<FishSchool> schools = new List<FishSchool>();
+            public readonly List<GameObject> dolphins = new List<GameObject>();
+        }
+
+        class SceneLook
+        {
+            public Color shallow, deep; public float tint = 0.6f, shallowFade = 1.5f; public float clarity, amp, fadeStart, foamDepth, refraction;
+            public float hour; public Weather weather; public float fogMul;
+            public float saturation, contrast, exposure, bloom; public Color colorFilter;
+        }
+
+        static Ctx NewScene(string name, SceneLook look)
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var c = new Ctx { name = name };
+
+            // lighting settings: realtime only, nothing to bake
+            var ls = LoadOrCreate($"{SettingsRoot}/DL_LightingSettings.lighting", () => new LightingSettings());
+            ls.bakedGI = false; ls.realtimeGI = false;
+            Lightmapping.lightingSettings = ls;
+
+            var world = new GameObject("World").transform;
+            c.env = Child(world, "Environment");
+            c.props = Child(world, "Props");
+            c.boats = Child(world, "Boats");
+            c.npcs = Child(world, "NPCs");
+            c.fauna = Child(world, "Fauna");
+            c.markers = Child(world, "Markers");
+            c.services = Child(world, "Services");
+
+            // sun + day/night
+            var sunGo = new GameObject("Sun");
+            sunGo.transform.SetParent(world, false);
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.85f;
+            sun.shadowNormalBias = 0.4f;
+            var sky = SkyMaterial();
+            RenderSettings.skybox = sky;
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+            RenderSettings.reflectionIntensity = 1f;
+            RenderSettings.sun = sun;
+
+            var lightingGo = new GameObject("DayNightLighting");
+            lightingGo.transform.SetParent(c.services, false);
+            c.lighting = lightingGo.AddComponent<DayNightLighting>();
+            c.lighting.sun = sun;
+            c.lighting.skyMaterial = sky;
+            c.lighting.sunYaw = 180f;     // light travels toward -Z: lights the sea-facing fronts
+            c.lighting.hour = look.hour;
+            c.lighting.weather = look.weather;
+            c.lighting.fogMultiplier = look.fogMul;
+            c.lighting.ApplyNow();
+
+            // sky-only realtime reflection probe so water/metals reflect the sky in every scene
+            var probeGo = new GameObject("SkyReflectionProbe");
+            probeGo.transform.SetParent(c.env, false);
+            probeGo.transform.position = new Vector3(0, 5, 0);
+            var probe = probeGo.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.AllFacesAtOnce;
+            probe.cullingMask = 0;
+            probe.size = new Vector3(3000, 600, 3000);
+            probe.resolution = 128;
+            probe.clearFlags = ReflectionProbeClearFlags.Skybox;
+            probe.importance = 0;
+
+            // water
+            var waterMat = WaterMaterial(name, look);
+            var waterGo = new GameObject("Water");
+            waterGo.transform.SetParent(c.env, false);
+            waterGo.AddComponent<MeshFilter>();
+            var wmr = waterGo.AddComponent<MeshRenderer>();
+            wmr.sharedMaterial = waterMat;
+            wmr.receiveShadows = true;
+            wmr.lightProbeUsage = LightProbeUsage.Off;
+            c.water = waterGo.AddComponent<WaterSurface>();
+
+            // camera
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            camGo.transform.SetParent(world, false);
+            c.cam = camGo.AddComponent<Camera>();
+            c.cam.nearClipPlane = 0.1f; c.cam.farClipPlane = 1500f; c.cam.fieldOfView = 55f;
+            c.cam.clearFlags = CameraClearFlags.Skybox;
+            camGo.AddComponent<AudioListener>();
+            var camData = camGo.AddComponent<UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true;
+            camData.antialiasing = AntialiasingMode.None;
+            camData.renderShadows = true;
+
+            // post-processing
+            var volGo = new GameObject("PostProcessVolume");
+            volGo.transform.SetParent(c.env, false);
+            var vol = volGo.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = VolumeProfileFor(name, look);
+
+            // services
+            var vfx = new GameObject("VfxLibrary").AddComponent<VfxLibrary>();
+            vfx.transform.SetParent(c.services, false);
+            vfx.particleMaterial = ParticleMaterial("DL_Particle", SoftDotTexture());
+            var sfx = new GameObject("SfxLibrary").AddComponent<SfxLibrary>();
+            sfx.transform.SetParent(c.services, false);
+
+            SceneManager_Save(scene, name, false);
+            return c;
+        }
+
+        static void Finish(Ctx c, float startHealth)
+        {
+            var reefGo = new GameObject("ReefHealthVisual");
+            reefGo.transform.SetParent(c.services, false);
+            var reef = reefGo.AddComponent<ReefHealthVisual>();
+            reef.schools = c.schools.ToArray();
+            reef.dolphins = c.dolphins.ToArray();
+            reef.startHealth = startHealth;
+            int combined = DLStaticCombiner.Combine(c.env, c.name);
+            Debug.Log($"[DL] {c.name}: static environment merged into {combined} renderers");
+            reef.coralRoots = new[] { c.env }; // corals live in the combined meshes now
+
+            c.lighting.ApplyNow();
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            SceneManager_Save(scene, c.name, true);
+        }
+
+        static void SceneManager_Save(UnityEngine.SceneManagement.Scene scene, string name, bool final)
+        {
+            DLMaterialBuilder.EnsureFolder(ScenesRoot);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (final) EditorSceneManager.SaveScene(scene, $"{ScenesRoot}/{name}.unity");
+        }
+
+        // ------------------------------------------------------------------ DockScene
+
+        static void BuildDock()
+        {
+            var c = NewScene("DockScene", new SceneLook
+            {
+                shallow = new Color(0.32f, 0.93f, 0.86f), deep = new Color(0.02f, 0.26f, 0.42f), clarity = 3.2f, amp = 0.38f,
+                fadeStart = 90f, foamDepth = 0.55f, refraction = 0.02f,
+                hour = 7.8f, weather = Weather.Calm, fogMul = 1f,
+                saturation = 14f, contrast = 8f, exposure = 0.25f, bloom = 0.45f, colorFilter = new Color(1f, 0.98f, 0.94f)
+            });
+
+            NoShadowCast(Place("Dock_Shore", c.env, Vector3.zero));
+            Seabed(c, "Seabed_Dock", new Vector3(0, -4.4f, 210f), 420f, 400f, 0.3f, 21);
+            Place("Dock_Pier", c.env, Vector3.zero);
+            var hillRng = new System.Random(3);
+            Island(c, "Hinterland_Dock", new Vector3(0, 0, -112), 80f, 15f, 9, hillRng);
+            Island(c, "Island_Dock_East", new Vector3(260, 0, 260), 45f, 8f, 3, hillRng);
+            Island(c, "Island_Dock_West", new Vector3(-320, 0, 180), 60f, 11f, 3, hillRng);
+
+            // village row on the flat shore (fronts face the sea, +Z). Seen from the sea: TPI left (+X), shop, inn right.
+            Place("Bldg_TPI", c.env, new Vector3(11f, 1.02f, -17f));
+            Place("Bldg_Shop", c.env, new Vector3(-7.5f, 1.02f, -16f));
+            Place("Bldg_Inn", c.env, new Vector3(-18.5f, 1.02f, -18.5f));
+            Place("Bldg_FuelStation", c.env, new Vector3(24f, 1.02f, -12.5f), -15f);
+
+            var rng = new System.Random(7);
+            Vector3[] palms = { new Vector3(-27, 1, -12), new Vector3(-31, 1, -24), new Vector3(-12, 1, -27), new Vector3(3.5f, 1, -24),
+                                new Vector3(20, 1, -24), new Vector3(31, 1, -20), new Vector3(-24, 1, -6), new Vector3(16, 1, -8),
+                                new Vector3(36, 1, -12), new Vector3(-38, 1, -16) };
+            foreach (var p in palms) Place("Palm", c.env, p, (float)rng.NextDouble() * 360f, 0.85f + (float)rng.NextDouble() * 0.35f);
+            Vector3[] mangroves = { new Vector3(-40, 0.3f, -2), new Vector3(-35, 0.4f, -4), new Vector3(-43, 0.2f, 1),
+                                    new Vector3(38, 0.3f, -2), new Vector3(42, 0.2f, 1), new Vector3(34, 0.4f, -5) };
+            foreach (var p in mangroves) Place("Prop_Mangrove", c.env, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.4f);
+
+            // NPCs (Raka is the player avatar -> Antigravity's controller; not placed here)
+            Place("NPC_PakSabar", c.npcs, new Vector3(8.5f, 1.05f, -10.5f), 200f);
+            Place("NPC_MbakSari", c.npcs, new Vector3(-7.5f, 1.05f, -11.8f), 180f);
+            Place("NPC_Larasati", c.npcs, new Vector3(0.9f, 1.03f, 9.5f), 90f);
+            Place("NPC_Darma", c.npcs, new Vector3(-2.8f, 1.03f, 24.5f), 250f);
+
+            // boats
+            var jukung = Boat(c, "Boat_Jukung", new Vector3(0f, 0f, 31.6f), 90f, 3.4f, 2.2f);
+            jukung.name = "KM_HARAPAN_II";
+            var penadah = Boat(c, "Boat_Penadah", new Vector3(-5.6f, 0f, 23.5f), 0f, 4.2f, 1.1f);
+            penadah.name = "Boat_Penadah_Darma";
+            penadah.SetActive(false); // night / illegal branch only — Antigravity toggles it
+            var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(3.1f, 0f, 9f), 180f, 3.8f, 1.2f);
+            var mover = patrol.AddComponent<PatrolBoatMover>();
+            mover.patrolling = false; mover.showRadius = false; mover.lightsOn = false; // docked
+            mover.ringMaterial = RingMaterial();
+            mover.waypoints = new[] { new Vector3(3.1f, 0, 9f), new Vector3(40, 0, 60), new Vector3(-40, 0, 70) };
+
+            // floating trash near the shore for the beach clean-up
+            Trash(c, new[] { new Vector3(-9, 0, 4), new Vector3(7, 0, 6), new Vector3(-16, 0, 9) }, rng);
+
+            // a few fish under the pier, visible through the clear water
+            School(c, "Fish_Kembung", new Vector3(-5f, -1.6f, 14f), new Vector3(5, 0.6f, 4), 10, new Vector2(0.22f, 0.3f));
+            School(c, "Fish_EkorKuning", new Vector3(6f, -2f, 17f), new Vector3(4, 0.6f, 3), 8, new Vector2(0.2f, 0.28f));
+
+            // markers for gameplay
+            Marker(c, "Spawn_Player_Pier", new Vector3(0, 1.03f, 18f), 180f);
+            Marker(c, "Mooring_KM_HARAPAN_II", jukung.transform.position, 90f);
+            Marker(c, "Door_TPI", new Vector3(11f, 1.05f, -11.5f), 0f);
+            Marker(c, "Door_Shop", new Vector3(-7.5f, 1.05f, -12.5f), 0f);
+            Marker(c, "Door_Inn", new Vector3(-18.5f, 1.05f, -13f), 0f);
+            Marker(c, "Pump_SPBUN", new Vector3(24f, 1.05f, -9.5f), 0f);
+            Marker(c, "Exit_ToSea", new Vector3(0, 0, 60f), 0f);
+
+            Cam(c, new Vector3(23f, 8.5f, 44f), new Vector3(1f, 2.2f, -6f));
+            Finish(c, 0.8f);
+        }
+
+        // ------------------------------------------------------------------ CoralReefScene
+
+        static void BuildReef()
+        {
+            var c = NewScene("CoralReefScene", new SceneLook
+            {
+                shallow = new Color(0.3f, 0.95f, 0.9f), deep = new Color(0.0f, 0.36f, 0.52f), clarity = 14f, amp = 0.5f, tint = 0.4f, shallowFade = 4f,
+                fadeStart = 110f, foamDepth = 0.5f, refraction = 0.03f,
+                hour = 11f, weather = Weather.Calm, fogMul = 0.9f,
+                saturation = 18f, contrast = 8f, exposure = 0.2f, bloom = 0.45f, colorFilter = new Color(0.97f, 1f, 1f)
+            });
+            var rng = new System.Random(11);
+
+            Seabed(c, "Seabed_Reef", new Vector3(0, -3.2f, 0), 260f, 260f, 1.1f, 5, island: new Vector4(-70f, 55f, 26f, 4.2f));
+            var reef = Child(c.env, "Reef");
+
+            // coral clusters around a central lagoon (keep the boat lane at x≈0 clear)
+            string[] corals = { "Coral_Branching", "Coral_Brain", "Coral_Fan", "Coral_Table" };
+            Vector3[] clusters = { new Vector3(-10, 0, 10), new Vector3(9, 0, 14), new Vector3(-4, 0, 24), new Vector3(14, 0, -2), new Vector3(-15, 0, -4), new Vector3(4, 0, 34) };
+            foreach (var cl in clusters)
+            {
+                int n = 7;
+                for (int i = 0; i < n; i++)
+                {
+                    var off = new Vector3((float)(rng.NextDouble() * 2 - 1) * 4.5f, 0, (float)(rng.NextDouble() * 2 - 1) * 4.5f);
+                    var p = cl + off; p.y = SeabedY(c, p);
+                    Place(corals[rng.Next(corals.Length)], reef, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.9f);
+                }
+                for (int i = 0; i < 2; i++)
+                {
+                    var p = cl + new Vector3((float)(rng.NextDouble() * 2 - 1) * 5f, 0, (float)(rng.NextDouble() * 2 - 1) * 5f); p.y = SeabedY(c, p) - 0.2f;
+                    Place("Reef_Rock", reef, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.8f);
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    var p = cl + new Vector3((float)(rng.NextDouble() * 2 - 1) * 6f, 0, (float)(rng.NextDouble() * 2 - 1) * 6f); p.y = SeabedY(c, p);
+                    Place("Seaweed", reef, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.7f);
+                }
+            }
+            var bio1 = new Vector3(2, 0, 20); bio1.y = SeabedY(c, bio1);
+            var bio2 = new Vector3(-7, 0, 31); bio2.y = SeabedY(c, bio2);
+            Place("Prop_Bioreeftek", c.props, bio1, 20f);
+            Place("Prop_Bioreeftek", c.props, bio2, -35f);
+            var net1 = new Vector3(18, 0, 22); net1.y = SeabedY(c, net1) + 0.05f;
+            var net2 = new Vector3(-20, 0, 18); net2.y = SeabedY(c, net2) + 0.05f;
+            Place("Prop_GhostNet", c.props, net1, 40f, 1.4f).name = "GhostNet_A";
+            Place("Prop_GhostNet", c.props, net2, -70f, 1.2f).name = "GhostNet_B";
+
+            // conservation zone buoys (square)
+            foreach (var b in new[] { new Vector3(-24, 0, -10), new Vector3(24, 0, -10), new Vector3(24, 0, 42), new Vector3(-24, 0, 42) })
+            {
+                var buoy = Place("Buoy_Marker", c.props, b);
+                var f = buoy.AddComponent<WaveFloater>(); f.halfLength = 0.3f; f.halfWidth = 0.3f; f.draft = 0.35f; f.tiltAmount = 1f;
+            }
+            Trash(c, new[] { new Vector3(-6, 0, 3), new Vector3(10, 0, 8), new Vector3(-12, 0, 20), new Vector3(15, 0, 30), new Vector3(0, 0, 40) }, rng);
+
+            // the island's palms
+            for (int i = 0; i < 7; i++)
+            {
+                var p = new Vector3(-70f + (float)(rng.NextDouble() * 2 - 1) * 12f, 0, 55f + (float)(rng.NextDouble() * 2 - 1) * 12f);
+                p.y = SeabedY(c, p) - 0.1f;
+                if (p.y > 0.6f) Place("Palm", c.env, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.4f);
+            }
+
+            // fauna: 40 swimmers max
+            School(c, "Fish_Kembung", new Vector3(-9, -1.5f, 12), new Vector3(7, 0.6f, 6), 10, new Vector2(0.2f, 0.28f));
+            School(c, "Fish_EkorKuning", new Vector3(9, -1.6f, 16), new Vector3(6, 0.6f, 6), 10, new Vector2(0.2f, 0.3f));
+            School(c, "Fish_Kakap", new Vector3(-3, -1.8f, 26), new Vector3(6, 0.5f, 5), 5, new Vector2(0.35f, 0.55f));
+            School(c, "Fish_Kerapu", new Vector3(13, -2f, 0), new Vector3(4, 0.4f, 4), 4, new Vector2(0.4f, 0.6f), speed: new Vector2(0.5f, 0.8f));
+            School(c, "Fish_Napoleon", new Vector3(-14, -1.8f, -2), new Vector3(5, 0.4f, 5), 2, new Vector2(0.8f, 1.0f), speed: new Vector2(0.4f, 0.6f));
+            School(c, "Fish_Cumi", new Vector3(4, -1.2f, 33), new Vector3(4, 0.4f, 3), 5, new Vector2(0.25f, 0.35f));
+            Solo(c, "Fish_Penyu", new Vector3(0, -1.4f, 18), 0.7f, new Vector3(12, 0.5f, 12), 0.6f, 25f);
+            Solo(c, "Fish_Penyu", new Vector3(-16, -1.6f, 30), 0.6f, new Vector3(10, 0.5f, 10), 0.5f, 25f);
+
+            // boats & patrol
+            var jukung = Boat(c, "Boat_Jukung", new Vector3(0, 0, -4), 10f, 3.4f, 2.2f);
+            jukung.name = "KM_HARAPAN_II";
+            var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(45, 0, 10), 0f, 3.8f, 1.2f);
+            var mover = patrol.AddComponent<PatrolBoatMover>();
+            mover.ringMaterial = RingMaterial();
+            mover.detectionRadius = 25f;
+            mover.waypoints = Circle(new Vector3(0, 0, 16), 48f, 8);
+            var trawler = Boat(c, "Trawler_Pukat", new Vector3(70, 0, 60), -120f, 6.5f, 3f);
+            trawler.SetActive(false); // Day-3 event — Antigravity activates it
+
+            Marker(c, "Spawn_Boat", jukung.transform.position, 10f);
+            Marker(c, "EventSpot_Trawler", new Vector3(70, 0, 60), -120f);
+            Marker(c, "FishingSpot_Reef_A", new Vector3(-9, 0, 12), 0f);
+            Marker(c, "FishingSpot_Reef_B", new Vector3(9, 0, 16), 0f);
+            Marker(c, "ConservationZone_Center", new Vector3(0, 0, 16), 0f).transform.localScale = new Vector3(48, 1, 52);
+            Marker(c, "Exit_ToDock", new Vector3(0, 0, -40f), 0f);
+
+            Cam(c, new Vector3(-3f, 9f, -20f), new Vector3(0f, -2.5f, 14f));
+            Finish(c, 0.8f);
+        }
+
+        // ------------------------------------------------------------------ OpenSeaScene
+
+        static void BuildOpenSea()
+        {
+            var c = NewScene("OpenSeaScene", new SceneLook
+            {
+                shallow = new Color(0.12f, 0.55f, 0.78f), deep = new Color(0.01f, 0.13f, 0.32f), clarity = 2.2f, amp = 1.15f,
+                fadeStart = 160f, foamDepth = 0.3f, refraction = 0.03f,
+                hour = 14.5f, weather = Weather.Windy, fogMul = 0.45f,
+                saturation = 12f, contrast = 10f, exposure = 0.2f, bloom = 0.4f, colorFilter = new Color(0.97f, 0.99f, 1f)
+            });
+            var rng = new System.Random(23);
+
+            // distant islands on the horizon
+            Island(c, "Island_A", new Vector3(-260, 0, 320), 55f, 9f, 3, rng);
+            Island(c, "Island_B", new Vector3(180, 0, 420), 80f, 14f, 4, rng);
+            Island(c, "Island_C", new Vector3(380, 0, 160), 40f, 7f, 2, rng);
+
+            School(c, "Fish_Tuna", new Vector3(12, -1.4f, 22), new Vector3(10, 0.5f, 8), 8, new Vector2(0.9f, 1.3f), speed: new Vector2(2f, 2.8f), minDepth: 0.6f);
+            School(c, "Fish_Tongkol", new Vector3(-14, -1.0f, 16), new Vector3(9, 0.4f, 7), 10, new Vector2(0.4f, 0.55f), speed: new Vector2(1.8f, 2.4f), minDepth: 0.5f);
+            School(c, "Fish_Tenggiri", new Vector3(0, -1.3f, 40), new Vector3(9, 0.4f, 7), 6, new Vector2(0.6f, 0.9f), speed: new Vector2(1.6f, 2.2f), minDepth: 0.5f);
+            var dolph = School(c, "Fauna_LumbaLumba", new Vector3(-6, -0.6f, 34), new Vector3(16, 0.3f, 10), 4, new Vector2(2.0f, 2.4f), speed: new Vector2(3f, 3.6f), minDepth: 0.05f, porpoise: 0.45f, spread: 3.5f);
+            dolph.anchorSpeed = 3f;
+            c.dolphins.Add(dolph.gameObject);
+            c.schools.Remove(dolph); // dolphins are toggled, not thinned
+            Solo(c, "Fauna_PariManta", new Vector3(20, -1.2f, 8), 2.2f, new Vector3(14, 0.4f, 14), 0.9f, 22f);
+            Solo(c, "Fish_HiuMartil", new Vector3(-20, -2.5f, 45), 2.4f, new Vector3(16, 0.5f, 14), 1.0f, 14f);
+
+            var jukung = Boat(c, "Boat_Jukung", new Vector3(0, 0, 0), 5f, 3.4f, 2.2f);
+            jukung.name = "KM_HARAPAN_II";
+            var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(-60, 0, 30), 90f, 3.8f, 1.2f);
+            var mover = patrol.AddComponent<PatrolBoatMover>();
+            mover.ringMaterial = RingMaterial();
+            mover.detectionRadius = 35f;
+            mover.speed = 6f;
+            mover.waypoints = Circle(new Vector3(0, 0, 30), 85f, 10);
+            var trawler = Boat(c, "Trawler_Pukat", new Vector3(-110, 0, 140), 150f, 6.5f, 3f);
+            trawler.SetActive(false);
+
+            Marker(c, "Spawn_Boat", jukung.transform.position, 5f);
+            Marker(c, "EventSpot_Trawler", new Vector3(-110, 0, 140), 150f);
+            Marker(c, "FishingSpot_Tuna", new Vector3(12, 0, 22), 0f);
+            Marker(c, "FishingSpot_Tongkol", new Vector3(-14, 0, 16), 0f);
+            Marker(c, "Exit_ToDock", new Vector3(0, 0, -60f), 0f);
+
+            Cam(c, new Vector3(-7f, 6.5f, -17f), new Vector3(2f, 0f, 22f));
+            Finish(c, 0.8f);
+        }
+
+        // ------------------------------------------------------------------ placement helpers
+
+        static Transform Child(Transform parent, string name)
+        {
+            var t = new GameObject(name).transform;
+            t.SetParent(parent, false);
+            return t;
+        }
+
+        static GameObject Place(string prefab, Transform parent, Vector3 pos, float yaw = 0f, float scale = 1f)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{DLPrefabBuilder.PrefabsRoot}/{prefab}.prefab");
+            if (asset == null) throw new System.Exception($"Prefab missing: {prefab} (run 'Dermaga Lestari/2 Build Prefabs')");
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            go.transform.localScale = Vector3.one * scale;
+            return go;
+        }
+
+        static void NoShadowCast(GameObject go)
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        static GameObject Boat(Ctx c, string prefab, Vector3 pos, float yaw, float halfLength, float halfWidth)
+        {
+            var go = Place(prefab, c.boats, pos, yaw);
+            var f = go.AddComponent<WaveFloater>();
+            f.halfLength = halfLength; f.halfWidth = halfWidth; f.draft = 0.05f;
+            return go;
+        }
+
+        static void Trash(Ctx c, Vector3[] pts, System.Random rng)
+        {
+            var root = Child(c.props, "FloatingTrash");
+            for (int i = 0; i < pts.Length; i++)
+            {
+                var t = Place("Trash", root, pts[i], (float)rng.NextDouble() * 360f, 1.6f);
+                t.name = "Trash_" + i;
+                var f = t.AddComponent<WaveFloater>(); f.halfLength = 0.2f; f.halfWidth = 0.2f; f.draft = 0.1f; f.tiltAmount = 1f;
+            }
+        }
+
+        static FishSchool School(Ctx c, string prefab, Vector3 center, Vector3 extents, int count, Vector2 size,
+                                 Vector2? speed = null, float minDepth = 0.4f, float porpoise = 0f, float spread = 2.2f)
+        {
+            var go = new GameObject("School_" + prefab.Replace("Fish_", "").Replace("Fauna_", ""));
+            go.transform.SetParent(c.fauna, false);
+            go.transform.position = center;
+            var s = go.AddComponent<FishSchool>();
+            s.fishPrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{DLPrefabBuilder.PrefabsRoot}/{prefab}.prefab");
+            s.maxCount = count; s.extents = extents; s.sizeRange = size; s.spread = spread;
+            s.speedRange = speed ?? new Vector2(0.9f, 1.5f);
+            s.minDepth = minDepth; s.porpoise = porpoise;
+
+            // pre-place the fish so the scene reads correctly in edit mode too
+            var rng = new System.Random(prefab.GetHashCode() ^ count);
+            float yaw0 = (float)rng.NextDouble() * 360f;
+            for (int i = 0; i < count; i++)
+            {
+                var lp = new Vector3((float)(rng.NextDouble() * 2 - 1) * Mathf.Min(spread * 1.3f, extents.x),
+                                     (float)(rng.NextDouble() * 2 - 1) * extents.y * 0.6f,
+                                     (float)(rng.NextDouble() * 2 - 1) * Mathf.Min(spread * 1.3f, extents.z));
+                float sc = Mathf.Lerp(size.x, size.y, (float)rng.NextDouble());
+                var fish = Place(prefab, go.transform, center + lp, yaw0 + (float)(rng.NextDouble() * 30 - 15), sc);
+                fish.name = prefab + "_" + i;
+                if (!c.name.StartsWith("CoralReef")) NoShadowCast(fish); // only the clear reef shows fish shadows on sand
+                var sw = fish.AddComponent<FishSwimmer>();
+                sw.speed = Mathf.Lerp(s.speedRange.x, s.speedRange.y, (float)rng.NextDouble());
+                sw.porpoise = porpoise; sw.minDepth = minDepth;
+                if (prefab.Contains("Lumba")) sw.swingDegrees = 14f;
+            }
+            c.schools.Add(s);
+            return s;
+        }
+
+        static void Solo(Ctx c, string prefab, Vector3 pos, float scale, Vector3 home, float speed, float swing)
+        {
+            var go = Place(prefab, c.fauna, pos, 0f, scale);
+            var sw = go.AddComponent<FishSwimmer>();
+            sw.homeExtents = home; sw.speed = speed; sw.swingDegrees = swing; sw.turnRate = 1.2f; sw.beatsPerMetre = 0.6f;
+        }
+
+        static GameObject Marker(Ctx c, string name, Vector3 pos, float yaw)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(c.markers, false);
+            go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+            return go;
+        }
+
+        static void Cam(Ctx c, Vector3 pos, Vector3 lookAt)
+        {
+            c.cam.transform.position = pos;
+            c.cam.transform.rotation = Quaternion.LookRotation(lookAt - pos, Vector3.up);
+        }
+
+        static Vector3[] Circle(Vector3 center, float r, int n)
+        {
+            var pts = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                float a = i / (float)n * Mathf.PI * 2f;
+                pts[i] = center + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
+            }
+            return pts;
+        }
+
+        // ------------------------------------------------------------------ generated terrain
+
+        static readonly Dictionary<string, MeshCollider> _seabeds = new Dictionary<string, MeshCollider>();
+
+        /// <summary>Sand seabed heightfield. island = (x, z, radius, height) raises a sandbank above water.</summary>
+        static void Seabed(Ctx c, string name, Vector3 center, float sizeX, float sizeZ, float bumps, int seed, Vector4? island = null)
+        {
+            int res = 96;
+            var path = $"{GenRoot}/{name}.asset";
+            DLMaterialBuilder.EnsureFolder(GenRoot);
+            var mesh = new Mesh { name = name };
+            var v = new Vector3[(res + 1) * (res + 1)];
+            var uv = new Vector2[v.Length];
+            float ox = seed * 17.3f, oz = seed * 9.1f;
+            for (int z = 0; z <= res; z++)
+            for (int x = 0; x <= res; x++)
+            {
+                float px = (x / (float)res - 0.5f) * sizeX, pz = (z / (float)res - 0.5f) * sizeZ;
+                float h = (Mathf.PerlinNoise((px + ox) * 0.035f, (pz + oz) * 0.035f) - 0.5f) * 2f * bumps
+                        + (Mathf.PerlinNoise((px + ox) * 0.15f, (pz + oz) * 0.15f) - 0.5f) * 0.35f;
+                if (island.HasValue)
+                {
+                    var isl = island.Value;
+                    float d = new Vector2(px + center.x - isl.x, pz + center.z - isl.y).magnitude / isl.z;
+                    h += isl.w * Mathf.Clamp01(1f - d * d) * (0.85f + 0.3f * Mathf.PerlinNoise(px * 0.2f, pz * 0.2f));
+                }
+                // edges fall away so the plane never shows a lip
+                float ex = Mathf.Abs(x / (float)res - 0.5f) * 2f, ez = Mathf.Abs(z / (float)res - 0.5f) * 2f;
+                h -= Mathf.Pow(Mathf.Max(ex, ez), 6f) * 6f;
+                v[z * (res + 1) + x] = new Vector3(px, h, pz);
+                uv[z * (res + 1) + x] = new Vector2(px / 6f, pz / 6f);
+            }
+            var tris = new int[res * res * 6]; int ti = 0;
+            for (int z = 0; z < res; z++)
+            for (int x = 0; x < res; x++)
+            {
+                int i = z * (res + 1) + x;
+                tris[ti++] = i; tris[ti++] = i + res + 1; tris[ti++] = i + 1;
+                tris[ti++] = i + 1; tris[ti++] = i + res + 1; tris[ti++] = i + res + 2;
+            }
+            mesh.vertices = v; mesh.uv = uv; mesh.triangles = tris;
+            mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+            mesh = SaveMesh(mesh, path);
+
+            var go = new GameObject(name);
+            go.transform.SetParent(c.env, false);
+            go.transform.position = center;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{DLMaterialBuilder.MaterialsRoot}/M_Sand.mat");
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            var mc = go.AddComponent<MeshCollider>(); mc.sharedMesh = mesh;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            _seabeds[c.name] = mc;
+        }
+
+        static float SeabedY(Ctx c, Vector3 p)
+        {
+            Physics.SyncTransforms();
+            if (_seabeds.TryGetValue(c.name, out var mc) && mc != null &&
+                mc.Raycast(new Ray(new Vector3(p.x, 100f, p.z), Vector3.down), out var hit, 300f))
+                return hit.point.y;
+            return -3f;
+        }
+
+        static void Island(Ctx c, string name, Vector3 center, float radius, float height, int palms, System.Random rng)
+        {
+            int rings = 20, segs = 40;
+            var path = $"{GenRoot}/{name}.asset";
+            DLMaterialBuilder.EnsureFolder(GenRoot);
+            var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>();
+            verts.Add(new Vector3(0, height, 0)); uvs.Add(Vector2.zero);
+            float seed = (float)rng.NextDouble() * 100f;
+            for (int r = 1; r <= rings; r++)
+            {
+                float t = r / (float)rings;
+                for (int s = 0; s < segs; s++)
+                {
+                    float a = s / (float)segs * Mathf.PI * 2f;
+                    float wobble = 1f + 0.25f * (Mathf.PerlinNoise(Mathf.Cos(a) * 1.5f + seed, Mathf.Sin(a) * 1.5f + seed) - 0.5f);
+                    float rr = t * radius * wobble;
+                    float h = height * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(t * Mathf.PI * 0.5f)), 1.6f) - t * t * 4f
+                              + (Mathf.PerlinNoise(Mathf.Cos(a) * rr * 0.1f + seed, Mathf.Sin(a) * rr * 0.1f) - 0.5f) * height * 0.2f * (1 - t);
+                    verts.Add(new Vector3(Mathf.Cos(a) * rr, h, Mathf.Sin(a) * rr));
+                    uvs.Add(new Vector2(Mathf.Cos(a) * rr / 6f, Mathf.Sin(a) * rr / 6f));
+                }
+            }
+            for (int s = 0; s < segs; s++) { tris.Add(0); tris.Add(1 + (s + 1) % segs); tris.Add(1 + s); }
+            for (int r = 1; r < rings; r++)
+            for (int s = 0; s < segs; s++)
+            {
+                int a0 = 1 + (r - 1) * segs + s, a1 = 1 + (r - 1) * segs + (s + 1) % segs;
+                int b0 = 1 + r * segs + s, b1 = 1 + r * segs + (s + 1) % segs;
+                tris.Add(a0); tris.Add(a1); tris.Add(b0);
+                tris.Add(a1); tris.Add(b1); tris.Add(b0);
+            }
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(verts); mesh.SetUVs(0, uvs); mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+            mesh = SaveMesh(mesh, path);
+
+            var go = new GameObject(name);
+            go.transform.SetParent(c.env, false);
+            go.transform.position = center;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var imr = go.AddComponent<MeshRenderer>();
+            imr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{DLMaterialBuilder.MaterialsRoot}/M_Sand.mat");
+            imr.shadowCastingMode = ShadowCastingMode.Off;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+
+            // green cap + palms so the islands read as tropical at distance
+            var cap = Object.Instantiate(mesh); cap.name = name + "_Cap";
+            var cv = cap.vertices;
+            for (int i = 0; i < cv.Length; i++) { cv[i].y += 0.25f; cv[i].x *= 0.72f; cv[i].z *= 0.72f; }
+            cap.vertices = cv; cap.RecalculateNormals(); cap.RecalculateBounds();
+            cap = SaveMesh(cap, $"{GenRoot}/{name}_Cap.asset");
+            var capGo = new GameObject(name + "_Vegetation");
+            capGo.transform.SetParent(go.transform, false);
+            capGo.AddComponent<MeshFilter>().sharedMesh = cap;
+            capGo.AddComponent<MeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{DLMaterialBuilder.MaterialsRoot}/M_Bush.mat");
+            GameObjectUtility.SetStaticEditorFlags(capGo, StaticEditorFlags.BatchingStatic);
+            for (int i = 0; i < palms; i++)
+            {
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f, rr = radius * (0.45f + 0.25f * (float)rng.NextDouble());
+                float t = rr / radius;
+                float h = height * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(t * Mathf.PI * 0.5f)), 1.6f) - t * t * 4f;
+                Place("Palm", go.transform, center + new Vector3(Mathf.Cos(a) * rr, h - 0.3f, Mathf.Sin(a) * rr), (float)rng.NextDouble() * 360f, 2.2f);
+            }
+        }
+
+        static Mesh SaveMesh(Mesh mesh, string path)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing != null)
+            {
+                existing.Clear();
+                EditorUtility.CopySerialized(mesh, existing);
+                Object.DestroyImmediate(mesh);
+                EditorUtility.SetDirty(existing);
+                return existing;
+            }
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+
+        // ------------------------------------------------------------------ generated materials / profiles
+
+        static T LoadOrCreate<T>(string path, System.Func<T> make) where T : Object
+        {
+            var a = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (a != null) return a;
+            DLMaterialBuilder.EnsureFolder(System.IO.Path.GetDirectoryName(path).Replace('\\', '/'));
+            a = make();
+            AssetDatabase.CreateAsset(a, path);
+            return a;
+        }
+
+        static Material SkyMaterial()
+        {
+            var m = LoadOrCreate($"{EnvRoot}/DL_Sky.mat", () => new Material(Shader.Find("Skybox/Procedural")));
+            m.SetFloat("_SunDisk", 2f);
+            m.SetFloat("_SunSize", 0.035f);
+            m.SetFloat("_SunSizeConvergence", 6f);
+            m.SetFloat("_AtmosphereThickness", 0.85f);
+            m.SetColor("_SkyTint", new Color(0.45f, 0.55f, 0.65f));
+            m.SetColor("_GroundColor", new Color(0.32f, 0.42f, 0.5f));
+            m.SetFloat("_Exposure", 1.3f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static Material WaterMaterial(string scene, SceneLook l)
+        {
+            var shader = Shader.Find("DermagaLestari/DL_Water");
+            var m = LoadOrCreate($"{EnvRoot}/DL_Water_{scene.Replace("Scene", "")}.mat", () => new Material(shader));
+            m.shader = shader;
+            m.SetColor("_ShallowColor", l.shallow);
+            m.SetColor("_DeepColor", l.deep);
+            m.SetFloat("_Clarity", l.clarity);
+            m.SetFloat("_WaveAmp", l.amp);
+            m.SetFloat("_WaveFadeStart", l.fadeStart);
+            m.SetFloat("_WaveFadeEnd", l.fadeStart * 3.5f);
+            m.SetFloat("_FoamDepth", l.foamDepth);
+            m.SetFloat("_Refraction", l.refraction);
+            m.SetFloat("_RippleStrength", 0.18f);
+            m.SetFloat("_TintStrength", l.tint);
+            m.SetFloat("_ShallowFade", l.shallowFade);
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static VolumeProfile VolumeProfileFor(string scene, SceneLook l)
+        {
+            string path = $"{SettingsRoot}/DL_Volume_{scene.Replace("Scene", "")}.asset";
+            var p = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (p == null)
+            {
+                p = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(p, path);
+            }
+            T Get<T>() where T : VolumeComponent
+            {
+                if (!p.TryGet<T>(out var comp)) { comp = p.Add<T>(true); AssetDatabase.AddObjectToAsset(comp, p); }
+                comp.active = true;
+                return comp;
+            }
+            var tm = Get<Tonemapping>(); tm.mode.Override(TonemappingMode.ACES);
+            var bloom = Get<Bloom>(); bloom.threshold.Override(1.0f); bloom.intensity.Override(l.bloom); bloom.scatter.Override(0.65f);
+            var ca = Get<ColorAdjustments>();
+            ca.postExposure.Override(l.exposure); ca.saturation.Override(l.saturation); ca.contrast.Override(l.contrast);
+            ca.colorFilter.Override(l.colorFilter);
+            var vig = Get<Vignette>(); vig.intensity.Override(0.2f); vig.smoothness.Override(0.45f);
+            var wb = Get<WhiteBalance>(); wb.temperature.Override(scene.StartsWith("Dock") ? 6f : 0f);
+            EditorUtility.SetDirty(p);
+            return p;
+        }
+
+        static Texture2D SoftDotTexture()
+        {
+            string path = $"{EnvRoot}/T_SoftDot.png";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex != null) return tex;
+            DLMaterialBuilder.EnsureFolder(EnvRoot);
+            const int n = 64;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                a = a * a * (3f - 2f * a);
+                t.SetPixel(x, y, new Color(1, 1, 1, a));
+            }
+            System.IO.File.WriteAllBytes(path, t.EncodeToPNG());
+            Object.DestroyImmediate(t);
+            AssetDatabase.ImportAsset(path);
+            var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+            ti.alphaIsTransparency = true; ti.mipmapEnabled = true; ti.wrapMode = TextureWrapMode.Clamp;
+            ti.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        static Material ParticleMaterial(string name, Texture2D tex)
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            var m = LoadOrCreate($"{EnvRoot}/{name}.mat", () => new Material(shader));
+            m.shader = shader;
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_Cull", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static Material RingMaterial() => ParticleMaterial("DL_PatrolRing", null);
+    }
+}

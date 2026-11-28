@@ -1,5 +1,34 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-28 (checklist & QA)
+- New **`06_CHECKLIST_DAN_QA.md`**: honest status (game **not playable yet** — gameplay/UI code is still in `Tools/UnityStaging`,
+  never compiled in Unity), full checklist per area/owner, rubric gap table, QA plan (smoke → unit → functional → 4 ending routes →
+  perf/build → demo), law-validator boundary matrix, bug template, Definition of Done.
+- Blocking items: integrate staging into `Assets/` (watch the `DermagaLestari.EditorTools` asmdef — don't drop
+  `DLGameplayIntegrator.cs` into `Assets/Scripts/Editor/`), `git init` for process evidence, gear models (bubu, jaring, bom).
+
+## 2026-11-28 (Unity build — Claude)
+**Done**
+- UnityMCP works (port 8081). Editor tooling in `Assets/Scripts/Editor` (`DermagaLestari.EditorTools`): import rules, material builder
+  (106 URP Lit mats, all 41 FBX remapped), 41 prefab variants with colliders/`Interactable` tag, scene builder, static combiner, capture tool.
+  Menu: `Dermaga Lestari/0 Full Rebuild`. See 04.
+- `Assets/Shaders/DL_Water.shader` (Gerstner ×4, depth colour + refraction, shore/crest foam, fog) + world services in `Assets/Scripts/World`
+  (`DermagaLestari.World` asmdef): WaterSurface, WaveFloater, FishSwimmer/FishSchool, ReefHealthVisual, DayNightLighting, PatrolBoatMover,
+  VfxLibrary, SfxLibrary (procedural). **Hook API table + scene markers in 03.**
+- `DockScene`, `CoralReefScene`, `OpenSeaScene` built and in Build Settings. 0 console errors/warnings on rebuild. Screenshots: `My project (1)/Captures/`.
+- Verified in Unity: signs not mirrored, fish face +Z, ruler **0 cm at local x=+0.5** (mirrored vs Blender), **sea is +Z / shore -Z** (03 corrected).
+- Hooks exercised in play mode: SetHealth01 (bleach/murk/fish 38→14), SetWeather(Storm), SetTime(21.5), VFX + SFX play.
+- Perf (04): Dock 263 / Reef 232 / OpenSea 143 draw calls incl. shadows+post, 45–52 SetPass, water 14.6k verts, ≤ 40 swimmers.
+
+**For Antigravity**
+- Call hooks via the static `Active` instances (03). Penadah boat and trawlers are placed **inactive** — enable them for story branches.
+- Player avatar/controller, camera control, UI and scene switching are yours; markers under `World/Markers` give positions.
+- MASTER doc names the reef scene `ReefScene`; Unity uses `CoralReefScene` (04 spec). Rename in one place if you prefer.
+
+**Next (Claude, optional)**
+- Fish draw calls: atlas eye/fin materials into body textures in Blender. Rain/storm particle VFX. Night lamp point lights on the pier.
+- Note: in the MCP code runner, `EditorApplication.Step()` triggers "PlayerLoop called recursively" errors — measure on frame 1 instead.
+
 ## 2026-11-28
 **Done**
 - Blender: 41 procedural assets → 41 FBX + 47 PBR textures + `materials_manifest.json`, per-group `.blend` files in `Blender/`.
