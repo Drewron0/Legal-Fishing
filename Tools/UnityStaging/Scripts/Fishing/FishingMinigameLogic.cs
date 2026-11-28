@@ -21,7 +21,7 @@ namespace DermagaLestari
         float dashTimer;
         float baseNeedleSpeed;
 
-        public FishItem PreparePreRolledCatch(GameState state, MapDef mapDef, GearDef gear, string usedBaitId, System.Random rng)
+        public FishItem PreparePreRolledCatch(GameState state, MapDef mapDef, GearDef gear, string usedBaitId, System.Random rng, string preferredSpeciesId = "")
         {
             // 1. Roll Rarity modified by Bait & Gear
             int wCommon = mapDef.wCommon;
@@ -43,7 +43,7 @@ namespace DermagaLestari
             else if (roll < wProtected + wHigh) chosenRarity = Rarity.High;
             else if (roll < wProtected + wHigh + wMedium) chosenRarity = Rarity.Medium;
 
-            SpeciesDef species = GameDatabase.RollSpeciesFor(mapDef.id, chosenRarity);
+            SpeciesDef species = GameDatabase.RollSpeciesFor(mapDef.id, chosenRarity, rng, preferredSpeciesId);
             if (species == null) return null;
 
             // 2. Roll Size (Fine Net biases heavily to juvenile; Circle Hook / Bubu biases upward)

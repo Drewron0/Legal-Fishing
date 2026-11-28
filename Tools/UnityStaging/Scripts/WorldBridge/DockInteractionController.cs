@@ -1,5 +1,7 @@
-// Allows clicking 3D buildings/boats/bins directly in DockScene to open TPI, Shop, Inn, Boat, or Trash.
+// Allows clicking 3D buildings/boats/bins directly in DockScene (Input System).
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 namespace DermagaLestari
 {
@@ -7,23 +9,18 @@ namespace DermagaLestari
     {
         void Update()
         {
-            if (!Input.GetMouseButtonDown(0)) return;
-            if (UnityEngine.EventSystems.EventSystem.current != null &&
-                UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
-                return;
+            var mouse = Mouse.current;
+            if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
 
             var cam = Camera.main;
             var hud = GameHUDController.Instance;
             var gm = GameManager.Instance;
             if (cam == null || hud == null || hud.modals == null || gm == null || gm.State.IsAtSea) return;
 
-            Ray ray = cam.ScreenPointToRay(Input.mousePosition);
+            Ray ray = cam.ScreenPointToRay(mouse.position.ReadValue());
             if (!Physics.Raycast(ray, out RaycastHit hit, 250f)) return;
 
-            string rootName = hit.collider.transform.root.name;
-            string hitName = hit.collider.gameObject.name;
-
-            // Check hierarchy upward for prefab root name
             Transform t = hit.collider.transform;
             string matched = "";
             while (t != null)
@@ -36,7 +33,7 @@ namespace DermagaLestari
                 t = t.parent;
             }
 
-            if (string.IsNullOrEmpty(matched)) matched = hitName;
+            if (string.IsNullOrEmpty(matched)) matched = hit.collider.gameObject.name;
 
             if (matched.Contains("Bldg_TPI")) hud.modals.OpenMarket(false);
             else if (matched.Contains("Bldg_Shop") || matched.Contains("Bldg_FuelStation")) hud.modals.OpenShop();

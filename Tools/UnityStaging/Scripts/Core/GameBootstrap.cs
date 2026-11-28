@@ -25,6 +25,13 @@ namespace DermagaLestari
                 hudGo.AddComponent<GameHUDController>();
             }
 
+            if (MainMenuAndPauseUI.Instance == null)
+            {
+                var menuGo = new GameObject("[MainMenuAndPause]");
+                Object.DontDestroyOnLoad(menuGo);
+                menuGo.AddComponent<MainMenuAndPauseUI>();
+            }
+
             SceneManager.sceneLoaded += (_, __) =>
             {
                 if (WorldVisualBridge.Instance != null)
@@ -35,10 +42,6 @@ namespace DermagaLestari
                 if (GameHUDController.Instance != null)
                     GameHUDController.Instance.RefreshHUD();
             };
-
-            // Trigger Day 1 intro if starting fresh at Dock
-            if (gm.State.day == 1 && gm.State.currentLocation == "dock")
-                gm.Story.TryTriggerStory(gm.State, "OnMorningDock");
         }
     }
 }

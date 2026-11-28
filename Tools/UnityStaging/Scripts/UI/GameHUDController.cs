@@ -1,6 +1,7 @@
 // Persistent HUD, Dock/Sea action bars, Minigame overlay, Catch Keep/Release popup,
 // Patrol Radar Vignette, and Toast notifications.
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace DermagaLestari
@@ -256,7 +257,7 @@ namespace DermagaLestari
             {
                 gm.ActiveFishing.Tick(Time.deltaTime);
                 UpdateMinigameVisuals(gm.ActiveFishing);
-                if (Input.GetKeyDown(KeyCode.Space)) FinishMinigame();
+                if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) FinishMinigame();
             }
         }
 
@@ -264,10 +265,13 @@ namespace DermagaLestari
         {
             var gm = GameManager.Instance;
             bool patrolNear = WorldVisualBridge.Instance != null && WorldVisualBridge.Instance.IsPlayerDetectedByPatrol(gm.State.equippedGearId == "gear_bomb_potas_illegal");
-            if (gm.TryStartCast(patrolNear) && gm.ActiveFishing.IsActive)
+            var boatMover = FindFirstObjectByType<BoatMovementAndScouting>();
+            string habitatSpeciesId = boatMover != null ? boatMover.GetNearestHabitatSpeciesId() : "";
+            if (gm.TryStartCast(patrolNear, habitatSpeciesId) && gm.ActiveFishing.IsActive)
             {
                 minigamePanel.SetActive(true);
-                mgPullHintTxt.text = "Pola Tarikan: " + DescribePullStyle(gm.ActiveFishing.CurrentPullStyle);
+                string habitatLabel = string.IsNullOrEmpty(habitatSpeciesId) ? "" : $" [Area: {GameDatabase.GetSpecies(habitatSpeciesId)?.localName}]";
+                mgPullHintTxt.text = "Pola Tarikan: " + DescribePullStyle(gm.ActiveFishing.CurrentPullStyle) + habitatLabel;
             }
         }
 

@@ -1,5 +1,6 @@
-// Smooth third-person follow camera for KM HARAPAN II at sea (plus orbit drag with right mouse).
+// Smooth third-person follow camera for KM HARAPAN II at sea (New Input System right-drag orbit).
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace DermagaLestari
 {
@@ -16,8 +17,9 @@ namespace DermagaLestari
         {
             if (target == null) return;
 
-            if (Input.GetMouseButton(1))
-                yawOrbit += Input.GetAxis("Mouse X") * 3.5f;
+            var mouse = Mouse.current;
+            if (mouse != null && mouse.rightButton.isPressed)
+                yawOrbit += mouse.delta.x.ReadValue() * 0.25f;
 
             Quaternion rot = Quaternion.Euler(0f, target.eulerAngles.y + yawOrbit, 0f);
             Vector3 desiredPos = target.position + rot * offset;

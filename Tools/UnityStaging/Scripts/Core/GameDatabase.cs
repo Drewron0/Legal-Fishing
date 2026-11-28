@@ -129,10 +129,10 @@ namespace DermagaLestari
             }
         };
 
-        // Tier 1: 8 Core Species mapped to existing Blender models + scale/tint variations
+        // All 12 catchable species mapped directly to Claude Code's 3D models & scene habitats
         public static readonly List<SpeciesDef> Species = new List<SpeciesDef>
         {
-            // Coral Reef (4)
+            // Coral Reef (7) — matches School_Kembung, EkorKuning, Kakap, Kerapu, Napoleon, Cumi, & Solo Penyu
             new SpeciesDef
             {
                 id = "fish_kembung", localName = "Ikan Kembung", scientificName = "Rastrelliger kanagurta",
@@ -140,6 +140,22 @@ namespace DermagaLestari
                 minLegalSizeCm = 20, sizeMinCm = 15, sizeMaxCm = 28, rarity = Rarity.Common,
                 pullStyle = PullStyle.Steady, favoriteBaitId = "cons_bait_udang",
                 educationalFact = "Kembung dewasa mulai memijah pada ukuran >= 20 cm. Melepas yang kecil menjaga pasokan besok."
+            },
+            new SpeciesDef
+            {
+                id = "fish_ekor_kuning", localName = "Ikan Ekor Kuning", scientificName = "Caesio cuning",
+                mapId = "coral_reef", modelId = "Fish_EkorKuning", priceTPI = 11000, blackMarketPrice = 5500,
+                minLegalSizeCm = 22, sizeMinCm = 16, sizeMaxCm = 32, rarity = Rarity.Common,
+                pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_udang",
+                educationalFact = "Ikan karang bergerombol; kehadirannya menjadi indikator kesehatan terumbu karang."
+            },
+            new SpeciesDef
+            {
+                id = "moll_cumi", localName = "Cumi-cumi Karang", scientificName = "Loligo spp.",
+                mapId = "coral_reef", modelId = "Fish_Cumi", priceTPI = 22000, blackMarketPrice = 12000,
+                minLegalSizeCm = 18, sizeMinCm = 14, sizeMaxCm = 32, rarity = Rarity.Medium,
+                pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_cumi",
+                educationalFact = "Cumi hidup di perairan dangkal berkarang hingga laut terbuka; minimal 18 cm agar regenerasi aman."
             },
             new SpeciesDef
             {
@@ -159,6 +175,14 @@ namespace DermagaLestari
             },
             new SpeciesDef
             {
+                id = "fish_napoleon", localName = "Ikan Napoleon", scientificName = "Cheilinus undulatus",
+                mapId = "coral_reef", modelId = "Fish_Napoleon", priceTPI = 0, blackMarketPrice = 55000,
+                minLegalSizeCm = 0, sizeMinCm = 40, sizeMaxCm = 95, rarity = Rarity.Protected,
+                isCitesRestricted = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
+                educationalFact = "Dilindungi Terbatas (Kepmen KP 37/2013 & CITES II). Nelayan tanpa izin kuota khusus wajib melepasnya!"
+            },
+            new SpeciesDef
+            {
                 id = "fauna_penyu_sisik", localName = "Penyu Sisik", scientificName = "Eretmochelys imbricata",
                 mapId = "coral_reef", modelId = "Fish_Penyu", priceTPI = 0, blackMarketPrice = 65000,
                 minLegalSizeCm = 0, sizeMinCm = 45, sizeMaxCm = 75, rarity = Rarity.Protected,
@@ -166,7 +190,7 @@ namespace DermagaLestari
                 educationalFact = "Dilindungi Penuh (PP 7/1999 & CITES Appendix I). Tarikannya berat konstan—kenali polanya & segera lepaskan!"
             },
 
-            // Open Sea (4)
+            // Open Sea (5) — matches School_Tuna, Tongkol, Tenggiri, Solo PariManta, & Solo HiuMartil
             new SpeciesDef
             {
                 id = "fish_tongkol", localName = "Tongkol Komo", scientificName = "Euthynnus affinis",
@@ -190,6 +214,14 @@ namespace DermagaLestari
                 minLegalSizeCm = 50, sizeMinCm = 38, sizeMaxCm = 85, rarity = Rarity.High,
                 pullStyle = PullStyle.ThrashingGiant, favoriteBaitId = "cons_bait_cumi",
                 educationalFact = "Komoditas utama PIT & ekspor Ekolabel (+25%). Tuna muda < 50 cm wajib dikembalikan ke laut."
+            },
+            new SpeciesDef
+            {
+                id = "fauna_pari_manta", localName = "Pari Manta", scientificName = "Mobula birostris",
+                mapId = "open_sea", modelId = "Fauna_PariManta", priceTPI = 0, blackMarketPrice = 75000,
+                minLegalSizeCm = 0, sizeMinCm = 140, sizeMaxCm = 220, rarity = Rarity.Protected,
+                isProtected = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
+                educationalFact = "Dilindungi Penuh (Kepmen KP No. 4/2014). Pari Manta adalah ikon ekowisata laut—wajib dilepas!"
             },
             new SpeciesDef
             {
@@ -286,10 +318,22 @@ namespace DermagaLestari
         public static GearDef GetGear(string id) => Gears.Find(g => g.id == id);
         public static ShopItemDef GetShopItem(string id) => ShopItems.Find(i => i.id == id);
 
-        public static SpeciesDef RollSpeciesFor(string mapId, Rarity rarity)
+        public static SpeciesDef RollSpeciesFor(string mapId, Rarity rarity, System.Random rng = null, string preferredSpeciesId = "")
         {
-            var match = Species.Find(s => s.mapId == mapId && s.rarity == rarity);
-            return match ?? Species.Find(s => s.mapId == mapId);
+            if (!string.IsNullOrEmpty(preferredSpeciesId))
+            {
+                var pref = Species.Find(s => s.id == preferredSpeciesId && s.mapId == mapId);
+                if (pref != null && (!pref.isProtected && !pref.isCitesRestricted) && (rng == null || rng.NextDouble() < 0.60))
+                    return pref;
+            }
+
+            var matches = Species.FindAll(s => s.mapId == mapId && s.rarity == rarity);
+            if (matches.Count > 0)
+            {
+                int idx = rng != null ? rng.Next(0, matches.Count) : UnityEngine.Random.Range(0, matches.Count);
+                return matches[idx];
+            }
+            return Species.Find(s => s.mapId == mapId);
         }
     }
 }

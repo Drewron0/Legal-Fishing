@@ -131,7 +131,7 @@ namespace DermagaLestari
         }
 
         // ------------------------------------------------------------------ Fishing & Catch Resolution
-        public bool TryStartCast(bool isPatrolNearby)
+        public bool TryStartCast(bool isPatrolNearby, string preferredSpeciesId = "")
         {
             if (!State.IsAtSea) return false;
             var mapState = State.GetMap(State.currentLocation);
@@ -241,8 +241,8 @@ namespace DermagaLestari
                 return false;
             }
 
-            // Pre-roll species + pull personality
-            var previewFish = ActiveFishing.PreparePreRolledCatch(State, mapDef, gear, usedBait, rng);
+            // Pre-roll species + pull personality (habitat-aware if near a visible FishSchool)
+            var previewFish = ActiveFishing.PreparePreRolledCatch(State, mapDef, gear, usedBait, rng, preferredSpeciesId);
             SaveManager.Save(State);
             GameEvents.RaiseSfx(SfxType.Cast);
             GameEvents.RaiseStateChanged();
