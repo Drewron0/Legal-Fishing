@@ -152,10 +152,9 @@ namespace DermagaLestari
             new SpeciesDef
             {
                 id = "fish_kerapu_macan", localName = "Kerapu Macan", scientificName = "Epinephelus fuscoguttatus",
-                mapId = "coral_reef", modelId = "Fish_Kakap", priceTPI = 20000, blackMarketPrice = 11000,
+                mapId = "coral_reef", modelId = "Fish_Kerapu", priceTPI = 20000, blackMarketPrice = 11000,
                 minLegalSizeCm = 30, sizeMinCm = 23, sizeMaxCm = 48, rarity = Rarity.High,
                 pullStyle = PullStyle.HeavyBottom, favoriteBaitId = "cons_bait_udang",
-                tint = new Color(0.80f, 0.62f, 0.36f), modelScale = new Vector3(1.15f, 1.05f, 1.0f),
                 educationalFact = "Kerapu Macan bernilai tinggi—terutama jika ditangkap hidup dengan Bubu Lipat (+25% harga)."
             },
             new SpeciesDef
@@ -171,19 +170,17 @@ namespace DermagaLestari
             new SpeciesDef
             {
                 id = "fish_tongkol", localName = "Tongkol Komo", scientificName = "Euthynnus affinis",
-                mapId = "open_sea", modelId = "Fish_Tuna", priceTPI = 19000, blackMarketPrice = 10000,
+                mapId = "open_sea", modelId = "Fish_Tongkol", priceTPI = 19000, blackMarketPrice = 10000,
                 minLegalSizeCm = 28, sizeMinCm = 22, sizeMaxCm = 42, rarity = Rarity.Common,
                 pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_cumi",
-                tint = new Color(0.72f, 0.78f, 0.90f), modelScale = new Vector3(0.78f, 0.80f, 0.80f),
                 educationalFact = "Tongkol hidup bergerombol cepat di laut lepas; batas 28 cm memberi waktu ikan bertelur."
             },
             new SpeciesDef
             {
                 id = "fish_tenggiri", localName = "Ikan Tenggiri", scientificName = "Scomberomorus commerson",
-                mapId = "open_sea", modelId = "Fish_Kembung", priceTPI = 28000, blackMarketPrice = 15000,
+                mapId = "open_sea", modelId = "Fish_Tenggiri", priceTPI = 28000, blackMarketPrice = 15000,
                 minLegalSizeCm = 40, sizeMinCm = 30, sizeMaxCm = 62, rarity = Rarity.Medium,
                 pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_cumi",
-                tint = new Color(0.75f, 0.86f, 0.96f), modelScale = new Vector3(0.90f, 1.35f, 0.85f),
                 educationalFact = "Predator pelagis cepat; tarikan menyentak jauh. Minimal 40 cm agar populasi stabil."
             },
             new SpeciesDef
