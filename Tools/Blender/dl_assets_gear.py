@@ -1,6 +1,6 @@
 """
 Dermaga Lestari - Tier 1 fishing gear props (KATALOG: 6 core gears) + small gameplay props.
-  Gear_BubuLipat        folding trap (legal, selective)          ~0.70 x 0.50 x 0.32 m
+  Gear_BubuLipat        folding trap (legal, selective)          ~0.67 x 0.36 x 0.37 m + float (from Blender/Bubu_Lipat.blend)
   Gear_JaringMataRapat  fine-mesh net bundle (ILLEGAL, Pasal 85) ~1.10 x 0.80 x 0.30 m
   Gear_BomPotasium      potassium jerrycan + bottle "bomb" (ILLEGAL, Pasal 84) ~0.55 x 0.20 x 0.30 m
   Gear_Bobber           fishing float, origin at the waterline (centre) - put it at the line end
@@ -8,8 +8,10 @@ Dermaga Lestari - Tier 1 fishing gear props (KATALOG: 6 core gears) + small game
 Conventions as everywhere: front = -Y (-> Unity +Z), Z up, metres, origin at the base unless noted.
 Registered in dl_assets.ASSETS via **G.ASSETS; materials are all existing MATS entries.
 """
-import math
+import math, os
+import bpy
 from mathutils import Vector
+import dl_lib as L
 from dl_lib import Builder
 
 
@@ -18,7 +20,65 @@ def _h():
     return A
 
 
+# Team-modelled source for the bubu (hand-made by a teammate, committed as Blender/Bubu_Lipat.blend).
+# part name in that file -> project material
+BUBU_SRC = os.path.join(os.path.dirname(L.BLEND_PATH), "Bubu_Lipat.blend")
+BUBU_PARTS = {"Cylinder": "M_PlasticGreen", "Cylinder.001": "M_PlasticGreen", "Cylinder.002": "M_PlasticGreen"}
+BUBU_SUBDIV = 0          # source has Subdivision(1) under a Wireframe: level 0 = 11k tris, level 1 = 45k (too heavy for a prop)
+BUBU_WIRE_MIN = 0.005    # strands thinner than 5 mm vanish/shimmer at game camera distance
+
+
 def asset_bubu(col):
+    """Gear_BubuLipat built from the teammate's Blender/Bubu_Lipat.blend (cylindrical net trap with a funnel
+    entrance at each end). The source file is never edited: its parts are appended, their modifiers are
+    evaluated with a game-ready subdivision level, then baked into one Builder mesh, centred on x/y with the
+    base on z=0, given project materials, and finished with the marker rope + float on the +X side."""
+    A = _h()
+    if not os.path.exists(BUBU_SRC):
+        return asset_bubu_procedural(col)
+    with bpy.data.libraries.load(BUBU_SRC, link=False) as (src, dst):
+        names = [n for n in src.objects if n in BUBU_PARTS]   # appended copies may get renamed (.003 ...)
+        dst.objects = list(names)
+    parts = [(o, BUBU_PARTS[n]) for o, n in zip(dst.objects, names) if o]
+    b = Builder("Gear_BubuLipat")
+    for o, _ in parts:
+        col.objects.link(o)
+        for m in o.modifiers:
+            if m.type == 'SUBSURF': m.levels = m.render_levels = BUBU_SUBDIV
+            if m.type == 'WIREFRAME': m.thickness = max(m.thickness, BUBU_WIRE_MIN)
+    dg = bpy.context.evaluated_depsgraph_get(); dg.update()
+    for o, mat in parts:
+        ev = o.evaluated_get(dg); me = ev.to_mesh(); M = o.matrix_world.copy()
+        vs = [b.bm.verts.new(M @ v.co) for v in me.vertices]
+        idx = b.mi(mat)
+        for p in me.polygons:
+            try: f = b.bm.faces.new([vs[i] for i in p.vertices])
+            except ValueError: continue          # duplicate face
+            f.material_index = idx; f.smooth = True
+        ev.to_mesh_clear()
+    # tidy the appended datablocks (objects, meshes, the source's default material)
+    for o, _ in parts:
+        me, mats = o.data, [s.material for s in o.material_slots if s.material]
+        bpy.data.objects.remove(o, do_unlink=True)
+        if me.users == 0: bpy.data.meshes.remove(me)
+        for m in mats:
+            if m.users == 0: bpy.data.materials.remove(m)
+    # centre x/y, base on z=0
+    co = [v.co for v in b.bm.verts]
+    lo = Vector([min(c[k] for c in co) for k in range(3)]); hi = Vector([max(c[k] for c in co) for k in range(3)])
+    off = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    for v in b.bm.verts: v.co -= off
+    x1, z1 = (hi.x - lo.x) / 2, hi.z - lo.z
+    # marker rope from the top of the +X rim to an orange float (gameplay reads "trap is set here")
+    A.polyline_cyl(b, [Vector((x1 - 0.03, 0, z1 - 0.02)), Vector((x1 + 0.1, 0.05, z1 + 0.07)), Vector((x1 + 0.24, 0.02, z1 + 0.01))],
+                   0.008, "M_Rope", seg=5)
+    b.sphere(0.07, "M_PlasticOrange", loc=(x1 + 0.3, 0.02, z1 - 0.01), seg=10, rings=6)
+    b.finish(col)
+    return "Gear_BubuLipat.fbx"
+
+
+def asset_bubu_procedural(col):
+    """Previous fully-procedural box bubu (fallback if Blender/Bubu_Lipat.blend is missing)."""
     A = _h(); T = A.T
     b = Builder("Gear_BubuLipat")
     W, D, H = 0.70, 0.50, 0.32
