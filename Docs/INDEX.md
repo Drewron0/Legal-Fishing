@@ -9,6 +9,12 @@
 | Rebuild, edit or add a 3D asset / texture / material | [02_ASSET_PIPELINE.md](02_ASSET_PIPELINE.md) | Claude |
 | Use an asset or world hook from C# (names, pivots, animated parts, scale, scene markers, hook API) | [03_ASSET_CONTRACT.md](03_ASSET_CONTRACT.md) | Claude <-> Antigravity |
 | Build/modify Unity scenes, lighting, water, perf budget, rebuild menus | [04_UNITY_SCENES.md](04_UNITY_SCENES.md) | Claude |
+| Honest review of the game from many points of view (player, angler, fisher, PSDKP, KKP, lecturer) + top 10 actions | [07_REVIEW_MULTI_PERSPEKTIF.md](07_REVIEW_MULTI_PERSPEKTIF.md) | Team |
+| Deeper fishing mechanics per gear / fish / condition, scenarios, build checklist | [08_DESAIN_MEKANIK_MEMANCING.md](08_DESAIN_MEKANIK_MEMANCING.md) | Orang 2 (code), Orang 1 (3D) |
+| Real Indonesian species and fishing gear (Lm, legal status, which models to build) | [09_KATALOG_SPESIES_DAN_ALAT_NYATA.md](09_KATALOG_SPESIES_DAN_ALAT_NYATA.md) | Orang 3 (verify), Orang 1 (models) |
+| UI look and feel (playful, vibrant), tokens, screens | [10_PANDUAN_GAYA_UI.md](10_PANDUAN_GAYA_UI.md) | Orang 2 |
+| Playable fishing prototype (open in a browser) | [Prototype/memancing_prototype.html](Prototype/memancing_prototype.html) | Team feedback |
+| Process evidence images for the presentation | [Bukti_Proses/README.md](Bukti_Proses/README.md) | Orang 3 (demo) |
 | Share the project / Git LFS / anti-conflict rules | [../COLLABORATION_GUIDE.md](../COLLABORATION_GUIDE.md) | Team |
 | Demo run-sheet & lecturer Q&A | [../DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md](../DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md) | User/Antigravity |
 | Official numbers, scope tiers, core loop, rubric strategy | [../MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md](../MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md) | User/Antigravity |

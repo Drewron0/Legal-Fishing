@@ -113,8 +113,8 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 ### K. Build & performa (Pemilik: C + A)
 - [x] Anggaran: air 14.6k vert, <= 40 ikan, static scenery digabung, ikan instancing, SSAO off (detail di 04)
 - [~] Draw call Dock 263 / Reef 232 / Open Sea 143 (termasuk shadow + post) - main pass ~100-130
-- [ ] Ukur ulang setelah UI & gameplay masuk (Canvas, garis pancing, dsb.)
-- [ ] Build Windows (`.exe`) jalan di laptop lain, >= 60 fps di 1080p (target), tidak ada error di `Player.log`
+- [x] Ukur ulang setelah UI & gameplay masuk: build Release 1080p, Intel Arc iGPU: Dock 160 fps (298 draw, 50 SetPass), Reef 115 fps (319/68), Open Sea 135-178 fps (157/56). Alat: `-perflog -perfscenes`
+- [~] Build Windows (`.exe`): jalan di laptop ini, >= 60 fps, `Player.log` 0 exception (setelah SSAO dihapus). Belum dicoba di laptop lain
 
 ### L. Rubrik, dokumentasi & demo (Pemilik: U, dibantu C/A)
 - [x] Repo Git + LFS di root `Legal_Fishing` (lihat baris status di bagian 0); lanjutkan commit berkala

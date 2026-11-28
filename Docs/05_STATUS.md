@@ -1,5 +1,20 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-28 larut malam (build, rapikan folder, dokumen 07-10, prototipe - Orang 1 / Claude)
+- Build Windows pertama: renderer URP gagal dibuat di player (fitur SSAO nonaktif tapi resource-nya terbuang saat build),
+  `Player.log` 117 MB berisi "Blitter is already initialized" tiap frame. Perbaikan: `DLSceneBuilder.ConfigurePipeline`
+  menghapus fitur SSAO dari renderer. Build ulang bersih (log 4 KB, 0 exception).
+- Performa build 1080p (Intel Arc iGPU): Dock 160 fps, Reef 115, Open Sea 135-178. `PerfProbe` (World) aktif hanya dengan
+  argumen `-perflog [-perfscenes]`, menulis baris `[PERF]` ke Player.log. Nama produk jadi "Dermaga Lestari 3D".
+- QA Play Mode setelah Full Rebuild: SMK-04, VIS-07/08/09/12 lulus; 5 temuan gameplay untuk Orang 2 di 06 bagian 5.
+- Folder dirapikan: kode lama ke `Arsip/`, rubrik + prototipe web awal + audit ke `Docs/Referensi/`, add-on Blender MCP ke
+  `Tools/BlenderMCP/`. README ditulis ulang. Dokumen desain root (milik tim desain) tidak dipindah.
+- Dokumen baru: 07 review multi-perspektif, 08 desain mekanik memancing, 09 katalog spesies dan alat nyata, 10 panduan gaya UI.
+  Dokumen teknis dibersihkan dari emoji/simbol non-keyboard.
+- Prototipe HTML memancing (joran, pancing ulur, bubu; 13 spesies nyata): `Docs/Prototype/memancing_prototype.html`.
+- Untuk Orang 2: UI baru (dokumen 10) dan mekanik memancing (dokumen 08) adalah tugasmu; prototipe adalah acuan rasa.
+- Untuk Orang 3: cek angka Lm dan status hukum di dokumen 09 (kolom Cek) sebelum dipakai di Fishdex.
+
 ## 2026-11-28 malam (bubu teammate - Claude)
 - `Gear_BubuLipat` now comes from the teammate's hand-made `Blender/Bubu_Lipat.blend` (cylinder trap + 2 funnels): appended by
   `dl_assets_gear.asset_bubu`, Subdivision 1->0 (45k -> 11k tris), strands >= 5 mm, base z=0, green net + rope + orange float.
