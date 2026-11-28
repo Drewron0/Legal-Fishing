@@ -1,52 +1,78 @@
-# Dermaga Lestari 3D — *Sustainable Fishing & Maritime Dilemma Simulation*
+# Dermaga Lestari 3D
 
-Game simulasi 3D bertema **SDG 14 (*Life Below Water* — Target 14.1, 14.4, & 14.b)** dan **Hukum Perikanan Indonesia (*Legal Fishing*)** yang dibangun dengan **Blender** (aset 3D *low-poly stylized* + tekstur PBR) dan **Unity 3D (URP)**.
+Game simulasi nelayan 3D bertema SDG 14 (Life Below Water, target 14.4 dan 14.b) dan hukum perikanan Indonesia.
+Aset dibuat di Blender lewat skrip Python, game dibangun di Unity 6 (URP). Proyek kuliah Computer Graphics,
+target nilai 85-100 (rubrik: `Docs/Referensi/20261-CG-Penilaian ALP.pdf`).
 
----
+## Konsep singkat
 
-## Konsep Utama
-Berbeda dari kuis penyuluhan biasa, **Dermaga Lestari 3D** adalah *Simulator Dilema Bertahan Hidup & Ekologi* selama **7 Hari**:
-* Pemain berperan sebagai **Raka**, nelayan muda pemilik kapal **`KM HARAPAN II`**, yang harus menanggung biaya operasional & nafkah harian di tengah fluktuasi harga BBM.
-* **Hukum Non-"Maha Tahu":** Pelanggaran di laut (jaring mata rapat, bom ikan, buang sampah) dideteksi berdasarkan **radius radar Kapal Patroli PSDKP 3D** dan inspeksi fisik palka di TPI—namun setiap pelanggaran tetap menghancurkan stok populasi dan memicu *coral bleaching* 3D.
-* **Kepatuhan Jangka Panjang:** Mematuhi ukuran layak tangkap, kuota **Penangkapan Ikan Terukur (PIT)**, pelepasan satwa dilindungi/CITES (*Penyu Sisik* & *Hiu Martil*), serta kebersihan laut membuka **Subsidi BBM (-30%)** dan **Sertifikat Ekolabel (+25% harga TPI)**.
-
----
+Pemain adalah Raka, nelayan muda pemilik kapal KM HARAPAN II, selama 7 hari. Setiap hari ia harus menutup biaya
+BBM, perawatan kapal, dan utang, sambil memilih: menangkap ikan secara legal dan selektif, atau tergoda jalan pintas
+(jaring mata rapat, bom ikan, menjual satwa dilindungi ke penadah). Pelanggaran tidak dideteksi secara "maha tahu",
+tetapi lewat jangkauan radar kapal patroli PSDKP dan inspeksi palka di dermaga. Dampaknya terlihat langsung di dunia 3D:
+karang memutih, air keruh, ikan menghilang, atau sebaliknya laut pulih dan lumba-lumba muncul. Ada 4 ending.
 
 ## Mulai dari sini
-**[Docs/00_PROJECT_BRIEF.md](Docs/00_PROJECT_BRIEF.md)** — ringkasan seluruh proyek dalam satu halaman (desain, angka, hukum, cerita, ending, arsitektur, cara kolaborasi & menjalankan). Indeks lengkap: [Docs/INDEX.md](Docs/INDEX.md).
 
-## Dokumentasi Desain (*Single Source of Truth*)
-1. **[MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md](MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md)** — Dokumen induk, *Core Loop*, Tabel Angka Resmi, pembagian *Scope Tier 1 vs Tier 2*, dan kontrak kerja.
-2. **[DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md](DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md)** — Alur cerita 4 babak (Hari 1–7), 4 NPC, skenario bercabang, 4 Ending, & naskah demo presentasi.
-3. **[DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md)** — Katalog item, spesies, peralatan tangkap, upgrade kapal, & dekorasi 3D.
-4. **[DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md](DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md)** — Pemetaan regulasi perikanan Indonesia (UU 45/2009 Pasal 84 & 85, Pasal 100B UU Cipta Kerja, PP 11/2023 PIT, Permen KP 18/2021, PP 7/1999, CITES II / Permen KP 5/2018, Perpres 83/2018).
+| Kalau kamu ingin... | Baca |
+|---|---|
+| Memahami seluruh proyek dalam satu halaman | [Docs/00_PROJECT_BRIEF.md](Docs/00_PROJECT_BRIEF.md) |
+| Tahu dokumen mana untuk tugas apa | [Docs/INDEX.md](Docs/INDEX.md) |
+| Tahu apa yang sudah selesai dan apa berikutnya | [Docs/05_STATUS.md](Docs/05_STATUS.md), [Docs/06_CHECKLIST_DAN_QA.md](Docs/06_CHECKLIST_DAN_QA.md) |
+| Penilaian jujur game ini dari sudut pandang pemain, nelayan, petugas, pemerintah, dosen | [Docs/07_REVIEW_MULTI_PERSPEKTIF.md](Docs/07_REVIEW_MULTI_PERSPEKTIF.md) |
+| Rancangan mekanik memancing yang lebih dalam (per alat, per ikan, per kondisi) | [Docs/08_DESAIN_MEKANIK_MEMANCING.md](Docs/08_DESAIN_MEKANIK_MEMANCING.md) |
+| Daftar spesies dan alat tangkap nyata di perairan Indonesia | [Docs/09_KATALOG_SPESIES_DAN_ALAT_NYATA.md](Docs/09_KATALOG_SPESIES_DAN_ALAT_NYATA.md) |
+| Aturan kerja tim, Git, dan pesan commit | [COLLABORATION_GUIDE.md](COLLABORATION_GUIDE.md) |
 
----
+## Dokumen desain (milik tim desain, di root)
 
-## Struktur Direktori
+1. [MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md](MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md) - dokumen induk, core loop, angka resmi, scope.
+2. [DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md](DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md) - cerita 7 hari, NPC, cabang, 4 ending.
+3. [DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md) - katalog item, spesies, alat, upgrade.
+4. [DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md](DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md) - pemetaan regulasi perikanan.
+5. [DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md](DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md) - naskah demo dan tanya-jawab.
+
+## Struktur folder
+
 ```text
 Legal_Fishing/
-├── MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md              # Dokumen Induk & Angka Resmi
-├── DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md        # Narasi 7 Hari & Skenario Bercabang
-├── DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md   # Katalog Objek & Mekanik
-├── DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md        # Matriks Hukum Legal vs Ilegal
-├── dermaga_lestari_revised.html                       # Prototipe Web Three.js Awal
-├── 20261-CG-Penilaian ALP.pdf                         # Rubrik Penilaian (Target 85-100)
-├── Blender/                                           # File mentah .blend
-├── Tools/
-│   ├── Blender/                                       # Script generator aset (dl_assets.py, dl_lib.py)
-│   ├── UnityDraft/                                    # Arsip draf C# awal (di luar Assets/)
-│   └── UnityStaging/                                  # Arsip staging (sudah dipindah ke Assets/, tidak dipakai)
-└── My project (1)/                                    # Proyek Unity 3D (URP)
-    └── Assets/
-        ├── Models/                                    # 46 FBX + Textures/ PBR (hasil generator Blender)
-        ├── Scripts/                                   # World/ + Editor/ (Claude), Core/Fishing/LawAndEco/Narrative/UI/WorldBridge (Antigravity)
-        ├── Resources/                                 # StoryData.json, LawReferenceData.json, SpeciesPrefabRegistry
-        └── Scenes/                                    # DockScene, CoralReefScene, OpenSeaScene
+  README.md                  halaman ini
+  CLAUDE.md                  aturan untuk Claude Code
+  COLLABORATION_GUIDE.md     aturan kerja tim, Git LFS, pesan commit
+  MASTER_*.md, DOCS_*.md     dokumen desain (milik tim desain)
+  Docs/                      dokumen teknis 00-09, status, checklist QA
+    Referensi/               rubrik PDF, prototipe web awal, audit desain awal
+    Bukti_Proses/            gambar alur Blender -> FBX -> Unity untuk presentasi
+    Prototype/               prototipe HTML mekanik memancing (untuk dicoba dan diberi masukan)
+  Blender/                   file .blend (hasil generator + model buatan tangan teammate)
+  Tools/
+    Blender/                 skrip generator aset (dl_lib.py, dl_assets*.py)
+    BlenderMCP/              add-on Blender MCP (salinan pihak ketiga)
+    Export_Clean_Share_Zip.ps1   paket zip ringan untuk dibagikan tanpa Git
+  Arsip/                     kode lama sebelum integrasi (tidak dipakai Unity, hanya referensi)
+  Build/                     hasil build .exe (tidak masuk Git)
+  My project (1)/            proyek Unity (nama folder sengaja tidak diganti)
+    Assets/Models            FBX + tekstur hasil generator
+    Assets/Prefabs           prefab dengan collider dan tag
+    Assets/Scenes            DockScene, CoralReefScene, OpenSeaScene (dibangun dari kode)
+    Assets/Scripts           World + Editor (visual dan tooling), Core/Fishing/LawAndEco/Narrative/UI/WorldBridge (gameplay)
+    Assets/Resources         StoryData.json, LawReferenceData.json, registry spesies
+    Captures/                screenshot verifikasi
 ```
 
----
+## Pembagian kerja
 
-## Pembagian Produksi
-* **Aset 3D, Tekstur PBR, Scene Unity, Air, Lighting URP, & `ASSET_CONTRACT.md`:** Claude Code (`Blender` + `Unity`)
-* **Arsitektur Sistem C#, Cerita Bercabang, Validator Hukum, & UI:** Antigravity (`Tools/UnityStaging/` $\rightarrow$ `My project (1)/Assets/`)
+| Orang | Fokus | Folder yang dipegang |
+|---|---|---|
+| Orang 1 (dibantu Claude Code) | Aset 3D, scene, visual, VFX/SFX, build, performa, dokumen teknis | `Tools/Blender`, `Blender/`, `Assets/{Models,Prefabs,Scenes,Shaders,Scripts/World,Scripts/Editor}`, `Docs/` |
+| Orang 2 (dibantu Antigravity) | Kode gameplay, UI, mekanik memancing, ekonomi | `Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}` |
+| Orang 3 | Cerita, hukum, playtest rute ending, presentasi, model buatan tangan | `Assets/Resources/*.json`, `DOCS_*.md` |
+
+Hanya Orang 1 yang menjalankan `Dermaga Lestari/0 Full Rebuild` dan meng-commit scene/prefab. Detail: [COLLABORATION_GUIDE.md](COLLABORATION_GUIDE.md).
+
+## Menjalankan
+
+1. Buka `My project (1)` di Unity Hub (Unity 6000.6.7f1), buka `Assets/Scenes/DockScene.unity`, tekan Play.
+2. Atau jalankan build: `Build/Windows/DermagaLestari3D.exe` (dibuat lewat File > Build Profiles, target Windows).
+3. Uji performa build: `DermagaLestari3D.exe -perflog -perfscenes` lalu lihat baris `[PERF]` di
+   `%USERPROFILE%\AppData\LocalLow\DermagaLestari\Dermaga Lestari 3D\Player.log`.
