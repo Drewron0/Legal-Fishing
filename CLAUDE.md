@@ -22,3 +22,5 @@ collaboration, how to run). Then `Docs/05_STATUS.md` (latest log) and only the d
 - Performance budget: `Docs/04_UNITY_SCENES.md` (no per-frame GC, shared materials, merged static scenery, instanced fish).
 - Unity MCP is on port 8081. Don't edit scripts while Unity is in play mode. Gotchas: `Docs/01_SETUP_MCP.md`.
 - After any change, update `Docs/05_STATUS.md` (short) and tick `Docs/06_CHECKLIST_DAN_QA.md`. Commit `.meta` files with assets.
+- Commits: small and many (one logical change each). Message = one short plain sentence of what changed, **no `feat:`/`fix:`/`docs:` prefixes**
+  (e.g. `Bubu lipat pakai model dari teammate`). Rule for the whole team: `COLLABORATION_GUIDE.md` §4.5.

@@ -70,3 +70,9 @@ Skrip ini otomatis mengemas **hanya file penting** (`My project (1)/Assets`, `Pr
    * Orang lain mengedit file `.cs` terpisah atau file `.blend` terpisah di `Blender/`.
 3. **Selalu `git pull` Sebelum Mulai & `Ctrl + S` di Unity Sebelum Commit:** Unity terkadang menyimpan perubahan scene/prefab di memori sampai kamu menekan `Ctrl + S`.
 4. **Aset Serialization Sudah Aman:** `ProjectSettings/EditorSettings.asset` sudah disetel ke **`Force Text`** (`m_SerializationMode: 2`) sehingga perubahan Unity tersimpan sebagai YAML teks yang rapi untuk Git.
+5. **Aturan Pesan Commit:**
+   * **Tanpa awalan** seperti `feat:`, `fix:`, `chore:`, `docs:`. Langsung tulis apa yang berubah.
+   * **Satu kalimat singkat** (± 50 karakter), bahasa bebas (Indonesia/Inggris), tanpa titik di akhir.
+     Contoh: `Bubu lipat pakai model dari teammate`, `Collider bubu disesuaikan ukuran baru`, `Perbaiki harga BBM hari ke-4`.
+   * **Commit kecil-kecil:** satu commit = satu perubahan yang utuh (satu aset, satu fitur, satu perbaikan, satu update dokumen).
+     Jangan menumpuk banyak pekerjaan jadi satu commit besar. Aset + `.meta`-nya tetap satu commit.
