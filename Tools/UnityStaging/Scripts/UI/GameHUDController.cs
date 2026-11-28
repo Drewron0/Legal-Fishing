@@ -41,6 +41,7 @@ namespace DermagaLestari
 
             BuildUI();
             if (modals == null) modals = gameObject.AddComponent<DockModalsController>();
+            if (sortingTable == null) sortingTable = gameObject.AddComponent<SortingTable3DController>();
         }
 
         void OnEnable()

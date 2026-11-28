@@ -71,6 +71,7 @@ namespace DermagaLestari
         public static event Action<string> LocationChanged;
         public static event Action<int> DayAdvanced;
         public static event Action<DialogueRequest> DialogueRequested;
+        public static event Action<RandomEventData> RandomEventRequested;
         public static event Action<EndingResult> EndingTriggered;
 
         public static void RaiseStateChanged() => StateChanged?.Invoke();
@@ -82,6 +83,7 @@ namespace DermagaLestari
         public static void RaiseLocationChanged(string loc) => LocationChanged?.Invoke(loc);
         public static void RaiseDayAdvanced(int day) => DayAdvanced?.Invoke(day);
         public static void RaiseDialogue(DialogueRequest req) => DialogueRequested?.Invoke(req);
+        public static void RaiseRandomEvent(RandomEventData evt) => RandomEventRequested?.Invoke(evt);
         public static void RaiseEnding(EndingResult ending) => EndingTriggered?.Invoke(ending);
     }
 }

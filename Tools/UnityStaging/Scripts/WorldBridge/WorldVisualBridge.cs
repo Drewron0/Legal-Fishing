@@ -18,9 +18,11 @@ namespace DermagaLestari
 
         Transform rodBasic;
         Transform rodPro;
+        Transform rodTip;
         Transform navLight;
         Transform lifeJacket;
         Transform camTransform;
+        LineRenderer fishingLine;
         Vector3 camBaseLocalPos;
         float shakeTimer;
         float shakeAmp;
@@ -39,6 +41,7 @@ namespace DermagaLestari
             GameEvents.PlayVfx += OnPlayVfx;
             GameEvents.CameraShake += OnCameraShake;
             GameEvents.LocationChanged += OnLocationChanged;
+            GameEvents.FishCaught += OnFishCaughtVfx;
         }
 
         void OnDisable()
@@ -49,6 +52,7 @@ namespace DermagaLestari
             GameEvents.PlayVfx -= OnPlayVfx;
             GameEvents.CameraShake -= OnCameraShake;
             GameEvents.LocationChanged -= OnLocationChanged;
+            GameEvents.FishCaught -= OnFishCaughtVfx;
         }
 
         void Start()
@@ -79,8 +83,21 @@ namespace DermagaLestari
                 var children = playerBoatRoot.GetComponentsInChildren<Transform>(true);
                 rodBasic = children.FirstOrDefault(t => t.name.EndsWith("Boat_RodBasic"));
                 rodPro = children.FirstOrDefault(t => t.name.EndsWith("Boat_RodPro"));
+                rodTip = children.FirstOrDefault(t => t.name.EndsWith("Boat_RodTip"));
                 navLight = children.FirstOrDefault(t => t.name.EndsWith("Boat_NavLight"));
                 lifeJacket = children.FirstOrDefault(t => t.name.EndsWith("Boat_LifeJacket"));
+
+                if (fishingLine == null)
+                {
+                    fishingLine = gameObject.GetComponent<LineRenderer>() ?? gameObject.AddComponent<LineRenderer>();
+                    fishingLine.positionCount = 2;
+                    fishingLine.startWidth = 0.025f;
+                    fishingLine.endWidth = 0.02f;
+                    fishingLine.material = new Material(Shader.Find("Sprites/Default"));
+                    fishingLine.startColor = Color.white;
+                    fishingLine.endColor = new Color(0.8f, 0.95f, 1f, 0.8f);
+                    fishingLine.enabled = false;
+                }
 
                 // Attach sea steering + camera follow on KM_HARAPAN_II when at sea
                 if (GameManager.Instance != null && GameManager.Instance.State.IsAtSea)
@@ -145,6 +162,22 @@ namespace DermagaLestari
                 penadahBoatRoot.SetActive(s.story.blackMarketUnlocked || s.day >= 2);
             if (trawlerBoatRoot != null)
                 trawlerBoatRoot.SetActive(!s.story.darmaArrested && (s.day == 3 || s.day == 6));
+
+            // 5. Sync FloatingTrash visibility in sea scenes with MapState.trashCount
+            var trashRoot = GameObject.Find("World/Props/FloatingTrash")?.transform;
+            if (trashRoot != null && s.IsAtSea)
+            {
+                var map = s.GetMap(s.currentLocation);
+                int targetTrash = map != null ? map.trashCount : 0;
+                for (int i = 0; i < trashRoot.childCount; i++)
+                    trashRoot.GetChild(i).gameObject.SetActive(i < targetTrash);
+            }
+        }
+
+        void OnFishCaughtVfx(FishItem fish)
+        {
+            Vector3 pos = playerBoatRoot != null ? playerBoatRoot.transform.position + playerBoatRoot.transform.forward * 4f : Vector3.zero;
+            VfxLibrary.Play(VfxId.FishJump, pos);
         }
 
         /// <summary>Checks whether the player boat is currently inside the PSDKP patrol detection zone.</summary>
@@ -217,6 +250,21 @@ namespace DermagaLestari
 
         void Update()
         {
+            // Draw 3D fishing line from Boat_RodTip into water while fishing minigame is active
+            if (fishingLine != null)
+            {
+                bool activeLine = GameManager.Instance != null && GameManager.Instance.ActiveFishing != null && GameManager.Instance.ActiveFishing.IsActive && playerBoatRoot != null;
+                fishingLine.enabled = activeLine;
+                if (activeLine)
+                {
+                    Vector3 start = rodTip != null ? rodTip.position : (playerBoatRoot.transform.position + Vector3.up * 2.2f + playerBoatRoot.transform.forward * 1.6f);
+                    Vector3 end = playerBoatRoot.transform.position + playerBoatRoot.transform.forward * 4.5f;
+                    end.y = WaterSurface.Active != null ? WaterSurface.Active.WaterLevel : 0f;
+                    fishingLine.SetPosition(0, start);
+                    fishingLine.SetPosition(1, end);
+                }
+            }
+
             if (shakeTimer > 0f && camTransform != null)
             {
                 shakeTimer -= Time.deltaTime;

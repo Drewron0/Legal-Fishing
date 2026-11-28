@@ -21,6 +21,7 @@ namespace DermagaLestari
         public List<SpeciesPrefabEntry> speciesPrefabs = new List<SpeciesPrefabEntry>();
 
         SpeciesPrefabRegistry registry;
+        GameObject spawnedTable;
         GameObject activeModelInstance;
         FishItem activeFish;
 
@@ -47,6 +48,14 @@ namespace DermagaLestari
                 }
             }
             if (sortSpawnPoint == null) return;
+
+            if (spawnedTable == null && registry != null && registry.sortingTablePrefab != null)
+            {
+                spawnedTable = Instantiate(registry.sortingTablePrefab, sortSpawnPoint);
+                spawnedTable.transform.localPosition = Vector3.zero;
+                spawnedTable.transform.localRotation = Quaternion.identity;
+            }
+            if (spawnedTable != null) spawnedTable.SetActive(true);
 
             var spec = GameDatabase.GetSpecies(fish.speciesId);
             if (spec == null) return;
@@ -93,6 +102,8 @@ namespace DermagaLestari
                 Destroy(activeModelInstance);
                 activeModelInstance = null;
             }
+            if (spawnedTable != null)
+                spawnedTable.SetActive(false);
             if (legalMarkIndicator != null)
                 legalMarkIndicator.gameObject.SetActive(false);
             activeFish = null;

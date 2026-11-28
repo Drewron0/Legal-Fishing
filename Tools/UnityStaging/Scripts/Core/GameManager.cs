@@ -168,6 +168,10 @@ namespace DermagaLestari
             {
                 if (Story.TryTriggerStory(State, "OnThirdCastCoralReef"))
                 {
+                    GameEvents.RaiseSfx(SfxType.Explosion);
+                    GameEvents.RaiseCameraShake(0.45f, 0.45f);
+                    var trawler = GameObject.Find("World/Boats/Trawler_Pukat");
+                    if (trawler != null) GameEvents.RaiseVfx(VfxType.Explosion, trawler.transform.position);
                     SaveManager.Save(State);
                     GameEvents.RaiseStateChanged();
                     return true;
@@ -395,12 +399,56 @@ namespace DermagaLestari
             }
             else
             {
-                Story.TryTriggerStory(State, "OnMorningDock");
+                bool triggeredStory = Story.TryTriggerStory(State, "OnMorningDock");
+                if (!triggeredStory)
+                {
+                    var rndEvt = Story.RollDailyRandomEvent(State);
+                    if (rndEvt != null) GameEvents.RaiseRandomEvent(rndEvt);
+                }
             }
 
             SaveManager.Save(State);
             GameEvents.RaiseStateChanged();
             return summary;
+        }
+
+        public void ResolveRandomEvent(RandomEventData evt, bool accepted)
+        {
+            if (evt == null) return;
+            if (accepted)
+            {
+                if (State.energy < evt.energyCost)
+                {
+                    GameEvents.RaiseToast("Energi tidak cukup untuk aksi event ini!", ToastType.Warn);
+                    return;
+                }
+                if (State.fuel < evt.fuelCost)
+                {
+                    GameEvents.RaiseToast("BBM tidak cukup untuk membantu!", ToastType.Warn);
+                    return;
+                }
+                State.energy -= evt.energyCost;
+                State.fuel -= evt.fuelCost;
+                State.money = Mathf.Max(0, State.money + evt.moneyDelta);
+                State.reputation = Mathf.Clamp(State.reputation + evt.reputationDelta, GameConfig.MinReputation, GameConfig.MaxReputation);
+                if (evt.ecoDelta != 0) EcoPopulationManager.ApplyDirectEcoDelta(State, evt.ecoDelta);
+
+                if (evt.eventId == "EVT_PAK_SABAR_SOS") State.baitUdangPacks++;
+                if (evt.eventId == "EVT_EXPORT_DEMAND")
+                {
+                    State.bonusDemandSpeciesId = "fish_kerapu_macan";
+                    State.bonusDemandMultiplier = 1.30f;
+                }
+                GameEvents.RaiseToast($"Event selesai: {evt.title}", ToastType.Success);
+            }
+            else if (evt.eventId == "EVT_PAK_SABAR_SOS")
+            {
+                State.reputation = Mathf.Clamp(State.reputation - 10, GameConfig.MinReputation, GameConfig.MaxReputation);
+                GameEvents.RaiseToast("Kamu mengabaikan sinyal SOS Pak Sabar (-10 Reputasi).", ToastType.Warn);
+            }
+
+            SaveManager.Save(State);
+            GameEvents.RaiseStateChanged();
         }
 
         void UpdateFishdex(FishItem fish, bool released)

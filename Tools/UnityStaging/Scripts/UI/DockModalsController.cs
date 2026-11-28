@@ -23,12 +23,14 @@ namespace DermagaLestari
         void OnEnable()
         {
             GameEvents.DialogueRequested += OpenDialogue;
+            GameEvents.RandomEventRequested += OpenRandomEvent;
             GameEvents.EndingTriggered += OpenEnding;
         }
 
         void OnDisable()
         {
             GameEvents.DialogueRequested -= OpenDialogue;
+            GameEvents.RandomEventRequested -= OpenRandomEvent;
             GameEvents.EndingTriggered -= OpenEnding;
         }
 
@@ -289,6 +291,25 @@ namespace DermagaLestari
                     cb?.Invoke();
                 });
             }
+            panelRoot.SetActive(true);
+        }
+
+        void OpenRandomEvent(RandomEventData evt)
+        {
+            if (evt == null) return;
+            ClearList();
+            headerTxt.text = $"KEJADIAN HARIAN: {evt.title}";
+            bodyTxt.text = evt.description;
+            AddActionBtn(evt.acceptLabel, new Color(0.08f, 0.62f, 0.42f), () =>
+            {
+                Close();
+                GameManager.Instance.ResolveRandomEvent(evt, true);
+            });
+            AddActionBtn(evt.declineLabel, new Color(0.38f, 0.42f, 0.50f), () =>
+            {
+                Close();
+                GameManager.Instance.ResolveRandomEvent(evt, false);
+            });
             panelRoot.SetActive(true);
         }
 
