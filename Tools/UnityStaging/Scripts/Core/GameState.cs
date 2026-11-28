@@ -1,0 +1,160 @@
+// JsonUtility-friendly serializable state (no dictionaries, no auto-properties in data classes).
+using System;
+using System.Collections.Generic;
+
+namespace DermagaLestari
+{
+    public enum FishLegalStatus
+    {
+        LegalSize,
+        TooSmall,
+        ProtectedSpecies,
+        CitesRestricted
+    }
+
+    [Serializable]
+    public class FishItem
+    {
+        public long uid;
+        public string speciesId;
+        public string speciesName;
+        public string mapId;
+        public int sizeCm;
+        public int minLegalSizeCm;
+        public int basePrice;
+        public bool isGradeA;
+        public FishLegalStatus status;
+    }
+
+    [Serializable]
+    public class MapState
+    {
+        public string id;
+        public bool unlocked;
+        public int population;
+        public int dailyKeptFish;
+        public bool overfishedToday;
+        public int trashCount;
+        public int violationPoints;
+        public int closedUntilDay;
+        public string closureReason = "";
+    }
+
+    [Serializable]
+    public class DailyLedger
+    {
+        public int fishSales;
+        public int docksideIncome;
+        public int blackMarketIncome;
+        public int fuelPurchases;
+        public int itemExpenses;
+        public int upkeepCost;
+        public int fines;
+        public int debtPaid;
+        public int fishKeptCount;
+        public int fishReleasedCount;
+        public int protectedReleasedCount;
+        public int trashCollected;
+        public int trashThrown;
+
+        public int TotalIncome => fishSales + docksideIncome + blackMarketIncome;
+        public int TotalExpenses => fuelPurchases + itemExpenses + upkeepCost + fines + debtPaid;
+    }
+
+    [Serializable]
+    public class FishdexEntry
+    {
+        public string speciesId;
+        public int caughtCount;
+        public int releasedCount;
+        public int bestSizeCm;
+    }
+
+    [Serializable]
+    public class StoryState
+    {
+        public List<string> seenNodeIds = new List<string>();
+        public List<string> storyFlags = new List<string>();
+        public bool blackMarketUnlocked;
+        public int evidenceCount;
+        public bool darmaArrested;
+        public bool caughtByPatrolMajor;
+        public bool endingShown;
+        public bool freePlay;
+        public string endingId = "";
+        public string lastRandomEventId = "";
+        public int lastRandomEventDay;
+    }
+
+    [Serializable]
+    public class GameState
+    {
+        public int version = 4;
+        public int day = 1;
+        public string currentLocation = "dock"; // "dock" | "coral_reef" | "open_sea"
+
+        // Core Player Resources
+        public int money = GameConfig.StartingMoney;
+        public int energy = GameConfig.StartingEnergy;
+        public int energyUsedToday;
+        public int fuel = GameConfig.StartingFuel;
+        public int reputation = GameConfig.StartingReputation;
+        public int suspicion = GameConfig.StartingSuspicion;
+        public int tengkulakDebt = 0;
+        public int totalViolationPoints = 0;
+
+        // Inventory & Gear
+        public string equippedGearId = "gear_rod_bamboo";
+        public List<string> ownedGearIds = new List<string> { "gear_rod_bamboo" };
+        public List<string> ownedUpgradeIds = new List<string> { "upg_engine_15pk", "upg_cooler_std" };
+        public List<string> ownedDecorationIds = new List<string>();
+        public List<FishItem> storage = new List<FishItem>();
+
+        // Consumables & Trip State
+        public int baitUdangPacks;
+        public int baitCumiPacks;
+        public string activeBaitId = "";
+        public int nasiBungkusPacks;
+        public int bekalKertasPacks;
+        public int iceBlocks;
+        public int bombPacks;
+        public int wrappersOnBoat;
+        public bool iceActiveThisTrip;
+        public bool hasPocketGuide;
+        public bool harborHelperUsedToday;
+
+        // Dynamic Daily State
+        public int reefCastsToday;
+        public int openSeaCastsToday;
+        public string bonusDemandSpeciesId = "";
+        public float bonusDemandMultiplier = 1f;
+
+        // Collections
+        public List<MapState> maps = new List<MapState>();
+        public DailyLedger dailyLedger = new DailyLedger();
+        public List<FishdexEntry> fishdex = new List<FishdexEntry>();
+        public StoryState story = new StoryState();
+
+        public static GameState CreateNew()
+        {
+            var state = new GameState();
+            foreach (var map in GameDatabase.Maps.Values)
+            {
+                state.maps.Add(new MapState
+                {
+                    id = map.id,
+                    unlocked = map.id == "coral_reef",
+                    population = map.maxPopulation
+                });
+            }
+            return state;
+        }
+
+        public MapState GetMap(string mapId) => maps.Find(m => m.id == mapId);
+        public bool IsAtSea => currentLocation != "dock";
+        public bool HasGear(string id) => ownedGearIds.Contains(id);
+        public bool HasUpgrade(string id) => ownedUpgradeIds.Contains(id);
+        public bool HasDecoration(string id) => ownedDecorationIds.Contains(id);
+        public bool HasFlag(string flag) => !string.IsNullOrEmpty(flag) && story.storyFlags.Contains(flag);
+    }
+}

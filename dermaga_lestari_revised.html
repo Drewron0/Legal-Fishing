@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DERMAGA LESTARI — 3D Sustainable Fishing Simulation (SDG 14)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+            background-color: #0284c7;
+            color: #0f172a;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            cursor: grab;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid #bae6fd;
+            box-shadow: 0 10px 30px rgba(3, 105, 161, 0.18);
+        }
+        .wood-border {
+            border-color: #d97706;
+        }
+        .card-box {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+        }
+        .btn-ocean {
+            background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+            color: #ffffff;
+            box-shadow: 0 3px 0 #0369a1;
+            transition: all 0.12s ease;
+        }
+        .btn-ocean:hover:not(:disabled) { filter: brightness(1.06); }
+        .btn-ocean:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #0369a1; }
+        .btn-ocean:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .btn-green {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            box-shadow: 0 3px 0 #047857;
+            transition: all 0.12s ease;
+        }
+        .btn-green:hover:not(:disabled) { filter: brightness(1.06); }
+        .btn-green:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #047857; }
+        .btn-green:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .btn-wood {
+            background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+            color: #ffffff;
+            box-shadow: 0 3px 0 #78350f;
+            transition: all 0.12s ease;
+        }
+        .btn-wood:hover:not(:disabled) { filter: brightness(1.06); }
+        .btn-wood:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #78350f; }
+        .btn-wood:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .btn-danger {
+            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+            box-shadow: 0 3px 0 #991b1b;
+            transition: all 0.12s ease;
+        }
+        .btn-danger:active { transform: translateY(2px); box-shadow: 0 1px 0 #991b1b; }
+
+        .btn-soft {
+            background: #f1f5f9;
+            border: 1.5px solid #cbd5e1;
+            color: #1e293b;
+            transition: all 0.12s ease;
+        }
+        .btn-soft:hover:not(:disabled) { background: #e2e8f0; }
+        .btn-soft:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .world-badge {
+            position: fixed;
+            transform: translate(-50%, -100%);
+            z-index: 10;
+            pointer-events: auto;
+            transition: transform 0.12s ease, opacity 0.2s ease;
+        }
+        .world-badge:hover {
+            transform: translate(-50%, -112%) scale(1.05);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 99px; }
+    </style>
+</head>
+<body>
+
+    <!-- 3D VIEWPORT -->
+    <div id="canvas-container"></div>
+    <div id="world-labels" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+    <!-- =================================================================
+         TOP HUD (DAY, LOCATION, MONEY, ENERGY, FUEL, FISH STORAGE)
+         ================================================================= -->
+    <header class="fixed top-3 left-3 right-3 z-20 pointer-events-none flex flex-wrap items-center justify-between gap-2">
+        <!-- Day & Location -->
+        <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 flex flex-col items-center justify-center leading-none">
+                <span class="text-[9px] font-bold uppercase">Day</span>
+                <span class="text-base font-extrabold" id="hud-day">1</span>
+            </div>
+            <div class="leading-tight">
+                <div class="text-xs sm:text-sm font-extrabold text-sky-950" id="hud-location">Dock — Home Base</div>
+                <div class="text-[11px] font-semibold text-slate-500" id="hud-subloc">Fish Market, Shop, Fuel & Inn</div>
+            </div>
+            <div class="h-6 w-px bg-slate-200 mx-1"></div>
+            <button onclick="resetGame()" class="btn-soft px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-rose-600 hover:bg-rose-50" title="Reset All Progress">
+                Reset Game
+            </button>
+        </div>
+
+        <!-- Resources: Money, Energy, Fuel, Storage -->
+        <div class="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-3 sm:gap-4 pointer-events-auto">
+            <!-- Money -->
+            <div class="flex items-center gap-2" title="Money">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center" id="ico-money"></span>
+                <div class="leading-none">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Money</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-emerald-700" id="hud-money">Rp50,000</div>
+                </div>
+            </div>
+
+            <!-- Energy -->
+            <div class="flex items-center gap-2" title="Energy">
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center" id="ico-energy"></span>
+                <div class="leading-none">
+                    <div class="flex justify-between text-[10px] font-bold text-slate-500 mb-1">
+                        <span>Energy</span>
+                        <span id="hud-energy-txt">10/10</span>
+                    </div>
+                    <div class="w-16 sm:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="hud-energy-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fuel -->
+            <div class="flex items-center gap-2" title="Fuel">
+                <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center" id="ico-fuel"></span>
+                <div class="leading-none">
+                    <div class="flex justify-between text-[10px] font-bold text-slate-500 mb-1">
+                        <span>Fuel</span>
+                        <span id="hud-fuel-txt">10/20</span>
+                    </div>
+                    <div class="w-16 sm:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="hud-fuel-bar" class="h-full bg-sky-500 transition-all duration-300" style="width: 50%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fish Storage -->
+            <div class="flex items-center gap-2" title="Fish Storage">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center" id="ico-box"></span>
+                <div class="leading-none">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Storage</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-indigo-700" id="hud-storage-txt">0/10</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-area" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none w-full max-w-md px-4"></div>
+
+    <!-- =================================================================
+         MAP HUD PANEL (SHOWN WHEN AT SEA)
+         ================================================================= -->
+    <aside id="map-hud-panel" class="hidden fixed top-20 left-3 z-20 glass-panel rounded-2xl p-4 w-76 pointer-events-auto">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-sky-950" id="map-hud-name">Coral Reef</span>
+            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800" id="map-hud-daily">Kept Today: 0/5</span>
+        </div>
+
+        <!-- Fish Population Progress Bar -->
+        <div class="mb-2.5">
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+                <span class="text-slate-600 flex items-center gap-1"><span class="w-3.5 h-3.5 text-emerald-600" id="ico-pop"></span> Fish Population</span>
+                <span id="map-hud-pop-txt" class="font-extrabold text-emerald-700">20 / 20</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="map-hud-pop-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+            </div>
+            <div id="map-hud-overfish" class="hidden mt-1 text-[10px] font-bold text-rose-600">
+                Overfishing detected! Fish availability will decrease tomorrow.
+            </div>
+        </div>
+
+        <!-- Trash, Violations & Supplies Summary -->
+        <div class="grid grid-cols-2 gap-2 text-[11px] font-bold bg-slate-50 p-2 rounded-xl border border-slate-200 mb-2">
+            <div class="text-slate-600">Map Trash: <strong id="map-hud-trash" class="text-slate-900">0</strong></div>
+            <div class="text-slate-600">Violations: <strong id="map-hud-viol" class="text-rose-600">0/3</strong></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 px-1">
+            <span>Bait Packs: <strong id="map-hud-bait" class="text-sky-800">0</strong></span>
+            <span>Meal Packs: <strong id="map-hud-meal" class="text-amber-800">0</strong></span>
+            <span>Wrappers: <strong id="map-hud-wrap" class="text-emerald-800">0</strong></span>
+        </div>
+    </aside>
+
+    <!-- =================================================================
+         BOTTOM HUD CONTROLS (DOCK vs FISHING MAP)
+         ================================================================= -->
+    <footer class="fixed bottom-4 left-3 right-3 z-20 pointer-events-none flex justify-center">
+        <!-- 1. DOCK / HOME CONTROLS -->
+        <div id="dock-controls" class="glass-panel rounded-2xl p-2.5 flex flex-wrap items-center justify-center gap-2 pointer-events-auto">
+            <button onclick="openMarketModal()" class="btn-green px-3.5 py-2.5 rounded-xl text-xs font-extrabold">
+                Fish Market (TPI)
+            </button>
+            <button onclick="openShopModal('equipment')" class="btn-ocean px-3.5 py-2.5 rounded-xl text-xs font-extrabold">
+                Equipment Shop
+            </button>
+            <button onclick="openShopModal('fuel')" class="btn-ocean px-3.5 py-2.5 rounded-xl text-xs font-extrabold">
+                Fuel Station
+            </button>
+            <button onclick="openSleepModal()" class="btn-wood px-3.5 py-2.5 rounded-xl text-xs font-extrabold">
+                Inn / Sleep
+            </button>
+            <button id="btn-harbor-helper" onclick="openHarborHelperModal()" class="hidden btn-amber bg-amber-500 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold shadow">
+                HARBOR HELPER — Earn Emergency Money
+            </button>
+            <button id="btn-dock-trash" onclick="disposeDockWrappers()" class="hidden btn-soft px-3 py-2.5 rounded-xl text-xs font-extrabold text-emerald-700 border-emerald-300 bg-emerald-50">
+                Dispose Wrappers (<span id="dock-wrapper-count">0</span>)
+            </button>
+            <div class="h-6 w-px bg-slate-300 hidden sm:block"></div>
+            <button onclick="openMapSelectionModal()" class="btn-ocean px-5 py-2.5 rounded-xl text-xs font-extrabold tracking-wide">
+                Select Fishing Map
+            </button>
+        </div>
+
+        <!-- 2. FISHING MAP CONTROLS -->
+        <div id="sea-controls" class="hidden glass-panel rounded-2xl p-2.5 flex flex-wrap items-center justify-center gap-2 pointer-events-auto">
+            <button id="btn-fish" onclick="catchFish()" class="btn-ocean px-5 py-2.5 rounded-xl text-xs font-extrabold">
+                Cast Line (-1 Energy)
+            </button>
+            <button id="btn-use-bait" onclick="toggleActiveBait()" class="btn-soft px-3.5 py-2.5 rounded-xl text-xs font-extrabold">
+                Bait: OFF (<span id="sea-bait-count">0</span>)
+            </button>
+            <button id="btn-use-meal" onclick="useMealPack()" class="btn-wood px-3.5 py-2.5 rounded-xl text-xs font-extrabold">
+                Eat Meal Pack (+2 Energy)
+            </button>
+            <button id="btn-collect-trash" onclick="collectMapTrash()" class="hidden btn-green px-3.5 py-2.5 rounded-xl text-xs font-extrabold">
+                Collect Trash (<span id="sea-trash-btn-num">0</span>)
+            </button>
+            <div class="h-6 w-px bg-slate-300 hidden sm:block"></div>
+            <button onclick="returnToDock()" class="btn-soft px-4 py-2.5 rounded-xl text-xs font-extrabold">
+                Return to Dock
+            </button>
+        </div>
+    </footer>
+
+    <!-- =================================================================
+         MODAL 2: MAP SELECTION & DEPARTURE COST PREVIEW
+         ================================================================= -->
+    <div id="modal-map-select" class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-sky-950">Select Fishing Location</h2>
+                    <p class="text-xs font-semibold text-slate-500">Round-trip Fuel is deducted once upon departure.</p>
+                </div>
+                <button onclick="closeModal('modal-map-select')" class="w-8 h-8 rounded-full btn-soft font-bold text-xs">✕</button>
+            </div>
+
+            <!-- Map Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4" id="map-selection-cards"></div>
+
+            <!-- Departure Cost Preview Box -->
+            <div id="departure-preview-box" class="card-box rounded-2xl p-4 mb-4 border-sky-200 bg-sky-50/60">
+                <div class="text-xs font-extrabold uppercase tracking-wide text-sky-900 mb-2">Departure Cost Preview</div>
+                <div class="grid grid-cols-2 gap-y-1.5 text-xs font-bold" id="departure-preview-details"></div>
+                <div id="departure-shortage-msg" class="hidden mt-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold"></div>
+            </div>
+
+            <div class="flex justify-end gap-2.5">
+                <button onclick="closeModal('modal-map-select')" class="px-4 py-2.5 rounded-xl btn-soft text-xs font-extrabold">Cancel</button>
+                <button id="btn-confirm-depart" onclick="confirmDeparture()" class="px-6 py-2.5 rounded-xl btn-ocean text-xs font-extrabold">Depart to Selected Map</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         FISHING MINIGAME POPUP
+         ================================================================= -->
+    <div id="modal-minigame" class="fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-6 max-w-sm w-full text-center">
+            <h3 class="text-base font-extrabold text-sky-950 mb-1">Fish on the Line!</h3>
+            <p class="text-xs font-semibold text-slate-500 mb-4">Click <strong>REEL IN</strong> or press <strong>SPACE</strong> inside the green zone.</p>
+
+            <div class="relative w-full h-11 rounded-2xl bg-slate-200 border-2 border-slate-300 overflow-hidden mb-4">
+                <div id="mg-green-zone" class="absolute top-0 bottom-0 bg-emerald-400/75 border-x-2 border-emerald-600" style="left: 35%; width: 30%;"></div>
+                <div id="mg-pointer" class="absolute top-0 bottom-0 w-2.5 bg-amber-500 shadow" style="left: 10%;"></div>
+            </div>
+
+            <button onclick="finishFishingMinigame()" class="w-full py-3 rounded-2xl btn-green text-sm font-extrabold">
+                REEL IN! (SPACE)
+            </button>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL 4: FISH CATCH POPUP (KEEP vs RELEASE)
+         ================================================================= -->
+    <div id="modal-catch" class="fixed inset-0 z-40 bg-slate-900/55 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-6 max-w-md w-full">
+            <div class="flex items-center justify-between mb-3">
+                <span id="catch-status-badge" class="px-3 py-1 rounded-full text-xs font-extrabold">Legal Size</span>
+                <span class="text-xs font-bold text-slate-500" id="catch-min-size-lbl">Minimum: 20 cm</span>
+            </div>
+
+            <div class="card-box rounded-2xl p-4 mb-4 flex flex-col items-center">
+                <div id="catch-fish-svg" class="w-40 h-20 flex items-center justify-center mb-2"></div>
+                <h3 id="catch-fish-name" class="text-lg font-extrabold text-slate-900">Kembung</h3>
+                <div class="flex items-center gap-3 mt-2 text-xs font-bold">
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800">Size: <strong id="catch-fish-cm">24 cm</strong></span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">Value: <strong id="catch-fish-price">Rp8,000</strong></span>
+                </div>
+            </div>
+
+            <p id="catch-warning-box" class="hidden text-xs font-bold text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3 mb-4 leading-relaxed"></p>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="resolveFishCatch('release')" class="py-3 rounded-2xl btn-green text-xs font-extrabold">
+                    RELEASE
+                </button>
+                <button id="btn-catch-keep" onclick="resolveFishCatch('keep')" class="py-3 rounded-2xl btn-ocean text-xs font-extrabold">
+                    KEEP
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MEAL WRAPPER CHOICE POPUP (POLLUTION SYSTEM)
+         ================================================================= -->
+    <div id="modal-wrapper" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-6 max-w-md w-full text-center">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-3 font-extrabold text-lg">!</div>
+            <h3 class="text-lg font-extrabold text-slate-900 mb-1">Empty Meal Wrapper</h3>
+            <p class="text-xs font-semibold text-slate-600 mb-4 leading-relaxed">
+                You gained +2 Energy from the Meal Pack, leaving behind <strong>1 empty wrapper</strong>. What will you do with it?
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="resolveWrapperChoice('boat')" class="py-3 rounded-2xl btn-green text-xs font-extrabold">
+                    Store on Boat<br><span class="text-[10px] font-semibold opacity-90">(Dispose at Dock)</span>
+                </button>
+                <button onclick="resolveWrapperChoice('ocean')" class="py-3 rounded-2xl btn-danger text-xs font-extrabold">
+                    Throw into Ocean<br><span class="text-[10px] font-semibold opacity-90">(+1 Trash, +1 Violation)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL 5: FISH MARKET (TPI)
+         ================================================================= -->
+    <div id="modal-market" class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-6 max-w-xl w-full max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+                <div>
+                    <h2 class="text-lg font-extrabold text-sky-950">Fish Market (TPI)</h2>
+                    <p class="text-xs font-semibold text-slate-500">Select legal fish to sell or sell all legal fish in storage.</p>
+                </div>
+                <button onclick="closeModal('modal-market')" class="w-8 h-8 rounded-full btn-soft font-bold text-xs">✕</button>
+            </div>
+
+            <div id="market-fish-list" class="flex-1 overflow-y-auto space-y-2 mb-4 pr-1"></div>
+
+            <div class="border-t border-slate-200 pt-3">
+                <div class="flex justify-between items-center text-xs font-bold text-slate-600 mb-1">
+                    <span>Selected Value:</span>
+                    <span id="market-selected-val" class="text-sky-700 font-extrabold">Rp0</span>
+                </div>
+                <div class="flex justify-between items-center text-sm font-extrabold mb-3">
+                    <span class="text-slate-800">Estimated Total Legal Revenue:</span>
+                    <span id="market-total-val" class="text-emerald-700 text-base">Rp0</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="btn-sell-selected" onclick="sellFish('selected')" class="py-3 rounded-2xl btn-ocean text-xs font-extrabold">
+                        Sell Selected
+                    </button>
+                    <button id="btn-sell-all" onclick="sellFish('all')" class="py-3 rounded-2xl btn-green text-xs font-extrabold">
+                        Sell All Legal Fish
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL 6: EQUIPMENT SHOP & FUEL STATION
+         ================================================================= -->
+    <div id="modal-shop" class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-6 max-w-xl w-full max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-sky-950">Dock Supply & Equipment Shop</h2>
+                    <p class="text-xs font-semibold text-slate-500">Refuel your boat, upgrade gear, or buy bait & meal packs.</p>
+                </div>
+                <button onclick="closeModal('modal-shop')" class="w-8 h-8 rounded-full btn-soft font-bold text-xs">✕</button>
+            </div>
+
+            <!-- Fuel Station Section -->
+            <div class="card-box rounded-2xl p-4 mb-4 bg-sky-50/70 border-sky-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div>
+                        <div class="text-sm font-extrabold text-sky-950">Fuel Station (Rp1,000 / unit)</div>
+                        <div class="text-xs font-semibold text-slate-600">Current Tank: <strong id="shop-fuel-lbl">10/20</strong></div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button onclick="buyFuel(1)" class="btn-ocean px-3 py-1.5 rounded-xl text-xs font-extrabold">+1 (Rp1k)</button>
+                        <button onclick="buyFuel(5)" class="btn-ocean px-3 py-1.5 rounded-xl text-xs font-extrabold">+5 (Rp5k)</button>
+                        <button onclick="buyFuel(20)" class="btn-green px-3 py-1.5 rounded-xl text-xs font-extrabold">Fill Max</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Equipment & Consumables List -->
+            <div class="space-y-2.5" id="shop-catalog-list"></div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL 7 & 11: SLEEP CONFIRMATION & EMERGENCY REST PANEL
+         ================================================================= -->
+    <div id="modal-sleep" class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-6 max-w-md w-full text-center">
+            <h2 class="text-lg font-extrabold text-sky-950 mb-1">Dock Inn — Rest & Next Day</h2>
+            <p class="text-xs font-semibold text-slate-500 mb-4">End Day <span id="sleep-cur-day">1</span> and advance to Day <span id="sleep-next-day">2</span>.</p>
+
+            <div class="card-box rounded-2xl p-4 mb-4 text-left space-y-2 text-xs font-bold">
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Normal Sleep Cost:</span>
+                    <span class="text-amber-700 font-extrabold">Rp5,000</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Energy Restoration:</span>
+                    <span class="text-emerald-700 font-extrabold">10 / 10</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600">World Effects:</span>
+                    <span class="text-sky-700 font-extrabold">Population Recovery & Counter Reset</span>
+                </div>
+            </div>
+
+            <!-- Normal Sleep Actions (Shown when Money >= Rp5,000) -->
+            <div id="normal-sleep-actions" class="grid grid-cols-2 gap-3">
+                <button onclick="closeModal('modal-sleep')" class="py-3 rounded-2xl btn-soft text-xs font-extrabold">Cancel</button>
+                <button onclick="performSleep()" class="py-3 rounded-2xl btn-wood text-xs font-extrabold">Normal Sleep (Rp5,000)</button>
+            </div>
+
+            <!-- Emergency Rest Panel (Shown ONLY when Money < Rp5,000) -->
+            <div id="emergency-rest-panel" class="hidden">
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold mb-3 text-left leading-relaxed">
+                    <strong>Emergency Rest Available:</strong> You have less than Rp5,000. Emergency Rest costs nothing, advances the Day, and restores Energy to <strong>5/10</strong>.
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="closeModal('modal-sleep')" class="py-3 rounded-2xl btn-soft text-xs font-extrabold">Cancel</button>
+                    <button onclick="performEmergencyRest()" class="py-3 rounded-2xl btn-ocean text-xs font-extrabold">Emergency Rest (Free)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL 10: HARBOR HELPER PANEL (EMERGENCY INCOME)
+         ================================================================= -->
+    <div id="modal-harbor-helper" class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-6 max-w-md w-full text-center">
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold uppercase">Dockside Work</span>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-2 mb-1">HARBOR HELPER</h2>
+            <p class="text-xs font-semibold text-slate-600 mb-4 leading-relaxed">
+                Low on funds? Help the harbor crew with simple dockside tasks to earn emergency income (once per day, 0 Energy required).
+            </p>
+
+            <div class="space-y-2 text-left mb-4">
+                <button onclick="completeHarborHelper('Sorting fish crates')" class="w-full card-box hover:border-emerald-400 p-3 rounded-2xl flex items-center justify-between text-xs font-extrabold">
+                    <span>1. Sorting fish crates</span>
+                    <span class="text-emerald-700">+Rp12,000</span>
+                </button>
+                <button onclick="completeHarborHelper('Cleaning the Dock')" class="w-full card-box hover:border-emerald-400 p-3 rounded-2xl flex items-center justify-between text-xs font-extrabold">
+                    <span>2. Cleaning the Dock</span>
+                    <span class="text-emerald-700">+Rp12,000</span>
+                </button>
+                <button onclick="completeHarborHelper('Organizing fishing equipment')" class="w-full card-box hover:border-emerald-400 p-3 rounded-2xl flex items-center justify-between text-xs font-extrabold">
+                    <span>3. Organizing fishing equipment</span>
+                    <span class="text-emerald-700">+Rp12,000</span>
+                </button>
+            </div>
+
+            <button onclick="closeModal('modal-harbor-helper')" class="w-full py-2.5 rounded-xl btn-soft text-xs font-extrabold">Close</button>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL 8: DAILY FINANCIAL & ECOLOGICAL REPORT
+         ================================================================= -->
+    <div id="modal-daily-report" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="text-center border-b border-slate-200 pb-3 mb-4">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-600">End of Day Summary</span>
+                <h2 class="text-xl font-extrabold text-slate-900 mt-0.5" id="report-day-heading">Day 1 Report</h2>
+            </div>
+
+            <div id="report-body" class="space-y-3 text-xs font-bold mb-5"></div>
+
+            <button onclick="closeModal('modal-daily-report')" class="w-full py-3 rounded-2xl btn-ocean text-xs font-extrabold">
+                Continue to Next Day
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =====================================================================
+         * 1. GAME CONFIGURATION (Data-Driven for Easy Unity Porting)
+         * =====================================================================
+         */
+        const SAVE_KEY = 'dermaga_lestari_revised_v2';
+
+        const GAME_CONFIG = {
+            startingMoney: 50000,
+            startingEnergy: 10,
+            maxEnergy: 10,
+            maxEnergyWithMeal: 12,
+            startingFuel: 10,
+            maxFuel: 20,
+            fuelPrice: 1000,
+            normalSleepCost: 5000,
+            emergencyRestEnergy: 5,
+            harborHelperThreshold: 10000,
+            harborHelperReward: 12000,
+            undersizedFine: 3000,
+            protectedFine: 10000,
+            violationClosureThreshold: 3,
+            trashPenaltyThreshold: 3,
+            trashRecoveryPenalty: 2
+        };
+
+        const MAP_DATA = {
+            coral_reef: {
+                id: 'coral_reef',
+                name: 'Coral Reef',
+                localName: 'Terumbu Karang',
+                description: 'Shallow tropical water with colorful corals, common fish, and lower travel cost.',
+                fuelCostBase: 5,
+                fuelCostUpgraded: 5,
+                maxPopulation: 20,
+                sustainableLimit: 5,
+                baseRecovery: 5,
+                waterColor: 0x38bdf8,
+                fogColor: 0xbae6fd,
+                rarityWeights: { common: 50, medium: 30, high: 18, protected: 2 }
+            },
+            open_sea: {
+                id: 'open_sea',
+                name: 'Open Sea',
+                localName: 'Laut Lepas',
+                description: 'Deep blue ocean with valuable pelagic species, higher travel cost, and stricter limits.',
+                fuelCostBase: 12,
+                fuelCostUpgraded: 10,
+                maxPopulation: 15,
+                sustainableLimit: 3,
+                baseRecovery: 3,
+                waterColor: 0x0369a1,
+                fogColor: 0x7dd3fc,
+                rarityWeights: { common: 45, medium: 30, high: 22, protected: 3 }
+            }
+        };
+
+        const FISH_DATA = {
+            coral_reef: [
+                { id: 'kembung', name: 'Kembung', price: 8000, minSize: 20, sizeRange: [15, 28], rarity: 'common', protected: false, color: '#0284c7' },
+                { id: 'kakap_merah', name: 'Kakap Merah', price: 14000, minSize: 30, sizeRange: [22, 42], rarity: 'medium', protected: false, color: '#ef4444' },
+                { id: 'kerapu_macan', name: 'Kerapu Macan', price: 18000, minSize: 30, sizeRange: [23, 45], rarity: 'high', protected: false, color: '#d97706' },
+                { id: 'penyu_sisik', name: 'Penyu Sisik', price: 0, minSize: 0, sizeRange: [45, 70], rarity: 'protected', protected: true, color: '#10b981' }
+            ],
+            open_sea: [
+                { id: 'cumi_cumi', name: 'Cumi-cumi', price: 22000, minSize: 18, sizeRange: [14, 30], rarity: 'common', protected: false, color: '#94a3b8' },
+                { id: 'tenggiri', name: 'Tenggiri', price: 26000, minSize: 40, sizeRange: [30, 58], rarity: 'medium', protected: false, color: '#0ea5e9' },
+                { id: 'tuna_sirip_kuning', name: 'Tuna Sirip Kuning', price: 35000, minSize: 50, sizeRange: [38, 72], rarity: 'high', protected: false, color: '#1d4ed8' },
+                { id: 'hiu_martil', name: 'Hiu Martil', price: 0, minSize: 0, sizeRange: [65, 95], rarity: 'protected', protected: true, color: '#64748b' }
+            ]
+        };
+
+        const EQUIPMENT_DATA = [
+            {
+                id: 'basic_rod',
+                name: 'Basic Fishing Rod',
+                price: 0,
+                type: 'permanent',
+                description: 'Standard starter rod for catching fish.'
+            },
+            {
+                id: 'pro_rod',
+                name: 'Pro Fishing Rod',
+                price: 40000,
+                type: 'permanent',
+                description: 'Improves fishing success chance (wider minigame target zone). Does not raise daily catch limits.'
+            },
+            {
+                id: 'large_cooler',
+                name: 'Large Cooler',
+                price: 30000,
+                type: 'permanent',
+                description: 'Increases Fish Storage capacity from 10 to 15 fish.'
+            },
+            {
+                id: 'efficient_engine',
+                name: 'Efficient Engine',
+                price: 80000,
+                type: 'permanent',
+                description: 'Unlocks Open Sea (Map 2) and reduces its round-trip Fuel cost from 12 to 10.'
+            },
+            {
+                id: 'premium_bait',
+                name: 'Premium Bait (1 Pack)',
+                price: 3000,
+                type: 'consumable',
+                description: 'Increases chance of finding high-value fish on a cast (consumable).'
+            },
+            {
+                id: 'meal_pack',
+                name: 'Meal Pack (1 Pack)',
+                price: 3000,
+                type: 'consumable',
+                description: 'Provides +2 Energy (up to 12 max for that day). Produces 1 empty wrapper.'
+            }
+        ];
+
+        /**
+         * =====================================================================
+         * 2. PLAYER STATE & MAP STATE MANAGEMENT
+         * =====================================================================
+         */
+        function createInitialState() {
+            return {
+                // Player State
+                money: GAME_CONFIG.startingMoney,
+                energy: GAME_CONFIG.startingEnergy,
+                fuel: GAME_CONFIG.startingFuel,
+                day: 1,
+                currentLocation: 'dock', // 'dock' | 'coral_reef' | 'open_sea'
+                storage: [], // { uid, id, name, size, minSize, price, status, color }
+                wrappersOnBoat: 0,
+                baitPacks: 0,
+                mealPacks: 0,
+                baitActive: false,
+                harborHelperUsedToday: false,
+
+                // Equipment State
+                equipment: {
+                    basic_rod: true,
+                    pro_rod: false,
+                    large_cooler: false,
+                    efficient_engine: false
+                },
+
+                // Separate Map State
+                maps: {
+                    coral_reef: {
+                        unlocked: true,
+                        population: 20,
+                        dailyKeptFish: 0,
+                        overfishedToday: false,
+                        trashCount: 0,
+                        violationPoints: 0,
+                        closedUntilDay: 0,
+                        closureReason: ''
+                    },
+                    open_sea: {
+                        unlocked: false,
+                        population: 15,
+                        dailyKeptFish: 0,
+                        overfishedToday: false,
+                        trashCount: 0,
+                        violationPoints: 0,
+                        closedUntilDay: 0,
+                        closureReason: ''
+                    }
+                },
+
+                // Daily Financial Ledger (Prevents double-counting)
+                dailyLedger: createEmptyLedger()
+            };
+        }
+
+        function createEmptyLedger() {
+            return {
+                fishSales: 0,
+                docksideIncome: 0,
+                fuelPurchases: 0,
+                baitExpenses: 0,
+                mealExpenses: 0,
+                sleepCost: 0,
+                fines: 0,
+                fishKeptCount: 0,
+                fishReleasedCount: 0,
+                trashCollected: 0,
+                trashThrown: 0
+            };
+        }
+
+        let gameState = loadGame();
+
+        function loadGame() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (!raw) return createInitialState();
+                const parsed = JSON.parse(raw);
+                const base = createInitialState();
+                return {
+                    ...base,
+                    ...parsed,
+                    equipment: { ...base.equipment, ...(parsed.equipment || {}) },
+                    maps: {
+                        coral_reef: { ...base.maps.coral_reef, ...(parsed.maps?.coral_reef || {}) },
+                        open_sea: { ...base.maps.open_sea, ...(parsed.maps?.open_sea || {}) }
+                    },
+                    dailyLedger: { ...createEmptyLedger(), ...(parsed.dailyLedger || {}) }
+                };
+            } catch (e) {
+                return createInitialState();
+            }
+        }
+
+        function saveGame() {
+            // Guarantee resources never go negative
+            gameState.money = Math.max(0, Math.round(gameState.money));
+            gameState.energy = Math.max(0, Math.round(gameState.energy));
+            gameState.fuel = Math.max(0, Math.min(GAME_CONFIG.maxFuel, Math.round(gameState.fuel)));
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+            } catch (e) {}
+        }
+
+        function resetGame() {
+            if (!confirm('Reset all progress and return to Day 1?')) return;
+            localStorage.removeItem(SAVE_KEY);
+            gameState = createInitialState();
+            saveGame();
+            sync3DEnvironment();
+            renderAllUI();
+            showToast('Game reset to Day 1.', 'info');
+        }
+
+        /**
+         * =====================================================================
+         * 3. CORE GAME LOGIC FUNCTIONS
+         * =====================================================================
+         */
+        function getMaxStorage() {
+            return gameState.equipment.large_cooler ? 15 : 10;
+        }
+
+        function getMapFuelCost(mapId) {
+            const cfg = MAP_DATA[mapId];
+            if (mapId === 'open_sea' && gameState.equipment.efficient_engine) {
+                return cfg.fuelCostUpgraded;
+            }
+            return cfg.fuelCostBase;
+        }
+
+        function isMapClosed(mapId) {
+            const m = gameState.maps[mapId];
+            return gameState.day < m.closedUntilDay;
+        }
+
+        function formatMoney(val) {
+            return 'Rp' + Math.max(0, val).toLocaleString('en-US');
+        }
+
+        // --- DEPARTURE & TRAVEL ---
+        let selectedMapForPreview = 'coral_reef';
+
+        function openMapSelectionModal() {
+            selectedMapForPreview = 'coral_reef';
+            renderMapSelectionModal();
+            openModal('modal-map-select');
+        }
+
+        function selectMapPreview(mapId) {
+            selectedMapForPreview = mapId;
+            renderMapSelectionModal();
+        }
+
+        function confirmDeparture() {
+            startTrip(selectedMapForPreview);
+        }
+
+        function startTrip(mapId) {
+            const mState = gameState.maps[mapId];
+            const mCfg = MAP_DATA[mapId];
+
+            // Check unlock status
+            if (mapId === 'open_sea' && !gameState.equipment.efficient_engine) {
+                showToast('Open Sea is locked! Purchase Efficient Engine (Rp80,000) first.', 'warn');
+                return;
+            }
+
+            // Check temporary closure status
+            if (isMapClosed(mapId)) {
+                const daysLeft = mState.closedUntilDay - gameState.day;
+                showToast(`Map Closed: ${mState.closureReason}. Reopens on Day ${mState.closedUntilDay} (${daysLeft} day left).`, 'danger');
+                return;
+            }
+
+            // Check round-trip fuel requirement
+            const requiredFuel = getMapFuelCost(mapId);
+            if (gameState.fuel < requiredFuel) {
+                const shortage = requiredFuel - gameState.fuel;
+                showToast(`Not enough Fuel to travel! Need ${shortage} more Fuel (${formatMoney(shortage * GAME_CONFIG.fuelPrice)}).`, 'danger');
+                return;
+            }
+
+            // Deduct full round-trip Fuel once upon departure
+            gameState.fuel -= requiredFuel;
+            gameState.currentLocation = mapId;
+            closeModal('modal-map-select');
+            saveGame();
+            sync3DEnvironment();
+            renderAllUI();
+            showToast(`Arrived at ${mCfg.name}! Deducted ${requiredFuel} Fuel for complete round trip.`, 'success');
+        }
+
+        function returnToDock() {
+            if (gameState.currentLocation === 'dock') return;
+            const prevMapId = gameState.currentLocation;
+            const mState = gameState.maps[prevMapId];
+            const mCfg = MAP_DATA[prevMapId];
+
+            // Confiscate illegal fish (Too Small or Protected) on return to Dock
+            const illegalFish = gameState.storage.filter(f => f.status !== 'Legal Size');
+            let confiscationFine = 0;
+
+            if (illegalFish.length > 0) {
+                illegalFish.forEach(fish => {
+                    if (fish.status === 'Protected Species') {
+                        confiscationFine += GAME_CONFIG.protectedFine;
+                        addMapViolation(prevMapId, 2, 'Keeping protected species');
+                    } else {
+                        confiscationFine += GAME_CONFIG.undersizedFine;
+                        addMapViolation(prevMapId, 1, 'Keeping undersized fish');
+                    }
+                });
+                gameState.storage = gameState.storage.filter(f => f.status === 'Legal Size');
+                gameState.money = Math.max(0, gameState.money - confiscationFine);
+                gameState.dailyLedger.fines += confiscationFine;
+                showToast(`${illegalFish.length} illegal fish confiscated at Dock! Fine: ${formatMoney(confiscationFine)}.`, 'danger');
+            } else if (mState.overfishedToday) {
+                showToast(`Warning: ${mCfg.name} was overfished today (${mState.dailyKeptFish}/${mCfg.sustainableLimit}). Tomorrow's fish population will be lower.`, 'warn');
+            } else {
+                showToast('Returned safely to the Dock. No extra fuel charged.', 'info');
+            }
+
+            // Do NOT charge fuel again when returning
+            gameState.currentLocation = 'dock';
+            gameState.baitActive = false;
+            saveGame();
+            sync3DEnvironment();
+            renderAllUI();
+        }
+
+        // --- VIOLATION & TEMPORARY MAP CLOSURE ---
+        function addMapViolation(mapId, points, reason) {
+            const mState = gameState.maps[mapId];
+            const mCfg = MAP_DATA[mapId];
+            mState.violationPoints += points;
+            checkMapViolations(mapId, reason);
+        }
+
+        function checkMapViolations(mapId, latestReason) {
+            const mState = gameState.maps[mapId];
+            const mCfg = MAP_DATA[mapId];
+
+            if (mState.violationPoints >= GAME_CONFIG.violationClosureThreshold && !isMapClosed(mapId)) {
+                // Close map for 1 complete in-game day (e.g. Day 1 violation -> closed Day 2 -> reopens Day 3)
+                mState.closedUntilDay = gameState.day + 2;
+                mState.closureReason = latestReason || 'Repeated environmental violations';
+                showToast(`Map Closed: ${mCfg.name} closed due to ${mState.closureReason}. Reopens on Day ${mState.closedUntilDay}.`, 'danger');
+            }
+        }
+
+        function updateMapClosures() {
+            Object.keys(gameState.maps).forEach(mapId => {
+                const mState = gameState.maps[mapId];
+                // When currentDay reaches closedUntilDay, reopen map and reset Violation Points to 0
+                if (mState.closedUntilDay > 0 && gameState.day >= mState.closedUntilDay) {
+                    mState.closedUntilDay = 0;
+                    mState.closureReason = '';
+                    mState.violationPoints = 0;
+                    // Keep existing Fish Population and Trash Count intact
+                }
+            });
+        }
+
+        // --- FISHING & CATCH RESOLUTION ---
+        let mgTimer = null;
+        let mgPointerPos = 10;
+        let mgPointerDir = 1;
+        let mgGreenStart = 35;
+        let mgGreenWidth = 30;
+        let activeCaughtFish = null;
+        let fishJumpAnim = 0;
+
+        function catchFish() {
+            if (gameState.currentLocation === 'dock') return;
+
+            if (gameState.energy <= 0) {
+                showToast('Energy is 0! Return to the Dock and Sleep to restore Energy.', 'danger');
+                return;
+            }
+
+            const mapId = gameState.currentLocation;
+            const mState = gameState.maps[mapId];
+            const mCfg = MAP_DATA[mapId];
+
+            // Consume 1 Energy per fishing attempt
+            gameState.energy -= 1;
+
+            // Check if Bait pack is active for this cast
+            let usedBaitThisCast = false;
+            if (gameState.baitActive && gameState.baitPacks > 0) {
+                gameState.baitPacks -= 1;
+                usedBaitThisCast = true;
+                if (gameState.baitPacks === 0) gameState.baitActive = false;
+            }
+
+            saveGame();
+            renderAllUI();
+
+            // If Fish Population reaches 0, no fish can be caught until recovery
+            if (mState.population <= 0) {
+                showToast('Fish Population is 0! No fish remain here until tomorrow\'s recovery.', 'danger');
+                return;
+            }
+
+            // Population affects encounter chance
+            const popRatio = mState.population / mCfg.maxPopulation;
+            const encounterChance = Math.max(0.25, popRatio);
+            if (Math.random() > encounterChance) {
+                showToast('No bite... Low fish population makes finding fish harder.', 'warn');
+                return;
+            }
+
+            // Setup fishing minigame (Pro Rod widens green zone; Open Sea is faster)
+            mgGreenWidth = gameState.equipment.pro_rod ? 42 : 26;
+            if (mapId === 'open_sea') mgGreenWidth -= 4;
+            mgGreenStart = 18 + Math.random() * (64 - mgGreenWidth);
+            mgPointerPos = 8;
+            mgPointerDir = 1;
+
+            document.getElementById('mg-green-zone').style.left = `${mgGreenStart}%`;
+            document.getElementById('mg-green-zone').style.width = `${mgGreenWidth}%`;
+            document.getElementById('mg-pointer').style.left = `${mgPointerPos}%`;
+
+            bobberMesh.visible = true;
+            fishingLineMesh.visible = true;
+            openModal('modal-minigame');
+
+            const needleSpeed = mapId === 'open_sea' ? 2.9 : 2.2;
+            clearInterval(mgTimer);
+            mgTimer = setInterval(() => {
+                mgPointerPos += mgPointerDir * needleSpeed;
+                if (mgPointerPos >= 95) { mgPointerPos = 95; mgPointerDir = -1; }
+                if (mgPointerPos <= 2) { mgPointerPos = 2; mgPointerDir = 1; }
+                document.getElementById('mg-pointer').style.left = `${mgPointerPos}%`;
+            }, 25);
+
+            // Store bait flag on minigame state
+            document.getElementById('modal-minigame').dataset.usedBait = usedBaitThisCast ? '1' : '0';
+        }
+
+        function finishFishingMinigame() {
+            clearInterval(mgTimer);
+            const usedBait = document.getElementById('modal-minigame').dataset.usedBait === '1';
+            closeModal('modal-minigame');
+            bobberMesh.visible = false;
+            fishingLineMesh.visible = false;
+
+            const success = (mgPointerPos >= mgGreenStart && mgPointerPos <= mgGreenStart + mgGreenWidth);
+            if (!success) {
+                showToast('The fish escaped! Missed the timing zone.', 'warn');
+                return;
+            }
+
+            fishJumpAnim = 0.75;
+            rollCaughtSpecies(gameState.currentLocation, usedBait);
+        }
+
+        function rollCaughtSpecies(mapId, usedBait) {
+            const mCfg = MAP_DATA[mapId];
+            const weights = { ...mCfg.rarityWeights };
+
+            // Premium Bait slightly increases high-value chance by reducing common chance (does not guarantee rare fish)
+            if (usedBait) {
+                weights.common = Math.max(15, weights.common - 15);
+                weights.high += 15;
+            }
+
+            const roll = Math.random() * 100;
+            let chosenRarity = 'common';
+            if (roll < weights.protected) {
+                chosenRarity = 'protected';
+            } else if (roll < weights.protected + weights.high) {
+                chosenRarity = 'high';
+            } else if (roll < weights.protected + weights.high + weights.medium) {
+                chosenRarity = 'medium';
+            }
+
+            const pool = FISH_DATA[mapId];
+            const template = pool.find(f => f.rarity === chosenRarity) || pool[0];
+            const size = Math.floor(Math.random() * (template.sizeRange[1] - template.sizeRange[0] + 1)) + template.sizeRange[0];
+
+            let status = 'Legal Size';
+            if (template.protected) {
+                status = 'Protected Species';
+            } else if (size < template.minSize) {
+                status = 'Too Small';
+            }
+
+            activeCaughtFish = {
+                uid: Date.now() + Math.random(),
+                id: template.id,
+                name: template.name,
+                size: size,
+                minSize: template.minSize,
+                price: template.price,
+                status: status,
+                color: template.color
+            };
+
+            showToast(`You caught a ${template.name}!`, 'info');
+            renderCatchPopup(activeCaughtFish);
+        }
+
+        function resolveFishCatch(action) {
+            if (!activeCaughtFish) return;
+            const fish = activeCaughtFish;
+            const mapId = gameState.currentLocation;
+            const mState = gameState.maps[mapId];
+            const mCfg = MAP_DATA[mapId];
+
+            closeModal('modal-catch');
+            activeCaughtFish = null;
+
+            if (action === 'release') {
+                gameState.dailyLedger.fishReleasedCount += 1;
+                if (fish.status === 'Too Small') {
+                    showToast('This fish is below legal size. You released it to protect fish populations!', 'success');
+                } else if (fish.status === 'Protected Species') {
+                    showToast(`Great job! ${fish.name} safely returned to the sea.`, 'success');
+                } else {
+                    showToast(`Released ${fish.name}. Fish population preserved!`, 'success');
+                }
+                saveGame();
+                renderAllUI();
+                return;
+            }
+
+            // Action: KEEP
+            if (gameState.storage.length >= getMaxStorage()) {
+                showToast('Fish Storage is full! Fish had to be released.', 'warn');
+                return;
+            }
+
+            gameState.storage.push(fish);
+            gameState.dailyLedger.fishKeptCount += 1;
+
+            // Only kept fish reduce population & count toward daily catch limit
+            mState.population = Math.max(0, mState.population - 1);
+            mState.dailyKeptFish += 1;
+
+            // Check sustainable limit (add 1 Violation Point per map per day if exceeded)
+            if (mState.dailyKeptFish > mCfg.sustainableLimit && !mState.overfishedToday) {
+                mState.overfishedToday = true;
+                addMapViolation(mapId, 1, 'Exceeding sustainable daily catch limit');
+                showToast('Overfishing detected! Fish availability will decrease tomorrow (+1 Violation Point).', 'danger');
+            } else if (fish.status !== 'Legal Size') {
+                showToast(`Kept ${fish.name} (${fish.status}). It will be confiscated at the Dock!`, 'warn');
+            } else {
+                showToast(`Stored ${fish.name} (${fish.size} cm) in Fish Storage.`, 'info');
+            }
+
+            saveGame();
+            renderAllUI();
+        }
+
+        // --- BAIT, MEAL PACK & MARINE POLLUTION ---
+        function toggleActiveBait() {
+            if (gameState.baitPacks <= 0) {
+                showToast('No Premium Bait packs left! Buy them at the Equipment Shop.', 'warn');
+                return;
+            }
+            gameState.baitActive = !gameState.baitActive;
+            saveGame();
+            renderAllUI();
+            showToast(gameState.baitActive ? 'Premium Bait armed for next cast!' : 'Premium Bait deactivated.', 'info');
+        }
+
+        function useMealPack() {
+            if (gameState.mealPacks <= 0) {
+                showToast('No Meal Packs in inventory! Purchase at the Equipment Shop (Rp3,000).', 'warn');
+                return;
+            }
+            if (gameState.energy >= GAME_CONFIG.maxEnergyWithMeal) {
+                showToast('Energy is already at maximum (12/12)!', 'info');
+                return;
+            }
+            gameState.mealPacks -= 1;
+            gameState.energy = Math.min(GAME_CONFIG.maxEnergyWithMeal, gameState.energy + 2);
+            saveGame();
+            renderAllUI();
+            openModal('modal-wrapper');
+        }
+
+        function resolveWrapperChoice(choice) {
+            closeModal('modal-wrapper');
+            if (choice === 'boat') {
+                gameState.wrappersOnBoat += 1;
+                showToast('Wrapper stored on boat. Dispose of it in the Dock trash bin!', 'success');
+            } else {
+                const mapId = gameState.currentLocation;
+                gameState.maps[mapId].trashCount += 1;
+                gameState.dailyLedger.trashThrown += 1;
+                addMapViolation(mapId, 1, 'Throwing litter into the ocean');
+                rebuildSeaTrashMeshes();
+                showToast('Litter thrown into ocean! (+1 Map Trash, +1 Violation Point).', 'danger');
+            }
+            saveGame();
+            renderAllUI();
+        }
+
+        function collectMapTrash() {
+            if (gameState.currentLocation === 'dock') return;
+            const mState = gameState.maps[gameState.currentLocation];
+            if (mState.trashCount <= 0) return;
+
+            mState.trashCount -= 1;
+            gameState.wrappersOnBoat += 1;
+            gameState.dailyLedger.trashCollected += 1;
+            rebuildSeaTrashMeshes();
+            saveGame();
+            renderAllUI();
+            showToast('Collected 1 piece of ocean trash! Bring it to the Dock bin.', 'success');
+        }
+
+        function disposeDockWrappers() {
+            if (gameState.wrappersOnBoat <= 0) {
+                showToast('No wrappers or trash on your boat.', 'info');
+                return;
+            }
+            const count = gameState.wrappersOnBoat;
+            gameState.wrappersOnBoat = 0;
+            saveGame();
+            renderAllUI();
+            showToast(`Disposed ${count} wrapper(s) cleanly in the Dock trash bin!`, 'success');
+        }
+
+        // --- FISH MARKET (TPI) ---
+        let selectedMarketUids = new Set();
+
+        function openMarketModal() {
+            selectedMarketUids.clear();
+            renderMarketModal();
+            openModal('modal-market');
+        }
+
+        function toggleMarketFish(uid) {
+            if (selectedMarketUids.has(uid)) selectedMarketUids.delete(uid);
+            else selectedMarketUids.add(uid);
+            renderMarketModal();
+        }
+
+        function sellFish(mode) {
+            const legalFish = gameState.storage.filter(f => f.status === 'Legal Size');
+            if (legalFish.length === 0) return;
+
+            let revenue = 0;
+            let soldCount = 0;
+
+            if (mode === 'selected') {
+                if (selectedMarketUids.size === 0) return;
+                gameState.storage = gameState.storage.filter(f => {
+                    if (f.status === 'Legal Size' && selectedMarketUids.has(f.uid)) {
+                        revenue += f.price;
+                        soldCount++;
+                        return false;
+                    }
+                    return true;
+                });
+                selectedMarketUids.clear();
+            } else {
+                gameState.storage = gameState.storage.filter(f => {
+                    if (f.status === 'Legal Size') {
+                        revenue += f.price;
+                        soldCount++;
+                        return false;
+                    }
+                    return true;
+                });
+                selectedMarketUids.clear();
+            }
+
+            if (revenue > 0) {
+                gameState.money += revenue;
+                gameState.dailyLedger.fishSales += revenue;
+                saveGame();
+                renderMarketModal();
+                renderAllUI();
+                showToast(`Sold ${soldCount} legal fish at Fish Market: +${formatMoney(revenue)}!`, 'success');
+            }
+        }
+
+        // --- SHOP & FUEL STATION ---
+        function openShopModal(focusSection) {
+            renderShopModal();
+            openModal('modal-shop');
+        }
+
+        function buyFuel(units) {
+            const space = GAME_CONFIG.maxFuel - gameState.fuel;
+            if (space <= 0) {
+                showToast('Fuel tank is already full (20/20)!', 'info');
+                return;
+            }
+            const actualUnits = Math.min(units, space);
+            const cost = actualUnits * GAME_CONFIG.fuelPrice;
+            if (gameState.money < cost) {
+                showToast(`Not enough Money! Need ${formatMoney(cost)} for ${actualUnits} Fuel.`, 'danger');
+                return;
+            }
+
+            gameState.money -= cost;
+            gameState.fuel += actualUnits;
+            gameState.dailyLedger.fuelPurchases += cost;
+            saveGame();
+            renderShopModal();
+            renderAllUI();
+            showToast(`Purchased +${actualUnits} Fuel (-${formatMoney(cost)}).`, 'success');
+        }
+
+        function buyEquipment(itemId) {
+            const item = EQUIPMENT_DATA.find(e => e.id === itemId);
+            if (!item) return;
+
+            if (item.type === 'permanent' && gameState.equipment[itemId]) {
+                showToast('You already own this equipment.', 'info');
+                return;
+            }
+            if (gameState.money < item.price) {
+                showToast(`Not enough Money to buy ${item.name}!`, 'danger');
+                return;
+            }
+
+            gameState.money -= item.price;
+
+            if (item.type === 'permanent') {
+                gameState.equipment[itemId] = true;
+                if (itemId === 'efficient_engine') {
+                    gameState.maps.open_sea.unlocked = true;
+                }
+            } else if (itemId === 'premium_bait') {
+                gameState.baitPacks += 1;
+                gameState.dailyLedger.baitExpenses += item.price;
+            } else if (itemId === 'meal_pack') {
+                gameState.mealPacks += 1;
+                gameState.dailyLedger.mealExpenses += item.price;
+            }
+
+            saveGame();
+            renderShopModal();
+            renderAllUI();
+            showToast(`Purchased ${item.name} (-${formatMoney(item.price)})!`, 'success');
+        }
+
+        // --- HARBOR HELPER (EMERGENCY INCOME) ---
+        function openHarborHelperModal() {
+            if (gameState.money >= GAME_CONFIG.harborHelperThreshold || gameState.harborHelperUsedToday) return;
+            openModal('modal-harbor-helper');
+        }
+
+        function completeHarborHelper(taskName) {
+            if (gameState.money >= GAME_CONFIG.harborHelperThreshold || gameState.harborHelperUsedToday) {
+                closeModal('modal-harbor-helper');
+                return;
+            }
+            gameState.money += GAME_CONFIG.harborHelperReward;
+            gameState.harborHelperUsedToday = true;
+            gameState.dailyLedger.docksideIncome += GAME_CONFIG.harborHelperReward;
+            closeModal('modal-harbor-helper');
+            saveGame();
+            renderAllUI();
+            showToast(`Harbor Helper completed (${taskName}): +${formatMoney(GAME_CONFIG.harborHelperReward)}!`, 'success');
+        }
+
+        // --- SLEEP, EMERGENCY REST & POPULATION RECOVERY ---
+        function openSleepModal() {
+            document.getElementById('sleep-cur-day').textContent = gameState.day;
+            document.getElementById('sleep-next-day').textContent = gameState.day + 1;
+
+            const canPayNormal = gameState.money >= GAME_CONFIG.normalSleepCost;
+            document.getElementById('normal-sleep-actions').classList.toggle('hidden', !canPayNormal);
+            document.getElementById('emergency-rest-panel').classList.toggle('hidden', canPayNormal);
+            openModal('modal-sleep');
+        }
+
+        function performSleep() {
+            if (gameState.money < GAME_CONFIG.normalSleepCost) {
+                showToast('Not enough Money for Normal Sleep! Use Emergency Rest.', 'warn');
+                return;
+            }
+            gameState.money -= GAME_CONFIG.normalSleepCost;
+            gameState.dailyLedger.sleepCost += GAME_CONFIG.normalSleepCost;
+            advanceDayCycle(GAME_CONFIG.maxEnergy, false);
+        }
+
+        function performEmergencyRest() {
+            if (gameState.money >= GAME_CONFIG.normalSleepCost) {
+                performSleep();
+                return;
+            }
+            advanceDayCycle(GAME_CONFIG.emergencyRestEnergy, true);
+        }
+
+        function advanceDayCycle(restoredEnergy, wasEmergencyRest) {
+            const finishedDay = gameState.day;
+            gameState.day += 1;
+            gameState.energy = restoredEnergy;
+            gameState.harborHelperUsedToday = false;
+
+            // Recover Fish Population & update map closures
+            const recoverySummary = updateFishPopulation();
+            updateMapClosures();
+
+            closeModal('modal-sleep');
+            renderDailyFinancialReport(finishedDay, recoverySummary, wasEmergencyRest);
+
+            // Reset daily ledger & daily catch counters
+            gameState.dailyLedger = createEmptyLedger();
+            saveGame();
+            renderAllUI();
+        }
+
+        function updateFishPopulation() {
+            const summary = {};
+            Object.keys(gameState.maps).forEach(mapId => {
+                const cfg = MAP_DATA[mapId];
+                const mState = gameState.maps[mapId];
+                const prevPop = mState.population;
+
+                // Trash penalty: 2 if Trash Count >= 3, else 0
+                const trashPenalty = mState.trashCount >= GAME_CONFIG.trashPenaltyThreshold ? GAME_CONFIG.trashRecoveryPenalty : 0;
+                const effectiveRecovery = Math.max(0, cfg.baseRecovery - trashPenalty);
+
+                // Note: fishKept was already deducted on KEEP; apply effectiveRecovery capped at maxPopulation
+                const nextPop = Math.min(cfg.maxPopulation, Math.max(0, prevPop + effectiveRecovery));
+                const actualRecovered = nextPop - prevPop;
+
+                mState.population = nextPop;
+                mState.dailyKeptFish = 0;
+                mState.overfishedToday = false;
+
+                summary[mapId] = {
+                    name: cfg.name,
+                    prevPop,
+                    nextPop,
+                    maxPop: cfg.maxPopulation,
+                    actualRecovered,
+                    trashCount: mState.trashCount,
+                    trashPenalty,
+                    closedUntilDay: mState.closedUntilDay
+                };
+            });
+            return summary;
+        }
+
+        /**
+         * =====================================================================
+         * 4. UI RENDERING FUNCTIONS
+         * =====================================================================
+         */
+        function renderAllUI() {
+            // Top HUD
+            document.getElementById('hud-day').textContent = gameState.day;
+            document.getElementById('hud-money').textContent = formatMoney(gameState.money);
+
+            const maxEn = Math.max(GAME_CONFIG.maxEnergy, gameState.energy);
+            document.getElementById('hud-energy-txt').textContent = `${gameState.energy}/${GAME_CONFIG.maxEnergy}`;
+            document.getElementById('hud-energy-bar').style.width = `${Math.min(100, (gameState.energy / maxEn) * 100)}%`;
+
+            document.getElementById('hud-fuel-txt').textContent = `${gameState.fuel}/${GAME_CONFIG.maxFuel}`;
+            document.getElementById('hud-fuel-bar').style.width = `${(gameState.fuel / GAME_CONFIG.maxFuel) * 100}%`;
+
+            document.getElementById('hud-storage-txt').textContent = `${gameState.storage.length}/${getMaxStorage()}`;
+
+            const isDock = gameState.currentLocation === 'dock';
+            document.getElementById('dock-controls').classList.toggle('hidden', !isDock);
+            document.getElementById('sea-controls').classList.toggle('hidden', isDock);
+            document.getElementById('map-hud-panel').classList.toggle('hidden', isDock);
+
+            if (isDock) {
+                document.getElementById('hud-location').textContent = 'Dock — Home Base';
+                document.getElementById('hud-subloc').textContent = 'Fish Market, Shop, Fuel & Inn';
+
+                // Harbor Helper anti-softlock button visibility
+                const showHelper = gameState.money < GAME_CONFIG.harborHelperThreshold && !gameState.harborHelperUsedToday;
+                document.getElementById('btn-harbor-helper').classList.toggle('hidden', !showHelper);
+
+                // Dock trash bin button
+                const binBtn = document.getElementById('btn-dock-trash');
+                binBtn.classList.toggle('hidden', gameState.wrappersOnBoat <= 0);
+                document.getElementById('dock-wrapper-count').textContent = gameState.wrappersOnBoat;
+            } else {
+                const mapId = gameState.currentLocation;
+                const cfg = MAP_DATA[mapId];
+                const mState = gameState.maps[mapId];
+
+                document.getElementById('hud-location').textContent = `${cfg.name} (${cfg.localName})`;
+                document.getElementById('hud-subloc').textContent = `Sustainable Target: ${cfg.sustainableLimit} fish/day`;
+
+                document.getElementById('map-hud-name').textContent = cfg.name;
+                document.getElementById('map-hud-daily').textContent = `Kept Today: ${mState.dailyKeptFish}/${cfg.sustainableLimit}`;
+
+                document.getElementById('map-hud-pop-txt').textContent = `${mState.population} / ${cfg.maxPopulation}`;
+                const popPct = (mState.population / cfg.maxPopulation) * 100;
+                const popBar = document.getElementById('map-hud-pop-bar');
+                popBar.style.width = `${popPct}%`;
+                popBar.className = `h-full transition-all duration-300 ${popPct < 35 ? 'bg-rose-500' : popPct < 65 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+
+                document.getElementById('map-hud-overfish').classList.toggle('hidden', !mState.overfishedToday);
+                document.getElementById('map-hud-trash').textContent = mState.trashCount;
+                document.getElementById('map-hud-viol').textContent = `${mState.violationPoints}/${GAME_CONFIG.violationClosureThreshold}`;
+
+                document.getElementById('map-hud-bait').textContent = gameState.baitPacks;
+                document.getElementById('map-hud-meal').textContent = gameState.mealPacks;
+                document.getElementById('map-hud-wrap').textContent = gameState.wrappersOnBoat;
+
+                // Bottom Sea Controls
+                document.getElementById('btn-fish').disabled = gameState.energy <= 0;
+                const baitBtn = document.getElementById('btn-use-bait');
+                baitBtn.innerHTML = `Bait: ${gameState.baitActive ? 'ON' : 'OFF'} (<span>${gameState.baitPacks}</span>)`;
+                baitBtn.className = `px-3.5 py-2.5 rounded-xl text-xs font-extrabold ${gameState.baitActive ? 'btn-green' : 'btn-soft'}`;
+
+                document.getElementById('btn-use-meal').disabled = gameState.mealPacks <= 0;
+
+                const cleanBtn = document.getElementById('btn-collect-trash');
+                cleanBtn.classList.toggle('hidden', mState.trashCount <= 0);
+                document.getElementById('sea-trash-btn-num').textContent = mState.trashCount;
+            }
+        }
+
+        function renderMapSelectionModal() {
+            const container = document.getElementById('map-selection-cards');
+            container.innerHTML = Object.keys(MAP_DATA).map(mapId => {
+                const cfg = MAP_DATA[mapId];
+                const mState = gameState.maps[mapId];
+                const locked = mapId === 'open_sea' && !gameState.equipment.efficient_engine;
+                const closed = isMapClosed(mapId);
+                const fuelCost = getMapFuelCost(mapId);
+                const isSelected = selectedMapForPreview === mapId;
+
+                let statusPill = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">${fuelCost} Fuel Round-Trip</span>`;
+                if (locked) statusPill = `<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-extrabold">Locked (Need Efficient Engine)</span>`;
+                else if (closed) statusPill = `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">Closed Until Day ${mState.closedUntilDay}</span>`;
+
+                return `
+                    <div onclick="${locked ? '' : `selectMapPreview('${mapId}')`}"
+                        class="card-box rounded-2xl p-4 cursor-pointer transition-all ${isSelected ? 'border-sky-500 bg-sky-50/70 ring-2 ring-sky-300' : ''} ${locked ? 'opacity-65 cursor-not-allowed' : ''}">
+                        <div class="flex flex-wrap justify-between items-center gap-1 mb-1.5">
+                            <span class="text-sm font-extrabold text-slate-900">${cfg.name}</span>
+                            ${statusPill}
+                        </div>
+                        <p class="text-xs font-semibold text-slate-600 mb-3">${cfg.description}</p>
+                        <div class="bg-white rounded-xl p-2.5 border border-slate-200 text-[11px] font-bold space-y-1">
+                            <div class="flex justify-between"><span>Fish Population:</span><span class="text-emerald-700">${mState.population}/${cfg.maxPopulation}</span></div>
+                            <div class="flex justify-between"><span>Daily Sustainable Limit:</span><span>${mState.dailyKeptFish}/${cfg.sustainableLimit} kept</span></div>
+                            <div class="flex justify-between"><span>Trash / Violations:</span><span>${mState.trashCount} trash · ${mState.violationPoints}/3 pts</span></div>
+                        </div>
+                        ${closed ? `<div class="mt-2 text-[11px] font-bold text-rose-700">MAP CLOSED: ${mState.closureReason} (${mState.closedUntilDay - gameState.day} day remaining).</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // Departure Cost Preview
+            const cfg = MAP_DATA[selectedMapForPreview];
+            const mState = gameState.maps[selectedMapForPreview];
+            const reqFuel = getMapFuelCost(selectedMapForPreview);
+            const shortage = Math.max(0, reqFuel - gameState.fuel);
+            const fuelBuyCost = shortage * GAME_CONFIG.fuelPrice;
+            const locked = selectedMapForPreview === 'open_sea' && !gameState.equipment.efficient_engine;
+            const closed = isMapClosed(selectedMapForPreview);
+
+            document.getElementById('departure-preview-details').innerHTML = `
+                <div class="text-slate-600">Selected Map:</div><div class="text-right text-slate-900">${cfg.name}</div>
+                <div class="text-slate-600">Required Round-Trip Fuel:</div><div class="text-right text-sky-800">${reqFuel} Fuel</div>
+                <div class="text-slate-600">Current Fuel Available:</div><div class="text-right ${shortage > 0 ? 'text-rose-600' : 'text-emerald-700'}">${gameState.fuel} Fuel</div>
+                <div class="text-slate-600">Fuel Shortage & Est. Cost:</div><div class="text-right">${shortage > 0 ? `${shortage} Fuel (${formatMoney(fuelBuyCost)})` : 'None (Rp0)'}</div>
+                <div class="text-slate-600">Carried Bait / Meal Packs:</div><div class="text-right">${gameState.baitPacks} Bait · ${gameState.mealPacks} Meal</div>
+                <div class="text-slate-600">Current Money:</div><div class="text-right text-emerald-700">${formatMoney(gameState.money)}</div>
+            `;
+
+            const msgEl = document.getElementById('departure-shortage-msg');
+            const departBtn = document.getElementById('btn-confirm-depart');
+
+            if (locked) {
+                msgEl.textContent = 'Purchase Efficient Engine (Rp80,000) in the Equipment Shop to unlock Open Sea.';
+                msgEl.classList.remove('hidden');
+                departBtn.disabled = true;
+            } else if (closed) {
+                msgEl.textContent = `MAP CLOSED until Day ${mState.closedUntilDay} due to ${mState.closureReason}. You may still visit other unlocked maps or work at the Dock.`;
+                msgEl.classList.remove('hidden');
+                departBtn.disabled = true;
+            } else if (shortage > 0) {
+                msgEl.textContent = `Not enough Fuel! You need ${shortage} more Fuel (${formatMoney(fuelBuyCost)}) at the Fuel Station before departing.`;
+                msgEl.classList.remove('hidden');
+                departBtn.disabled = true;
+            } else {
+                msgEl.classList.add('hidden');
+                departBtn.disabled = false;
+            }
+        }
+
+        function renderCatchPopup(fish) {
+            const badge = document.getElementById('catch-status-badge');
+            const minLbl = document.getElementById('catch-min-size-lbl');
+            const warnBox = document.getElementById('catch-warning-box');
+            const keepBtn = document.getElementById('btn-catch-keep');
+
+            document.getElementById('catch-fish-svg').innerHTML = getFishSVG(fish.id, fish.color);
+            document.getElementById('catch-fish-name').textContent = fish.name;
+            document.getElementById('catch-fish-cm').textContent = `${fish.size} cm`;
+            document.getElementById('catch-fish-price').textContent = fish.status === 'Protected Species' ? 'Not Sellable' : formatMoney(fish.price);
+
+            warnBox.classList.add('hidden');
+
+            if (fish.status === 'Legal Size') {
+                badge.textContent = 'Legal Size';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+                minLbl.textContent = `Minimum Size: ${fish.minSize} cm`;
+                keepBtn.textContent = 'KEEP';
+            } else if (fish.status === 'Too Small') {
+                badge.textContent = 'Too Small';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800';
+                minLbl.textContent = `Minimum Size: ${fish.minSize} cm`;
+                warnBox.textContent = `This fish is below legal size (${fish.size} cm < ${fish.minSize} cm). Release it to protect fish populations! Keeping it results in confiscation, Rp3,000 fine, and +1 Violation Point.`;
+                warnBox.classList.remove('hidden');
+                keepBtn.textContent = 'KEEP ANYWAY';
+            } else {
+                badge.textContent = 'Protected Species';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800';
+                minLbl.textContent = 'Protected Wildlife';
+                warnBox.textContent = `${fish.name} is a Protected Species! You must release it. Keeping it results in confiscation, Rp10,000 fine, and +2 Violation Points.`;
+                warnBox.classList.remove('hidden');
+                keepBtn.textContent = 'KEEP ANYWAY';
+            }
+
+            openModal('modal-catch');
+        }
+
+        function renderMarketModal() {
+            const listEl = document.getElementById('market-fish-list');
+            const legalFish = gameState.storage.filter(f => f.status === 'Legal Size');
+
+            if (legalFish.length === 0) {
+                listEl.innerHTML = `<div class="text-center text-xs font-bold text-slate-400 py-8">No legal fish in storage. Go fishing to catch legal-sized fish!</div>`;
+                document.getElementById('market-selected-val').textContent = 'Rp0';
+                document.getElementById('market-total-val').textContent = 'Rp0';
+                document.getElementById('btn-sell-selected').disabled = true;
+                document.getElementById('btn-sell-all').disabled = true;
+                return;
+            }
+
+            let totalAll = 0;
+            let totalSelected = 0;
+
+            listEl.innerHTML = legalFish.map(f => {
+                totalAll += f.price;
+                const isChecked = selectedMarketUids.has(f.uid);
+                if (isChecked) totalSelected += f.price;
+
+                return `
+                    <label class="card-box rounded-xl p-3 flex items-center justify-between gap-3 cursor-pointer hover:border-sky-400">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleMarketFish(${f.uid})" class="w-4 h-4 accent-emerald-600 rounded">
+                            <div>
+                                <div class="text-xs font-extrabold text-slate-900">${f.name} (Qty: 1)</div>
+                                <div class="text-[11px] font-semibold text-slate-500">Size: ${f.size} cm · ${f.status}</div>
+                            </div>
+                        </div>
+                        <div class="text-xs font-extrabold text-emerald-700">${formatMoney(f.price)}</div>
+                    </label>
+                `;
+            }).join('');
+
+            document.getElementById('market-selected-val').textContent = formatMoney(totalSelected);
+            document.getElementById('market-total-val').textContent = formatMoney(totalAll);
+            document.getElementById('btn-sell-selected').disabled = selectedMarketUids.size === 0;
+            document.getElementById('btn-sell-all').disabled = false;
+        }
+
+        function renderShopModal() {
+            document.getElementById('shop-fuel-lbl').textContent = `${gameState.fuel}/${GAME_CONFIG.maxFuel}`;
+            const listEl = document.getElementById('shop-catalog-list');
+
+            listEl.innerHTML = EQUIPMENT_DATA.map(item => {
+                const isPermanent = item.type === 'permanent';
+                const owned = isPermanent && gameState.equipment[item.id];
+                let countBadge = '';
+                if (item.id === 'premium_bait') countBadge = `<span class="text-sky-700 ml-1">(Owned: ${gameState.baitPacks})</span>`;
+                if (item.id === 'meal_pack') countBadge = `<span class="text-amber-700 ml-1">(Owned: ${gameState.mealPacks})</span>`;
+
+                return `
+                    <div class="card-box rounded-2xl p-3.5 flex items-center justify-between gap-3 ${owned ? 'bg-emerald-50/50 border-emerald-200' : ''}">
+                        <div>
+                            <div class="text-sm font-extrabold text-slate-900">${item.name}${countBadge}</div>
+                            <div class="text-xs font-semibold text-slate-600 mt-0.5">${item.description}</div>
+                        </div>
+                        ${owned
+                            ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold shrink-0">Owned</span>`
+                            : `<button onclick="buyEquipment('${item.id}')" class="btn-ocean px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0">${formatMoney(item.price)}</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDailyFinancialReport(finishedDay, recoverySummary, wasEmergencyRest) {
+            const L = gameState.dailyLedger;
+            const totalIncome = L.fishSales + L.docksideIncome;
+            const totalExpenses = L.fuelPurchases + L.baitExpenses + L.mealExpenses + L.sleepCost + L.fines;
+            const netCashChange = totalIncome - totalExpenses;
+
+            document.getElementById('report-day-heading').textContent = `Day ${finishedDay} Financial & Eco Report`;
+
+            const rCoral = recoverySummary.coral_reef;
+            const rOpen = recoverySummary.open_sea;
+
+            document.getElementById('report-body').innerHTML = `
+                ${wasEmergencyRest ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900">Emergency Rest used: Energy restored to 5/10 at no cost.</div>` : ''}
+
+                <!-- Financial Breakdown -->
+                <div class="card-box rounded-2xl p-3.5 space-y-1.5">
+                    <div class="text-sky-950 font-extrabold mb-1">Financial Summary</div>
+                    <div class="flex justify-between text-emerald-700"><span>Fish Sales:</span><span>+${formatMoney(L.fishSales)}</span></div>
+                    <div class="flex justify-between text-emerald-700"><span>Dockside Work Income:</span><span>+${formatMoney(L.docksideIncome)}</span></div>
+                    <div class="flex justify-between text-slate-600"><span>Fuel Purchases:</span><span>-${formatMoney(L.fuelPurchases)}</span></div>
+                    <div class="flex justify-between text-slate-600"><span>Bait Expenses:</span><span>-${formatMoney(L.baitExpenses)}</span></div>
+                    <div class="flex justify-between text-slate-600"><span>Meal Expenses:</span><span>-${formatMoney(L.mealExpenses)}</span></div>
+                    <div class="flex justify-between text-slate-600"><span>Sleep Cost:</span><span>-${formatMoney(L.sleepCost)}</span></div>
+                    <div class="flex justify-between text-rose-600"><span>Fines:</span><span>-${formatMoney(L.fines)}</span></div>
+                    <div class="border-t border-slate-200 pt-1.5 flex justify-between text-sm font-extrabold ${netCashChange >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                        <span>Net Cash Change:</span>
+                        <span>${netCashChange >= 0 ? '+' : '-'}${formatMoney(Math.abs(netCashChange))}</span>
+                    </div>
+                </div>
+
+                <!-- Ecological & Population Recovery Summary -->
+                <div class="card-box rounded-2xl p-3.5 space-y-2">
+                    <div class="text-sky-950 font-extrabold">Fish Population & Conservation (Day ${finishedDay + 1})</div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Fish Kept / Released Today:</span>
+                        <span>${L.fishKeptCount} kept · <strong class="text-emerald-700">${L.fishReleasedCount} released</strong></span>
+                    </div>
+                    <div>
+                        <div class="flex justify-between">
+                            <span>Coral Reef Population:</span>
+                            <span class="text-emerald-700">${rCoral.prevPop} → ${rCoral.nextPop}/${rCoral.maxPop} (+${rCoral.actualRecovered})</span>
+                        </div>
+                        ${rCoral.trashPenalty > 0 ? `<div class="text-[10px] text-rose-600">Trash penalty (${rCoral.trashCount} trash): -2 recovery/day</div>` : ''}
+                    </div>
+                    <div>
+                        <div class="flex justify-between">
+                            <span>Open Sea Population:</span>
+                            <span class="text-emerald-700">${rOpen.prevPop} → ${rOpen.nextPop}/${rOpen.maxPop} (+${rOpen.actualRecovered})</span>
+                        </div>
+                        ${rOpen.trashPenalty > 0 ? `<div class="text-[10px] text-rose-600">Trash penalty (${rOpen.trashCount} trash): -2 recovery/day</div>` : ''}
+                    </div>
+                </div>
+            `;
+
+            openModal('modal-daily-report');
+        }
+
+        /**
+         * =====================================================================
+         * 5. 3D SCENE RENDERING (THREE.JS LOW-POLY)
+         * =====================================================================
+         */
+        let scene, camera, renderer, waterMesh;
+        let dockGroup, reefGroup, openSeaGroup, boatGroup;
+        let coralMeshes = [], swimmingFishList = [], seaTrashMeshes = [];
+        let bobberMesh, fishingLineMesh, jumpFishMesh;
+        let worldLabels = [];
+        let camOrbit = { theta: 0.55, phi: 1.02, radius: 14 };
+        let camLookAt = new THREE.Vector3(0, 1.2, 0);
+        let isDragging = false, dragDelta = 0, lastPtr = { x: 0, y: 0 };
+
+        function init3DScene() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xbae6fd);
+            scene.fog = new THREE.FogExp2(0xbae6fd, 0.012);
+
+            camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 200);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+            const sun = new THREE.DirectionalLight(0xfffbeb, 1.1);
+            sun.position.set(16, 28, 14);
+            scene.add(sun);
+
+            const waterGeo = new THREE.PlaneGeometry(180, 180, 48, 48);
+            waterGeo.rotateX(-Math.PI / 2);
+            waterMesh = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                roughness: 0.28,
+                metalness: 0.1,
+                flatShading: true
+            }));
+            scene.add(waterMesh);
+
+            buildDock3D();
+            buildCoralReef3D();
+            buildOpenSea3D();
+            buildBoat3D();
+            setup3DControls(renderer.domElement);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        function buildDock3D() {
+            dockGroup = new THREE.Group();
+            const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
+            const plankMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.8 });
+
+            const deck = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.3, 13.5), woodMat);
+            deck.position.set(0, 1.1, -3);
+            dockGroup.add(deck);
+
+            for (let z = -9; z <= 3.2; z += 0.55) {
+                const plank = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.1, 0.42), plankMat);
+                plank.position.set(0, 1.3, z);
+                dockGroup.add(plank);
+            }
+
+            [[-2.3, -8], [2.3, -8], [-2.3, -3], [2.3, -3], [-2.3, 2.5], [2.3, 2.5]].forEach(([x, z]) => {
+                const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 3.2, 8), woodMat);
+                post.position.set(x, 0.4, z);
+                dockGroup.add(post);
+            });
+
+            // Interactive 3D Buildings on Dock
+            addDockBuilding(-1.8, -6.2, 0x10b981, 'Fish Market (TPI)', () => openMarketModal());
+            addDockBuilding(1.8, -6.2, 0x0284c7, 'Equipment Shop', () => openShopModal('equipment'));
+            addDockBuilding(1.8, -2.0, 0x0ea5e9, 'Fuel Station', () => openShopModal('fuel'));
+            addDockBuilding(-1.8, -2.0, 0xd97706, 'Inn / Sleep', () => openSleepModal());
+
+            // Dock Trash Bin
+            const bin = new THREE.Group();
+            bin.position.set(1.8, 1.35, 1.2);
+            const bBody = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.28, 0.85, 10), new THREE.MeshStandardMaterial({ color: 0x059669 }));
+            bBody.position.y = 0.42;
+            const bLid = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.12, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+            bLid.position.y = 0.88;
+            bin.add(bBody, bLid);
+            dockGroup.add(bin);
+            registerWorldLabel(bin, 'Dock Trash Bin', () => disposeDockWrappers(), new THREE.Vector3(0, 1.35, 0));
+
+            const island = new THREE.Mesh(new THREE.ConeGeometry(9, 4.5, 7), new THREE.MeshStandardMaterial({ color: 0x22c55e, flatShading: true }));
+            island.position.set(-18, 1.2, -26);
+            dockGroup.add(island);
+
+            scene.add(dockGroup);
+        }
+
+        function addDockBuilding(x, z, roofHex, label, onClick) {
+            const g = new THREE.Group();
+            g.position.set(x, 1.35, z);
+            const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.1), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+            base.position.y = 0.45;
+            const roof = new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.95, 4), new THREE.MeshStandardMaterial({ color: roofHex }));
+            roof.position.y = 2.1;
+            roof.rotation.y = Math.PI / 4;
+            g.add(base, roof);
+            dockGroup.add(g);
+            registerWorldLabel(g, label, onClick, new THREE.Vector3(0, 2.7, 0));
+        }
+
+        function buildCoralReef3D() {
+            reefGroup = new THREE.Group();
+            const cols = [0xf43f5e, 0xfb923c, 0xa855f7, 0x10b981, 0xfacc15];
+            for (let i = 0; i < 24; i++) {
+                const hex = cols[i % cols.length];
+                const geo = i % 2 === 0 ? new THREE.DodecahedronGeometry(0.75, 0) : new THREE.ConeGeometry(0.6, 1.6, 6);
+                const coral = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: hex, flatShading: true }));
+                coral.userData.baseHex = hex;
+                const a = (i / 24) * Math.PI * 2;
+                const r = 5.5 + (i % 4) * 2.5;
+                coral.position.set(Math.cos(a) * r, -0.35, Math.sin(a) * r);
+                reefGroup.add(coral);
+                coralMeshes.push(coral);
+            }
+
+            for (let i = 0; i < 16; i++) {
+                const f = new THREE.Group();
+                const m = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.65, 6), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xf97316 : 0xfacc15 }));
+                m.rotation.x = Math.PI / 2;
+                f.add(m);
+                f.userData = { radius: 4.5 + (i % 5) * 1.5, speed: 0.4 + (i % 3) * 0.12, offset: i * 0.6, mapId: 'coral_reef' };
+                reefGroup.add(f);
+                swimmingFishList.push(f);
+            }
+            scene.add(reefGroup);
+        }
+
+        function buildOpenSea3D() {
+            openSeaGroup = new THREE.Group();
+            for (let i = 0; i < 6; i++) {
+                const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.7, 0), new THREE.MeshStandardMaterial({ color: 0x334155, flatShading: true }));
+                const a = (i / 6) * Math.PI * 2;
+                rock.position.set(Math.cos(a) * 16, 0.2, Math.sin(a) * 16);
+                openSeaGroup.add(rock);
+            }
+            for (let i = 0; i < 12; i++) {
+                const f = new THREE.Group();
+                const m = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.95, 6), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0x1d4ed8 }));
+                m.rotation.x = Math.PI / 2;
+                f.add(m);
+                f.userData = { radius: 5.5 + (i % 4) * 2.0, speed: 0.5 + (i % 3) * 0.15, offset: i * 0.7, mapId: 'open_sea' };
+                openSeaGroup.add(f);
+                swimmingFishList.push(f);
+            }
+            scene.add(openSeaGroup);
+        }
+
+        function buildBoat3D() {
+            boatGroup = new THREE.Group();
+            const hull = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 4.4), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+            const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.16, 4.44), new THREE.MeshStandardMaterial({ color: 0x10b981 }));
+            stripe.position.y = 0.18;
+            const bow = new THREE.Mesh(new THREE.ConeGeometry(1.2, 1.7, 4), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+            bow.rotation.x = Math.PI / 2;
+            bow.rotation.y = Math.PI / 4;
+            bow.position.set(0, 0.05, 2.95);
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 1.4), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+            cabin.position.set(0, 0.8, -0.75);
+            const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 2.8, 8), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+            rod.position.set(0.8, 1.45, 1.4);
+            rod.rotation.x = 0.8;
+
+            boatGroup.add(hull, stripe, bow, cabin, rod);
+
+            bobberMesh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+            bobberMesh.position.set(0.8, 0.05, 5.2);
+            bobberMesh.visible = false;
+            boatGroup.add(bobberMesh);
+
+            const lineGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0.8, 2.35, 2.4),
+                new THREE.Vector3(0.8, 0.05, 5.2)
+            ]);
+            fishingLineMesh = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xffffff }));
+            fishingLineMesh.visible = false;
+            boatGroup.add(fishingLineMesh);
+
+            jumpFishMesh = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.9, 6), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+            jumpFishMesh.visible = false;
+            boatGroup.add(jumpFishMesh);
+
+            scene.add(boatGroup);
+        }
+
+        function registerWorldLabel(group, text, action, offset) {
+            group.traverse(c => { if (c.isMesh) c.userData.clickAction = action; });
+            worldLabels.push({ group, text, action, offset });
+        }
+
+        function createWorldLabelsDOM() {
+            const host = document.getElementById('world-labels');
+            host.innerHTML = '';
+            worldLabels.forEach((item, i) => {
+                const btn = document.createElement('button');
+                btn.id = `wlbl-${i}`;
+                btn.className = 'world-badge glass-panel px-3 py-1 rounded-full text-[11px] font-extrabold text-sky-950 flex items-center gap-1.5 shadow';
+                btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${item.text}</span>`;
+                btn.onclick = (e) => { e.stopPropagation(); item.action(); };
+                host.appendChild(btn);
+            });
+        }
+
+        function updateWorldLabelsDOM() {
+            const isDock = gameState.currentLocation === 'dock';
+            worldLabels.forEach((item, i) => {
+                const el = document.getElementById(`wlbl-${i}`);
+                if (!el) return;
+                if (!isDock) {
+                    el.style.opacity = '0';
+                    el.style.pointerEvents = 'none';
+                    return;
+                }
+                const p = new THREE.Vector3();
+                item.group.getWorldPosition(p);
+                p.add(item.offset);
+                p.project(camera);
+                if (p.z > 1) {
+                    el.style.opacity = '0';
+                    el.style.pointerEvents = 'none';
+                } else {
+                    el.style.left = `${(p.x * 0.5 + 0.5) * window.innerWidth}px`;
+                    el.style.top = `${(-p.y * 0.5 + 0.5) * window.innerHeight}px`;
+                    el.style.opacity = '1';
+                    el.style.pointerEvents = 'auto';
+                }
+            });
+        }
+
+        function setup3DControls(dom) {
+            const ray = new THREE.Raycaster();
+            const ptr = new THREE.Vector2();
+
+            dom.addEventListener('mousedown', e => {
+                isDragging = true;
+                dragDelta = 0;
+                lastPtr = { x: e.clientX, y: e.clientY };
+            });
+            window.addEventListener('mousemove', e => {
+                if (!isDragging) return;
+                const dx = e.clientX - lastPtr.x;
+                const dy = e.clientY - lastPtr.y;
+                dragDelta += Math.hypot(dx, dy);
+                camOrbit.theta -= dx * 0.006;
+                camOrbit.phi = Math.max(0.45, Math.min(1.28, camOrbit.phi - dy * 0.006));
+                lastPtr = { x: e.clientX, y: e.clientY };
+            });
+            window.addEventListener('mouseup', e => {
+                if (isDragging && dragDelta < 6 && gameState.currentLocation === 'dock') {
+                    ptr.x = (e.clientX / window.innerWidth) * 2 - 1;
+                    ptr.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                    ray.setFromCamera(ptr, camera);
+                    const hits = ray.intersectObjects(dockGroup.children, true);
+                    const hit = hits.find(h => h.object.userData.clickAction);
+                    if (hit) hit.object.userData.clickAction();
+                }
+                isDragging = false;
+            });
+        }
+
+        function sync3DEnvironment() {
+            const loc = gameState.currentLocation;
+            dockGroup.visible = (loc === 'dock');
+            reefGroup.visible = (loc === 'coral_reef');
+            openSeaGroup.visible = (loc === 'open_sea');
+
+            if (loc === 'dock') {
+                waterMesh.material.color.setHex(0x38bdf8);
+                scene.background.setHex(0xbae6fd);
+                scene.fog.color.setHex(0xbae6fd);
+                boatGroup.position.set(0.2, 0.35, 5.6);
+                camLookAt.set(0, 1.3, -1.8);
+            } else {
+                const cfg = MAP_DATA[loc];
+                waterMesh.material.color.setHex(cfg.waterColor);
+                scene.background.setHex(cfg.fogColor);
+                scene.fog.color.setHex(cfg.fogColor);
+                boatGroup.position.set(0, 0.35, 0);
+                camLookAt.set(0, 1.0, 1.5);
+            }
+            rebuildSeaTrashMeshes();
+        }
+
+        function rebuildSeaTrashMeshes() {
+            seaTrashMeshes.forEach(m => scene.remove(m));
+            seaTrashMeshes = [];
+
+            if (gameState.currentLocation === 'dock') return;
+            const count = gameState.maps[gameState.currentLocation].trashCount;
+            for (let i = 0; i < count; i++) {
+                const bottle = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.14, 0.16, 0.45, 8),
+                    new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xfacc15 : 0xf43f5e })
+                );
+                bottle.rotation.z = Math.PI / 2;
+                const a = i * 1.45 + 0.6;
+                const r = 3.5 + (i % 4) * 1.6;
+                bottle.position.set(Math.cos(a) * r, 0.1, Math.sin(a) * r + 2);
+                scene.add(bottle);
+                seaTrashMeshes.push(bottle);
+            }
+        }
+
+        const clock = new THREE.Clock();
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            const dt = Math.min(0.05, clock.getDelta());
+            const t = clock.getElapsedTime();
+
+            const amp = gameState.currentLocation === 'open_sea' ? 0.22 : 0.12;
+            const pos = waterMesh.geometry.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                const vx = pos.getX(i), vz = pos.getZ(i);
+                pos.setY(i, Math.sin(vx * 0.25 + t * 2.0) * amp + Math.cos(vz * 0.25 + t * 1.6) * amp);
+            }
+            pos.needsUpdate = true;
+
+            boatGroup.position.y = 0.34 + Math.sin(t * 2.4) * (amp * 0.8);
+            boatGroup.rotation.z = Math.sin(t * 2.0) * (amp * 0.4);
+
+            if (gameState.currentLocation !== 'dock') {
+                const mapId = gameState.currentLocation;
+                const mState = gameState.maps[mapId];
+                const cfg = MAP_DATA[mapId];
+                const ratio = mState.population / cfg.maxPopulation;
+                const maxVis = mapId === 'coral_reef' ? 16 : 12;
+                const targetVis = Math.round(ratio * maxVis);
+
+                let idx = 0;
+                swimmingFishList.forEach(f => {
+                    if (f.userData.mapId !== mapId) return;
+                    idx++;
+                    f.visible = idx <= targetVis;
+                    if (f.visible) {
+                        const a = t * f.userData.speed + f.userData.offset;
+                        f.position.x = Math.cos(a) * f.userData.radius;
+                        f.position.z = Math.sin(a) * f.userData.radius;
+                        f.position.y = -0.15 + Math.sin(t * 3 + f.userData.offset) * 0.1;
+                        f.rotation.y = -a;
+                    }
+                });
+
+                if (mapId === 'coral_reef') {
+                    coralMeshes.forEach(c => {
+                        c.material.color.setHex(ratio < 0.4 ? 0xe2e8f0 : c.userData.baseHex);
+                    });
+                }
+            }
+
+            seaTrashMeshes.forEach((m, i) => {
+                m.position.y = 0.1 + Math.sin(t * 2.5 + i) * 0.08;
+                m.rotation.y = t * 0.6 + i;
+            });
+
+            if (fishJumpAnim > 0) {
+                fishJumpAnim -= dt;
+                jumpFishMesh.visible = true;
+                const p = 1 - (fishJumpAnim / 0.75);
+                jumpFishMesh.position.set(0.8 * (1 - p), 0.2 + Math.sin(p * Math.PI) * 2.6, 5.2 * (1 - p) + 1.2 * p);
+                jumpFishMesh.rotation.x = p * Math.PI * 2;
+                if (fishJumpAnim <= 0) jumpFishMesh.visible = false;
+            }
+
+            const cx = camLookAt.x + camOrbit.radius * Math.sin(camOrbit.phi) * Math.sin(camOrbit.theta);
+            const cy = Math.max(2.5, camLookAt.y + camOrbit.radius * Math.cos(camOrbit.phi));
+            const cz = camLookAt.z + camOrbit.radius * Math.sin(camOrbit.phi) * Math.cos(camOrbit.theta);
+            camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.12);
+            camera.lookAt(camLookAt);
+
+            updateWorldLabelsDOM();
+            renderer.render(scene, camera);
+        }
+
+        /**
+         * =====================================================================
+         * 6. SVG ICONS & FISH ART
+         * =====================================================================
+         */
+        const ICONS = {
+            money: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+            energy: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>`,
+            fuel: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M6 8h6"/></svg>`,
+            box: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>`,
+            pop: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12c-1.5-3.2-4.8-5.5-8.5-5.5-3.2 0-5.8 1.8-7.2 4.3L2 8.5v7l3.3-2.3c1.4 2.5 4 4.3 7.2 4.3 3.7 0 7-2.3 8.5-5.5z"/></svg>`
+        };
+
+        function getFishSVG(id, color) {
+            if (id === 'penyu_sisik') return `<svg viewBox="0 0 120 60" class="w-full h-full"><ellipse cx="58" cy="30" rx="28" ry="18" fill="${color}" stroke="#065f46" stroke-width="2"/><circle cx="94" cy="30" r="8" fill="#34d399"/><path d="M72 14 Q86 4 90 16 M72 46 Q86 56 90 44 M36 16 Q24 10 22 22 M36 44 Q24 50 22 38" fill="#34d399"/></svg>`;
+            if (id === 'hiu_martil') return `<svg viewBox="0 0 140 50" class="w-full h-full"><path d="M16 25 L4 10 L10 25 L4 40 Z" fill="${color}"/><path d="M16 25 Q56 8 110 18 L128 10 L132 25 L128 40 L110 32 Q56 42 16 25 Z" fill="${color}"/><path d="M64 15 L78 2 L82 17 Z" fill="${color}"/></svg>`;
+            if (id === 'cumi_cumi') return `<svg viewBox="0 0 130 50" class="w-full h-full"><path d="M12 25 Q42 8 85 16 L90 34 Q42 42 12 25 Z" fill="${color}"/><path d="M88 18 L120 12 M88 23 L124 22 M88 28 L124 30 M88 32 L118 39" stroke="${color}" stroke-width="3" stroke-linecap="round"/></svg>`;
+            return `<svg viewBox="0 0 130 55" class="w-full h-full"><path d="M18 28 L4 12 L10 28 L4 44 Z" fill="${color}"/><path d="M16 28 Q58 4 118 28 Q58 52 16 28 Z" fill="${color}"/><path d="M55 12 Q72 2 84 15" fill="${color}" opacity="0.85"/><circle cx="98" cy="24" r="3" fill="#fff"/><circle cx="99" cy="24" r="1.5" fill="#0f172a"/></svg>`;
+        }
+
+        function showToast(msg, type = 'info') {
+            const area = document.getElementById('toast-area');
+            const styles = {
+                info: 'bg-white border-sky-300 text-sky-950',
+                success: 'bg-emerald-50 border-emerald-400 text-emerald-900',
+                warn: 'bg-amber-50 border-amber-400 text-amber-900',
+                danger: 'bg-rose-50 border-rose-400 text-rose-900'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-2.5 rounded-2xl border-2 text-xs font-extrabold shadow-lg transition-all duration-300 text-center ${styles[type] || styles.info}`;
+            el.textContent = msg;
+            area.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space' && !document.getElementById('modal-minigame').classList.contains('hidden')) {
+                e.preventDefault();
+                finishFishingMinigame();
+            }
+        });
+
+        window.onload = function () {
+            document.getElementById('ico-money').innerHTML = ICONS.money;
+            document.getElementById('ico-energy').innerHTML = ICONS.energy;
+            document.getElementById('ico-fuel').innerHTML = ICONS.fuel;
+            document.getElementById('ico-box').innerHTML = ICONS.box;
+            document.getElementById('ico-pop').innerHTML = ICONS.pop;
+
+            init3DScene();
+            createWorldLabelsDOM();
+            sync3DEnvironment();
+            renderAllUI();
+            animate3D();
+        };
+    </script>
+</body>
+</html>

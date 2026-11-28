@@ -1,0 +1,853 @@
+{
+  "storyNodes": [
+    {
+      "nodeId": "DAY1_MORNING_INTRO",
+      "day": 1,
+      "trigger": "OnMorningDock",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day1_intro",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "sabar",
+          "speaker": "Pak Haji Sabar",
+          "text": "Pagi, Raka. KM HARAPAN II sudah siap melaut? Karang timur mulai memucat dan ikan kembung makin kecil. Ingat pesan ayahmu: laut itu tabungan anak cucu, bukan barang rampasan."
+        },
+        {
+          "npcId": "larasati",
+          "speaker": "Inspektur Larasati (PSDKP)",
+          "text": "Selamat pagi, Raka. Mulai minggu ini Teluk Lestari menerapkan Penangkapan Ikan Terukur (PIT) sesuai PP No. 11/2023. Kuota Terumbu Karang 5 ekor per hari, dan ikan di bawah ukuran minimum wajib dilepas."
+        },
+        {
+          "npcId": "sari",
+          "speaker": "Mbak Sari (TPI & Warung)",
+          "text": "Jangan lupa biaya tambat, perawatan perahu, dan makan harian Rp15.000 saat beristirahat nanti malam, ya. Kalau uang tipis, kamu bisa kerja serabutan di dermaga (Harbor Helper)."
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": "seen_day1_intro"
+    },
+    {
+      "nodeId": "DAY1_EVENING_DARMA_OFFER",
+      "day": 1,
+      "trigger": "OnReturnToDock",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day1_darma",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "darma",
+          "speaker": "Juragan Darma",
+          "text": "Raka, jual ke TPI paling dapat berapa? Anak buahku di Kapal Penadah siap bayar tunai untuk Kakap kecil buat resto bakar-bakar, tanpa ukur sentimeter. Atau butuh modal cepat beli Joran Carbon Pro? Kupinjamkan Rp50.000 sekarang."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Tolak Tegas: 'Saya pilih jalur legal lewat TPI.' (+10 Reputasi)",
+          "setFlag": "rejected_darma_day1",
+          "reputationDelta": 10,
+          "suspicionDelta": 0,
+          "moneyDelta": 0,
+          "debtDelta": 0,
+          "ecoDelta": 0,
+          "violationPointsDelta": 0,
+          "unlockBlackMarket": false,
+          "giveItemId": "",
+          "nextNodeId": "DAY1_AFTER_HONEST"
+        },
+        {
+          "label": "Pinjam Modal Rp50.000 (Utang Rp60.000, +10 Kecurigaan)",
+          "setFlag": "took_darma_loan",
+          "reputationDelta": -5,
+          "suspicionDelta": 10,
+          "moneyDelta": 50000,
+          "debtDelta": 60000,
+          "ecoDelta": 0,
+          "violationPointsDelta": 0,
+          "unlockBlackMarket": false,
+          "giveItemId": "",
+          "nextNodeId": "DAY1_AFTER_LOAN"
+        },
+        {
+          "label": "Buka Akses Dermaga Tikus (Pasar Gelap Malam, -15 Reputasi)",
+          "setFlag": "black_market_unlocked",
+          "reputationDelta": -15,
+          "suspicionDelta": 20,
+          "moneyDelta": 0,
+          "debtDelta": 0,
+          "ecoDelta": 0,
+          "violationPointsDelta": 0,
+          "unlockBlackMarket": true,
+          "giveItemId": "",
+          "nextNodeId": "DAY1_AFTER_BLACKMARKET"
+        }
+      ],
+      "autoSetFlag": "seen_day1_darma"
+    },
+    {
+      "nodeId": "DAY1_AFTER_HONEST",
+      "day": 1,
+      "trigger": "OnChained",
+      "requiredFlag": "",
+      "excludedFlag": "",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "darma",
+          "speaker": "Juragan Darma",
+          "text": "Heh, idealis sekali anak muda. Kita lihat seberapa lama kejujuranmu bertahan saat tagihan harian dan BBM menumpuk."
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": ""
+    },
+    {
+      "nodeId": "DAY1_AFTER_LOAN",
+      "day": 1,
+      "trigger": "OnChained",
+      "requiredFlag": "",
+      "excludedFlag": "",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "darma",
+          "speaker": "Juragan Darma",
+          "text": "Pilihan cerdas. Ini Rp50.000 tunai—catatannya cukup Rp60.000 nanti. Ingat, kalau kepepet, dermaga belakang selalu terbuka."
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": ""
+    },
+    {
+      "nodeId": "DAY1_AFTER_BLACKMARKET",
+      "day": 1,
+      "trigger": "OnChained",
+      "requiredFlag": "",
+      "excludedFlag": "",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "darma",
+          "speaker": "Juragan Darma",
+          "text": "Bagus! Malam hari sandarkan saja di dekat Kapal Penadah. Jangan sampai tersorot radar Patroli PSDKP di laut."
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": ""
+    },
+    {
+      "nodeId": "DAY2_MORNING_HONEST",
+      "day": 2,
+      "trigger": "OnMorningDock",
+      "requiredFlag": "rejected_darma_day1",
+      "excludedFlag": "seen_day2_morning",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "sabar",
+          "speaker": "Pak Haji Sabar",
+          "text": "Saya dengar kamu menolak Darma kemarin. Ini 1 paket Umpan Udang gratis dari koperasi. Semalam ada kapal pukat gelap masuk karang timur—banyak sampah hanyut di sana."
+        },
+        {
+          "npcId": "sari",
+          "speaker": "Mbak Sari",
+          "text": "Hari ini permintaan Kakap Merah legal (>= 30 cm) di TPI naik +20%! Pastikan tidak membuang bungkus bekal ke laut ya."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Terima Umpan Udang (+1 Umpan Udang Segar)",
+          "setFlag": "",
+          "reputationDelta": 5,
+          "suspicionDelta": 0,
+          "moneyDelta": 0,
+          "debtDelta": 0,
+          "ecoDelta": 0,
+          "violationPointsDelta": 0,
+          "unlockBlackMarket": false,
+          "giveItemId": "cons_bait_udang",
+          "nextNodeId": ""
+        }
+      ],
+      "autoSetFlag": "seen_day2_morning"
+    },
+    {
+      "nodeId": "DAY2_MORNING_TEMPTATION",
+      "day": 2,
+      "trigger": "OnMorningDock",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day2_morning",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "darma",
+          "speaker": "Juragan Darma",
+          "text": "Mau panen cepat? Toko gelapku menyediakan Jaring Mata Rapat (Rp20.000)—sekali tebar dapat banyak ikan tanpa susah payah. Asal jangan sampai terlihat Kapal Patroli PSDKP!"
+        },
+        {
+          "npcId": "larasati",
+          "speaker": "Inspektur Larasati",
+          "text": "Perhatian semua nelayan: patroli laut PSDKP mulai beroperasi dengan radar jarak jauh. Jaring mata rapat melanggar Pasal 85 UU 45/2009 dan Permen KP 18/2021."
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": "seen_day2_morning"
+    },
+    {
+      "nodeId": "DAY3_MORNING_BRIEF",
+      "day": 3,
+      "trigger": "OnMorningDock",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day3_morning",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "larasati",
+          "speaker": "Inspektur Larasati",
+          "text": "Kami mendapat laporan aktivitas kapal pukat tanpa identitas dan indikasi bom ikan di Teluk Timur. Mulai hari ini, pastikan Pelampung Keselamatan terpasang di kapal dan laporkan jika melihat kapal mencurigakan."
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": "seen_day3_morning"
+    },
+    {
+      "nodeId": "DAY3_CORAL_TURTLE_INCIDENT",
+      "day": 3,
+      "trigger": "OnThirdCastCoralReef",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day3_turtle_incident",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "narator",
+          "speaker": "Situasi Laut",
+          "text": "DUUM! Dentuman bom ikan mengguncang karang timur! Sebuah kapal pukat tanpa identitas melesat kabur, meninggalkan seekor Penyu Sisik terluka tersangkut tali di dekat perahumu."
+        },
+        {
+          "npcId": "darma",
+          "speaker": "Radio Gelap (Juragan Darma)",
+          "text": "Ssst, Raka! Itu anak buahku. Lepas atau bawa penyunya diam-diam—kalau kamu tutup mulut, kupindah Rp25.000 sekarang. Kalau kamu bawa penyunya ke Kapal Penadah malam ini, kubayar Rp65.000!"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Lepaskan Penyu & Laporkan Koordinat ke PSDKP (+20 Reputasi, +1 Bukti Pukat)",
+          "setFlag": "saved_hawkbill_turtle",
+          "reputationDelta": 20,
+          "suspicionDelta": -10,
+          "moneyDelta": 0,
+          "debtDelta": 0,
+          "ecoDelta": 5,
+          "violationPointsDelta": 0,
+          "unlockBlackMarket": false,
+          "giveItemId": "",
+          "nextNodeId": "DAY3_LARASATI_THANKS"
+        },
+        {
+          "label": "Lepaskan Penyu, Tapi Terima Rp25.000 Uang Tutup Mulut (-10 Reputasi, +15 Kecurigaan)",
+          "setFlag": "took_hush_money",
+          "reputationDelta": -10,
+          "suspicionDelta": 15,
+          "moneyDelta": 25000,
+          "debtDelta": 0,
+          "ecoDelta": 0,
+          "violationPointsDelta": 0,
+          "unlockBlackMarket": false,
+          "giveItemId": "",
+          "nextNodeId": "DAY3_SILENT_RETURN"
+        },
+        {
+          "label": "Simpan Penyu untuk Pasar Gelap (+Rp65.000 jika lolos, +35 Kecurigaan, +2 Poin Pelanggaran)",
+          "setFlag": "smuggled_turtle",
+          "reputationDelta": -30,
+          "suspicionDelta": 35,
+          "moneyDelta": 65000,
+          "debtDelta": 0,
+          "ecoDelta": -5,
+          "violationPointsDelta": 2,
+          "unlockBlackMarket": true,
+          "giveItemId": "",
+          "nextNodeId": "DAY3_SMUGGLE_RISK"
+        }
+      ],
+      "autoSetFlag": "seen_day3_turtle_incident"
+    },
+    {
+      "nodeId": "DAY3_LARASATI_THANKS",
+      "day": 3,
+      "trigger": "OnChained",
+      "requiredFlag": "",
+      "excludedFlag": "",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "larasati",
+          "speaker": "Inspektur Larasati (Radio PSDKP)",
+          "text": "Koordinat diterima, Raka! Terima kasih telah menyelamatkan Penyu Sisik (dilindungi penuh PP 7/1999). Laporanmu jadi bukti kunci menindak pelaku Pasal 84 & 85 UU 45/2009!"
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": ""
+    },
+    {
+      "nodeId": "DAY3_SILENT_RETURN",
+      "day": 3,
+      "trigger": "OnChained",
+      "requiredFlag": "",
+      "excludedFlag": "",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "sabar",
+          "speaker": "Pak Haji Sabar",
+          "text": "Syukurlah penyunya selamat, Nak... tapi entah kenapa dentuman di karang timur makin sering dibiarkan tanpa ada yang melapor."
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": ""
+    },
+    {
+      "nodeId": "DAY3_SMUGGLE_RISK",
+      "day": 3,
+      "trigger": "OnChained",
+      "requiredFlag": "",
+      "excludedFlag": "",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "narator",
+          "speaker": "Catatan Pelanggaran",
+          "text": "Kamu menyembunyikan satwa dilindungi di palka! Kapal Patroli PSDKP meningkatkan kewaspadaan di teluk. Jika terdeteksi inspeksi, sanksi berat menanti."
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": ""
+    },
+    {
+      "nodeId": "DAY4_MORNING_CRISIS_SUBSIDY",
+      "day": 4,
+      "trigger": "OnMorningDock",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day4_morning",
+      "minReputation": 45,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "sari",
+          "speaker": "Mbak Sari",
+          "text": "Musim paceklik dan angin kencang! Pasokan BBM terhambat sehingga harga normal naik menjadi Rp1.500/unit, dan biaya harian naik ke Rp20.000."
+        },
+        {
+          "npcId": "larasati",
+          "speaker": "Inspektur Larasati",
+          "text": "Raka, karena catatan kepatuhanmu bersih, kamu resmi menerima Kartu Nelayan Patuh! Kamu mendapat subsidi BBM -30% dan potongan biaya koperasi untuk upgrade ke Laut Lepas."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Terima Kartu Subsidi BBM Nelayan Patuh",
+          "setFlag": "got_fuel_subsidy",
+          "reputationDelta": 5,
+          "suspicionDelta": 0,
+          "moneyDelta": 0,
+          "debtDelta": 0,
+          "ecoDelta": 0,
+          "violationPointsDelta": 0,
+          "unlockBlackMarket": false,
+          "giveItemId": "",
+          "nextNodeId": ""
+        }
+      ],
+      "autoSetFlag": "seen_day4_morning"
+    },
+    {
+      "nodeId": "DAY4_MORNING_CRISIS_DEBT",
+      "day": 4,
+      "trigger": "OnMorningDock",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day4_morning",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": true,
+      "lines": [
+        {
+          "npcId": "sari",
+          "speaker": "Mbak Sari",
+          "text": "Cuaca memburuk, harga BBM melonjak jadi Rp1.500/unit dan biaya harian Rp20.000!"
+        },
+        {
+          "npcId": "darma",
+          "speaker": "Juragan Darma",
+          "text": "Utangmu sekarang berbunga jadi Rp80.000, Raka! Besok di Laut Lepas, kalau mau utangmu kuanggap lunas tanpa bayar tunai, bawakan aku sirip Hiu Martil. Menolak? KM HARAPAN II akan kutagih paksa!"
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": "seen_day4_morning_debt"
+    },
+    {
+      "nodeId": "DAY4_MORNING_CRISIS_GENERAL",
+      "day": 4,
+      "trigger": "OnMorningDock",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day4_morning",
+      "minReputation": 0,
+      "maxReputation": 44,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "sari",
+          "speaker": "Mbak Sari",
+          "text": "Cuaca berangin dan pasokan solar menipis! Harga BBM naik ke Rp1.500/unit dan biaya harian Rp20.000. Kumpulkan modal untuk membeli Efficient Engine agar besok bisa melaut ke Open Sea!"
+        },
+        {
+          "npcId": "sabar",
+          "speaker": "Pak Haji Sabar",
+          "text": "Tetap jaga batas kuota PIT ya, Nak. Jika reputasimu mencapai 70 dengan 0 pelanggaran, TPI akan membuka harga Ekolabel +25%."
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": "seen_day4_morning"
+    },
+    {
+      "nodeId": "DAY5_MORNING_OPENSEA",
+      "day": 5,
+      "trigger": "OnMorningDock",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day5_morning",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "larasati",
+          "speaker": "Inspektur Larasati",
+          "text": "Eksportir resmi mencari Tuna Sirip Kuning legal (>= 50 cm) di Zona Laut Lepas (Jalur II-III)! Ingat, batas PIT Laut Lepas ketat: 3 ekor per hari, dan jika mengait Hiu Martil (CITES Appendix II / dilarang ekspor Permen KP 5/2018), wajib dilepas!"
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": "seen_day5_morning"
+    },
+    {
+      "nodeId": "DAY5_OPENSEA_HAMMERHEAD_DILEMMA",
+      "day": 5,
+      "trigger": "OnSecondCastOpenSea",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day5_hammerhead",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "narator",
+          "speaker": "Kejadian Laut Lepas",
+          "text": "Tali pancingmu menegang sangat kuat! Seekor Hiu Martil (82 cm) terjerat di kailmu."
+        },
+        {
+          "npcId": "darma",
+          "speaker": "Juragan Darma (Radio Gelap)",
+          "text": "Jangan dilepas, Raka! Itu Hiu Martil—eksportir gelapku bayar Rp90.000 tunai untuk siripnya! Patroli lagi menjauh ke selatan, ini kesempatan emas!"
+        },
+        {
+          "npcId": "sabar",
+          "speaker": "Pak Haji Sabar (Radio Koperasi)",
+          "text": "Hiu adalah predator puncak penyeimbang laut lepas, Raka! Tanpa hiu dan tanpa izin SAJI resmi, memperdagangkannya melanggar hukum CITES II dan merusak rantai makanan."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Lepaskan Hiu Martil & Fokus Tuna Legal (+25 Reputasi, +8 EcoHealth)",
+          "setFlag": "released_hammerhead",
+          "reputationDelta": 25,
+          "suspicionDelta": -10,
+          "moneyDelta": 0,
+          "debtDelta": 0,
+          "ecoDelta": 8,
+          "violationPointsDelta": 0,
+          "unlockBlackMarket": false,
+          "giveItemId": "",
+          "nextNodeId": ""
+        },
+        {
+          "label": "Simpan Hiu Martil untuk Pasar Gelap (+Rp90.000 jika lolos, +40 Suspicion, +2 Poin)",
+          "setFlag": "kept_hammerhead",
+          "reputationDelta": -35,
+          "suspicionDelta": 40,
+          "moneyDelta": 90000,
+          "debtDelta": 0,
+          "ecoDelta": -8,
+          "violationPointsDelta": 2,
+          "unlockBlackMarket": true,
+          "giveItemId": "",
+          "nextNodeId": ""
+        }
+      ],
+      "autoSetFlag": "seen_day5_hammerhead"
+    },
+    {
+      "nodeId": "DAY6_CLIMAX_A_BENTENG",
+      "day": 6,
+      "trigger": "OnMorningDock",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day6_climax",
+      "minReputation": 40,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "larasati",
+          "speaker": "Inspektur Larasati",
+          "text": "Badai senja mendekat! Intel kami memastikan kapal pukat tanpa identitas milik Juragan Darma akan menyapu habis Terumbu Karang malam ini sebelum pengesahan Ekolabel besok. Kami butuh bantuanmu memandu posisi patroli."
+        },
+        {
+          "npcId": "darma",
+          "speaker": "Juragan Darma (Panggilan Terakhir)",
+          "text": "Raka! Pura-pura tidak lihat saja malam ini. Biarkan kapalku masuk karang 2 jam—semua utangmu kuhapus dan kutambah Rp100.000 tunai!"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Tolak Suap & Nyalakan Suar Sinyal PSDKP (Tangkap Kapal Pukat Darma!)",
+          "setFlag": "darma_arrested",
+          "reputationDelta": 25,
+          "suspicionDelta": -30,
+          "moneyDelta": 15000,
+          "debtDelta": 0,
+          "ecoDelta": 5,
+          "violationPointsDelta": 0,
+          "unlockBlackMarket": false,
+          "giveItemId": "",
+          "nextNodeId": "DAY6_CLIMAX_A_WIN"
+        },
+        {
+          "label": "Terima Suap Rp100.000 & Biarkan Pukat Masuk Karang (-35 Eco, -40 Reputasi)",
+          "setFlag": "betrayed_reef_day6",
+          "reputationDelta": -40,
+          "suspicionDelta": 45,
+          "moneyDelta": 100000,
+          "debtDelta": 0,
+          "ecoDelta": -35,
+          "violationPointsDelta": 2,
+          "unlockBlackMarket": true,
+          "giveItemId": "",
+          "nextNodeId": "DAY6_CLIMAX_A_BETRAY"
+        }
+      ],
+      "autoSetFlag": "seen_day6_climax"
+    },
+    {
+      "nodeId": "DAY6_CLIMAX_A_WIN",
+      "day": 6,
+      "trigger": "OnChained",
+      "requiredFlag": "",
+      "excludedFlag": "",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "larasati",
+          "speaker": "Inspektur Larasati",
+          "text": "Target terkepung! Kapal pukat tanpa identitas berhasil diamankan atas pelanggaran Pasal 85 & Pasal 84 UU 45/2009. Ini Rp15.000 honor relawan pengamanan teluk. Bersiaplah untuk Audit Besok!"
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": ""
+    },
+    {
+      "nodeId": "DAY6_CLIMAX_A_BETRAY",
+      "day": 6,
+      "trigger": "OnChained",
+      "requiredFlag": "",
+      "excludedFlag": "",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "sabar",
+          "speaker": "Pak Haji Sabar",
+          "text": "Suara pukat itu... karang timur habis dikeruk malam ini. Raka, kenapa kamu mematikannya suarnya?"
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": ""
+    },
+    {
+      "nodeId": "DAY6_CLIMAX_B_RADAR",
+      "day": 6,
+      "trigger": "OnMorningDock",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day6_climax",
+      "minReputation": 0,
+      "maxReputation": 39,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "larasati",
+          "speaker": "Inspektur Larasati",
+          "text": "Raka, radar dan catatan TPI menunjukkan kejanggalan pada aktivitas melautmu. Malam ini PSDKP melakukan penyisiran penuh."
+        },
+        {
+          "npcId": "darma",
+          "speaker": "Juragan Darma",
+          "text": "Cepat pindahkan muatan gelap dari Laut Lepas malam ini sebelum gudangku diperiksa! Kalau kamu tertangkap, aku tidak kenal kamu."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Whistleblower: Serahkan Bukti Transaksi Darma ke PSDKP (Penebusan)",
+          "setFlag": "whistleblower_redemption",
+          "reputationDelta": 30,
+          "suspicionDelta": -40,
+          "moneyDelta": -10000,
+          "debtDelta": -80000,
+          "ecoDelta": 5,
+          "violationPointsDelta": 0,
+          "unlockBlackMarket": false,
+          "giveItemId": "",
+          "nextNodeId": "DAY6_CLIMAX_B_REDEEM"
+        },
+        {
+          "label": "Nekat Terobos Blokade Radar Patroli (+Rp60.000, Risiko Sita Berat!)",
+          "setFlag": "ran_blockade_day6",
+          "reputationDelta": -30,
+          "suspicionDelta": 40,
+          "moneyDelta": 60000,
+          "debtDelta": 0,
+          "ecoDelta": -20,
+          "violationPointsDelta": 3,
+          "unlockBlackMarket": true,
+          "giveItemId": "",
+          "nextNodeId": "DAY6_CLIMAX_B_CAUGHT"
+        }
+      ],
+      "autoSetFlag": "seen_day6_climax"
+    },
+    {
+      "nodeId": "DAY6_CLIMAX_B_REDEEM",
+      "day": 6,
+      "trigger": "OnChained",
+      "requiredFlag": "",
+      "excludedFlag": "",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "larasati",
+          "speaker": "Inspektur Larasati",
+          "text": "Keputusan berani, Raka. Sesuai Pasal 100B UU Cipta Kerja, karena kamu bekerja sama membongkar jaringan penadah, kamu hanya dikenai denda administratif Rp10.000 dan utang ilegal Darma dibatalkan hukum."
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": ""
+    },
+    {
+      "nodeId": "DAY6_CLIMAX_B_CAUGHT",
+      "day": 6,
+      "trigger": "OnChained",
+      "requiredFlag": "",
+      "excludedFlag": "",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "narator",
+          "speaker": "Sirene PSDKP",
+          "text": "Lampu sorot biru-merah mengunci buritan KM HARAPAN II di tengah kabut! Besok adalah hari audit penentuan nasib izin melautmu."
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": ""
+    },
+    {
+      "nodeId": "DAY7_MORNING_AUDIT",
+      "day": 7,
+      "trigger": "OnMorningDock",
+      "requiredFlag": "",
+      "excludedFlag": "seen_day7_morning",
+      "minReputation": 0,
+      "maxReputation": 100,
+      "minSuspicion": 0,
+      "requiresDebt": false,
+      "lines": [
+        {
+          "npcId": "sabar",
+          "speaker": "Pak Haji Sabar",
+          "text": "Hari ke-7 tiba, Raka. Manfaatkan hari terakhir ini untuk membersihkan sisa sampah, melunasi tanggungan jika ada, dan siapkan diri menghadapi Audit Ekologi Koperasi malam ini!"
+        }
+      ],
+      "choices": [],
+      "autoSetFlag": "seen_day7_morning"
+    }
+  ],
+  "randomEvents": [
+    {
+      "eventId": "EVT_GHOST_NET",
+      "minDay": 2,
+      "maxDay": 6,
+      "title": "Jaring Hantu di Terumbu Karang",
+      "description": "Kamu menemukan gulungan jaring bekas yang menjerat ikan kecil di karang. Potong & bawa ke tong sampah dermaga?",
+      "acceptLabel": "Bersihkan (-1 Energi, +Rp10.000 Insentif Koperasi, +6 Reputasi)",
+      "declineLabel": "Abaikan",
+      "energyCost": 1,
+      "fuelCost": 0,
+      "moneyDelta": 10000,
+      "reputationDelta": 6,
+      "ecoDelta": 4
+    },
+    {
+      "eventId": "EVT_PAK_SABAR_SOS",
+      "minDay": 2,
+      "maxDay": 6,
+      "title": "Sinyal SOS Perahu Pak Sabar",
+      "description": "Mesin perahu Pak Haji Sabar mati di perairan dangkal! Tarik perahunya kembali ke dermaga?",
+      "acceptLabel": "Bantu Tarik (-2 BBM, +15 Reputasi, +1 Umpan Udang)",
+      "declineLabel": "Lanjutkan Melaut (-10 Reputasi)",
+      "energyCost": 0,
+      "fuelCost": 2,
+      "moneyDelta": 0,
+      "reputationDelta": 15,
+      "ecoDelta": 0
+    },
+    {
+      "eventId": "EVT_EXPORT_DEMAND",
+      "minDay": 3,
+      "maxDay": 6,
+      "title": "Permintaan Khusus Restoran Berkelanjutan",
+      "description": "Mbak Sari mengabarkan koki kota memesan Kerapu Macan / Tuna ukuran legal dengan tambahan bonus harga +30% hari ini!",
+      "acceptLabel": "Siap Berangkat!",
+      "declineLabel": "Tutup Info",
+      "energyCost": 0,
+      "fuelCost": 0,
+      "moneyDelta": 0,
+      "reputationDelta": 2,
+      "ecoDelta": 0
+    },
+    {
+      "eventId": "EVT_CLEAN_WAVE_REWARD",
+      "minDay": 2,
+      "maxDay": 6,
+      "title": "Gelombang Sampah Kiriman",
+      "description": "Arus pagi membawa sampah plastik ke teluk. Mbak Sari memberi 1 Nasi Bungkus / Bekal gratis jika kamu peduli kebersihan laut.",
+      "acceptLabel": "Terima Dukungan (+Rp3.000 Voucher Bekal)",
+      "declineLabel": "Lewati",
+      "energyCost": 0,
+      "fuelCost": 0,
+      "moneyDelta": 3000,
+      "reputationDelta": 3,
+      "ecoDelta": 0
+    },
+    {
+      "eventId": "EVT_SELECTIVE_TRAINING",
+      "minDay": 2,
+      "maxDay": 5,
+      "title": "Pelatihan Mata Kail Selektif",
+      "description": "Pak Sabar mengajari teknik mengatur kedalaman kail agar tidak menyenggol karang dan menghindari penyu.",
+      "acceptLabel": "Ikut Latihan (+5 Reputasi)",
+      "declineLabel": "Lewati",
+      "energyCost": 0,
+      "fuelCost": 0,
+      "moneyDelta": 0,
+      "reputationDelta": 5,
+      "ecoDelta": 2
+    },
+    {
+      "eventId": "EVT_TPI_SURPRISE_INSPECTION",
+      "minDay": 3,
+      "maxDay": 6,
+      "title": "Inspeksi Mendadak Palka TPI",
+      "description": "Inspektur Larasati melakukan cek acak palka hari ini. Pastikan hanya ikan ukuran legal yang dibawa ke dermaga!",
+      "acceptLabel": "Mengerti (+2 Reputasi)",
+      "declineLabel": "Tutup",
+      "energyCost": 0,
+      "fuelCost": 0,
+      "moneyDelta": 0,
+      "reputationDelta": 2,
+      "ecoDelta": 0
+    }
+  ],
+  "endings": [
+    {
+      "id": "ENDING_A",
+      "title": "Nakhoda Teluk Lestari",
+      "subtitle": "Golden Ending — Ekosistem Pulih & Ekolabel Resmi",
+      "isGood": true,
+      "body": "Matahari keemasan menyinari Teluk Lestari. Terumbu karang 3D kembali berwarna cerah penuh ikan, dan di kejauhan kawanan lumba-lumba melintas tenang. Inspektur Larasati menyerahkan Sertifikat Ekolabel (+25% harga ekspor) dan kuota PIT resmi kepada Koperasi Nelayan. KM HARAPAN II berdiri megah tanpa utang—membuktikan bahwa legal fishing menjaga laut sekaligus menyejahterakan nelayan.",
+      "callToAction": "SDG 14.4 & 14.b: Patuhi ukuran layak tangkap, kuota PIT, alat selektif, dan nol sampah plastik agar laut tetap menjadi sumber kehidupan."
+    },
+    {
+      "id": "ENDING_B",
+      "title": "Bangkit dari Garis Batas",
+      "subtitle": "Redemption Ending — Bertahan & Memperbaiki Kesalahan",
+      "isGood": true,
+      "body": "Perjalanan 7 hari tidak selalu mulus—tekanan biaya harian sempat membuatmu goyah. Namun kamu memilih berhenti dari jerat tengkulak sebelum teluk hancur permanen. Bersama Pak Haji Sabar, kamu melunasi kewajiban, membersihkan sisa sampah, dan mulai membangun kembali stok ikan secara perlahan.",
+      "callToAction": "Solusi Nyata: Koperasi nelayan, subsidi tepat sasaran, dan keberanian meninggalkan praktik ilegal selalu membuka jalan pemulihan."
+    },
+    {
+      "id": "ENDING_C",
+      "title": "Laut yang Bisu",
+      "subtitle": "Eco-Collapse Ending — Tragedy of the Commons",
+      "isGood": false,
+      "body": "Dompetmu mungkin terisi, tetapi saat kamera menyorot Terumbu Karang dan Laut Lepas, pemandangan yang tersisa sangat pilu: karang memutih mati (coral bleaching), air keruh penuh sampah, dan nyaris tidak ada ikan yang tersisa. Mbak Sari menutup lapak TPI karena pasokan habis. Uang tidak bisa membeli kembali ekosistem yang sudah runtuh.",
+      "callToAction": "Peringatan SDG 14.1 & 14.4: Overfishing, penangkapan ikan muda, dan sampah laut memutus siklus reproduksi hingga seluruh ekonomi pesisir ikut mati."
+    },
+    {
+      "id": "ENDING_D",
+      "title": "Besi Berkarat di Dermaga",
+      "subtitle": "Law Enforcement Ending — Sanksi UU Perikanan",
+      "isGood": false,
+      "body": "Sirene kapal patroli PSDKP mengakhiri pelayaranmu. Berdasarkan UU No. 45/2009 (Pasal 84 & 85) serta aturan perlindungan satwa CITES II / PP 7/1999, KM HARAPAN II disita sebagai barang bukti pelanggaran berat dan izin melaut dicabut. Sementara itu, Juragan Darma menghilang dan memutus semua kontak.",
+      "callToAction": "Taati Hukum Perikanan Indonesia: Jangan pertaruhkan masa depanmu dengan alat merusak, pasar gelap, atau memperdagangkan satwa dilindungi."
+    }
+  ]
+}
