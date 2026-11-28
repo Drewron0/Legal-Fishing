@@ -37,8 +37,12 @@ namespace DermagaLestari.World
             _tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
             _gc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;   // measure headroom, not the monitor
+        }
+
+        void Start()   // after Boot() has set _cycle (OnEnable runs inside AddComponent, before that)
+        {
             Debug.Log($"[PERF] start {Screen.width}x{Screen.height} {SystemInfo.graphicsDeviceName} | {SystemInfo.processorType} | cycle={_cycle}");
-            if (_cycle) SceneManager.LoadScene(0);
+            if (_cycle && SceneManager.GetActiveScene().buildIndex != 0) SceneManager.LoadScene(0);
         }
 
         void OnDisable() { _draw.Dispose(); _setPass.Dispose(); _tris.Dispose(); _gc.Dispose(); }
