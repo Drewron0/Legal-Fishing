@@ -1,5 +1,18 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-28 malam (gameplay feedback, events, tutorial, ending, T2 — Claude)
+- **Ownership (user):** Claude Code now owns all code incl. gameplay/story/law (CLAUDE.md, 00 §3). Antigravity only on request.
+- **Hooks wired:** `WorldVisualBridge` camera shake → world `CameraShake` (old direct camera jitter removed — it fought
+  `BoatCameraFollow`); explosion = Blast SFX + orange `ScreenFx.Flash`; big fish ≥ 60 cm shake + splash; HUD drives
+  `ScreenFx.SetAlert01` from `GetPatrolAlert01()` (new) + siren on entering radius; reel clicks during minigame.
+- **Random events 8/8:** `EVT_DOLPHIN_GUIDE` (eco ≥ 70 → +40% adult sizes that day, `GameState.dolphinGuideDay`),
+  `EVT_FIN_COLLECTOR_OFFER` (suspicion ≥ 25, +Rp15.000/+15 curiga/−8 rep, decline +3 rep). New optional JSON fields
+  `minEcoPercent`, `minSuspicion`, `suspicionDelta`. Test now requires ≥ 8 events.
+- **Fishdex** progress X/13 + "new species" toast; **Day-1 tutorial** hint card (5 steps); **ending screen + credits roll**
+  (`DockModalsController.CreditsTeam` → fill team names).
+- **Verified:** compile 0/0, EditMode 5/5, T2 scripted playtest all areas pass (06 §3.7), captures in `Captures/UI/`.
+- Next: T3 four ending routes, manual keyboard steering, build `.exe` + 1280×720, team names in credits.
+
 ## 2026-11-28 malam (UI overhaul — Claude)
 - **UI sharp + "Maritime Modern Glass" applied** (07 §6): TMP replaces legacy `Text`, pixel-perfect canvases, runtime 9-slice
   rounded sprites, borders, soft shadows, gradient+bevel buttons, HUD metric pills (tabular numbers, semantic colours),

@@ -259,7 +259,7 @@ namespace DermagaLestari
             var s = GameManager.Instance.State;
             ClearList();
             headerTxt.text = "Buku Saku Hukum KKP & Fishdex";
-            bodyTxt.text = "Ukuran legal minimum & status perlindungan tiap spesies, beserta catatan tangkapanmu.\n" +
+            bodyTxt.text = $"<b>Fishdex: {s.fishdex.Count}/{GameDatabase.Species.Count} spesies tercatat.</b> Ukuran legal minimum & status perlindungan tiap spesies.\n" +
                            "<color=#34D399>LEGAL</color> = boleh disimpan bila ≥ ukuran minimum · <color=#F87171>DILINDUNGI / CITES II</color> = wajib dilepas.";
             foreach (var sp in GameDatabase.Species)
             {
@@ -337,22 +337,166 @@ namespace DermagaLestari
             panelRoot.SetActive(true);
         }
 
+        // ------------------------------------------------------------------ Ending screen & credits (full screen)
+        /// <summary>Team names for the credits roll — fill in before the demo.</summary>
+        public static string[] CreditsTeam = { "Tim Pengembang Dermaga Lestari" };
+
+        GameObject endingRoot, creditsRoot;
+        TextMeshProUGUI endTitle, endSub, endBody, endCta, endTag, endEco, endRep, endViol, endDebt;
+        RectTransform creditsContent;
+        float creditsViewH;
+
         void OpenEnding(EndingResult res)
         {
-            ClearList();
-            headerTxt.text = $"HASIL AKHIR: {res.title}";
-            bodyTxt.text = $"{res.subtitle}\n\n{res.body}\n\nEcoHealth: {res.ecoPercent}% | Reputasi: {res.reputation}/100 | Pelanggaran: {res.totalViolations}\n\n{res.callToAction}";
-            AddActionBtn("Lanjut Mode Bebas (Free Play)", new Color(0.08f, 0.62f, 0.42f), () =>
+            if (endingRoot == null) BuildEndingScreen();
+            panelRoot.SetActive(false);
+
+            Tone tone = res.isGood ? Tone.Emerald : Tone.Crimson;
+            endTitle.text = res.title;
+            endTag.text = res.isGood ? "AKHIR BAIK" : "AKHIR BURUK";
+            UIStyleHelper.SetPillTone(endTag, tone, true);
+            endSub.text = res.subtitle;
+            endSub.color = Color.Lerp(UIStyleHelper.ToneColor(tone), Color.white, 0.35f);
+            endBody.text = res.body;
+            endCta.text = res.callToAction;
+            SetStat(endEco, res.ecoPercent >= 70 ? Tone.Emerald : res.ecoPercent >= 40 ? Tone.Amber : Tone.Crimson, "ECOHEALTH", $"{res.ecoPercent}%");
+            SetStat(endRep, res.reputation >= 70 ? Tone.Emerald : res.reputation >= 40 ? Tone.Amber : Tone.Crimson, "REPUTASI", $"{res.reputation}/100");
+            SetStat(endViol, res.totalViolations == 0 ? Tone.Emerald : res.totalViolations <= 3 ? Tone.Amber : Tone.Crimson, "PELANGGARAN", res.totalViolations.ToString());
+            SetStat(endDebt, res.debtRemaining > 0 ? Tone.Amber : Tone.Emerald, "UTANG DARMA", $"Rp{res.debtRemaining:N0}");
+            endingRoot.SetActive(true);
+            GameEvents.RaiseSfx(res.isGood ? SfxType.Success : SfxType.Alarm);
+        }
+
+        static void SetStat(TextMeshProUGUI pill, Tone tone, string caption, string value)
+        {
+            UIStyleHelper.SetPillTone(pill, tone, false);
+            pill.text = $"<size=12><color=#{UIStyleHelper.CaptionHex(tone)}>{caption}</color></size>  {UIStyleHelper.Num(value)}";
+        }
+
+        void BuildEndingScreen()
+        {
+            var bg = UIStyleHelper.CreatePanel(modalCanvas.transform, "EndingScreen", new Color(0f, 0.03f, 0.08f, 0.86f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            endingRoot = bg.gameObject;
+
+            var card = UIStyleHelper.CreatePanel(bg, "EndingCard", UIStyleHelper.NavyCard,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(980f, 700f));
+            UIStyleHelper.StyleCard(card);
+            UIStyleHelper.AddHeaderStrip(card, 84f);
+
+            endTitle = UIStyleHelper.CreateText(card, "Title", "", 24, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+            endTitle.rectTransform.offsetMin = new Vector2(30, 616);
+            endTitle.rectTransform.offsetMax = new Vector2(-220, 0);
+            endTitle.textWrappingMode = TextWrappingModes.NoWrap;
+            endTitle.enableAutoSizing = true; endTitle.fontSizeMin = 16; endTitle.fontSizeMax = 24;
+
+            endTag = UIStyleHelper.CreatePill(card, "Tag", "", Tone.Emerald, new Vector2(170f, 32f), true, 14);
+            var tagRt = (RectTransform)endTag.transform.parent;
+            tagRt.anchorMin = tagRt.anchorMax = new Vector2(1f, 1f);
+            tagRt.pivot = new Vector2(1f, 0.5f);
+            tagRt.anchoredPosition = new Vector2(-28f, -42f);
+
+            endSub = UIStyleHelper.CreateText(card, "Subtitle", "", 18, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
+            endSub.rectTransform.offsetMin = new Vector2(30, 560);
+            endSub.rectTransform.offsetMax = new Vector2(-30, -100);
+
+            endBody = UIStyleHelper.CreateText(card, "Body", "", 16, UIStyleHelper.TextBody, TextAnchor.UpperLeft);
+            endBody.rectTransform.offsetMin = new Vector2(30, 260);
+            endBody.rectTransform.offsetMax = new Vector2(-30, -146);
+            endBody.lineSpacing = 10f;
+            endBody.enableAutoSizing = true; endBody.fontSizeMin = 13; endBody.fontSizeMax = 16;
+
+            var stats = new GameObject("Stats").AddComponent<RectTransform>();
+            stats.SetParent(card, false);
+            stats.anchorMin = new Vector2(0f, 0f);
+            stats.anchorMax = new Vector2(1f, 0f);
+            stats.pivot = new Vector2(0.5f, 0f);
+            stats.sizeDelta = new Vector2(-60f, 46f);
+            stats.anchoredPosition = new Vector2(0f, 196f);
+            var hl = UIStyleHelper.AddHorizontalLayout(stats.gameObject, 12, 0);
+            hl.childControlWidth = true; hl.childForceExpandWidth = true;
+            endEco = UIStyleHelper.CreatePill(stats, "Eco", "", Tone.Emerald, new Vector2(200f, 44f), false);
+            endRep = UIStyleHelper.CreatePill(stats, "Rep", "", Tone.Emerald, new Vector2(200f, 44f), false);
+            endViol = UIStyleHelper.CreatePill(stats, "Viol", "", Tone.Emerald, new Vector2(200f, 44f), false);
+            endDebt = UIStyleHelper.CreatePill(stats, "Debt", "", Tone.Emerald, new Vector2(200f, 44f), false);
+
+            endCta = UIStyleHelper.CreateText(card, "CTA", "", 15, new Color(0.99f, 0.83f, 0.42f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            endCta.rectTransform.offsetMin = new Vector2(30, 108);
+            endCta.rectTransform.offsetMax = new Vector2(-30, -520);
+
+            var bCredits = UIStyleHelper.CreateButton(card, "BtnCredits", "LIHAT KREDIT", Tone.Slate, OpenCredits, new Vector2(240, 52));
+            bCredits.GetComponent<RectTransform>().anchoredPosition = new Vector2(-270, -296);
+            var bFree = UIStyleHelper.CreateButton(card, "BtnFreePlay", "LANJUT MODE BEBAS", Tone.Emerald, () =>
             {
                 EndingEvaluator.EnableFreePlay(GameManager.Instance.State);
-                Close();
-            });
-            AddActionBtn("Mulai Permainan Baru (Hari 1)", new Color(0.05f, 0.48f, 0.78f), () =>
+                endingRoot.SetActive(false);
+            }, new Vector2(260, 52));
+            bFree.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -296);
+            var bNew = UIStyleHelper.CreateButton(card, "BtnNewGame", "PERMAINAN BARU", Tone.Ocean, () =>
             {
-                Close();
+                endingRoot.SetActive(false);
                 GameManager.Instance.StartNewGame();
-            });
-            panelRoot.SetActive(true);
+            }, new Vector2(240, 52));
+            bNew.GetComponent<RectTransform>().anchoredPosition = new Vector2(270, -296);
+
+            BuildCredits();
+            endingRoot.SetActive(false);
+        }
+
+        void BuildCredits()
+        {
+            var bg = UIStyleHelper.CreatePanel(modalCanvas.transform, "CreditsScreen", new Color(0.01f, 0.04f, 0.09f, 0.97f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            creditsRoot = bg.gameObject;
+
+            var view = UIStyleHelper.CreatePanel(bg, "View", Color.clear, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(900f, -160f));
+            view.gameObject.AddComponent<RectMask2D>();
+            view.anchoredPosition = new Vector2(0f, 40f);
+
+            string team = string.Join("\n", CreditsTeam);
+            var t = UIStyleHelper.CreateText(view, "Roll",
+                "<size=40><b><color=#73EBFF>DERMAGA LESTARI 3D</color></b></size>\n" +
+                "Simulasi Nelayan Berkelanjutan · SDG 14 Life Below Water\n\n\n" +
+                "<size=14><color=#8FA6BF>PROYEK MATA KULIAH</color></size>\nComputer Graphic · Semester 5\n\n" +
+                $"<size=14><color=#8FA6BF>TIM PENGEMBANG</color></size>\n{team}\n\n" +
+                "<size=14><color=#8FA6BF>MODEL 3D & TEKSTUR</color></size>\nDibuat prosedural dengan Python di Blender\n\n" +
+                "<size=14><color=#8FA6BF>ENGINE & TEKNOLOGI</color></size>\nUnity 6 (URP) · Shader air Gerstner · TextMeshPro · Input System\n\n" +
+                "<size=14><color=#8FA6BF>RUJUKAN HUKUM PERIKANAN</color></size>\nUU No. 45/2009 tentang Perikanan · UU No. 6/2023 (Cipta Kerja)\nPermen KP No. 18/2021 · CITES Appendix II\n\n\n" +
+                "<i>\"Laut yang lestari adalah warisan untuk anak cucu.\"</i>\n\n" +
+                "<size=20><b>Terima kasih telah bermain.</b></size>",
+                18, Color.white, TextAnchor.UpperCenter);
+            creditsContent = t.rectTransform;
+            creditsContent.anchorMin = new Vector2(0f, 1f);
+            creditsContent.anchorMax = new Vector2(1f, 1f);
+            creditsContent.pivot = new Vector2(0.5f, 1f);
+            creditsContent.sizeDelta = new Vector2(0f, 1100f);
+            t.lineSpacing = 6f;
+
+            var close = UIStyleHelper.CreateButton(bg, "BtnCloseCredits", "TUTUP", Tone.Slate, () =>
+            {
+                creditsRoot.SetActive(false);
+                endingRoot.SetActive(true);
+            }, new Vector2(200, 48));
+            var cRt = close.GetComponent<RectTransform>();
+            cRt.anchorMin = cRt.anchorMax = new Vector2(0.5f, 0f);
+            cRt.anchoredPosition = new Vector2(0f, 60f);
+            creditsRoot.SetActive(false);
+        }
+
+        void OpenCredits()
+        {
+            creditsViewH = ((RectTransform)creditsContent.parent).rect.height;
+            creditsContent.anchoredPosition = new Vector2(0f, -creditsViewH); // start below the view, roll upward
+            endingRoot.SetActive(false); // full-screen roll; ending card comes back on TUTUP
+            creditsRoot.SetActive(true);
+        }
+
+        void Update()
+        {
+            if (creditsRoot == null || !creditsRoot.activeSelf) return;
+            var p = creditsContent.anchoredPosition;
+            float end = creditsContent.rect.height * 0.55f; // stop with the thank-you line centred
+            if (p.y < end) creditsContent.anchoredPosition = new Vector2(0f, Mathf.Min(end, p.y + 55f * Time.unscaledDeltaTime));
         }
     }
 }

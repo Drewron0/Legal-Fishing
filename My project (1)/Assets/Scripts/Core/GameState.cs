@@ -129,6 +129,7 @@ namespace DermagaLestari
         public int openSeaCastsToday;
         public string bonusDemandSpeciesId = "";
         public float bonusDemandMultiplier = 1f;
+        public int dolphinGuideDay;   // EVT_DOLPHIN_GUIDE accepted on this day → +40% adult-size rolls
 
         // Collections
         public List<MapState> maps = new List<MapState>();

@@ -140,7 +140,9 @@ namespace DermagaLestari
             if (state.story.lastRandomEventDay == state.day)
                 return null;
 
-            var candidates = Database.randomEvents.FindAll(e => state.day >= e.minDay && state.day <= e.maxDay && e.eventId != state.story.lastRandomEventId);
+            int eco = EcoPopulationManager.CalculateEcoPercent(state);
+            var candidates = Database.randomEvents.FindAll(e => state.day >= e.minDay && state.day <= e.maxDay && e.eventId != state.story.lastRandomEventId
+                                                                && eco >= e.minEcoPercent && state.suspicion >= e.minSuspicion);
             if (candidates.Count == 0) return null;
 
             var picked = candidates[UnityEngine.Random.Range(0, candidates.Count)];
