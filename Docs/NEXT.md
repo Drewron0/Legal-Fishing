@@ -22,6 +22,8 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 ## 3. Tim dan aturan
 - 3 orang: Orang 1 = user (dibantu Claude Code), Orang 2/3 teman (Skozil45 pernah push branch `Gameplay-dan-UI-Fix`, sudah di-merge).
   Sebelum kerja: `git fetch` dan cek `git branch -r` untuk branch teman baru; merge dengan mengutamakan isi mereka.
+- **Tanpa baris `Co-Authored-By: Claude ...` di pesan commit** (riwayat sudah dibersihkan 2026-11-29). Pemakai Claude Code
+  mematikannya di `~/.claude/settings.json`: `"includeCoAuthoredBy": false` (versi baru: `"attribution": {"commit": "", "pr": ""}`).
 - Push hanya bila user bilang. Commit kecil, pesan satu kalimat tanpa prefiks `feat:` (lihat `COLLABORATION_GUIDE.md` 4.5).
 - Dokumen: bahasa Indonesia yang mudah dibaca, **tanpa emoji / simbol non-keyboard** (pakai `->`, `>=`, `[x]`).
 - Root `MASTER_*`, `DOCS_*` milik user: baca saja. Unity `ProjectSettings/UnityConnectSettings.asset` sering berubah sendiri: kembalikan, jangan commit.
