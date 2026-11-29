@@ -24,6 +24,16 @@ namespace DermagaLestari.World
         Camera _cam;
         float _trauma, _decay = 1f, _seed;
         Vector3 _savedPos; Quaternion _savedRot; bool _applied;
+        static Vector3 _framePos, _frameLook; static float _frameW;
+
+        /// <summary>Render-time camera framing (e.g. FishingRig close-up while fighting a fish). The follow camera keeps
+        /// owning the transform; each frame the rendered pose is blended toward (pos, lookAt) by weight01, then restored.
+        /// weight01 = 0 turns it off.</summary>
+        public static void SetFraming(Vector3 pos, Vector3 lookAt, float weight01)
+        {
+            _framePos = pos; _frameLook = lookAt; _frameW = Mathf.Clamp01(weight01);
+            if (_frameW > 0f && Active == null) { var cam = Camera.main; if (cam != null && cam.GetComponent<CameraShake>() == null) cam.gameObject.AddComponent<CameraShake>(); }
+        }
 
         public float Trauma => _trauma;
 
@@ -65,22 +75,36 @@ namespace DermagaLestari.World
 
         void Begin(ScriptableRenderContext ctx, Camera cam)
         {
-            if (cam != _cam || _trauma <= 0f || globalScale <= 0f) return;
+            if (cam != _cam) return;
+            bool shake = _trauma > 0f && globalScale > 0f, frame = _frameW > 0f;
+            if (!shake && !frame) return;
             var t = transform;
-            _savedPos = t.localPosition; _savedRot = t.localRotation; _applied = true;
-            float s = _trauma * _trauma * globalScale;
-            float time = Time.unscaledTime * frequency;
-            float nx = Mathf.PerlinNoise(_seed, time) * 2f - 1f;
-            float ny = Mathf.PerlinNoise(_seed + 1f, time) * 2f - 1f;
-            float nz = Mathf.PerlinNoise(_seed + 2f, time) * 2f - 1f;
-            t.localPosition = _savedPos + new Vector3(nx, ny, 0f) * (maxOffset * s);
-            t.localRotation = _savedRot * Quaternion.Euler(ny * maxAngle * s, nx * maxAngle * s, nz * maxAngle * s);
+            _savedPos = t.position; _savedRot = t.rotation; _applied = true;   // world space: works parented or not
+            Vector3 pos = _savedPos; Quaternion rot = _savedRot;
+            if (frame)
+            {
+                Vector3 look = _frameLook - _framePos;
+                Quaternion fr = look.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(look) : _savedRot;
+                pos = Vector3.Lerp(_savedPos, _framePos, _frameW);
+                rot = Quaternion.Slerp(_savedRot, fr, _frameW);
+            }
+            if (shake)
+            {
+                float s = _trauma * _trauma * globalScale;
+                float time = Time.unscaledTime * frequency;
+                float nx = Mathf.PerlinNoise(_seed, time) * 2f - 1f;
+                float ny = Mathf.PerlinNoise(_seed + 1f, time) * 2f - 1f;
+                float nz = Mathf.PerlinNoise(_seed + 2f, time) * 2f - 1f;
+                pos += rot * new Vector3(nx, ny, 0f) * (maxOffset * s);
+                rot = rot * Quaternion.Euler(ny * maxAngle * s, nx * maxAngle * s, nz * maxAngle * s);
+            }
+            t.SetPositionAndRotation(pos, rot);
         }
 
         void End(ScriptableRenderContext ctx, Camera cam)
         {
             if (cam != _cam || !_applied) return;
-            transform.localPosition = _savedPos; transform.localRotation = _savedRot; _applied = false;
+            transform.SetPositionAndRotation(_savedPos, _savedRot); _applied = false;
         }
     }
 }

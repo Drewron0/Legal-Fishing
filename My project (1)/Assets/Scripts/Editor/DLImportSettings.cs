@@ -49,7 +49,8 @@ namespace DermagaLestari.EditorTools
             mi.importLights = false;
             mi.importVisibility = false;
             mi.importBlendShapes = false;
-            mi.isReadable = false;
+            // the player's boat must stay CPU-readable: FishingRig bends the rod mesh at runtime (also in builds)
+            mi.isReadable = assetPath.EndsWith("/Boat_Jukung.fbx");
             mi.meshCompression = ModelImporterMeshCompression.Off;
             mi.optimizeMeshPolygons = true;
             mi.optimizeMeshVertices = true;

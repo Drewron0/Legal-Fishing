@@ -306,6 +306,7 @@ namespace DermagaLestari.EditorTools
             // boats
             var jukung = Boat(c, "Boat_Jukung", new Vector3(0f, 0f, 31.6f), 90f, 3.4f, 2.2f);
             jukung.name = "KM_HARAPAN_II";
+            FishingRigSetup(jukung);
             NavLight(c, jukung);
             PierLamps(c);
             var penadah = Boat(c, "Boat_Penadah", new Vector3(-5.6f, 0f, 23.5f), 0f, 4.2f, 1.1f);
@@ -341,6 +342,9 @@ namespace DermagaLestari.EditorTools
             // markers for gameplay
             Marker(c, "Spawn_Player_Pier", new Vector3(0, 1.03f, 18f), 180f);
             Marker(c, "Mooring_KM_HARAPAN_II", jukung.transform.position, 90f);
+            // main-menu backdrop (Docs/10): low 3/4 view of KM HARAPAN II at the pier with the sea behind
+            var menuCam = Marker(c, "Camera_MainMenu", new Vector3(9.5f, 2.6f, 24.5f), 0f);
+            menuCam.transform.rotation = Quaternion.LookRotation(jukung.transform.position + new Vector3(0f, 1.2f, 3f) - menuCam.transform.position);
             Marker(c, "Door_TPI", new Vector3(11f, 1.05f, -11.5f), 0f);
             Marker(c, "Door_Shop", new Vector3(-7.5f, 1.05f, -12.5f), 0f);
             Marker(c, "Door_Inn", new Vector3(-18.5f, 1.05f, -13f), 0f);
@@ -428,6 +432,7 @@ namespace DermagaLestari.EditorTools
             // boats & patrol
             var jukung = Boat(c, "Boat_Jukung", new Vector3(0, 0, -4), 10f, 3.4f, 2.2f);
             jukung.name = "KM_HARAPAN_II";
+            FishingRigSetup(jukung);
             var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(45, 0, 10), 0f, 3.8f, 1.2f);
             var mover = patrol.AddComponent<PatrolBoatMover>();
             mover.ringMaterial = RingMaterial();
@@ -479,6 +484,7 @@ namespace DermagaLestari.EditorTools
 
             var jukung = Boat(c, "Boat_Jukung", new Vector3(0, 0, 0), 5f, 3.4f, 2.2f);
             jukung.name = "KM_HARAPAN_II";
+            FishingRigSetup(jukung);
             var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(-60, 0, 30), 90f, 3.8f, 1.2f);
             var mover = patrol.AddComponent<PatrolBoatMover>();
             mover.ringMaterial = RingMaterial();
@@ -951,6 +957,45 @@ namespace DermagaLestari.EditorTools
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.SetOverrideTag("RenderType", "Transparent");
             m.renderQueue = (int)RenderQueue.Transparent;
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>3D fishing presentation on the player's boat (FishingRig, see 03 hook table) + handheld gear on deck.</summary>
+        static void FishingRigSetup(GameObject boat)
+        {
+            Transform sort = null;
+            foreach (var t in boat.GetComponentsInChildren<Transform>(true)) if (t.name == "Boat_SortPoint") sort = t;
+            var rig = boat.AddComponent<FishingRig>();
+            rig.bobberPrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{DLPrefabBuilder.PrefabsRoot}/Gear_Bobber.prefab");
+            rig.defaultFishPrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{DLPrefabBuilder.PrefabsRoot}/Fish_Kembung.prefab");
+            rig.lineMaterial = LineMaterial();
+            Vector3 deck = sort != null ? sort.position : boat.transform.position + Vector3.up * 0.4f;
+            Vector3 r = boat.transform.right, f = boat.transform.forward;
+            float yaw = boat.transform.eulerAngles.y;
+            var spool = DeckProp("Gear_PancingUlur", boat.transform, deck + r * 0.45f + f * 0.25f + Vector3.up * 0.02f, yaw + 30f);
+            spool.name = "Boat_HandlineSpool";
+            rig.handlineSpool = spool.transform;
+            DeckProp("Gear_Serok", boat.transform, deck - r * 0.55f - f * 0.9f + Vector3.up * 0.03f, yaw + 8f).name = "Boat_Serok";
+            DeckProp("Gear_Ganco", boat.transform, deck - r * 0.35f - f * 1.1f + Vector3.up * 0.05f, yaw - 6f).name = "Boat_Ganco";
+        }
+
+        /// <summary>Decor on a moving boat: no collider and no Interactable tag (clicks still hit the boat itself).</summary>
+        static GameObject DeckProp(string prefab, Transform boat, Vector3 pos, float yaw)
+        {
+            var go = Place(prefab, boat, pos, yaw);
+            foreach (var col in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(col);
+            foreach (var tr in go.GetComponentsInChildren<Transform>(true)) tr.gameObject.tag = "Untagged";
+            return go;
+        }
+
+        static Material LineMaterial()
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            var m = LoadOrCreate($"{EnvRoot}/DL_FishingLine.mat", () => new Material(shader));
+            m.shader = shader;
+            m.SetColor("_BaseColor", Color.white);
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
             return m;
