@@ -378,6 +378,56 @@ namespace DermagaLestari
 
         static Color Grey(float v) => new Color(v, v, v, 1f);
 
+        // ------------------------------------------------------------------ Cinematic menu (text list)
+        static readonly Color MenuGold = new Color(1f, 0.82f, 0.48f, 0.9f);
+
+        /// <summary>Full-rect shade with a horizontal or vertical gradient (alpha only matters), no raycasts.</summary>
+        public static RectTransform CreateShade(Transform parent, string name, Color from, Color to, bool horizontal)
+        {
+            var rt = AddDecor(parent, name, null, Color.white);
+            if (horizontal) { var g = rt.gameObject.AddComponent<HorizontalGradient>(); g.left = from; g.right = to; }
+            else { var g = rt.gameObject.AddComponent<VerticalGradient>(); g.bottom = from; g.top = to; }
+            return rt;
+        }
+
+        /// <summary>Right-aligned text menu entry with a highlight bar (see <see cref="CinematicMenuItem"/>).</summary>
+        public static Button CreateMenuItem(Transform parent, string name, string label, UnityAction onClick, float height = 64f, int fontSize = 40)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(600f, height);
+            var hit = go.AddComponent<Image>();
+            hit.color = new Color(0f, 0f, 0f, 0.001f);   // invisible but clickable
+
+            var barRt = AddDecor(rt, "Bar", null, Color.white);
+            var bg = barRt.gameObject.AddComponent<HorizontalGradient>();
+            bg.left = new Color(0.04f, 0.03f, 0.08f, 0f); bg.right = new Color(0.06f, 0.04f, 0.10f, 0.82f);
+            var cg = barRt.gameObject.AddComponent<CanvasGroup>();
+            cg.alpha = 0f; cg.blocksRaycasts = false; cg.interactable = false;
+            for (int k = 0; k < 2; k++)
+            {
+                var line = AddDecor(barRt, k == 0 ? "LineTop" : "LineBottom", null, Color.white);
+                line.anchorMin = new Vector2(0f, k == 0 ? 1f : 0f); line.anchorMax = new Vector2(1f, k == 0 ? 1f : 0f);
+                line.pivot = new Vector2(0.5f, k == 0 ? 1f : 0f); line.sizeDelta = new Vector2(0f, 2f); line.anchoredPosition = Vector2.zero;
+                var lg = line.gameObject.AddComponent<HorizontalGradient>();
+                lg.left = new Color(MenuGold.r, MenuGold.g, MenuGold.b, 0f); lg.right = MenuGold;
+            }
+
+            var mi = go.AddComponent<CinematicMenuItem>();
+            var txt = CreateText(rt, "Label", label, fontSize, mi.normal, TextAnchor.MiddleRight, FontStyle.Normal);
+            txt.rectTransform.offsetMin = new Vector2(12, 0);
+            txt.rectTransform.offsetMax = new Vector2(-28, 0);
+            txt.textWrappingMode = TextWrappingModes.NoWrap;
+            Outline(txt, 0.12f, new Color(0.05f, 0.03f, 0.08f));
+            mi.bar = cg; mi.label = txt;
+
+            var btn = go.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); onClick?.Invoke(); });
+            return btn;
+        }
+
         // ------------------------------------------------------------------ Pills, tags, row cards
         /// <summary>Status pill. solid = filled tag (legality, badges); otherwise tinted glass pill (HUD metrics).</summary>
         public static TextMeshProUGUI CreatePill(Transform parent, string name, string label, Tone tone, Vector2 size, bool solid, int fontSize = 16)
@@ -564,6 +614,60 @@ namespace DermagaLestari
                 vh.PopulateUIVertex(ref v, i);
                 v.color = (Color32)((Color)v.color * Color.Lerp(bottom, top, (v.position.y - min) / span));
                 vh.SetUIVertex(v, i);
+            }
+        }
+    }
+
+    /// <summary>Left-to-right vertex tint (cinematic menu shades, highlight bars). Runs only when the mesh rebuilds.</summary>
+    public class HorizontalGradient : BaseMeshEffect
+    {
+        public Color left = Color.white, right = Color.white;
+
+        public override void ModifyMesh(VertexHelper vh)
+        {
+            if (!IsActive() || vh.currentVertCount == 0) return;
+            var v = new UIVertex();
+            float min = float.MaxValue, max = float.MinValue;
+            for (int i = 0; i < vh.currentVertCount; i++) { vh.PopulateUIVertex(ref v, i); min = Mathf.Min(min, v.position.x); max = Mathf.Max(max, v.position.x); }
+            float span = Mathf.Max(max - min, 0.001f);
+            for (int i = 0; i < vh.currentVertCount; i++)
+            {
+                vh.PopulateUIVertex(ref v, i);
+                v.color = (Color32)((Color)v.color * Color.Lerp(left, right, (v.position.x - min) / span));
+                vh.SetUIVertex(v, i);
+            }
+        }
+    }
+
+    /// <summary>Cinematic menu entry (text list, Docs/10 bagian 4.1): a dark highlight bar with thin gold lines fades in and
+    /// the label slides left when the entry is hovered or selected with the keyboard (W/S, arrows, Enter).</summary>
+    public class CinematicMenuItem : MonoBehaviour, IPointerEnterHandler, ISelectHandler, IDeselectHandler
+    {
+        public CanvasGroup bar;
+        public TMPro.TextMeshProUGUI label;
+        public Color normal = new Color(0.95f, 0.90f, 0.80f), hot = Color.white;
+        bool _on; float _a = -1f;
+
+        public void OnPointerEnter(PointerEventData e) { if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(gameObject); }
+        public void OnSelect(BaseEventData e) { _on = true; }
+        public void OnDeselect(BaseEventData e) { _on = false; }
+        void OnDisable() { _on = false; Apply(0f); }
+
+        void Update()
+        {
+            float target = _on ? 1f : 0f;
+            if (Mathf.Abs(_a - target) < 0.001f) return;
+            Apply(_a < 0f ? target : Mathf.MoveTowards(_a, target, Time.unscaledDeltaTime * 7f));
+        }
+
+        void Apply(float a)
+        {
+            _a = a;
+            if (bar != null) bar.alpha = a;
+            if (label != null)
+            {
+                label.color = Color.Lerp(normal, hot, a);
+                label.rectTransform.anchoredPosition = new Vector2(-16f * a, 0f);
             }
         }
     }
