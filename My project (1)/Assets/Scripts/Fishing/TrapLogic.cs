@@ -1,0 +1,269 @@
+// Bubu lipat (folding trap) rules from Docs/08 bagian 5.7 (versi 2): hidden fish groups, daily current carrying
+// the bait scent downstream, soak time, seabed (sand vs coral), snagging, escape gap and owner-tagged buoys.
+// Pure C# (no scene access) so it can be unit tested; GameManager wraps it and the HUD/3D read it.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using DermagaLestari.World;
+
+namespace DermagaLestari
+{
+    public enum TrapHaulMode { Normal, GentleShake, ForcePull }
+
+    public class TrapSchool
+    {
+        public Vector2 pos;          // true centre (hidden from the player)
+        public string label;         // "karang", "pasir", "lamun"
+        public string[] speciesIds;
+        public Vector2[] signs;      // where bubbles / shadows show (offset from the centre)
+    }
+
+    public class TrapHaulResult
+    {
+        public readonly List<FishItem> fish = new List<FishItem>();
+        public int escapedSmall;     // left through the escape gap
+        public int diedInside;       // soaked too long
+        public bool seized;          // untagged buoy confiscated
+        public bool lineBroke;       // forced pull snapped the rope: trap lost (ghost trap)
+        public bool lostAsGhost;     // drifted away after > 24 h
+        public bool coralBroken;     // forced pull broke coral
+        public float soakHours;
+        public readonly List<string> notes = new List<string>();
+    }
+
+    public static class TrapLogic
+    {
+        public const string GearId = "gear_bubu_fold";
+        public const string MapId = "coral_reef";
+        public const int MaxTraps = 2;
+        public const int TagCost = 1000;
+        public const int PlaceEnergy = 1;
+        public const int HaulEnergy = 1;
+        public const int ShakeEnergy = 1;
+        public const float Petak = 3f;                 // 1 prototype grid cell = 3 m in the 3D reef
+        public const float ScentLength = 6f * Petak;   // scent reaches 6 cells downstream
+        public const float ScentHalfWidth = 0.9f * Petak;
+        public const float SchoolRadius = 1.5f * Petak;
+        public const float HaulReach = 7f;             // boat must be this close to its buoy to haul
+        public const float SnagChance = 0.40f;
+        public const float ForceCoralBreakChance = 0.50f;
+        public const float ForceLineBreakChance = 0.20f;
+        public const float UntaggedSeizeChance = 0.30f;
+        public const float EscapeGapRatio = 0.85f;     // fish below 85% of Lm swim out
+
+        static readonly Vector2 AreaMin = new Vector2(-30f, -12f), AreaMax = new Vector2(30f, 44f);
+
+        /// <summary>In-game clock hour (same formula as the HUD clock).</summary>
+        public static float ClockHour(GameState s) => GameConfig.DayStartHour + s.energyUsedToday * GameConfig.HoursPerEnergy;
+
+        public static float SoakHours(GameState s, TrapState t) =>
+            Mathf.Max(0f, (s.day - t.placedDay) * 24f + ClockHour(s) - t.placedHour);
+
+        /// <summary>4 h x0.45, 8-10 h x1.0, 24 h x0.9 (bait used up); nothing before the first hour.</summary>
+        public static float SoakFactor(float hours)
+        {
+            if (hours < 1f) return 0f;
+            if (hours < 4f) return Mathf.Lerp(0.1f, 0.45f, (hours - 1f) / 3f);
+            if (hours < 8f) return Mathf.Lerp(0.45f, 1f, (hours - 4f) / 4f);
+            if (hours <= 10f) return 1f;
+            if (hours <= 24f) return Mathf.Lerp(1f, 0.9f, (hours - 10f) / 14f);
+            return 0.9f;
+        }
+
+        static int Seed(int day, string mapId) => day * 7919 + (mapId == MapId ? 17 : 91);
+
+        /// <summary>Direction the water flows today (unit XZ). +Z = utara (laut lepas), +X = timur.</summary>
+        public static Vector2 CurrentDir(int day, string mapId)
+        {
+            var rng = new System.Random(Seed(day, mapId) + 3);
+            float a = (float)(rng.NextDouble() * Math.PI * 2.0);
+            return new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+        }
+
+        public static string CompassName(Vector2 dir)
+        {
+            string[] names = { "timur", "timur laut", "utara", "barat laut", "barat", "barat daya", "selatan", "tenggara" };
+            float deg = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            int idx = Mathf.RoundToInt(Mathf.Repeat(deg, 360f) / 45f) % 8;
+            return names[idx];
+        }
+
+        /// <summary>The 3 hidden groups of the day: one at a coral edge, one on open sand, one on seagrass.</summary>
+        public static List<TrapSchool> Schools(int day, string mapId)
+        {
+            var list = new List<TrapSchool>();
+            if (mapId != MapId) return list;
+            var rng = new System.Random(Seed(day, mapId));
+
+            // 1) coral edge: kerapu, lobster (outside the live coral but close enough to snag)
+            var c = ReefLayout.CoralClusters[rng.Next(ReefLayout.CoralClusters.Length)];
+            float a = (float)(rng.NextDouble() * Math.PI * 2.0);
+            var edge = new Vector2(c.x, c.z) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 7f;
+            list.Add(MakeSchool(rng, edge, "karang", "fish_kerapu_macan", "crus_lobster_pasir", "fish_kakap_merah"));
+            // 2) open sand: kakap, rajungan
+            list.Add(MakeSchool(rng, OpenSandPoint(rng, list), "pasir", "fish_kakap_merah", "crus_rajungan"));
+            // 3) seagrass: baronang and small reef fish
+            list.Add(MakeSchool(rng, OpenSandPoint(rng, list), "lamun", "fish_baronang", "fish_ekor_kuning", "fish_kembung"));
+            return list;
+        }
+
+        static TrapSchool MakeSchool(System.Random rng, Vector2 pos, string label, params string[] species)
+        {
+            var signs = new Vector2[2];
+            for (int i = 0; i < signs.Length; i++)
+            {
+                float a = (float)(rng.NextDouble() * Math.PI * 2.0);
+                float r = 2f + (float)rng.NextDouble() * 2.5f; // signs show around the group, not on top of it
+                signs[i] = pos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+            }
+            return new TrapSchool { pos = pos, label = label, speciesIds = species, signs = signs };
+        }
+
+        static Vector2 OpenSandPoint(System.Random rng, List<TrapSchool> others)
+        {
+            Vector2 p = Vector2.zero;
+            for (int attempt = 0; attempt < 40; attempt++)
+            {
+                p = new Vector2(Mathf.Lerp(AreaMin.x, AreaMax.x, (float)rng.NextDouble()),
+                                Mathf.Lerp(AreaMin.y, AreaMax.y, (float)rng.NextDouble()));
+                bool ok = ReefLayout.DistanceToCoral(new Vector3(p.x, 0f, p.y)) > ReefLayout.NearCoralRadius + 1f;
+                foreach (var o in others) if (Vector2.Distance(o.pos, p) < 12f) ok = false;
+                if (ok) break;
+            }
+            return p;
+        }
+
+        /// <summary>How strongly the bait scent from a trap reaches a group (0 = not at all).</summary>
+        public static float ScentStrength(Vector2 trap, Vector2 school, Vector2 currentDir)
+        {
+            Vector2 d = school - trap;
+            if (d.magnitude <= SchoolRadius) return 1f; // trap right inside the group
+            float along = Vector2.Dot(d, currentDir);
+            float lateral = Mathf.Abs(d.x * currentDir.y - d.y * currentDir.x);
+            if (along < 0f || along > ScentLength + SchoolRadius) return 0f;
+            if (lateral > ScentHalfWidth + SchoolRadius) return 0f;
+            return 1f - 0.4f * Mathf.Clamp01(along / ScentLength);
+        }
+
+        public static void ClassifySeabed(Vector2 pos, out bool onCoral, out bool nearCoral)
+        {
+            float d = ReefLayout.DistanceToCoral(new Vector3(pos.x, 0f, pos.y));
+            onCoral = d < ReefLayout.OnCoralRadius;
+            nearCoral = d < ReefLayout.NearCoralRadius;
+        }
+
+        public static float BaitFactor(string baitId) =>
+            baitId == "cons_bait_udang" ? 1f : baitId == "cons_bait_cumi" ? 0.85f : 0.35f;
+
+        static float BaitWeight(string baitId, string speciesId)
+        {
+            if (baitId == "cons_bait_udang" && (speciesId == "fish_kerapu_macan" || speciesId == "crus_lobster_pasir")) return 2f;
+            if (baitId == "cons_bait_cumi" && (speciesId == "fish_kakap_merah" || speciesId == "crus_rajungan")) return 2f;
+            return 1f;
+        }
+
+        /// <summary>Snag is decided when hauling starts. Only traps near/on coral can snag.</summary>
+        public static bool RollSnag(TrapState t, System.Random rng) => (t.nearCoral || t.onCoral) && rng.NextDouble() < SnagChance;
+
+        /// <summary>Resolve the haul (after a snag decision, if any). Does not touch GameState.</summary>
+        public static TrapHaulResult ResolveHaul(GameState s, TrapState t, TrapHaulMode mode, System.Random rng)
+        {
+            var res = new TrapHaulResult { soakHours = SoakHours(s, t) };
+
+            if (!t.tagged && rng.NextDouble() < UntaggedSeizeChance)
+            {
+                res.seized = true;
+                res.notes.Add("Bubu tanpa tanda pemilik disita petugas.");
+                return res;
+            }
+
+            if (mode == TrapHaulMode.ForcePull)
+            {
+                if (rng.NextDouble() < ForceCoralBreakChance) { res.coralBroken = true; res.notes.Add("Tarik paksa mematahkan karang di sebelah bubu."); }
+                if (rng.NextDouble() < ForceLineBreakChance)
+                {
+                    res.lineBroke = true;
+                    res.notes.Add("Tali putus! Bubu tertinggal di dasar dan menjadi bubu hantu.");
+                    return res;
+                }
+            }
+
+            if (res.soakHours > 24f && rng.NextDouble() < 0.20)
+            {
+                res.lostAsGhost = true;
+                res.notes.Add("Bubu terlalu lama ditinggal dan hanyut terbawa arus (bubu hantu).");
+                return res;
+            }
+
+            var dir = CurrentDir(t.placedDay, t.mapId);
+            var trapPos = new Vector2(t.x, t.z);
+            float soak = SoakFactor(res.soakHours);
+            float place = t.onCoral ? 0.6f : 1f;
+            float bait = BaitFactor(t.baitId);
+
+            var pool = new List<KeyValuePair<string, float>>();
+            float expected = 0f;
+            foreach (var sc in Schools(t.placedDay, t.mapId))
+            {
+                float str = ScentStrength(trapPos, sc.pos, dir);
+                if (str <= 0f) continue;
+                expected += 1.6f * str;
+                foreach (var sid in sc.speciesIds) pool.Add(new KeyValuePair<string, float>(sid, str * BaitWeight(t.baitId, sid)));
+            }
+            if (pool.Count == 0)
+            {
+                // scent missed every group: only a stray small fish now and then
+                expected = 0.25f;
+                pool.Add(new KeyValuePair<string, float>("fish_kembung", 1f));
+                pool.Add(new KeyValuePair<string, float>("fish_baronang", 1f));
+            }
+
+            float e = expected * soak * place * bait;
+            int count = Mathf.FloorToInt(e) + (rng.NextDouble() < e - Mathf.Floor(e) ? 1 : 0);
+            count = Mathf.Min(count, 4);
+
+            for (int i = 0; i < count; i++)
+            {
+                var sp = GameDatabase.GetSpecies(PickWeighted(pool, rng));
+                if (sp == null) continue;
+                int size = rng.Next(sp.sizeMinCm, sp.sizeMaxCm + 1);
+                if (sp.minLegalSizeCm > 0 && size < sp.minLegalSizeCm * EscapeGapRatio) { res.escapedSmall++; continue; }
+                if (res.soakHours > 24f && rng.NextDouble() < 0.35) { res.diedInside++; continue; }
+                res.fish.Add(MakeFish(s, sp, size, rng));
+            }
+
+            if (res.escapedSmall > 0) res.notes.Add($"{res.escapedSmall} ikan kecil keluar lewat celah pelolosan.");
+            if (res.diedInside > 0) res.notes.Add($"{res.diedInside} ikan mati di dalam bubu karena terlalu lama direndam.");
+            return res;
+        }
+
+        static string PickWeighted(List<KeyValuePair<string, float>> pool, System.Random rng)
+        {
+            float total = 0f;
+            foreach (var kv in pool) total += kv.Value;
+            float r = (float)rng.NextDouble() * total;
+            foreach (var kv in pool) { r -= kv.Value; if (r <= 0f) return kv.Key; }
+            return pool[pool.Count - 1].Key;
+        }
+
+        public static FishItem MakeFish(GameState s, SpeciesDef sp, int sizeCm, System.Random rng)
+        {
+            var status = FishLegalStatus.LegalSize;
+            if (sp.isProtected) status = FishLegalStatus.ProtectedSpecies;
+            else if (sp.isCitesRestricted) status = FishLegalStatus.CitesRestricted;
+            else if (sp.minLegalSizeCm > 0 && sizeCm < sp.minLegalSizeCm) status = FishLegalStatus.TooSmall;
+            return new FishItem
+            {
+                uid = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + rng.Next(1, 99999),
+                speciesId = sp.id,
+                speciesName = sp.localName,
+                mapId = MapId,
+                sizeCm = sizeCm,
+                minLegalSizeCm = sp.minLegalSizeCm,
+                basePrice = sp.priceTPI,
+                isGradeA = s != null && s.iceActiveThisTrip,
+                status = status
+            };
+        }
+    }
+}

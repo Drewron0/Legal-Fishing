@@ -205,7 +205,13 @@ namespace DermagaLestari
                 return false;
             }
 
-            if (gear.category != GearCategory.Destructive && state.HasGear(gearId))
+            if (gear.category == GearCategory.Trap && state.HasGear(gearId) && state.trapsLost == 0)
+            {
+                GameEvents.RaiseToast("Bubu Lipat sudah dimiliki (2 unit). Pakai lewat tombol Bubu di Terumbu Karang.", ToastType.Info);
+                return false;
+            }
+
+            if (gear.category != GearCategory.Destructive && gear.category != GearCategory.Trap && state.HasGear(gearId))
             {
                 state.equippedGearId = gearId;
                 GameEvents.RaiseToast($"Memasang {gear.name}.", ToastType.Info);
@@ -226,6 +232,17 @@ namespace DermagaLestari
             if (gear.category == GearCategory.Destructive)
             {
                 state.bombPacks++;
+            }
+            else if (gear.category == GearCategory.Trap)
+            {
+                // bubu is a separate tool, not equipped like a rod; buying again replaces lost traps
+                if (!state.HasGear(gearId)) state.ownedGearIds.Add(gearId);
+                state.trapsLost = 0;
+                GameEvents.RaiseSfx(SfxType.Purchase);
+                GameEvents.RaiseToast($"Membeli {gear.name} (2 unit, -Rp{gear.price:N0}). Pakai lewat tombol Bubu di Terumbu Karang.", ToastType.Success);
+                SaveManager.Save(state);
+                GameEvents.RaiseStateChanged();
+                return true;
             }
             else
             {

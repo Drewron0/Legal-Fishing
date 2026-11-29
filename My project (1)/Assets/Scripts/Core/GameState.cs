@@ -26,6 +26,21 @@ namespace DermagaLestari
         public FishLegalStatus status;
     }
 
+    /// <summary>A bubu (folding trap) placed on the seabed. Position is world XZ of the reef scene.</summary>
+    [Serializable]
+    public class TrapState
+    {
+        public string id;
+        public string mapId;
+        public float x, z;
+        public int placedDay;
+        public float placedHour;   // in-game clock hour when lowered (TrapLogic.ClockHour)
+        public string baitId = ""; // bait inside the trap ("" = none)
+        public bool tagged;        // buoy carries the owner's name
+        public bool onCoral;       // lowered onto live coral (damage done at placement)
+        public bool nearCoral;     // close to coral: may snag when hauled
+    }
+
     [Serializable]
     public class MapState
     {
@@ -136,6 +151,9 @@ namespace DermagaLestari
         public DailyLedger dailyLedger = new DailyLedger();
         public List<FishdexEntry> fishdex = new List<FishdexEntry>();
         public StoryState story = new StoryState();
+        public List<TrapState> traps = new List<TrapState>();
+        public bool trapTutorialSeen;
+        public int trapsLost; // bubu lost as ghost traps or seized; reduces how many can be set until bought again
 
         public static GameState CreateNew()
         {

@@ -378,7 +378,7 @@ namespace DermagaLestari.EditorTools
 
             // coral clusters around a central lagoon (keep the boat lane at x≈0 clear)
             string[] corals = { "Coral_Branching", "Coral_Brain", "Coral_Fan", "Coral_Table" };
-            Vector3[] clusters = { new Vector3(-10, 0, 10), new Vector3(9, 0, 14), new Vector3(-4, 0, 24), new Vector3(14, 0, -2), new Vector3(-15, 0, -4), new Vector3(4, 0, 34) };
+            Vector3[] clusters = ReefLayout.CoralClusters; // shared with gameplay (bubu on/near coral)
             foreach (var cl in clusters)
             {
                 int n = 7;

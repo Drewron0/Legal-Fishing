@@ -35,6 +35,9 @@ namespace DermagaLestari
             DontDestroyOnLoad(gameObject);
 
             State = SaveManager.LoadOrCreate();
+            // Older saves could equip the bubu like a rod; it is now a separate tool (Bubu button at sea).
+            if (GameDatabase.GetGear(State.equippedGearId)?.category == GearCategory.Trap) State.equippedGearId = "gear_rod_bamboo";
+            if (State.traps == null) State.traps = new List<TrapState>();
             Story = new StoryManager();
             ActiveFishing = new FishingSession();
             EconomyManager.RollDailyMarketDemand(State);
@@ -325,6 +328,153 @@ namespace DermagaLestari
 
             SaveManager.Save(State);
             GameEvents.RaiseStateChanged();
+        }
+
+        // ------------------------------------------------------------------ Bubu Lipat (Docs/08 bagian 5.7)
+        public int TrapCapacity => State.HasGear(TrapLogic.GearId) ? Mathf.Max(0, TrapLogic.MaxTraps - State.trapsLost) : 0;
+        public bool CanUseTrapsHere => State.HasGear(TrapLogic.GearId) && State.currentLocation == TrapLogic.MapId;
+
+        public TrapState FindOwnTrapNear(Vector3 worldPos, float radius)
+        {
+            TrapState best = null;
+            float bestD = radius;
+            foreach (var t in State.traps)
+            {
+                if (t.mapId != State.currentLocation) continue;
+                float d = Vector2.Distance(new Vector2(t.x, t.z), new Vector2(worldPos.x, worldPos.z));
+                if (d <= bestD) { bestD = d; best = t; }
+            }
+            return best;
+        }
+
+        public TrapState TryPlaceTrap(Vector3 worldPos, bool tagged, bool isPatrolNearby)
+        {
+            if (!State.HasGear(TrapLogic.GearId)) { GameEvents.RaiseToast("Belum punya Bubu Lipat. Beli di Toko Pancing.", ToastType.Warn); return null; }
+            if (State.currentLocation != TrapLogic.MapId) { GameEvents.RaiseToast("Bubu dipasang di perairan dangkal Terumbu Karang, laut lepas terlalu dalam.", ToastType.Warn); return null; }
+            if (State.traps.Count >= TrapCapacity)
+            {
+                GameEvents.RaiseToast(TrapCapacity == 0 ? "Semua bubu hilang. Beli lagi di Toko Pancing." : "Semua bubu sudah terpasang. Angkat salah satu dulu.", ToastType.Warn);
+                return null;
+            }
+            if (State.energy < TrapLogic.PlaceEnergy) { GameEvents.RaiseToast("Energi habis! Makan bekal atau kembali ke Dermaga.", ToastType.Danger); return null; }
+            if (tagged && State.money < TrapLogic.TagCost) { GameEvents.RaiseToast("Uang tidak cukup untuk pelampung bertanda nama.", ToastType.Warn); return null; }
+
+            State.energy -= TrapLogic.PlaceEnergy;
+            State.energyUsedToday += TrapLogic.PlaceEnergy;
+            if (tagged)
+            {
+                State.money -= TrapLogic.TagCost;
+                State.dailyLedger.itemExpenses += TrapLogic.TagCost;
+            }
+
+            string bait = "";
+            if (State.activeBaitId == "cons_bait_udang" && State.baitUdangPacks > 0) { State.baitUdangPacks--; bait = State.activeBaitId; if (State.baitUdangPacks == 0) State.activeBaitId = ""; }
+            else if (State.activeBaitId == "cons_bait_cumi" && State.baitCumiPacks > 0) { State.baitCumiPacks--; bait = State.activeBaitId; if (State.baitCumiPacks == 0) State.activeBaitId = ""; }
+
+            var pos2 = new Vector2(worldPos.x, worldPos.z);
+            bool onCoral, nearCoral;
+            TrapLogic.ClassifySeabed(pos2, out onCoral, out nearCoral);
+            var t = new TrapState
+            {
+                id = "trap_" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                mapId = State.currentLocation,
+                x = worldPos.x, z = worldPos.z,
+                placedDay = State.day,
+                placedHour = TrapLogic.ClockHour(State),
+                baitId = bait, tagged = tagged, onCoral = onCoral, nearCoral = nearCoral
+            };
+            State.traps.Add(t);
+
+            if (onCoral)
+            {
+                EcoPopulationManager.ApplyCoralDamage(State, State.currentLocation, 2);
+                State.reputation = Mathf.Clamp(State.reputation - 3, GameConfig.MinReputation, GameConfig.MaxReputation);
+                if (isPatrolNearby) State.suspicion = Mathf.Clamp(State.suspicion + 8, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
+                GameEvents.RaiseToast("Bubu menimpa karang hidup! Karang rusak (-Eco, -3 Reputasi). Pasang di pasir atau lamun.", ToastType.Danger);
+            }
+            else if (nearCoral)
+                GameEvents.RaiseToast("Bubu terpasang dekat karang: talinya bisa tersangkut saat diangkat.", ToastType.Warn);
+            else
+                GameEvents.RaiseToast(string.IsNullOrEmpty(bait) ? "Bubu terpasang di pasir tanpa umpan (hasil kecil)." : "Bubu berumpan terpasang di pasir. Rendam sekitar 8 jam.", ToastType.Success);
+
+            GameEvents.RaiseSfx(SfxType.Splash);
+            GameEvents.RaiseVfx(VfxType.Splash, new Vector3(worldPos.x, 0f, worldPos.z));
+            SaveManager.Save(State);
+            GameEvents.RaiseStateChanged();
+            return t;
+        }
+
+        /// <summary>Starts hauling: pays the energy and rolls the snag. If snagged, the caller asks
+        /// "goyang pelan" or "tarik paksa" and then calls FinishTrapHaul; otherwise the haul is finished here.</summary>
+        public bool BeginTrapHaul(TrapState t, out bool snagged)
+        {
+            snagged = false;
+            if (t == null || !State.traps.Contains(t)) return false;
+            if (State.energy < TrapLogic.HaulEnergy) { GameEvents.RaiseToast("Energi habis untuk mengangkat bubu!", ToastType.Danger); return false; }
+            State.energy -= TrapLogic.HaulEnergy;
+            State.energyUsedToday += TrapLogic.HaulEnergy;
+            snagged = TrapLogic.RollSnag(t, rng);
+            if (snagged)
+            {
+                GameEvents.RaiseSfx(SfxType.LineTension);
+                SaveManager.Save(State);
+                GameEvents.RaiseStateChanged();
+                return true;
+            }
+            FinishTrapHaul(t, TrapHaulMode.Normal);
+            return true;
+        }
+
+        public TrapHaulResult FinishTrapHaul(TrapState t, TrapHaulMode mode)
+        {
+            if (t == null || !State.traps.Contains(t)) return null;
+            if (mode == TrapHaulMode.GentleShake)
+            {
+                int cost = Mathf.Min(State.energy, TrapLogic.ShakeEnergy);
+                State.energy -= cost;
+                State.energyUsedToday += TrapLogic.ShakeEnergy;
+            }
+
+            var res = TrapLogic.ResolveHaul(State, t, mode, rng);
+            State.traps.Remove(t);
+            var mapState = State.GetMap(t.mapId);
+
+            if (res.seized)
+            {
+                State.trapsLost++;
+                State.suspicion = Mathf.Clamp(State.suspicion + 8, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
+                State.reputation = Mathf.Clamp(State.reputation - 2, GameConfig.MinReputation, GameConfig.MaxReputation);
+            }
+            if (res.coralBroken)
+            {
+                EcoPopulationManager.ApplyCoralDamage(State, t.mapId, 1);
+                State.reputation = Mathf.Clamp(State.reputation - 2, GameConfig.MinReputation, GameConfig.MaxReputation);
+            }
+            if (res.lineBroke || res.lostAsGhost)
+            {
+                State.trapsLost++;
+                if (mapState != null) mapState.population = Mathf.Max(0, mapState.population - 1);
+                State.reputation = Mathf.Clamp(State.reputation - 3, GameConfig.MinReputation, GameConfig.MaxReputation);
+            }
+
+            bool trapGone = res.seized || res.lineBroke || res.lostAsGhost;
+            foreach (var n in res.notes)
+                GameEvents.RaiseToast(n, trapGone || res.coralBroken ? ToastType.Danger : ToastType.Info);
+
+            if (!trapGone)
+            {
+                GameEvents.RaiseSfx(SfxType.Splash);
+                GameEvents.RaiseVfx(VfxType.Splash, new Vector3(t.x, 0f, t.z));
+                if (res.fish.Count == 0)
+                    GameEvents.RaiseToast($"Bubu kosong setelah {res.soakHours:0} jam. Pasang di hulu arus dari tanda ikan, rendam sekitar 8 jam.", ToastType.Warn);
+                else
+                    GameEvents.RaiseToast($"Bubu terangkat setelah {res.soakHours:0} jam: {res.fish.Count} tangkapan.", ToastType.Success);
+            }
+
+            SaveManager.Save(State);
+            GameEvents.RaiseStateChanged();
+            foreach (var f in res.fish) GameEvents.RaiseFishCaught(f);
+            return res;
         }
 
         // ------------------------------------------------------------------ Meals & Ocean Pollution
