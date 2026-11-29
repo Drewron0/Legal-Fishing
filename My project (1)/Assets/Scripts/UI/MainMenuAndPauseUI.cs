@@ -16,6 +16,10 @@ namespace DermagaLestari
         public static MainMenuAndPauseUI Instance { get; private set; }
         public static bool ShowOnFirstDockLoad = true;
 
+        /// <summary>Main menu, pause or controls panel is showing (HUD bottom bars step aside).</summary>
+        public bool IsOverlayOpen => (mainMenuPanel != null && mainMenuPanel.activeSelf) || (pausePanel != null && pausePanel.activeSelf)
+                                     || (controlsPanel != null && controlsPanel.activeSelf);
+
         // Enter Play Mode runs without domain reload (ProjectSettings/EditorSettings): reset static state each Play.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { ShowOnFirstDockLoad = true; Instance = null; }
@@ -67,84 +71,70 @@ namespace DermagaLestari
             mm.GetComponent<Image>().raycastTarget = false;
             mainMenuPanel = mm.gameObject;
 
-            // Gentle top & bottom cinema shades so 3D sunset pier remains the star
-            UIStyleHelper.CreateShade(mm, "TopShade", new Color(0.05f, 0.04f, 0.03f, 0.0f), new Color(0.05f, 0.04f, 0.03f, 0.65f), false);
-            UIStyleHelper.CreateShade(mm, "BotShade", new Color(0.05f, 0.03f, 0.02f, 0.78f), new Color(0.05f, 0.03f, 0.02f, 0.0f), false);
+            // Cinematic layout (user reference 2026-11-29): the live 3D harbour fills the screen, a soft dark shade on the
+            // right carries a large logo (top right) and a plain right-aligned text menu with a highlight bar.
+            var shadeR = UIStyleHelper.CreateShade(mm, "ShadeRight", new Color(0.03f, 0.02f, 0.02f, 0f), new Color(0.03f, 0.02f, 0.02f, 0.80f), true);
+            shadeR.anchorMin = new Vector2(0.38f, 0f);
+            var shadeB = UIStyleHelper.CreateShade(mm, "ShadeBottom", new Color(0.02f, 0.01f, 0.01f, 0.60f), new Color(0.02f, 0.01f, 0.01f, 0f), false);
+            shadeB.anchorMax = new Vector2(1f, 0.20f);
 
-            // Top-left carved wooden title crest
-            var crest = UIStyleHelper.CreatePanel(mm, "TitleCrest", Color.white,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -24f), new Vector2(440f, 88f));
-            crest.pivot = new Vector2(0f, 1f);
-            UIStyleHelper.ApplySprite(crest.GetComponent<Image>(), UIStyleHelper.HeaderSprite);
-            crest.GetComponent<Image>().raycastTarget = false;
+            var cream = new Color(1f, 0.95f, 0.85f);
+            var ink = new Color(0.20f, 0.10f, 0.04f);
+            var logo = new GameObject("Logo").AddComponent<RectTransform>();
+            logo.SetParent(mm, false);
+            logo.anchorMin = logo.anchorMax = logo.pivot = new Vector2(1f, 1f);
+            logo.anchoredPosition = new Vector2(-90f, -70f);
+            logo.sizeDelta = new Vector2(900f, 250f);
+            var t1 = UIStyleHelper.CreateText(logo, "Title", "DERMAGA", 104, cream, TextAnchor.UpperRight, FontStyle.Bold);
+            UIStyleHelper.ApplyTitleFont(t1);
+            t1.rectTransform.offsetMin = new Vector2(0f, 100f); t1.rectTransform.offsetMax = Vector2.zero;
+            t1.textWrappingMode = TextWrappingModes.NoWrap;
+            UIStyleHelper.Outline(t1, 0.11f, ink);
+            // body font with tracking: Cinzel Decorative's "ST" pairing left an uneven gap ("LE STARI")
+            var t2 = UIStyleHelper.CreateText(logo, "Title2", "LESTARI", 46, new Color(1f, 0.80f, 0.45f), TextAnchor.UpperRight, FontStyle.Bold);
+            t2.rectTransform.offsetMin = new Vector2(0f, 40f); t2.rectTransform.offsetMax = new Vector2(-6f, -128f);
+            t2.textWrappingMode = TextWrappingModes.NoWrap;
+            t2.characterSpacing = 42f;
+            UIStyleHelper.Outline(t2, 0.11f, ink);
+            var tag = UIStyleHelper.CreateText(logo, "Tagline", "SIMULATOR NELAYAN   -   SDG 14   -   HUKUM PERIKANAN RI", 18,
+                new Color(0.95f, 0.90f, 0.80f, 0.9f), TextAnchor.UpperRight, FontStyle.Bold);
+            tag.rectTransform.offsetMin = Vector2.zero; tag.rectTransform.offsetMax = new Vector2(-8f, -204f);
+            tag.characterSpacing = 4f;
+            tag.textWrappingMode = TextWrappingModes.NoWrap;
 
-            var emblem = UIStyleHelper.CreateIcon(crest, "Emblem", "ico_anchor", 46f, UIStyleHelper.GoldBrass);
-            emblem.rectTransform.anchorMin = emblem.rectTransform.anchorMax = new Vector2(0f, 0.5f);
-            emblem.rectTransform.pivot = new Vector2(0f, 0.5f);
-            emblem.rectTransform.anchoredPosition = new Vector2(20f, 0f);
+            var list = new GameObject("MenuList").AddComponent<RectTransform>();
+            list.SetParent(mm, false);
+            list.anchorMin = list.anchorMax = list.pivot = new Vector2(1f, 0.5f);
+            list.anchoredPosition = new Vector2(-70f, -120f);
+            list.sizeDelta = new Vector2(620f, 380f);
+            var vl = list.gameObject.AddComponent<VerticalLayoutGroup>();
+            vl.spacing = 2f; vl.childAlignment = TextAnchor.UpperRight;
+            vl.childControlWidth = false; vl.childControlHeight = false; vl.childForceExpandWidth = false; vl.childForceExpandHeight = false;
 
-            var logoTitle = UIStyleHelper.CreateText(crest, "Title", "DERMAGA LESTARI", 26, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
-            UIStyleHelper.ApplyTitleFont(logoTitle);
-            logoTitle.rectTransform.offsetMin = new Vector2(78f, 32f);
-            logoTitle.rectTransform.offsetMax = new Vector2(-18f, -12f);
-            UIStyleHelper.Outline(logoTitle, 0.11f, UIStyleHelper.InkDark);
-
-            var logoSub = UIStyleHelper.CreateText(crest, "Sub", "SIMULASI NELAYAN 3D", 12, UIStyleHelper.GoldBrass, TextAnchor.LowerLeft, FontStyle.Bold);
-            logoSub.rectTransform.offsetMin = new Vector2(80f, 14f);
-            logoSub.rectTransform.offsetMax = new Vector2(-18f, -44f);
-            UIStyleHelper.Outline(logoSub, 0.16f, UIStyleHelper.InkDark);
-
-            // Center 3 circular wooden helm medallions
-            var row = UIStyleHelper.CreatePanel(mm, "MedallionRow", Color.clear,
-                new Vector2(0.5f, 0.50f), new Vector2(0.5f, 0.50f), Vector2.zero, new Vector2(960f, 300f));
-            row.GetComponent<Image>().raycastTarget = false;
-            var hlg = UIStyleHelper.AddHorizontalLayout(row.gameObject, 52, 0);
-            hlg.childAlignment = TextAnchor.MiddleCenter;
-
-            // Left Medallion: Permainan Baru
-            var bNew = UIStyleHelper.CreateMedallionButton(row, "BtnNew", "Menu_Raka", "ico_sail",
-                "PERMAINAN BARU", Tone.Amber, () =>
-                {
-                    GameManager.Instance.StartNewGame();
-                    LeaveMainMenu();
-                }, 182f);
-            btnNewRt = bNew.GetComponent<RectTransform>();
-
-            // Center Hero Medallion: Lanjutkan / Mulai Berlayar
-            var bCont = UIStyleHelper.CreateMedallionButton(row, "BtnContinue", "Menu_SailBoat", "ico_play",
-                "LANJUTKAN", Tone.Emerald, () =>
-                {
-                    LeaveMainMenu();
-                }, 226f);
+            var bCont = UIStyleHelper.CreateMenuItem(list, "BtnContinue", "Lanjutkan", () => LeaveMainMenu(), 58f, 38);
             btnContinueRt = bCont.GetComponent<RectTransform>();
-            continueTitleTxt = bCont.transform.Find("Banner/Title")?.GetComponent<TextMeshProUGUI>();
+            continueTitleTxt = bCont.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
+            var bNew = UIStyleHelper.CreateMenuItem(list, "BtnNew", "Permainan Baru", () =>
+            {
+                GameManager.Instance.StartNewGame();
+                LeaveMainMenu();
+            }, 58f, 38);
+            btnNewRt = bNew.GetComponent<RectTransform>();
+            UIStyleHelper.CreateMenuItem(list, "BtnFishdex", "Fishdex & Buku KKP", () =>
+            {
+                if (GameHUDController.Instance != null && GameHUDController.Instance.modals != null)
+                    GameHUDController.Instance.modals.OpenReference();
+            }, 58f, 38);
+            UIStyleHelper.CreateMenuItem(list, "BtnSettings", "Pengaturan", OpenSettingsFromMenu, 58f, 38);
+            UIStyleHelper.CreateMenuItem(list, "BtnHelp", "Panduan Kontrol", () => { controlsPanel.SetActive(true); }, 58f, 38);
+            UIStyleHelper.CreateMenuItem(list, "BtnQuit", "Keluar", QuitGame, 58f, 38);
 
-            // Right Medallion: Fishdex & Hukum KKP
-            UIStyleHelper.CreateMedallionButton(row, "BtnFishdex", "Fish_Tuna", "ico_book",
-                "FISHDEX & KKP", Tone.Ocean, () =>
-                {
-                    if (GameHUDController.Instance != null && GameHUDController.Instance.modals != null)
-                        GameHUDController.Instance.modals.OpenReference();
-                }, 182f);
-
-            // Bottom sleek wooden utility bar (Reference #5 bottom dock)
-            var botBar = UIStyleHelper.CreatePanel(mm, "BottomUtilityBar", Color.white,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(980f, 64f));
-            botBar.pivot = new Vector2(0.5f, 0f);
-            UIStyleHelper.ApplySprite(botBar.GetComponent<Image>(), UIStyleHelper.BarSprite);
-            var blg = UIStyleHelper.AddHorizontalLayout(botBar.gameObject, 14, 8);
-            blg.childAlignment = TextAnchor.MiddleCenter;
-
-            UIStyleHelper.CreateButton(botBar, "BtnSettings", "PENGATURAN", Tone.Slate, OpenSettingsFromMenu, new Vector2(170f, 44f), Color.white, "ico_settings");
-            var muteBtn = UIStyleHelper.CreateButton(botBar, "BtnMute", "SUARA", Tone.Slate, ToggleMute, new Vector2(138f, 44f), Color.white, "ico_sound_on");
-            muteBtnIcon = muteBtn.transform.Find("Face/Icon")?.GetComponent<Image>();
-            UIStyleHelper.CreateButton(botBar, "BtnHelp", "KONTROL", Tone.Ocean, () => { controlsPanel.SetActive(true); }, new Vector2(150f, 44f), Color.white, "ico_help");
-            UIStyleHelper.CreateButton(botBar, "BtnQuit", "KELUAR", Tone.Crimson, QuitGame, new Vector2(142f, 44f), Color.white, "ico_close");
-
-            var cr = UIStyleHelper.CreateText(mm, "Credit", "Computer Graphic · SDG 14 · UU No. 45/2009 · Permen KP 18/2021",
-                12, new Color(1f, 0.94f, 0.82f, 0.62f), TextAnchor.LowerLeft);
-            cr.rectTransform.offsetMin = new Vector2(24f, 8f);
-            cr.rectTransform.offsetMax = new Vector2(-24f, -8f);
+            var hint = UIStyleHelper.CreateText(mm, "Hint", "W / S atau mouse untuk memilih      Enter untuk masuk", 16,
+                new Color(0.95f, 0.90f, 0.80f, 0.75f), TextAnchor.LowerRight);
+            hint.rectTransform.offsetMin = new Vector2(90f, 54f); hint.rectTransform.offsetMax = new Vector2(-78f, -20f);
+            var cr = UIStyleHelper.CreateText(mm, "Credit", "Proyek Grafika Komputer  -  SDG 14  -  UU 45/2009  -  Permen KP 7/2024 jo. 5/2026",
+                14, new Color(1f, 0.94f, 0.82f, 0.62f), TextAnchor.LowerRight);
+            cr.rectTransform.offsetMin = new Vector2(90f, 24f); cr.rectTransform.offsetMax = new Vector2(-78f, -20f);
 
             // ================================================================== Pause & Demo Panel
             var pBg = UIStyleHelper.CreatePanel(canvas.transform, "PausePanel", new Color(0.03f, 0.02f, 0.01f, 0.72f),
@@ -152,17 +142,17 @@ namespace DermagaLestari
             pausePanel = pBg.gameObject;
 
             var pCard = UIStyleHelper.CreatePanel(pBg, "Card", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(540f, 540f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(540f, 500f)); // fits its content
             UIStyleHelper.StyleCard(pCard);
             UIStyleHelper.AddHeaderStrip(pCard, 66f);
 
             var pt = UIStyleHelper.CreateText(pCard, "Title", "JEDA & PENGATURAN", 22, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            pt.rectTransform.offsetMin = new Vector2(24f, 474f);
+            pt.rectTransform.offsetMin = new Vector2(24f, 434f);
             pt.rectTransform.offsetMax = new Vector2(-24f, 0f);
             UIStyleHelper.Outline(pt, 0.22f, UIStyleHelper.InkDark);
 
             var col = UIStyleHelper.CreatePanel(pCard, "Body", Color.clear,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -26f), new Vector2(460f, 420f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -26f), new Vector2(460f, 380f));
             UIStyleHelper.AddVerticalLayout(col.gameObject, 10, 8);
 
             // Volume row
@@ -173,6 +163,8 @@ namespace DermagaLestari
             UIStyleHelper.CreateCircleButton(volRow, "VolDown", "ico_arrow_left", Tone.Slate, () => SetVolume(-0.15f), 36f, true, "-");
             volTxt = UIStyleHelper.CreateText(volRow, "VolTxt", "100%", 16, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
             volTxt.gameObject.AddComponent<LayoutElement>().minWidth = 90f;
+            volTxt.rectTransform.sizeDelta = new Vector2(90f, 40f); // had zero width: "100%" stacked one letter per line
+            volTxt.textWrappingMode = TextWrappingModes.NoWrap;
             UIStyleHelper.CreateCircleButton(volRow, "VolUp", "ico_arrow_right", Tone.Slate, () => SetVolume(+0.15f), 36f, true, "+");
 
             UIStyleHelper.CreateButton(col, "BtnResume", "LANJUTKAN MAIN", Tone.Emerald, () => TogglePause(false), new Vector2(440f, 48f), Color.white, "ico_play");
@@ -251,9 +243,9 @@ namespace DermagaLestari
             if (continueTitleTxt != null)
             {
                 if (hasSave && GameManager.Instance != null && GameManager.Instance.State != null)
-                    continueTitleTxt.text = $"LANJUT · HARI {GameManager.Instance.State.day}";
+                    continueTitleTxt.text = $"Lanjutkan  -  Hari {GameManager.Instance.State.day}";
                 else
-                    continueTitleTxt.text = "MULAI BERLAYAR";
+                    continueTitleTxt.text = "Mulai Berlayar";
             }
             if (btnNewRt != null) btnNewRt.gameObject.SetActive(hasSave);
 
