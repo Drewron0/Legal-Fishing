@@ -13,6 +13,10 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 2. **Latihan demo live 4-5 menit (T5)** sesuai `Docs/Referensi/DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`: uji langsung klik `Lanjutkan`/`Hapus Save` + kemudi keyboard manual, siapkan save-state per babak (bisa dibantu menu jeda Skip Hari).
 3. **Pembagian Q&A dosen & video bukti proses:** siapkan jawaban tiap anggota (modelling Blender, shader air Gerstner, validator hukum & rute cerita) serta rekam video singkat proses kerja bila diminta rubrik.
 4. *(Opsional / Tier 2)* Uji jalankan `.exe` di laptop anggota lain, atlas material mata/sirip ikan, atau tambah zona Mangrove.
+5. **Cek angka ukuran (user):** 6 spesies baru memakai Lm dari `09` (baronang 18, kakatua 20, kuwe 55, cakalang 40) dan ukuran
+   minimum legal Permen KP (rajungan lebar karapas 10 cm, lobster pasir karapas 6 cm ~ panjang badan 18 cm). 12 spesies lama
+   masih memakai angka game lama (mis. kakap 30, padahal `09` Lm 40-50). Putuskan: samakan ke `09` atau biarkan.
+   Lobster/rajungan hanya keluar dari Bubu Lipat (`SpeciesDef.trapOnly`).
 
 ## 3. Tim dan aturan
 - 3 orang: Orang 1 = user (dibantu Claude Code), Orang 2/3 teman (Skozil45 pernah push branch `Gameplay-dan-UI-Fix`, sudah di-merge).
@@ -25,7 +29,8 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 - **Unity MCP** (port 8081): setelah ubah C#, `refresh_unity(compile=request, wait_for_ready=false)` lalu cek tipe baru lewat
   `execute_code` (compiler CodeDom = C# 6: tanpa local function, pakai `System.Func`, `UnityEngine.Object.FindAnyObjectByType`).
   Pola `AssetDatabase.DeleteAsset` diblokir oleh safety check. Menu rebuild: `Dermaga Lestari/0 Full Rebuild (materials, prefabs, scenes)`.
-- **Uji alur game tanpa klik**: Play, lalu `GameObject.Find("BtnNew").GetComponent<Button>().onClick.Invoke()`,
+- **Uji alur game tanpa klik** (catatan 2026-11-29: UI baru tidak punya `BtnNew` dan mekanik tensi membuat `FinishReelIn` lewat
+  reflection gagal; panel sortir bisa diuji dengan memanggil `GameHUDController.OpenCatchSortPanel(FishItem)` lewat reflection): Play, lalu `GameObject.Find("BtnNew").GetComponent<Button>().onClick.Invoke()`,
   `GameManager.Instance.TryDepartToMap("coral_reef", n => SceneManager.LoadScene(n))`, `TryStartCast(false)`, set `PointerPos`
   ke tengah zona hijau lewat reflection, `FinishReelIn(out _)`. Screenshot `manage_camera` dengan `screenshot_super_size=3`.
 - **Blender headless** (tanpa GUI): `"/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b Blender/DermagaLestari_Assets.blend --python <skrip>`;

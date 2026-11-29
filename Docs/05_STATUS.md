@@ -1,5 +1,13 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-29 (data 6 spesies nyata + istilah Lm - Claude)
+- `GameDatabase`: baronang, kakatua, kuwe (karang), cakalang (laut lepas), rajungan dan lobster pasir (karang, hanya dari bubu).
+  Field baru `SpeciesDef.sizeIsLegalMinimum` + `trapOnly`; teks memakai "ukuran layak tangkap (Lm)" untuk ikan bersirip dan
+  "ukuran minimum legal" (Permen KP) untuk krustasea. Mekanik denda tidak berubah. Registry prefab 19/19.
+- Test baru `Crustacea_Only_From_Trap_And_Use_Legal_Minimum_Wording`; EditMode 12/12. Dicek di Play Mode: Fishdex 18 baris,
+  panel sortir rajungan kecil menampilkan "Batas Min. legal". Catatan: thumbnail rajungan di panel sortir masih tampak seperti ikan.
+- Perubahan ini ikut ter-commit di `041c6e2` (Antigravity bekerja bersamaan di checkout yang sama).
+
 ## 2026-11-29 sore (BGM, NoticeBoard 3D, 18 Spesies, Mekanik Tensi, 12/12 Tests, Build Release - Antigravity)
 - **Audio BGM:** `Tools/Audio/generate_bgm.py` menghasilkan `Assets/Resources/Audio/bgm_dock_calm.wav` & `bgm_sea_adventure.wav`;
   `BgmController.cs` (auto-spawn dari `GameBootstrap`) melakukan crossfade otomatis antara dermaga dan laut mengikuti volume `SfxLibrary`.
