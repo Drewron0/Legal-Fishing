@@ -36,6 +36,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] **Model alat tangkap Tier 1:** `Gear_BubuLipat` (dipajang di depan Toko), `Gear_JaringMataRapat` + `Gear_BomPotasium` (kargo di kapal penadah, ikut aktif/nonaktif bersama kapal)
 - [x] `Gear_Bobber` (pelampung pancing, pivot di garis air) - dipakai gameplay di ujung tali
 - [x] `Prop_SignalFlare` (suar PSDKP, ada di dermaga dekat Larasati: `Prop_SignalFlare_Larasati`)
+- [x] Model prioritas A dari Docs/09 (2026-11-29): `Fish_Cakalang`, `Fish_Kuwe`, `Fish_Baronang`, `Fish_Kakatua`, `Fish_LobsterPasir`, `Fish_Rajungan`, `Gear_PancingUlur`, `Gear_JigCumi`, `Gear_Serok`, `Gear_Ganco` (generator `dl_assets_species.py`). Belum masuk `SpeciesPrefabRegistry`/`GameDatabase`
 - [~] Optimasi: atlas mata/sirip ikan ke tekstur badan (-2 draw call per bagian ikan)
 
 ### B. Scene Unity & dunia visual (Pemilik: C)
@@ -48,7 +49,9 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Malam: 3 point light lampu dermaga + lampu navigasi KM HARAPAN II menyala otomatis; lampu bar merah/biru patroli berkedip (point light)
 - [x] Efek "dentuman bom" Hari 3 (cast ke-3 di karang): SFX Blast + VFX ledakan di trawler + `CameraShake` + `ScreenFx.Flash` oranye
 - [x] Vignette merah/biru radar: HUD mengisi `ScreenFx.SetAlert01` dari jarak patroli (`WorldVisualBridge.GetPatrolAlert01`, naik mulai 2,5x radius) + sirene saat masuk radius
-- [x] Menu utama = panel overlay di atas DockScene (`MainMenuAndPauseUI`)
+- [x] Menu utama = panel overlay di atas DockScene (`MainMenuAndPauseUI`); marker kamera latar `Camera_MainMenu` tersedia (belum dipakai UI)
+- [x] Memancing tampil 3D (2026-11-29): `FishingRig` di KM HARAPAN II, joran melengkung, tali melengkung/bergetar, pelampung 6 pola gigitan, model spesies asli di air, muncul ke permukaan, mendarat di dek atau lepas, kamera mendekat; disambung ke minigame lewat `WorldVisualBridge`
+- [x] Perlengkapan di dek: gulungan pancing ulur, serok, ganco
 - [~] Zona Mangrove (Tier 2) - tidak dikerjakan sampai Tier 1 lulus QA
 
 ### C. Integrasi kode (selesai)
@@ -380,6 +383,17 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 ---
 
 ## 5. Hasil QA terakhir (catat di sini, terbaru di atas)
+
+### 2026-11-29 - Orang 1 (Claude Code), setelah merge `Gameplay-dan-UI-Fix`
+| Kasus | Hasil | Catatan |
+|---|---|---|
+| SMK-01 | [x] | Compile 0 error / 0 warning setelah merge (TMP, UI baru, gameplay) + FishingRig |
+| T1 | [x] | EditMode 5/5 lulus |
+| SMK-04 | [x] | Full Rebuild bersih: 118 material, 56 prefab, 3 scene |
+| FSH (3D) | [x] | Game baru -> berangkat ke karang -> lempar -> kakap 26 cm tampil di air (model + skala benar) -> reel-in sukses -> ikan terangkat ke dek, rig kembali idle, 0 error (`Captures/QA_Play_Reef_FishingRig_3D.png`, `Hook_FishingRig_*.png`) |
+| PAT-04 | [x] | G-1 diperbaiki: Kapal Penadah hanya aktif bila `blackMarketUnlocked` |
+
+Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki di branch Skozil45, G-5 perlu dicek ulang di UI baru.
 
 ### 2026-11-28 malam - Orang 1 (Claude Code), Play Mode `DockScene` setelah Full Rebuild
 | Kasus | Hasil | Catatan |

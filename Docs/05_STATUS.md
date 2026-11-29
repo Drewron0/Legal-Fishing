@@ -1,5 +1,16 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-29 (checklist Orang 1 + merge branch teammate - Claude)
+- Merge `origin/Gameplay-dan-UI-Fix` (Skozil45: UI "Maritime Modern Glass" + TMP, hook feedback terpasang, 8 event acak,
+  tutorial Hari 1, ending + kredit, T2). Konflik hanya di dokumen; isi mereka dipakai, lalu dibersihkan dari simbol non-keyboard.
+  `CLAUDE.md` mengikuti versi mereka (Claude Code memegang semua kode). Compile 0/0, EditMode 5/5.
+- Model prioritas A (09): 6 spesies nyata + 4 alat tangan lewat `Tools/Blender/dl_assets_species.py` (sirip mengikuti garis badan).
+- `FishingRig` (World): tampilan 3D memancing di KM HARAPAN II, plus `CameraShake.SetFraming`. `WorldVisualBridge` kini
+  menggerakkan rig dari minigame yang ada (garis lurus lama hanya cadangan). Diuji di alur game sungguhan (karang, kakap 26 cm).
+- G-1 diperbaiki: Kapal Penadah hanya muncul di cabang ilegal. Marker `Camera_MainMenu` di DockScene untuk latar menu.
+- Belum: spesies baru masuk `SpeciesPrefabRegistry`/`GameDatabase`, mode pancing ulur memakai `RigGear.Handline` setelah
+  mekanik ulur (08) dibuat, uji build `.exe` ulang.
+
 ## 2026-11-29 (prototipe memancing v3 dan dokumen 08 - Claude, sesi samping)
 - Prototipe (`Docs/Prototype/memancing_prototype.html`, artifact sama): 3 model joran (bambu, spinning, carbon) yang
   menentukan kesulitan, ikan 40% lebih lambat dan memberi tanda (berkedip) sebelum lari, ikon merah + "LARI!" selama lari.
