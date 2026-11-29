@@ -7,6 +7,10 @@
 - Test baru `Crustacea_Only_From_Trap_And_Use_Legal_Minimum_Wording`; EditMode 12/12. Dicek di Play Mode: Fishdex 18 baris,
   panel sortir rajungan kecil menampilkan "Batas Min. legal". Catatan: thumbnail rajungan di panel sortir masih tampak seperti ikan.
 - Perubahan ini ikut ter-commit di `041c6e2` (Antigravity bekerja bersamaan di checkout yang sama).
+- Lanjutan (atas permintaan user): 12 spesies lama disamakan ke Lm `09` (batas bawah rentang): kembung/ekor kuning 18,
+  cumi 10 (mantel), kakap 40, kerapu 45, tongkol 40, tenggiri 65, tuna 90. Rentang ukuran ikut digeser; simulasi 2000
+  tangkapan joran bambu: karang 70% legal / 26% kecil, laut lepas 63% / 32%. Teks edukasi, `StoryData.json` (Hari 2 kakap,
+  tuna) dan `LawReferenceData.json` ikut diperbarui. EditMode 12/12. Tuna/tenggiri > 100 cm menjulur melewati penggaris meja sortir.
 
 ## 2026-11-29 sore (BGM, NoticeBoard 3D, 18 Spesies, Mekanik Tensi, 12/12 Tests, Build Release - Antigravity)
 - **Audio BGM:** `Tools/Audio/generate_bgm.py` menghasilkan `Assets/Resources/Audio/bgm_dock_calm.wav` & `bgm_sea_adventure.wav`;

@@ -143,4 +143,5 @@ yang dimasukkan lewat pipeline (contoh: bubu).
 - [ ] Cek Pasal 84 dan 85 UU Perikanan beserta perubahan sanksi di UU 6/2023
 - [ ] Cek PP 11/2023 (PIT) untuk istilah kuota, zona, dan insentif
 - [ ] Cek Permen KP 18/2021 untuk daftar alat yang dilarang dan jalur penangkapan
-- [ ] Perbarui `GameDatabase.cs` lewat Orang 2 (angka Lm, umpan, status) setelah semua dicek
+- [~] Perbarui `GameDatabase.cs` (angka Lm, umpan, status): sudah memakai batas bawah Lm tabel ini (2026-11-29, Claude);
+  ubah lagi bila hasil cek sumber berbeda
