@@ -14,6 +14,7 @@ from mathutils import Matrix, Vector, Euler
 import dl_lib as L
 import dl_assets_docs as D
 import dl_assets_gear as G
+import dl_assets_species as S2
 from dl_lib import Builder, TILE
 
 # ================================================================ TEXTURES
@@ -58,6 +59,7 @@ def texture_recipes():
         "T_Net": lambda: L.tex_net(),
         "T_Rubber": lambda: L.tex_rubber(),
         **D.TEXTURES,
+        **S2.TEXTURES,
     }
 
 NORMAL_STRENGTH = {"T_Zinc": 3.0, "T_RoofTile": 3.0, "T_WoodWall": 2.5, "T_Rock": 3.0, "T_Coral": 3.0,
@@ -184,6 +186,7 @@ MATS = {
     "M_MangroveLeaf": ("T_Noise", (0.16, 0.38, 0.14), 0, 0.35, 1.0, None),
     "M_Mud": ("T_Sand", (0.55, 0.45, 0.35), 0, 0.3, 3.0, None),
 }
+MATS.update(S2.MATS)   # priority-A species + handheld gear (dl_assets_species.py)
 
 def build_materials():
     L.MATERIALS.clear()
@@ -1214,6 +1217,7 @@ ASSETS = {
     "trash": asset_trash, "buoy": asset_buoy, "palm": asset_palm,
     **D.ASSETS,
     **G.ASSETS,
+    **S2.ASSETS,
 }
 # per-asset-group source .blend files (MASTER doc: Blender/<group>.blend)
 BLEND_GROUPS = {
@@ -1221,11 +1225,11 @@ BLEND_GROUPS = {
     "Patrol_And_Trawler_Boats": ["patrol", "trawler", "penadah"],
     "Dock_Buildings_Props": ["pier", "shore", "tpi", "shop", "inn", "fuel", "palm", "sorting_table", "mangrove"],
     "Fish_Species_Pack": ["kembung", "kakap", "kerapu", "ekorkuning", "napoleon", "penyu", "cumi", "tongkol", "tenggiri",
-                          "tuna", "hiu", "manta", "dolphin"],
+                          "tuna", "hiu", "manta", "dolphin", *S2.SPECIES_KEYS],
     "Environment_Corals_Trash": ["coral_branching", "coral_brain", "coral_fan", "coral_table", "seaweed", "rocks", "trash",
                                  "buoy", "ghostnet", "bioreeftek"],
     "Characters_NPC": ["npc_raka", "npc_sabar", "npc_larasati", "npc_darma", "npc_sari"],
-    "Fishing_Gear_Props": ["gear_bubu", "gear_finenet", "gear_bomb", "gear_bobber", "prop_flare"],
+    "Fishing_Gear_Props": ["gear_bubu", "gear_finenet", "gear_bomb", "gear_bobber", "prop_flare", *S2.GEAR_KEYS],
 }
 
 def save_group_blends():

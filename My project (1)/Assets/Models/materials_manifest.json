@@ -96,6 +96,25 @@
    "alpha": 1.0
   },
   {
+   "name": "M_Beak",
+   "albedo": "",
+   "normal": "",
+   "color": [
+    0.93,
+    0.92,
+    0.86
+   ],
+   "metallic": 0,
+   "smoothness": 0.55,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
    "name": "M_BoardBlack",
    "albedo": "T_Noise_A",
    "normal": "T_Noise_N",
@@ -381,6 +400,25 @@
    "alpha": 1.0
   },
   {
+   "name": "M_CrabShell",
+   "albedo": "T_CrabShell_A",
+   "normal": "T_CrabShell_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.05,
+   "smoothness": 0.6,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
    "name": "M_Dolphin",
    "albedo": "T_FishHiu_A",
    "normal": "T_FishHiu_N",
@@ -476,6 +514,25 @@
    "alpha": 1.0
   },
   {
+   "name": "M_FinBaronang",
+   "albedo": "T_Fin_A",
+   "normal": "T_Fin_N",
+   "color": [
+    0.85,
+    0.75,
+    0.35
+   ],
+   "metallic": 0,
+   "smoothness": 0.4,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
    "name": "M_FinEkorKuning",
    "albedo": "T_Fin_A",
    "normal": "T_Fin_N",
@@ -533,6 +590,25 @@
    "alpha": 1.0
   },
   {
+   "name": "M_FinKakatua",
+   "albedo": "T_Fin_A",
+   "normal": "T_Fin_N",
+   "color": [
+    0.95,
+    0.55,
+    0.65
+   ],
+   "metallic": 0,
+   "smoothness": 0.4,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
    "name": "M_FinKembung",
    "albedo": "T_Fin_A",
    "normal": "T_Fin_N",
@@ -559,6 +635,25 @@
     0.55,
     0.42,
     0.28
+   ],
+   "metallic": 0,
+   "smoothness": 0.4,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_FinKuwe",
+   "albedo": "T_Fin_A",
+   "normal": "T_Fin_N",
+   "color": [
+    0.32,
+    0.36,
+    0.42
    ],
    "metallic": 0,
    "smoothness": 0.4,
@@ -600,6 +695,44 @@
    ],
    "metallic": 0,
    "smoothness": 0.5,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_FishBaronang",
+   "albedo": "T_FishBaronang_A",
+   "normal": "T_FishBaronang_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.1,
+   "smoothness": 0.6,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_FishCakalang",
+   "albedo": "T_FishCakalang_A",
+   "normal": "T_FishCakalang_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.3,
+   "smoothness": 0.75,
    "emission": [
     0,
     0,
@@ -666,6 +799,25 @@
    "alpha": 1.0
   },
   {
+   "name": "M_FishKakatua",
+   "albedo": "T_FishKakatua_A",
+   "normal": "T_FishKakatua_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.05,
+   "smoothness": 0.6,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
    "name": "M_FishKembung",
    "albedo": "T_FishKembung_A",
    "normal": "T_FishKembung_N",
@@ -695,6 +847,44 @@
    ],
    "metallic": 0.1,
    "smoothness": 0.6,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_FishKuwe",
+   "albedo": "T_FishKuwe_A",
+   "normal": "T_FishKuwe_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.35,
+   "smoothness": 0.75,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_FishLine",
+   "albedo": "",
+   "normal": "",
+   "color": [
+    0.55,
+    0.85,
+    0.65
+   ],
+   "metallic": 0,
+   "smoothness": 0.8,
    "emission": [
     0,
     0,
@@ -913,6 +1103,25 @@
    "alpha": 1.0
   },
   {
+   "name": "M_JigCloth",
+   "albedo": "T_JigCloth_A",
+   "normal": "T_JigCloth_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.35,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
    "name": "M_LampGlow",
    "albedo": "",
    "normal": "",
@@ -984,6 +1193,25 @@
     1.0,
     0.05,
     0.05
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_LobsterShell",
+   "albedo": "T_LobsterShell_A",
+   "normal": "T_LobsterShell_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.05,
+   "smoothness": 0.55,
+   "emission": [
+    0,
+    0,
+    0
    ],
    "normalScale": 1.0,
    "alpha": 1.0
