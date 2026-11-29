@@ -1,5 +1,11 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-29 malam (perbaikan bug sisa + uji klik di build - Claude)
+- Thumbnail rajungan dan lobster dirender dari atas (`DLThumbnailRenderer`), tidak lagi tampak seperti ikan.
+- Bubu di dasar laut hanya menggambar badan bubu (submesh 0); pelampung bawaan model tidak lagi muncul dobel.
+- `UI/UiClickProbe.cs`: jalankan build dengan `-uiclicktest`, probe mengirim event mouse Input System sungguhan ke menu,
+  dialog, Toko dan tombol tutup, menulis `[UITEST]` ke Player.log lalu keluar. Build baru: 6/6 PASS, 0 exception.
+
 ## 2026-11-29 malam (audit teks, menu sinematik, EventSystem, riwayat git - Claude)
 - **EventSystem hilang** sejak rewrite UI kayu (`d3785d9`): tidak ada tombol yang bisa diklik mouse/keyboard (uji berbasis
   skrip tidak melihatnya). Dikembalikan di `UIStyleHelper.EnsureEventSystem` (Input System UI module), dicek lewat raycast.

@@ -401,7 +401,9 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 | Toko tanpa deskripsi barang (status hukum tidak terbaca sebelum membeli) | [x] deskripsi saat hover |
 | Klik ganda "Lanjut" di dialog bisa error index | [x] pengaman |
 | Teks kecil (11-13 px pada acuan 1600x900) mendekati batas baca di 1280x720 | [x] minimum 14, audit `DLTextAudit` 0 temuan |
-| Thumbnail rajungan di panel sortir tampak seperti ikan | [ ] |
+| Thumbnail rajungan di panel sortir tampak seperti ikan | [x] dirender dari atas (juga lobster) |
+| Bubu di dasar punya pelampung kedua (bawaan model) | [x] hanya badan bubu |
+| Klik mouse sungguhan di build `.exe` | [x] `-uiclicktest` 6/6 PASS, 0 exception |
 | Menu utama sekarang medali kayu (Antigravity), bukan daftar teks sinematik referensi user | [x] dikembalikan ke sinematik (user setuju) |
 | Tidak ada EventSystem: tombol tidak bisa diklik mouse/keyboard | [x] dikembalikan, dicek raycast |
 | Label tombol berikon rata kiri / meluap ("TARIK (SPASI)"), angka lencana HUD tidak di tengah | [x] dipusatkan |
