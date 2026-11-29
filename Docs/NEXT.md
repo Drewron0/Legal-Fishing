@@ -13,10 +13,9 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 2. **Latihan demo live 4-5 menit (T5)** sesuai `Docs/Referensi/DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`: uji langsung klik `Lanjutkan`/`Hapus Save` + kemudi keyboard manual, siapkan save-state per babak (bisa dibantu menu jeda Skip Hari).
 3. **Pembagian Q&A dosen & video bukti proses:** siapkan jawaban tiap anggota (modelling Blender, shader air Gerstner, validator hukum & rute cerita) serta rekam video singkat proses kerja bila diminta rubrik.
 4. *(Opsional / Tier 2)* Uji jalankan `.exe` di laptop anggota lain, atlas material mata/sirip ikan, atau tambah zona Mangrove.
-5. **Cek sumber angka ukuran (user):** semua spesies kini memakai batas bawah Lm dari `09` (mis. kembung 18, kakap 40,
-   kerapu 45, tongkol 40, tenggiri 65, tuna 90, cumi panjang mantel 10) dan ukuran minimum legal Permen KP (rajungan lebar
-   karapas 10 cm, lobster pasir karapas 6 cm ~ panjang badan 18 cm). Cocokkan dengan FishBase / teks Permen KP terbaru,
-   lalu centang kolom "Cek" di `09`. Lobster/rajungan hanya keluar dari Bubu Lipat (`SpeciesDef.trapOnly`).
+5. Angka ukuran sudah dicek (2026-11-29): Lm FishBase dibulatkan dan Permen KP 7/2024 jo. 5/2026 (sumber di `09`).
+   Sisa: Lm ekor kuning dan kakatua tidak ada di FishBase (masih perkiraan); status napoleon belum dicek.
+   Lobster/rajungan hanya keluar dari Bubu Lipat (`SpeciesDef.trapOnly`).
 
 ## 3. Tim dan aturan
 - 3 orang: Orang 1 = user (dibantu Claude Code), Orang 2/3 teman (Skozil45 pernah push branch `Gameplay-dan-UI-Fix`, sudah di-merge).

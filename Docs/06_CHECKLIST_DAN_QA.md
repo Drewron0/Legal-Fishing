@@ -324,7 +324,7 @@ Prioritas: **P1** = wajib untuk demo, **P2** = penting, **P3** = polish.
 
 ### 3.4 Rute playthrough per ending (skrip tester)
 1. **Rute A (Golden):** H1 tolak Darma (1A), lepas semua undersized, pungut & buang sampah -> H2 bersih laut (2A) ->
-   H3 selamatkan penyu + lapor (3A) -> H4 ambil subsidi, tanda tangan petisi -> H5 lepas Hiu Martil (5A), tangkap Tuna >= 50 cm ->
+   H3 selamatkan penyu + lapor (3A) -> H4 ambil subsidi, tanda tangan petisi -> H5 lepas Hiu Martil (5A), tangkap Tuna >= 103 cm ->
    H6 jalur A, tolak suap, nyalakan suar -> H7 cek: rep >= 70, eco >= 70, utang 0 -> **Ending A**.
 2. **Rute B (Redemption):** H1 pinjam Darma (1B) -> H2 pakai jaring sekali di luar radar -> H3 3B (uang tutup mulut) ->
    H4 bayar utang -> H5 5A -> H6 jalur B, whistleblower (B1) -> **Ending B**.

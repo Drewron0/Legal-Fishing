@@ -1,5 +1,12 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-29 malam (cek sumber Lm dan Permen KP - Claude)
+- Lm dicocokkan ke FishBase (SeaLifeBase untuk cumi), dibulatkan: kembung 21, kakap 58, kerapu 48, tongkol 42, tenggiri 75,
+  tuna 103, cakalang 41, kuwe 60 (baronang 18 dan cumi 10 sudah cocok; ekor kuning 18, kakatua 20 tetap perkiraan).
+- Krustasea dari teks resmi Permen KP 5/2026 (perubahan atas 7/2024): lobster pasir karapas > 6 cm atau > 150 g (Pasal 8),
+  rajungan lebar karapas > 10 cm atau > 60 g (Pasal 12), yang bertelur dilarang. Rajungan di game kini >= 11 cm (bulat cm).
+- Rentang ukuran digeser lagi; simulasi 2000 tangkapan: karang 69% legal, laut lepas 65%. EditMode 12/12. Sumber ditulis di `09`.
+
 ## 2026-11-29 (data 6 spesies nyata + istilah Lm - Claude)
 - `GameDatabase`: baronang, kakatua, kuwe (karang), cakalang (laut lepas), rajungan dan lobster pasir (karang, hanya dari bubu).
   Field baru `SpeciesDef.sizeIsLegalMinimum` + `trapOnly`; teks memakai "ukuran layak tangkap (Lm)" untuk ikan bersirip dan

@@ -31,19 +31,22 @@ Lobster, kepiting, rajungan memakai **"Ukuran minimum legal"** dan melanggarnya 
 ## 2. Spesies
 
 Kolom: **Model** = sudah ada FBX di `Assets/Models` (Ya) atau perlu dibuat (Prioritas A/B/C). **Zona** = Karang,
-Laut lepas, Mangrove, Pesisir. **Lm** dan **Maks** dalam cm (perkiraan). **Gigitan** mengacu dokumen 08 bagian 4.
+Laut lepas, Mangrove, Pesisir. **Lm** dan **Maks** dalam cm. **Gigitan** mengacu dokumen 08 bagian 4.
+Sumber Lm (dicek 2026-11-29): FB = FishBase (fishbase.se, halaman summary, bagian Maturity), SeaLifeBase untuk cumi.
+Krustasea: teks resmi Permen KP 5/2026 (ditetapkan 3 Maret 2026, perubahan atas Permen KP 7/2024). Game memakai
+Lm FishBase yang dibulatkan; bila FishBase kosong, dipakai perkiraan lama.
 
 ### 2.1 Ikan karang dan dasar
 
 | Nama lokal | Nama ilmiah | Model | Zona / kedalaman | Lm | Maks | Umpan favorit | Gigitan / gaya | Status | Catatan edukasi | Cek |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Kakap merah | *Lutjanus malabaricus* | Ya (`Fish_Kakap`) | Karang, dasar 10-100 m | 40-50 | 100 | Udang, ikan kecil | Tarik-diam, menukik | Boleh | Tumbuh lambat; ikan muda sering tertangkap jaring | [ ] |
-| Kerapu macan | *Epinephelus fuscoguttatus* | Ya (`Fish_Kerapu`) | Karang, dasar | 45-55 | 120 | Udang hidup, ikan kecil | Tarik-diam, masuk lubang | Boleh | Hermafrodit protogini (betina dulu, jantan saat besar); diperdagangkan hidup, sering ditangkap pakai potasium secara ilegal | [ ] |
-| Ekor kuning | *Caesio cuning* | Ya (`Fish_EkorKuning`) | Tepi karang, tengah | 18-22 | 60 (umum 25-30) | Udang kecil | Getar cepat | Boleh | Bergerombol; ikan konsumsi murah populer | [ ] |
+| Kakap merah | *Lutjanus malabaricus* | Ya (`Fish_Kakap`) | Karang, dasar 10-100 m | 57,6 (54-?) FB | 100 | Udang, ikan kecil | Tarik-diam, menukik | Boleh | Tumbuh lambat; ikan muda sering tertangkap jaring | [x] |
+| Kerapu macan | *Epinephelus fuscoguttatus* | Ya (`Fish_Kerapu`) | Karang, dasar | 48 FB | 120 | Udang hidup, ikan kecil | Tarik-diam, masuk lubang | Boleh | Hermafrodit protogini (betina dulu, jantan saat besar); diperdagangkan hidup, sering ditangkap pakai potasium secara ilegal | [x] |
+| Ekor kuning | *Caesio cuning* | Ya (`Fish_EkorKuning`) | Tepi karang, tengah | 18-22 (FB tidak ada data) | 60 (umum 25-30) | Udang kecil | Getar cepat | Boleh | Bergerombol; ikan konsumsi murah populer | [x] |
 | Ikan napoleon | *Cheilinus undulatus* | Ya (`Fish_Napoleon`) | Karang | sekitar 50 | 229 | - | Berat lambat | Dilindungi terbatas (Kepmen KP 37/2013), CITES II | Ikan karang terbesar; populasi turun karena perdagangan ikan hidup | [ ] |
-| Kuwe / GT | *Caranx ignobilis* | Ya (`Fish_Kuwe`) | Tepi karang, tubir | 55-65 | 170 | Ikan kecil, popper | Lari langsung, sangat kuat | Boleh | Favorit pemancing sport; sering tangkap-lepas | [ ] |
-| Baronang | *Siganus* spp. (mis. *S. guttatus*) | Ya (`Fish_Baronang`) | Karang dangkal, lamun | 18-22 | 40 | Lumut, roti, udang | Ketuk-ketuk | Boleh | Pemakan alga, penting bagi kesehatan karang; duri sirip berbisa ringan | [ ] |
-| Ikan kakatua | *Scarus* spp. | Ya (`Fish_Kakatua`) | Karang | 20-30 | 50-70 | (jarang makan umpan) | - | Boleh, tapi sebaiknya dilepas | Memakan alga dari karang dan menghasilkan pasir; banyak daerah mendorong tidak menangkapnya | [ ] |
+| Kuwe / GT | *Caranx ignobilis* | Ya (`Fish_Kuwe`) | Tepi karang, tubir | 60 FB | 170 | Ikan kecil, popper | Lari langsung, sangat kuat | Boleh | Favorit pemancing sport; sering tangkap-lepas | [x] |
+| Baronang | *Siganus* spp. (mis. *S. guttatus*) | Ya (`Fish_Baronang`) | Karang dangkal, lamun | 18,1 (12-?) FB *S. guttatus* | 40 | Lumut, roti, udang | Ketuk-ketuk | Boleh | Pemakan alga, penting bagi kesehatan karang; duri sirip berbisa ringan | [x] |
+| Ikan kakatua | *Scarus* spp. | Ya (`Fish_Kakatua`) | Karang | 20-30 (FB *S. ghobban*: Lm tidak ada, ganti kelamin 29 cm) | 50-70 | (jarang makan umpan) | - | Boleh, tapi sebaiknya dilepas | Memakan alga dari karang dan menghasilkan pasir; banyak daerah mendorong tidak menangkapnya | [x] |
 | Barakuda | *Sphyraena barracuda* | Prioritas B | Tepi karang, permukaan | 50-70 | 200 | Umpan tiruan, ikan kecil | Lari langsung | Boleh | Gigi tajam: perlu senar kawat | [ ] |
 | Kerapu sunu | *Plectropomus leopardus* | Prioritas B | Karang | 30-40 | 120 | Ikan kecil | Tarik-diam | Boleh | Ikan hidup bernilai sangat tinggi untuk ekspor | [ ] |
 
@@ -51,11 +54,11 @@ Laut lepas, Mangrove, Pesisir. **Lm** dan **Maks** dalam cm (perkiraan). **Gigit
 
 | Nama lokal | Nama ilmiah | Model | Zona | Lm | Maks | Umpan | Gigitan / gaya | Status | Catatan edukasi | Cek |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Kembung | *Rastrelliger kanagurta* | Ya (`Fish_Kembung`) | Pesisir, permukaan | 18-20 | 35 | Udang kecil, jig kecil | Getar cepat | Boleh | Ikan rakyat paling umum di pasar | [ ] |
-| Tongkol komo | *Euthynnus affinis* | Ya (`Fish_Tongkol`) | Laut lepas, permukaan | 40-45 | 100 | Umpan tiruan | Lari langsung | Boleh | Gerombolan sering ditandai burung camar | [ ] |
-| Cakalang | *Katsuwonus pelamis* | Ya (`Fish_Cakalang`) | Laut lepas | 40-45 | 108 | Ikan teri hidup (huhate) | Lari langsung | Boleh | Ikan tuna paling banyak ditangkap di Indonesia; huhate tradisional dikenal selektif | [ ] |
-| Tenggiri | *Scomberomorus commerson* | Ya (`Fish_Tenggiri`) | Laut lepas, tepi | 65-80 | 240 | Ikan kecil, umpan tiruan | Lari panjang | Boleh | Bahan pempek dan otak-otak; sering ditangkap terlalu muda | [ ] |
-| Tuna sirip kuning | *Thunnus albacares* | Ya (`Fish_Tuna`) | Laut lepas, dalam | 90-110 | 239 | Cumi, ikan kecil | Lari lama, menyelam | Boleh, diatur kuota regional | Komoditas ekspor; diatur organisasi pengelolaan tuna regional (IOTC/WCPFC) | [ ] |
+| Kembung | *Rastrelliger kanagurta* | Ya (`Fish_Kembung`) | Pesisir, permukaan | 21 (17-24,5) FB | 35 | Udang kecil, jig kecil | Getar cepat | Boleh | Ikan rakyat paling umum di pasar | [x] |
+| Tongkol komo | *Euthynnus affinis* | Ya (`Fish_Tongkol`) | Laut lepas, permukaan | 42,3 (40-65) FB | 100 | Umpan tiruan | Lari langsung | Boleh | Gerombolan sering ditandai burung camar | [x] |
+| Cakalang | *Katsuwonus pelamis* | Ya (`Fish_Cakalang`) | Laut lepas | 41,3 (40-45) FB | 108 | Ikan teri hidup (huhate) | Lari langsung | Boleh | Ikan tuna paling banyak ditangkap di Indonesia; huhate tradisional dikenal selektif | [x] |
+| Tenggiri | *Scomberomorus commerson* | Ya (`Fish_Tenggiri`) | Laut lepas, tepi | 75,2 (55-82) FB | 240 | Ikan kecil, umpan tiruan | Lari panjang | Boleh | Bahan pempek dan otak-otak; sering ditangkap terlalu muda | [x] |
+| Tuna sirip kuning | *Thunnus albacares* | Ya (`Fish_Tuna`) | Laut lepas, dalam | 103,3 (78-158) FB | 239 | Cumi, ikan kecil | Lari lama, menyelam | Boleh, diatur kuota regional | Komoditas ekspor; diatur organisasi pengelolaan tuna regional (IOTC/WCPFC) | [x] |
 | Lemadang | *Coryphaena hippurus* | Prioritas B | Laut lepas, sekitar benda mengapung | 45-55 | 210 | Umpan tiruan | Melompat | Boleh | Warna hijau-emas yang memudar saat mati | [ ] |
 | Ikan terbang | *Hirundichthys oxycephalus* dan kerabat | Prioritas C | Laut lepas permukaan | 18-20 | 25 | - | - | Boleh | Telurnya (tobiko) diekspor; ikon laut Makassar | [ ] |
 | Layang | *Decapterus* spp. | Prioritas C | Pesisir-lepas | 15-18 | 30 | Jig kecil | Getar cepat | Boleh | Ikan pindang | [ ] |
@@ -64,10 +67,10 @@ Laut lepas, Mangrove, Pesisir. **Lm** dan **Maks** dalam cm (perkiraan). **Gigit
 
 | Nama lokal | Nama ilmiah | Model | Zona | Ukuran | Status | Catatan | Cek |
 |---|---|---|---|---|---|---|---|
-| Cumi-cumi | *Uroteuthis (Photololigo)* spp., *Loligo* spp. | Ya (`Fish_Cumi`) | Pesisir, malam dengan lampu | Mantel Lm sekitar 10-15 | Boleh | Ditangkap dengan pancing cumi atau bagan; tertarik cahaya | [ ] |
-| Lobster pasir | *Panulirus homarus* | Ya (`Fish_LobsterPasir`) | Karang berbatu, bubu | **Ukuran minimum legal** (karapas/berat, lihat Permen KP terbaru) | Diatur: dilarang menangkap yang bertelur dan di bawah ukuran | Contoh nyata ukuran minimum legal | [ ] |
-| Rajungan | *Portunus pelagicus* | Ya (`Fish_Rajungan`) | Pesisir berpasir, bubu | **Ukuran minimum legal** lebar karapas (lihat Permen KP terbaru) | Diatur: dilarang yang bertelur dan di bawah ukuran | Komoditas ekspor kalengan | [ ] |
-| Kepiting bakau | *Scylla serrata* | Prioritas B | Mangrove, bubu | **Ukuran minimum legal** lebar karapas | Diatur | Untuk zona Mangrove (tier 2) | [ ] |
+| Cumi-cumi | *Uroteuthis (Photololigo)* spp., *Loligo* spp. | Ya (`Fish_Cumi`) | Pesisir, malam dengan lampu | Mantel Lm 10 (9-12,9) SeaLifeBase *U. duvaucelii* | Boleh | Ditangkap dengan pancing cumi atau bagan; tertarik cahaya | [x] |
+| Lobster pasir | *Panulirus homarus* | Ya (`Fish_LobsterPasir`) | Karang berbatu, bubu | **Ukuran minimum legal**: panjang karapas di atas 6 cm atau berat di atas 150 g, tidak bertelur (Permen KP 7/2024 jo. 5/2026 Pasal 8) | Diatur: dilarang menangkap yang bertelur dan di bawah ukuran | Contoh nyata ukuran minimum legal | [x] |
+| Rajungan | *Portunus pelagicus* | Ya (`Fish_Rajungan`) | Pesisir berpasir, bubu | **Ukuran minimum legal**: lebar karapas di atas 10 cm atau berat di atas 60 g, tidak bertelur (Permen KP 7/2024 jo. 5/2026 Pasal 12) | Diatur: dilarang yang bertelur dan di bawah ukuran | Komoditas ekspor kalengan | [x] |
+| Kepiting bakau | *Scylla serrata* | Prioritas B | Mangrove, bubu | **Ukuran minimum legal**: lebar karapas di atas 12 cm atau berat di atas 150 g, tidak bertelur (Permen KP 7/2024 jo. 5/2026 Pasal 9) | Diatur | Untuk zona Mangrove (tier 2) | [x] |
 | Kima | *Tridacna* spp. | Prioritas C | Karang | - | Dilindungi (PP 7/1999) | Kerang raksasa, hidup bersimbiosis dengan alga | [ ] |
 
 ### 2.4 Satwa dilindungi dan tangkapan sampingan
@@ -136,12 +139,11 @@ yang dimasukkan lewat pipeline (contoh: bubu).
 
 ## 5. Checklist verifikasi (Orang 3)
 
-- [ ] Cek Lm setiap spesies di FishBase (fishbase.se) dan, bila ada, studi lokal Indonesia; tulis sumber di Fishdex
-- [ ] Cek peraturan terbaru tentang lobster, kepiting, rajungan (ukuran minimum legal, larangan yang bertelur)
+- [x] Cek Lm setiap spesies di FishBase (fishbase.se); studi lokal Indonesia belum dicari
+- [x] Cek peraturan terbaru tentang lobster, kepiting, rajungan: Permen KP 7/2024 jo. 5/2026 (Pasal 8, 9, 12)
 - [ ] Cek status napoleon (Kepmen KP 37/2013), manta (Kepmen KP 4/2014), hiu paus (Kepmen KP 18/2013),
       hiu martil (Permen KP 5/2018), penyu (PP 7/1999 dan Permen LHK P.106/2018)
 - [ ] Cek Pasal 84 dan 85 UU Perikanan beserta perubahan sanksi di UU 6/2023
 - [ ] Cek PP 11/2023 (PIT) untuk istilah kuota, zona, dan insentif
 - [ ] Cek Permen KP 18/2021 untuk daftar alat yang dilarang dan jalur penangkapan
-- [~] Perbarui `GameDatabase.cs` (angka Lm, umpan, status): sudah memakai batas bawah Lm tabel ini (2026-11-29, Claude);
-  ubah lagi bila hasil cek sumber berbeda
+- [x] Perbarui `GameDatabase.cs` (angka Lm): Lm FishBase dibulatkan + Permen KP 5/2026 (2026-11-29, Claude)
