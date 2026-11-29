@@ -371,33 +371,36 @@ namespace DermagaLestari
             dialogueRoot = bg.gameObject;
 
             var portraitFrame = UIStyleHelper.CreatePanel(bg, "PortraitCard", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-355f, 228f), new Vector2(190f, 210f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-345f, 160f), new Vector2(190f, 210f));
             UIStyleHelper.StyleCard(portraitFrame);
             dlgPortraitImg = UIStyleHelper.CreateThumbnailImage(portraitFrame, "NpcThumb", "NPC_PakSabar", "ico_anchor", 174f);
             dlgPortraitImg.rectTransform.anchorMin = dlgPortraitImg.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
 
+            // One centred unit (tester feedback 2026-11-29: the box sat off-centre and "Lanjut" floated top-right over the
+            // name plaque): the speech box is centred, the portrait sits inside its left edge, choices are centred above.
             var speechCard = UIStyleHelper.CreatePanel(bg, "SpeechBox", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(95f, 128f), new Vector2(720f, 176f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 128f), new Vector2(920f, 176f));
             UIStyleHelper.StyleCard(speechCard);
+            portraitFrame.SetAsLastSibling();
 
             var namePlaque = UIStyleHelper.CreatePanel(speechCard, "SpeakerPlaque", Color.white,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(22f, 4f), new Vector2(310f, 42f));
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(232f, 4f), new Vector2(310f, 42f));
             namePlaque.pivot = new Vector2(0f, 0.5f);
             UIStyleHelper.ApplySprite(namePlaque.GetComponent<Image>(), UIStyleHelper.HeaderSprite);
             dlgSpeakerTxt = UIStyleHelper.CreateText(namePlaque, "Speaker", "PAK HAJI SABAR", 17, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
             UIStyleHelper.Outline(dlgSpeakerTxt, 0.20f, UIStyleHelper.InkDark);
 
             dlgLineTxt = UIStyleHelper.CreateText(speechCard, "Line", "", 17, UIStyleHelper.TextBody, TextAnchor.UpperLeft);
-            dlgLineTxt.rectTransform.offsetMin = new Vector2(26f, 20f);
+            dlgLineTxt.rectTransform.offsetMin = new Vector2(236f, 20f);
             dlgLineTxt.rectTransform.offsetMax = new Vector2(-26f, -32f);
             dlgLineTxt.lineSpacing = 6f;
 
             dlgChoicesCol = UIStyleHelper.CreatePanel(bg, "ChoicesCol", Color.clear,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(235f, 232f), new Vector2(440f, 220f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 250f), new Vector2(520f, 220f));
             dlgChoicesCol.pivot = new Vector2(0.5f, 0f);
             dlgChoicesCol.GetComponent<Image>().raycastTarget = false;
             var vlg = UIStyleHelper.AddVerticalLayout(dlgChoicesCol.gameObject, 8, 0);
-            vlg.childAlignment = TextAnchor.LowerRight;
+            vlg.childAlignment = TextAnchor.LowerCenter;
 
             dialogueRoot.SetActive(false);
         }

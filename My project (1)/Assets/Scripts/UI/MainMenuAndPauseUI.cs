@@ -190,17 +190,17 @@ namespace DermagaLestari
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             controlsPanel = cBg.gameObject;
             var cCard = UIStyleHelper.CreatePanel(cBg, "Card", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 520f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 580f)); // all 5 rows fit, no cut-off
             UIStyleHelper.StyleCard(cCard);
             UIStyleHelper.AddHeaderStrip(cCard, 64f);
 
             var ct = UIStyleHelper.CreateText(cCard, "Title", "KONTROL & PANDUAN CEPAT", 22, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            ct.rectTransform.offsetMin = new Vector2(24f, 456f);
+            ct.rectTransform.offsetMin = new Vector2(24f, 516f);
             ct.rectTransform.offsetMax = new Vector2(-24f, 0f);
             UIStyleHelper.Outline(ct, 0.22f, UIStyleHelper.InkDark);
 
             var cList = UIStyleHelper.CreatePanel(cCard, "List", UIStyleHelper.NavyInset,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -4f), new Vector2(620f, 340f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(620f, 392f));
             UIStyleHelper.StyleCard(cList, false, UIStyleHelper.NavyInset);
             var cScroll = UIStyleHelper.MakeScrollList(cList, 10, 10);
 
@@ -212,7 +212,7 @@ namespace DermagaLestari
 
             var okC = UIStyleHelper.CreateButton(cCard, "BtnCloseControls", "MENGERTI", Tone.Emerald,
                 () => controlsPanel.SetActive(false), new Vector2(210f, 46f), Color.white, "ico_check");
-            okC.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -216f);
+            okC.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -240f);
 
             pausePanel.SetActive(false);
             controlsPanel.SetActive(false);
