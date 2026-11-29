@@ -264,8 +264,20 @@ namespace DermagaLestari
         }
 
         // ------------------------------------------------------------------ Canvas & Panels
+        /// <summary>Exactly one persistent EventSystem with the Input System UI module. Without it no button reacts to mouse
+        /// or keyboard (it was dropped in the wooden UI rewrite and found in QA 2026-11-29; scripted tests did not notice).</summary>
+        public static void EnsureEventSystem()
+        {
+            if (Object.FindAnyObjectByType<EventSystem>() != null) return;
+            var es = new GameObject("EventSystem");
+            es.AddComponent<EventSystem>();
+            es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+            Object.DontDestroyOnLoad(es);
+        }
+
         public static Canvas CreateOverlayCanvas(string name, int sortOrder = 10)
         {
+            EnsureEventSystem();
             var go = new GameObject(name);
             var canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -427,9 +439,15 @@ namespace DermagaLestari
         }
 
         // ------------------------------------------------------------------ Typography
+        /// <summary>Smallest text size in canvas units (reference 1600x900). Below this text is hard to read at 1280x720
+        /// (text audit 2026-11-29, `DLTextAudit`). Auto-sized text may still shrink to <see cref="MinFontFit"/> to fit.</summary>
+        public const int MinFont = 14;
+        public const int MinFontFit = 12;
+
         public static TextMeshProUGUI CreateText(Transform parent, string name, string content, int fontSize, Color color,
             TextAnchor alignment = TextAnchor.MiddleLeft, FontStyle style = FontStyle.Normal)
         {
+            fontSize = Mathf.Max(fontSize, MinFont);
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var rt = go.AddComponent<RectTransform>();
@@ -534,15 +552,13 @@ namespace DermagaLestari
 
             if (!string.IsNullOrEmpty(label))
             {
-                var txt = CreateText(faceRt, "Label", label, 18, textColor ?? Color.white,
-                    hasIcon ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter, FontStyle.Bold);
-                txt.rectTransform.offsetMin = new Vector2(hasIcon ? (20f + iconSize) : 12f, 2f);
-                txt.rectTransform.offsetMax = new Vector2(-12f, -2f);
+                var txt = CreateText(faceRt, "Label", label, 18, textColor ?? Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
                 txt.textWrappingMode = TextWrappingModes.NoWrap;
-                txt.enableAutoSizing = true;
-                txt.fontSizeMin = 12;
-                txt.fontSizeMax = 18;
                 Outline(txt, 0.18f, ToneBevel[(int)tone]);
+                var centre = faceRt.gameObject.AddComponent<IconLabelCentering>();
+                centre.label = txt;
+                centre.icon = hasIcon ? faceRt.Find("Icon") as RectTransform : null;
+                centre.maxSize = 18f;
             }
             else if (hasIcon)
             {
@@ -592,8 +608,8 @@ namespace DermagaLestari
                 txt.rectTransform.offsetMax = new Vector2(-6f, -4f);
                 txt.textWrappingMode = TextWrappingModes.NoWrap;
                 txt.enableAutoSizing = true;
-                txt.fontSizeMin = 10;
-                txt.fontSizeMax = 13;
+                txt.fontSizeMin = MinFontFit;
+                txt.fontSizeMax = 15;
                 Outline(txt, 0.18f, ToneBevel[(int)tone]);
             }
             return btn;
@@ -733,12 +749,12 @@ namespace DermagaLestari
             ic.rectTransform.pivot = new Vector2(0f, 0.5f);
             ic.rectTransform.anchoredPosition = new Vector2(10f, 0f);
 
-            var val = CreateText(rt, "Val", "", fontSize, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+            var val = CreateText(rt, "Val", "", fontSize, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
             ApplyCondensedFont(val);
-            val.rectTransform.offsetMin = new Vector2(icSz + 16f, 2f);
-            val.rectTransform.offsetMax = new Vector2(-10f, -2f);
+            val.rectTransform.offsetMin = new Vector2(icSz + 12f, 2f);
+            val.rectTransform.offsetMax = new Vector2(-12f, -2f);
             val.textWrappingMode = TextWrappingModes.NoWrap;
-            val.enableAutoSizing = true; val.fontSizeMin = 12; val.fontSizeMax = fontSize;
+            val.enableAutoSizing = true; val.fontSizeMin = MinFontFit; val.fontSizeMax = Mathf.Max(fontSize, MinFont);
             Outline(val, 0.09f, InkDark);
 
             return new HudBadge { root = rt, bg = bg, icon = ic, value = val };
@@ -961,19 +977,20 @@ namespace DermagaLestari
 
             var t = CreateText(rt, "Title", sp != null ? sp.localName : "", 15, InkDark, TextAnchor.UpperLeft, FontStyle.Bold);
             t.rectTransform.offsetMin = new Vector2(76f, 22f);
-            t.rectTransform.offsetMax = new Vector2(-120f, -7f);
+            t.rectTransform.offsetMax = new Vector2(-172f, -7f);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             t.overflowMode = TextOverflowModes.Truncate;
+            t.enableAutoSizing = true; t.fontSizeMin = MinFontFit; t.fontSizeMax = 15; // "Cumi-cumi Karang" fits
 
-            var sub = CreateText(rt, "Sub", subInfo, 12, new Color(0.36f, 0.27f, 0.18f), TextAnchor.LowerLeft);
-            sub.rectTransform.offsetMin = new Vector2(76f, 7f);
-            sub.rectTransform.offsetMax = new Vector2(-120f, -28f);
+            var sub = CreateText(rt, "Sub", subInfo, 14, new Color(0.36f, 0.27f, 0.18f), TextAnchor.LowerLeft);
+            sub.rectTransform.offsetMin = new Vector2(76f, 6f);
+            sub.rectTransform.offsetMax = new Vector2(-172f, -28f);
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Truncate;
 
             if (!string.IsNullOrEmpty(rightBadge))
             {
-                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(106f, 26f), true, 11);
+                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(156f, 28f), true, 14);
                 var prt = (RectTransform)p.transform.parent;
                 prt.anchorMin = prt.anchorMax = new Vector2(1f, 0.5f);
                 prt.pivot = new Vector2(1f, 0.5f);
@@ -1070,8 +1087,8 @@ namespace DermagaLestari
             txt.rectTransform.offsetMax = new Vector2(-10, 0);
             txt.textWrappingMode = TextWrappingModes.NoWrap;
             txt.enableAutoSizing = true;
-            txt.fontSizeMin = 11;
-            txt.fontSizeMax = fontSize;
+            txt.fontSizeMin = MinFontFit;
+            txt.fontSizeMax = Mathf.Max(fontSize, MinFont);
             SetPillTone(txt, tone, solid);
             return txt;
         }
@@ -1275,6 +1292,63 @@ namespace DermagaLestari
             _vel *= Mathf.Exp(-22f * dt);
             _scale += _vel * dt;
             transform.localScale = new Vector3(_scale, _scale, 1f);
+        }
+    }
+
+    /// <summary>Centres a button's icon and label as one group and fits the label size to the button width
+    /// (labels used to be left-aligned after the icon and could spill out, e.g. "TARIK (SPASI)"). Re-lays out only
+    /// when the text or the button width changes.</summary>
+    public class IconLabelCentering : MonoBehaviour
+    {
+        public RectTransform icon;
+        public TextMeshProUGUI label;
+        public float maxSize = 18f, gap = 8f, pad = 12f;
+        string _lastText; float _lastWidth = -1f;
+
+        void OnEnable() { _lastText = null; }
+
+        void LateUpdate()
+        {
+            if (label == null) return;
+            float w = ((RectTransform)transform).rect.width;
+            if (ReferenceEquals(_lastText, label.text) && Mathf.Abs(w - _lastWidth) < 0.5f) return;
+            _lastText = label.text; _lastWidth = w;
+            Layout(w);
+        }
+
+        void Layout(float width)
+        {
+            label.enableAutoSizing = false;
+            label.fontSize = maxSize;
+            bool useIcon = icon != null;
+            float iw = useIcon ? icon.sizeDelta.x : 0f;
+            float textW = label.GetPreferredValues(label.text, 9999f, 0f).x;
+            float avail = width - 2f * pad - (useIcon ? iw + gap : 0f);
+            if (textW > avail && useIcon)
+            {
+                // not enough room: the words matter more than the icon
+                float sizeWithIcon = maxSize * avail / Mathf.Max(1f, textW);
+                if (sizeWithIcon < UIStyleHelper.MinFont) { useIcon = false; iw = 0f; avail = width - 2f * pad; }
+            }
+            if (icon != null) icon.gameObject.SetActive(useIcon);
+            float size = Mathf.Clamp(maxSize * avail / Mathf.Max(1f, textW), UIStyleHelper.MinFontFit, maxSize);
+            label.fontSize = size;
+            textW = Mathf.Min(label.GetPreferredValues(label.text, 9999f, 0f).x, avail);
+
+            float total = textW + (useIcon ? iw + gap : 0f);
+            float x = -total * 0.5f;
+            var lr = label.rectTransform;
+            lr.anchorMin = lr.anchorMax = new Vector2(0.5f, 0.5f);
+            lr.pivot = new Vector2(0f, 0.5f);
+            lr.sizeDelta = new Vector2(textW + 2f, ((RectTransform)transform).rect.height - 4f);
+            if (useIcon)
+            {
+                icon.anchorMin = icon.anchorMax = new Vector2(0.5f, 0.5f);
+                icon.pivot = new Vector2(0f, 0.5f);
+                icon.anchoredPosition = new Vector2(x, 0f);
+                x += iw + gap;
+            }
+            lr.anchoredPosition = new Vector2(x, 1f);
         }
     }
 
