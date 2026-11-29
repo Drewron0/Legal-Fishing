@@ -76,6 +76,34 @@ peluang gigitan per detik = 0.08 x jumlah bobot x pengaruh_cuaca x pengaruh_sena
 ukuran ikan = normal(rerata_spesies, sebaran), dipotong [min, maks], digeser oleh ukuran kail
 ```
 
+### 3.3 Modifier yang terasa, bukan hanya persen (revisi 2026-11-29)
+
+Aturan desain: **setiap modifier wajib mengubah minimal satu dari tiga hal**, dan pemain harus bisa melihat atau
+merasakan perubahannya di dunia 3D:
+1. **Rasa kontrol** (tombol yang dipakai, ukuran kotak, respons, batas tensi),
+2. **Perilaku ikan** (pola gerak, tanda gigitan, kekuatan sentakan),
+3. **Keputusan** (pilihan baru yang sebelumnya tidak ada).
+
+Modifier yang hanya mengubah angka tersembunyi (misalnya "+10% peluang") dibuang atau digabung ke modifier lain.
+
+| Modifier | Rasa kontrol | Perilaku ikan | Keputusan baru | Tanda di 3D |
+|---|---|---|---|---|
+| Model joran (bambu / spinning / carbon) | Ukuran dan respons kotak berbeda (tabel 5.1) | Joran lentur meredam gerak ikan | Joran mudah tapi lemah vs sulit tapi kuat | Model joran berbeda, kelenturan saat ditarik berbeda |
+| Kail lingkar | **Tidak perlu strike keras**: ikan terkait sendiri bila pemain mulai menggulung pelan dalam 1 detik setelah gigitan. Menyentak keras justru membuat kail lepas | Ikan jarang tertelan kail; penyu jarang tersangkut | Kail J (strike cepat, tangkapan sedikit lebih banyak) vs lingkar (lebih ramah, harus sabar) | Bentuk kail melingkar terlihat di kartu ikan; ikan dilepas berenang sehat |
+| Umpan hidup (udang, ikan kecil) | Pelampung bergerak sendiri pelan sebelum gigitan | Tanda gigitan lebih jelas dan lebih agresif | Lebih mahal dan bisa mati bila dibiarkan lama | Umpan terlihat bergerak di air jernih |
+| Umpan tiruan / jig | Pemain harus **menggerakkan** umpan (ketuk tombol berirama) agar menarik | Ikan pemangsa (kuwe, tenggiri, cumi) menyambar saat umpan bergerak | Murah dan awet, tetapi butuh keahlian | Jig berkilau dan bergerak naik turun |
+| Senar tebal (40 lb) | Batas tensi tinggi | Ikan lebih curiga: gigitan lebih jarang dan tanda gigitan lebih ragu (getar kecil yang berhenti) | Aman untuk ikan besar vs lebih sering dapat gigitan dengan senar tipis | Tali terlihat lebih tebal di 3D |
+| Senar tipis (10 lb) | Batas tensi rendah | Ikan berani menggigit | Banyak gigitan tetapi harus sangat hati-hati | Tali hampir tidak terlihat |
+| Drag (rem gulungan) | Drag tinggi: progres cepat tetapi tensi naik cepat | Ikan lelah lebih cepat | Diubah di tengah pertarungan (Q/E) | Suara gulungan berbunyi saat tali keluar, putaran gulungan terlihat |
+| Arus | Kotak tangkap dan pelampung **bergeser pelan** searah arus; bubu: jejak bau ke hilir | Ikan dasar bersembunyi di balik karang saat arus kuat | Memancing di tepi karang (terlindung) vs di arus (ikan pelagis) | Partikel hanyut, tali miring, pelampung terseret |
+| Ombak / cuaca berangin | Kotak tangkap **bergoyang** naik turun; strike window sedikit lebih sempit | Pelagis lebih aktif | Ikan lebih banyak vs kontrol lebih sulit | Kapal oleng, kamera bergoyang, cipratan di haluan |
+| Malam | Pelampung tidak terlihat, diganti **pelampung berlampu (stik cahaya)**; tanda gigitan dilihat dari cahaya yang bergoyang | Cumi dan kakap lebih aktif | Membawa lampu kapal (menarik cumi) vs gelap (lebih sulit dilihat patroli) | Stik cahaya hijau di pelampung, lampu kapal menyorot air |
+| Kedalaman | Dasar: jeda sebelum gigitan lebih lama, pertarungan lebih panjang (ikan harus diangkat jauh) | Spesies berbeda per kedalaman | Dasar = ikan mahal tetapi risiko tersangkut karang | Tali tenggelam lebih dalam, ikan muncul lebih lama |
+| Waktu (subuh, sore) | - | Lebih banyak gigitan dan ikan lebih agresif | Berangkat pagi (BBM, energi) atau siang (sepi) | Warna langit, burung camar aktif |
+| Fase bulan | - | Bulan gelap: cumi dan teri mendekat ke lampu | Menunggu bulan gelap untuk cumi | Bulan di langit, ukuran cahaya di air |
+| Keahlian per alat | Kotak sedikit lebih besar, telegraph lebih jelas (berkedip lebih lama) | - | Fokus naik level satu alat atau menyebar | Animasi Raka lebih percaya diri |
+| Sarung tangan (pancing ulur) | Garis merah naik dari 80% ke 88% | - | Biaya kecil, mengurangi cedera | Tangan Raka memakai sarung tangan |
+
 ---
 
 ## 4. Tanda gigitan (bite signature)
@@ -101,33 +129,71 @@ Setiap alat punya **fantasi**, **kontrol**, **cara kalah**, **cara modifier meng
 
 ### 5.1 Joran + reel (rod and reel) - "pertarungan tensi"
 
+Direvisi 2026-11-29 setelah playtest: versi pertama terlalu sulit karena ikan bergerak terlalu cepat dan tidak
+memberi tanda sebelum lari. Sekarang tingkat kesulitan terutama ditentukan **model joran** yang dipilih pemain.
+
 - **Fantasi:** pemancing sport yang mengatur drag dan bertarung dengan ikan besar.
-- **Kontrol:** tahan tombol (atau klik) = menggulung. Lepas = ikan menarik tali keluar. Scroll atau Q/E = atur drag.
-- **Tampilan:** bar vertikal. Ada "kotak tangkap" milik pemain yang naik saat tombol ditahan dan turun karena
-  gravitasi. Ikan bergerak naik turun mengikuti pola spesies. Selama ikan ada di dalam kotak, progres naik;
-  di luar kotak, progres turun. Ada juga **meter tensi**: menahan terlalu lama saat ikan sedang lari = tensi naik.
-- **Menang:** progres penuh. **Kalah:** progres habis (ikan lepas) atau tensi melewati batas senar (tali putus).
-- **Modifier:** senar kuat = batas tensi tinggi. Joran carbon = kotak lebih besar. Drag tinggi = ikan lebih cepat lelah
-  tetapi tensi naik lebih cepat. Keahlian = kotak lebih besar.
+- **Kontrol:** tahan tombol (Spasi atau klik) = menggulung, kotak tangkap naik. Lepas = kotak turun, ikan boleh
+  menarik tali. Q/E = atur drag (rem gulungan).
+- **Tampilan:** bar vertikal tipis di samping kapal. "Kotak tangkap" milik pemain naik saat ditahan dan turun karena
+  gravitasi. Ikan bergerak sesuai pola spesies. Ikan di dalam kotak = progres naik; di luar kotak = progres turun.
+  **Meter tensi** melingkar: menahan saat ikan sedang lari menaikkan tensi.
+- **Tanda sebelum lari (telegraph):** setiap kali ikan akan lari atau menukik, ikon ikan **berkedip dan bergetar**
+  sekitar 0,45 detik lebih dulu, disertai cipratan kecil di air. Pemain yang jeli melepas tombol tepat waktu.
+  Inilah yang membuat pertarungan bisa "dibaca", bukan sekadar refleks.
+- **Menang:** progres penuh. **Kalah:** progres habis (ikan lepas), tensi melewati batas (tali putus), atau ikan dasar
+  berada di zona karang (15% terbawah) lebih dari sekitar 2,4 detik (tali tergesek karang).
+- **Aturan tempo:** ikan kecil butuh sekitar 4 detik di dalam kotak, ikan besar 15-35 detik. Kehilangan progres di luar
+  kotak sebanding dengan kecepatan naiknya. Membiarkan ikan lari tanpa menahan hanya mengurangi sedikit progres, karena
+  itu memang cara yang benar.
+
+**Model joran (pilihan pemain, menentukan rasa kontrol)**
+
+| Model | Kotak tangkap | Respons kotak | Meredam ikan | Batas tensi | Progres | Untuk siapa |
+|---|---|---|---|---|---|---|
+| Joran bambu | Besar (0,32) | Pelan: naik 2,0 / turun 1,25 | Kuat: gerak ikan x0,72 | Rendah (x0,85) | x0,9 | Pemula, ikan karang kecil-sedang |
+| Spinning | Sedang (0,25) | Sedang: naik 2,5 / turun 1,6 | Sedang: x0,85 | Normal | x1,0 | Serba bisa |
+| Carbon + baitcasting | Kecil (0,19) | Sangat responsif: naik 3,3 / turun 2,1 | Tidak meredam: x1,0 | Tinggi (x1,15) | x1,25 | Pemain mahir, ikan besar (kuwe, tuna) |
+
+Seluruh kecepatan ikan juga diturunkan 40% dibanding versi pertama (`FISH_SPEED = 0.6` di prototipe).
+Joran bambu menjadi joran awal di game, carbon dibeli di toko. Upgrade terasa sebagai perubahan rasa kontrol,
+bukan hanya angka.
+
 - **Pola ikan:**
-  - Kembung: lincah kecil, cepat menyerah.
-  - Kakap/kerapu: menukik ke bawah. Kalau ikan berada di 15% paling bawah lebih dari 2 detik, ia masuk karang:
-    tensi melonjak dan tali bisa putus. Harus "angkat" cepat di awal.
-  - Tenggiri: lari panjang lurus. Saat lari, jangan tahan; kurangi drag.
-  - Tuna/kuwe: kuat dan lama, berganti antara lari dan diam. Ujian stamina.
-- **3D:** joran melengkung sesuai tensi (blend shape atau rotasi tulang), tali menegang, cipratan di titik ikan,
-  ikan muncul di permukaan saat progres di atas 80%.
+  - Kembung, ekor kuning (lincah): gerak kecil acak, sesekali melesat pendek dengan tanda kedip.
+  - Kakap, kerapu (menukik): sesekali berkedip lalu menukik ke dasar. Tahan agar kotak menutupi ikan; menggulung
+    saat ikan di dalam kotak ikut mengangkat ikan keluar dari zona karang.
+  - Tenggiri, tongkol, cakalang, tuna, kuwe (pelari): bergantian antara diam dan lari panjang ke ujung bar.
+    Saat lari, lepaskan tombol. Ujian kesabaran dan stamina.
+  - Cumi (lembut): gerak pelan, tetapi batas tensi rendah. Tarik halus.
+- **3D:** lihat bagian 13.
 
 ### 5.2 Pancing ulur (handline) - "ritme tangan"
 
+Direvisi 2026-11-29 setelah playtest: aturan lama ("jangan menarik saat sentak") membingungkan. Pemain terus kena
+"tali menyayat tangan" tanpa tahu apakah karena terlalu banyak atau terlalu sedikit menarik. Sekarang ada **satu
+aturan yang terlihat**: jaga tensi di bawah garis merah.
+
 - **Fantasi:** nelayan tradisional dengan gulungan tali di tangan, merasakan ikan lewat jari.
-- **Kontrol:** dua tombol bergantian (A dan D, atau kiri-kanan) untuk menarik tangan kiri dan kanan. Harus mengikuti
-  ritme. Saat ikan menyentak (tanda di layar + getaran tali), **berhenti menarik** sebentar (lepas tombol).
-- **Menang:** tali tergulung sampai ikan di kapal. **Kalah:** menarik saat ikan menyentak 3 kali = tali memotong
-  tangan (energi -1) dan ikan lepas; terlalu lambat = ikan lepas.
-- **Modifier:** sarung tangan (item) = toleransi sentakan +1. Ikan besar = ritme lebih lambat dan sentakan lebih sering.
-- **Kenapa menarik:** murah (alat awal), dekat dengan tradisi, terasa fisik. Cocok untuk kembung, ekor kuning, kakap kecil.
-- **3D:** tangan Raka menarik tali (animasi sederhana), gulungan tali di dek bertambah.
+- **Kontrol:**
+  - **Tarik:** A dan D bergantian. Setiap tarikan menggulung tali (progres naik) dan **menambah tensi**.
+    Menekan tangan yang sama dua kali = tali selip (tidak ada progres, tensi sedikit naik, tulisan "SELIP").
+  - **Ulur:** tahan S (atau tombol Ulur). Tali dilepas sedikit: tensi turun cepat, progres turun pelan.
+  - Saat diam, tensi turun pelan dengan sendirinya.
+- **Meter tensi** vertikal dengan **garis merah di 80%**, plus bar tipis progres tali. Warna meter: hijau aman,
+  kuning mendekati garis, merah lewat garis.
+- **Sentak ikan (diumumkan dulu):** ikan bergantian tenang dan menyentak. Sekitar 0,5 detik sebelum menyentak, tali
+  **bergetar** (tulisan "TALI BERGETAR"). Saat menyentak, ikan menambah tensi dengan cepat. Pemain yang mengulur
+  selama sentakan aman; yang tidak, tensinya lewat garis merah.
+- **Kalah dan sebabnya selalu disebut:** setiap kali tensi lewat garis merah, tangan tersayat (x/3) dan tensi kembali
+  ke 45%. Pesannya selalu menyebut sebab:
+  - "Kena sentak tanpa mengulur" (tensi lewat saat sentakan dan pemain tidak menahan S), atau
+  - "Menarik terlalu cepat, tensi lewat garis merah" (tensi lewat karena tarikan beruntun).
+  Tiga kali tersayat = ikan lepas. Progres tali habis (terlalu lama mengulur atau terlalu lambat menarik) = ikan lepas.
+- **Modifier:** sarung tangan (item) = batas garis merah naik ke 88%. Ikan besar = sentakan lebih kuat dan lebih
+  sering. Kail lingkar = sentakan sedikit lebih lemah (ikan tidak terluka dalam).
+- **Kenapa menarik:** ritme tarik-tahan-ulur yang terasa fisik, murah (alat awal), dekat dengan tradisi.
+- **3D:** lihat bagian 13.
 
 ### 5.3 Pancing tonda (trolling) - "menyetir sambil menunggu"
 
@@ -168,14 +234,39 @@ Setiap alat punya **fantasi**, **kontrol**, **cara kalah**, **cara modifier meng
 
 ### 5.7 Bubu lipat (trap) - "perencanaan tempat dan waktu"
 
-- **Fantasi:** memasang perangkap di pasir dekat karang, kembali besok pagi.
-- **Kontrol:** di peta kecil dari atas, letakkan maksimal 3 bubu. Pilih umpan per bubu. Kembali setelah waktu
-  rendam (2-12 jam game). Angkat bubu: lihat isi, lepas yang kecil lewat **celah pelolosan** (escape vent).
-- **Aturan:** bubu di atas karang hidup = karang rusak (eco turun, petugas bisa melihat). Bubu di pasir = aman.
-  Bubu yang terlalu lama (lebih dari 2 hari) = ikan di dalam mati, bubu bisa hilang dan menjadi "bubu hantu".
-- **Modifier:** celah pelolosan (upgrade) = ikan kecil keluar sendiri. Umpan ikan busuk = kepiting, umpan segar = ikan karang.
-- **Spesies:** kerapu, baronang, kakap kecil, kepiting, lobster (dengan aturan ukuran legal yang nyata).
-- **Kenapa menarik:** gaya Harvest Moon: tanam lalu panen. Cocok dimainkan bersama alat lain.
+Direvisi 2026-11-29 setelah playtest: versi pertama terlalu mudah (pasang di pasir dekat karang = pasti dapat).
+Versi 2 menjadikan bubu teka-teki membaca laut.
+
+- **Fantasi:** memasang perangkap di pasir dekat karang, kembali beberapa jam kemudian. Tanam lalu panen.
+- **Gerombolan ikan tersembunyi:** di setiap zona ada 2-3 gerombolan (misalnya kerapu, kakap, baronang) yang
+  **tidak terlihat langsung**. Pemain hanya melihat **tanda**: gelembung naik dan bayangan ikan yang berputar, yang
+  posisinya di sekitar gerombolan, tidak persis di atasnya.
+- **Arus dan bau umpan:** arah dan kekuatan arus tampil sebagai panah yang mengalir di peta (di game 3D: partikel
+  plankton yang hanyut dan buih). Bau umpan menyebar ke **hilir** sebagai jejak bau. Ikan yang menciumnya berenang
+  melawan arus ke bubu. Jadi bubu harus dipasang **di hulu** dari gerombolan, bukan tepat di atasnya.
+  Bubu yang jejak baunya tidak melewati gerombolan hampir selalu kosong.
+- **Tempat:** pasir dan lamun = aman. Di atas karang hidup = karang rusak (reputasi turun, terlihat petugas) dan hasil
+  berkurang. Di dekat karang = peluang **tali tersangkut** saat diangkat.
+- **Tali tersangkut (keputusan cepat):** "Goyang pelan" (aman, makan waktu dan tenaga) atau "Tarik paksa" (cepat,
+  bisa mematahkan karang di sebelahnya atau memutus tali sehingga bubu hilang).
+- **Waktu rendam:** 4 jam = umpan masih segar tapi ikan belum banyak datang. 8 jam = paling baik. Umpan habis
+  sekitar 10 jam, jadi 24 jam tidak menambah hasil, malah: sebagian ikan mati di dalam, dan bubu bisa hilang menjadi
+  **bubu hantu** yang terus menangkap ikan.
+- **Tanda pemilik:** pelampung bubu harus diberi tanda nama pemilik (biaya kecil per bubu). Bubu tanpa tanda bisa
+  disita petugas. Ini sesuai prinsip bahwa alat tangkap wajib diberi tanda pengenal (Orang 3: cek peraturan penandaan
+  alat penangkapan ikan yang berlaku).
+- **Celah pelolosan:** ikan kecil (di bawah sekitar 85% Lm) keluar sendiri, jadi palka berisi ikan layak tangkap saja.
+- **Umpan:** udang menarik kerapu, ikan kecil menarik kakap, umpan tiruan hampir tidak berguna untuk bubu.
+- **Rencana lanjutan (game Unity, belum di prototipe):**
+  - Bubu milik nelayan NPC juga ada di peta dan bersaing memakai gerombolan yang sama.
+  - Gerombolan bergeser mengikuti pasang surut dan waktu (pagi dekat karang, siang ke lamun).
+  - Mengangkat bubu memakai energi; bubu berat dengan isi banyak memakai minigame derek singkat (tensi tali seperti
+    pancing ulur, versi pendek).
+  - Pencuri bubu di malam hari bila bubu ditinggal jauh dari dermaga.
+  - Lobster dan rajungan sebagai tangkapan bubu dengan **ukuran minimum legal** yang nyata (dokumen 09).
+- **Spesies:** kerapu, baronang, kakap kecil, ekor kuning, kembung; nanti kepiting, lobster, rajungan.
+- **Kenapa menarik:** gaya Harvest Moon (pasang lalu panen), tetapi dengan teka-teki membaca arus dan tanda ikan.
+- **3D:** lihat bagian 13.
 
 ### 5.8 Jaring insang (gillnet) - "pilih ukuran mata jaring"
 
@@ -263,6 +354,8 @@ alat (bubu atau joran dengan senar kuat), dan tidak boleh memakai potasium (pemb
 
 ## 9. Kebutuhan 3D (Orang 1) dan hook untuk kode (Orang 2)
 
+Ringkasan awal. Daftar lengkap per mekanik, termasuk kamera dan aset baru, ada di bagian 13.
+
 | Kebutuhan | Aset / hook | Pemilik |
 |---|---|---|
 | Joran melengkung sesuai tensi | Joran dengan 3-4 tulang atau shader bend; hook `RodBend.SetTension01(float)` | Orang 1 |
@@ -283,9 +376,10 @@ alat (bubu atau joran dengan senar kuat), dan tidak boleh memakai potasium (pemb
 ### Fase 1 - MVP untuk demo (target 3-4 hari)
 - [ ] Orang 2: struktur `FishingSession` baru: spesies diundi saat gigitan dari modifier (bagian 3)
 - [ ] Orang 2: tanda gigitan 5 pola (bagian 4) dan respons strike
-- [ ] Orang 2: minigame joran (5.1) dengan kotak tangkap, progres, tensi, drag
-- [ ] Orang 2: minigame pancing ulur (5.2)
-- [ ] Orang 2: bubu (5.7) dengan 3 slot, umpan, waktu rendam, celah pelolosan
+- [ ] Orang 2: minigame joran (5.1) dengan kotak tangkap, progres, tensi, drag, **3 model joran** dan **telegraph**
+- [ ] Orang 2: minigame pancing ulur (5.2) dengan **meter tensi bergaris merah** dan aksi **Ulur**
+- [ ] Orang 2: bubu v2 (5.7): gerombolan tersembunyi, arus dan jejak bau, tali tersangkut, tanda pemilik, celah pelolosan
+- [ ] Orang 2: tutorial dan latihan per alat (bagian 12), tombol "Cara main"
 - [ ] Orang 2: perilaku 8 spesies utama (bagian 6) sebagai data, bukan kode bercabang
 - [ ] Orang 1: hook `RodBend`, `FishingLineFx`, `Bobber.PlayBite`, `FishShadow` + kamera mendekat saat bertarung
 - [ ] Orang 3: tabel data spesies final (Lm, umpan, waktu aktif, kedalaman) dari dokumen 09
@@ -314,16 +408,152 @@ alat (bubu atau joran dengan senar kuat), dan tidak boleh memakai potasium (pemb
 
 ## 11. Angka awal untuk tuning (ubah setelah playtest)
 
-| Parameter | Nilai awal |
+Angka di bawah adalah nilai prototipe setelah tuning 2026-11-29 (`Docs/Prototype/memancing_prototype.html`,
+cari konstanta dengan nama yang sama). Orang 2 bisa memakainya langsung sebagai titik awal di Unity.
+
+| Parameter | Nilai prototipe |
 |---|---|
-| Kotak tangkap joran (bagian bar) | 0.22 (carbon 0.28, keahlian +0.02 per level) |
-| Gravitasi kotak | 1.6 bar/dtk^2 |
-| Dorongan saat tahan | 2.6 bar/dtk^2 |
-| Progres naik / turun | +0.28 / -0.20 per dtk |
+| Kotak tangkap per model joran (bambu / spinning / carbon) | 0.32 / 0.25 / 0.19, keahlian +0.02 per level, ikan kuat (str > 3) -0.03 |
+| Dorongan saat tahan / gravitasi kotak | bambu 2.0 / 1.25, spinning 2.5 / 1.6, carbon 3.3 / 2.1 (bar per dtk^2) |
+| Kecepatan ikan | dasar per gaya (lincah 3.2, lembut 1.1, lainnya 2.2) x (0.6 + kekuatan x 0.22) x `FISH_SPEED` 0.6 x peredam joran (0.72 / 0.85 / 1.0); saat lari x1.35 |
+| Telegraph sebelum lari / menukik | 0.45 dtk (latihan 0.9 dtk) |
+| Kecepatan progres | 0.15 x drag x progres joran (0.9 / 1.0 / 1.25) x 3/(2 + kekuatan x 0.5) x akar(8 / stamina) x 1.6 per dtk |
+| Progres turun di luar kotak | 0.9 x kecepatan progres; saat ikan lari dan pemain melepas: 0.3 x |
 | Progres awal | 0.30 |
-| Tensi naik saat menahan ketika ikan lari | 0.6 per dtk x kekuatan/3 x drag |
+| Tensi naik saat menahan ketika ikan lari | 0.5 x (kekuatan/3 + 0.3) x drag per dtk (cumi x2.2) |
 | Tensi turun saat lepas | 0.8 per dtk |
-| Batas tensi senar 10/20/40 lb | 0.70 / 0.85 / 1.00 |
-| Jendela strike (getar cepat / tarik-diam / lari) | 0.45 / 0.70 / 0.35 dtk |
-| Pancing ulur: tempo tarik | 2.2 tarikan/dtk (ikan besar 1.6) |
-| Bubu: waktu rendam terbaik | 6-10 jam game |
+| Batas tensi | senar 10/20/40 lb = 0.72 / 0.86 / 1.00, dikali joran (0.85 / 1.0 / 1.15), cumi x0.62 |
+| Zona karang (ikan dasar) | 15% terbawah bar, putus bila lebih dari 2.4 dtk |
+| Jendela strike (lari / getar / ketuk / tarik-diam / pelan / berat) | 0.38 / 0.5 / 0.4 / 0.75 / 0.9 / 1.6 dtk, keahlian +6% per level, kail lingkar +15% |
+| Pancing ulur: garis merah | 0.80 tensi |
+| Pancing ulur: per tarikan | progres +0.07/(0.6 + kekuatan x 0.35), tensi +0.11 x (0.85 + kekuatan x 0.08) |
+| Pancing ulur: mengulur (tahan S) | tensi -1.3 per dtk, progres -0.045 per dtk |
+| Pancing ulur: sentak | getar 0.55 dtk, lalu 0.6-0.9 dtk sentakan dengan tensi +(0.65 + kekuatan x 0.15) per dtk |
+| Bubu: jejak bau | sampai 6 petak ke hilir, lebar sekitar 1.8 petak; gerombolan dalam 1.5 petak juga ikut |
+| Bubu: waktu rendam | 4 jam x0.45, 8 jam x1.0, 24 jam x0.9 + risiko mati / hilang |
+| Bubu: tersangkut | 40% bila di atas atau di sebelah karang hidup; tarik paksa: 50% karang patah |
+| Bubu tanpa tanda pemilik | 30% disita per bubu |
+
+---
+
+## 12. Tutorial dan latihan per alat
+
+Masalah: aturan setiap alat tidak bisa dijelaskan dengan teks panjang di tengah pertarungan. Pemain harus sudah tahu
+cara main sebelum ikan menarik.
+
+**Prinsip**
+- **Diegetik:** yang mengajar adalah Pak Haji Sabar (nelayan senior di dermaga), bukan kotak sistem. Di Unity, ia
+  berdiri di dekat kapal dan menunjuk joran atau gulungan tali saat menjelaskan.
+- **Pendek:** 3-4 langkah per alat, masing-masing satu gambar kecil dan satu atau dua kalimat.
+- **Langsung dicoba:** tombol **Latihan dulu** memulai satu putaran dengan ikan kembung yang jinak.
+- **Latihan tidak bisa gagal:** strike terlalu cepat hanya diberi tahu, tali tidak putus (tensi ditahan di 90% batas),
+  progres tidak habis. Ikan bergerak lebih pelan, dan tanda sebelum lari lebih lama (0,9 detik).
+- **Petunjuk kontekstual:** selama latihan, satu kalimat di gelembung berubah sesuai keadaan ("Ikan berkedip:
+  lepaskan Spasi", "Tali bergetar: tahan S", "Tensi mendekati garis merah"). Di luar latihan, kalimat ini tidak muncul.
+- **Bisa dibuka lagi:** tombol **Cara main** di panel perlengkapan, kapan saja di luar pertarungan.
+- **Muncul sekali otomatis:** saat alat dipilih pertama kali. Latihan tidak mengurangi umpan, uang, atau stok.
+
+**Isi per alat**
+
+| Alat | Langkah | Latihan |
+|---|---|---|
+| Joran + reel | 1. Perhatikan pelampung (pola gigitan). 2. Tekan Spasi saat ikan makan. 3. Tahan untuk naik, lepas untuk turun, tutupi ikan. 4. Ikan berkedip = akan lari, lepaskan; model joran mengubah kesulitan | Kembung, sekitar 15 detik, minimal satu tanda lari |
+| Pancing ulur | 1. Tarik A dan D bergantian. 2. Jaga tensi di bawah garis merah. 3. Tali bergetar = tahan S (Ulur) | Kembung, sekitar 15-20 detik, 2-3 kali sentak, sebab tensi lewat garis selalu dijelaskan |
+| Bubu lipat | 1. Cari tanda ikan (gelembung, bayangan). 2. Arus membawa bau ke hilir: pasang di hulu. 3. Pasir bukan karang, rendam 8 jam, celah pelolosan, pelampung bertanda nama | Tidak ada latihan terpisah; percobaan pertama memberi petunjuk di peta |
+
+**Untuk alat fase 2 (rencana):** pancing cumi (irama jig), rawai (pasang, angkat, keputusan tangkapan sampingan),
+huhate (kombo cepat). Pola yang sama: 3 langkah + latihan.
+
+**Di Unity (Orang 2, dengan aset dari Orang 1):** dialog singkat Pak Haji Sabar memakai sistem dialog yang ada.
+Gambar langkah bisa berupa render kecil dari Blender (joran, pelampung, gulungan tali) supaya senada dengan dunia 3D.
+Status "sudah melihat tutorial" disimpan di save game.
+
+---
+
+## 13. Tampilan dan interaksi 3D per mekanik
+
+Tujuan: dunia 3D bukan latar belakang. Setiap aksi pemain harus terlihat di model 3D, dan UI hanya pendukung tipis
+(bar kecil, ikon). Ini juga yang dinilai rubrik grafika (lihat dokumen 07, sudut pandang dosen).
+
+### 13.1 Joran + reel
+- **Kamera:** saat strike, kamera bergerak mulus dari belakang kapal ke samping Raka, sedikit di atas bahu, menghadap
+  titik ikan. Saat ikan lari, kamera sedikit menjauh mengikuti arah tali. Kembali saat selesai.
+- **Joran:** melengkung sesuai tensi (3-4 tulang atau shader bend). Model berbeda per jenis: bambu kuning bersegmen,
+  spinning dengan gulungan di bawah, carbon hitam dengan gulungan baitcasting di atas.
+- **Gulungan:** berputar saat menggulung, berputar mundur dengan bunyi klik saat ikan menarik tali (drag).
+- **Tali:** LineRenderer dari ujung joran ke titik ikan. Kendur melengkung saat tensi rendah, lurus dan bergetar saat
+  tinggi, berubah merah di atas 75%.
+- **Ikan:** bayangan ikan di bawah permukaan mengikuti posisi di bar. Saat tanda sebelum lari: cipratan kecil dan
+  kilatan sisik. Saat lari: alur buih di permukaan ke arah lari. Di atas 80% progres: ikan melompat atau muncul ke
+  permukaan, lalu diangkat dengan serok (model spesies yang sudah ada, skala `sizeCm/100`).
+- **Raka:** animasi sederhana menahan joran, condong ke belakang saat tensi tinggi.
+- **UI tipis:** bar vertikal kecil di samping kapal (world space) dan cincin tensi kecil.
+
+### 13.2 Pancing ulur
+- **Kamera:** dekat, dari samping Raka; terlihat kedua tangan, gulungan tali di dek, dan tali masuk ke air.
+- **Tangan dan tali:** tangan kiri dan kanan bergantian menarik (animasi singkat per tekan). Saat Ulur, tali meluncur
+  keluar lewat telapak tangan (UV tali bergeser), tangan sedikit terbuka.
+- **Gulungan di dek:** tumpukan tali di dek bertambah saat tali tergulung.
+- **Tensi:** tali bergetar makin kuat dan warnanya berubah. Saat tali bergetar (sebelum sentak) tali berdenyut dan
+  permukaan air di titik tali beriak.
+- **Tersayat:** kilatan merah singkat, kamera goyang kecil (`CameraShake.Shake`), Raka menarik tangan.
+- **UI tipis:** meter tensi vertikal kecil dengan garis merah, menempel di samping tangan (world space).
+
+### 13.3 Bubu lipat
+- **Kamera:** saat memilih tempat, kamera naik ke atas kapal dan menunduk ke air. Shader air yang ada membuat dasar
+  laut terlihat (warna kedalaman dan refraksi), jadi karang, pasir, dan lamun bisa dibaca langsung di 3D.
+- **Tanda ikan:** gelembung naik (partikel), bayangan ikan berputar (FishSchool yang sudah ada, dibuat lebih redup),
+  riak di permukaan.
+- **Arus:** partikel plankton yang hanyut, buih di permukaan, dan tali pelampung yang miring searah arus.
+- **Memasang:** bubu diturunkan dari kapal dengan tali, tenggelam perlahan ke dasar, debu pasir naik saat mendarat.
+  Pelampung oranye dengan **papan nama pemilik** mengapung di atasnya (WaveFloater). Jejak bau tampil sebagai partikel
+  keruh tipis yang hanyut ke hilir.
+- **Mengangkat:** derek kecil di kapal berputar, tali menegang. Bila tersangkut: tali bergetar, bubu terlihat terjepit
+  di karang; pilihan "goyang pelan" memperlihatkan kapal maju mundur sedikit.
+- **Isi bubu:** bubu muncul dari air dengan ikan menggelepar di dalam (model spesies, animasi berenang yang sudah ada
+  dipercepat). Ikan kecil keluar lewat celah pelolosan saat diangkat. Karang yang rusak berubah pucat
+  (`ReefHealthVisual`).
+
+### 13.4 Daftar aset dan hook untuk Orang 1
+
+| Kebutuhan | Bentuk | Status |
+|---|---|---|
+| Joran melengkung | `RodBend.SetTension01(float)`, 3 varian model joran (bambu, spinning, carbon) | Baru |
+| Gulungan berputar | Bagian terpisah di model joran, `ReelSpin.SetSpeed(float)` (negatif = tali keluar) | Baru |
+| Tali pancing | `FishingLineFx.SetTension01(float)`, `SetTarget(Vector3)`, `SetSlack01(float)`, merah di atas 75% | Baru |
+| Pelampung dan pola gigitan | `Gear_Bobber` (ada) + `Bobber.PlayBite(BitePattern)`; varian pelampung berlampu untuk malam | Sebagian ada |
+| Bayangan dan lompatan ikan | `FishShadow.Show(speciesId, pos)`, `FishShadow.Telegraph()`, `FishShadow.Surface()` | Baru |
+| Rig tangan dan gulungan tali di dek (pancing ulur) | Model tangan Raka sederhana + tumpukan tali, `HandlineRig.Pull(kiri/kanan)`, `HandlineRig.SetLettingOut(bool)` | Baru |
+| Bubu diturunkan dan diangkat | `Gear_BubuLipat` (ada, model teammate) + tali, pelampung bertanda nama, `TrapRig.Lower(pos)`, `TrapRig.Haul()` | Sebagian ada |
+| Derek kecil di kapal | Model derek di kapal KM HARAPAN II, bagian yang berputar | Baru |
+| Partikel arus, gelembung, jejak bau | `VfxLibrary` (ada) + id baru `Current`, `Scent` (`Bubbles` sudah ada) | Sebagian ada |
+| Kamera per mekanik | `FishingCamera.Focus(mode)` dengan mode Joran, Ulur, BubuAtas | Baru |
+| Serok dan ganco | Model kecil untuk mendaratkan ikan | Baru (prioritas A di dokumen 09) |
+
+Semua hook baru dicatat di `03_ASSET_CONTRACT.md` saat dibuat. Orang 2 memanggil hook ini dari logika minigame.
+
+---
+
+## 14. Hasil playtest prototipe (2026-11-29)
+
+Diuji dengan bot yang bermain seperti pemain yang memperhatikan tanda: strike sesuai pola gigitan, menahan saat ikan
+di atas tengah kotak, melepas saat ikan berkedip atau berwarna merah (lari), dan mengulur saat tali bergetar.
+Waktu adalah lama pertarungan.
+
+| Kasus | Hasil |
+|---|---|
+| Latihan joran | Selesai sekitar 16 detik, tanda lari muncul, semua petunjuk kontekstual tampil |
+| Joran, karang, bambu (6 ikan) | Semua didapat: kembung dan baronang 3 dtk; kakap 5-9 dtk; kerapu 9-12 dtk |
+| Joran, laut lepas, bambu (6 ikan) | Semua didapat: tongkol 4-19 dtk; tenggiri 7-12 dtk; kuwe 76 cm 12 dtk |
+| Joran, laut lepas, carbon (5 ikan) | Semua didapat: cakalang 9 dtk; tenggiri 7-41 dtk; tuna 104 cm 21 dtk |
+| Joran, laut lepas, bot yang tetap menahan saat ikan lari | Tali putus hampir setiap kali; pesan menyebut "lepaskan Spasi saat ikan lari" |
+| Latihan pancing ulur | Sekitar 19 detik, 2-3 kali sentak, sebab tensi lewat garis selalu dijelaskan |
+| Pancing ulur, pemain hati-hati | Didapat: tongkol 6 dtk, kerapu 24-29 dtk |
+| Pancing ulur, tidak pernah mengulur | Kalah, pesan "Kena sentak tanpa mengulur" |
+| Pancing ulur, menarik terlalu cepat | Kalah, pesan "Menarik terlalu cepat, tensi lewat garis merah" |
+| Bubu, ditaruh acak (12 putaran) | 0-3 hewan per putaran, 6 dari 12 kosong; tersangkut 10 kali; bubu tanpa tanda disita |
+
+Catatan: setelah revisi ini joran mungkin terasa terlalu mudah untuk ikan kecil (2-3 detik). Itu disengaja untuk
+pemain baru; tantangan ada di ikan besar, model carbon, dan senar tipis. Ubah `FISH_SPEED` atau kotak bambu bila
+playtest manusia berkata lain. Bot belum bisa menguji penempatan bubu yang "pintar" (membaca tanda dan arus), jadi
+manfaat strategi itu perlu dicek manual.
