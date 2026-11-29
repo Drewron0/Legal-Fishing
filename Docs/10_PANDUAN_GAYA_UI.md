@@ -1,6 +1,8 @@
 # 10 - Panduan Gaya UI (playful dan vibrant)
 
-Status: 2026-11-28. Ditulis oleh Orang 1 (dibantu Claude Code) dari referensi yang dipilih tim.
+Status: 2026-11-28, **diterapkan di game 2026-11-29** (`UIStyleHelper.cs`, `MainMenuAndPauseUI.cs`): kartu biru-ungu dengan
+bingkai putih dan alas tebal, tombol pil permen dengan kilap dan bevel 6 px, pill HUD mengambang, judul ber-outline, efek
+tekan membal. Font masih LiberationSans (font bulat seperti Fredoka belum diunduh). Screenshot: `Captures/UI/UI2_*.png`.
 **Pengerjaan UI di Unity adalah tugas Orang 2** (UI dibuat lewat kode di `Assets/Scripts/UI/`:
 `MainMenuAndPauseUI`, `UIStyleHelper`, `GameHUDController`, `DockModalsController`).
 Contoh yang sudah jadi dan bisa dilihat langsung: `Docs/Prototype/memancing_prototype.html`.
