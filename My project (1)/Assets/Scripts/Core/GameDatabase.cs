@@ -144,41 +144,41 @@ namespace DermagaLestari
             {
                 id = "fish_kembung", localName = "Ikan Kembung", scientificName = "Rastrelliger kanagurta",
                 mapId = "coral_reef", modelId = "Fish_Kembung", priceTPI = 8000, blackMarketPrice = 4000,
-                minLegalSizeCm = 20, sizeMinCm = 15, sizeMaxCm = 28, rarity = Rarity.Common,
+                minLegalSizeCm = 18, sizeMinCm = 13, sizeMaxCm = 30, rarity = Rarity.Common,
                 pullStyle = PullStyle.Steady, favoriteBaitId = "cons_bait_udang",
-                educationalFact = "Kembung dewasa mulai memijah pada ukuran >= 20 cm. Melepas yang kecil menjaga pasokan besok."
+                educationalFact = "Kembung mulai bertelur pada sekitar 18-20 cm (Lm). Melepas yang kecil menjaga pasokan besok."
             },
             new SpeciesDef
             {
                 id = "fish_ekor_kuning", localName = "Ikan Ekor Kuning", scientificName = "Caesio cuning",
                 mapId = "coral_reef", modelId = "Fish_EkorKuning", priceTPI = 11000, blackMarketPrice = 5500,
-                minLegalSizeCm = 22, sizeMinCm = 16, sizeMaxCm = 32, rarity = Rarity.Common,
+                minLegalSizeCm = 18, sizeMinCm = 13, sizeMaxCm = 30, rarity = Rarity.Common,
                 pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_udang",
-                educationalFact = "Ikan karang bergerombol; kehadirannya menjadi indikator kesehatan terumbu karang."
+                educationalFact = "Ikan karang bergerombol; kehadirannya menjadi indikator kesehatan terumbu karang. Lm sekitar 18-22 cm."
             },
             new SpeciesDef
             {
                 id = "moll_cumi", localName = "Cumi-cumi Karang", scientificName = "Loligo spp.",
                 mapId = "coral_reef", modelId = "Fish_Cumi", priceTPI = 22000, blackMarketPrice = 12000,
-                minLegalSizeCm = 18, sizeMinCm = 14, sizeMaxCm = 32, rarity = Rarity.Medium,
+                minLegalSizeCm = 10, sizeMinCm = 6, sizeMaxCm = 18, rarity = Rarity.Medium,
                 pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_cumi",
-                educationalFact = "Cumi hidup di perairan dangkal berkarang hingga laut terbuka; minimal 18 cm agar regenerasi aman."
+                educationalFact = "Cumi tertarik cahaya dan ditangkap malam hari. Ukurannya diukur dari panjang mantel; Lm sekitar 10-15 cm."
             },
             new SpeciesDef
             {
                 id = "fish_kakap_merah", localName = "Kakap Merah", scientificName = "Lutjanus malabaricus",
                 mapId = "coral_reef", modelId = "Fish_Kakap", priceTPI = 15000, blackMarketPrice = 8000,
-                minLegalSizeCm = 30, sizeMinCm = 22, sizeMaxCm = 44, rarity = Rarity.Medium,
+                minLegalSizeCm = 40, sizeMinCm = 28, sizeMaxCm = 65, rarity = Rarity.Medium,
                 pullStyle = PullStyle.HeavyBottom, favoriteBaitId = "cons_bait_udang",
-                educationalFact = "Kakap Merah bergantung pada terumbu karang sehat. Karang rusak membuat stok kakap menghilang."
+                educationalFact = "Kakap Merah tumbuh lambat dan baru bertelur sekitar 40-50 cm (Lm). Karang rusak membuat stok kakap menghilang."
             },
             new SpeciesDef
             {
                 id = "fish_kerapu_macan", localName = "Kerapu Macan", scientificName = "Epinephelus fuscoguttatus",
                 mapId = "coral_reef", modelId = "Fish_Kerapu", priceTPI = 20000, blackMarketPrice = 11000,
-                minLegalSizeCm = 30, sizeMinCm = 23, sizeMaxCm = 48, rarity = Rarity.High,
+                minLegalSizeCm = 45, sizeMinCm = 32, sizeMaxCm = 72, rarity = Rarity.High,
                 pullStyle = PullStyle.HeavyBottom, favoriteBaitId = "cons_bait_udang",
-                educationalFact = "Kerapu Macan bernilai tinggi—terutama jika ditangkap hidup dengan Bubu Lipat (+25% harga)."
+                educationalFact = "Kerapu Macan berganti kelamin (betina dulu, jantan saat besar); Lm sekitar 45-55 cm. Bernilai tinggi bila ditangkap hidup dengan Bubu Lipat."
             },
             new SpeciesDef
             {
@@ -246,9 +246,9 @@ namespace DermagaLestari
             {
                 id = "fish_tongkol", localName = "Tongkol Komo", scientificName = "Euthynnus affinis",
                 mapId = "open_sea", modelId = "Fish_Tongkol", priceTPI = 19000, blackMarketPrice = 10000,
-                minLegalSizeCm = 28, sizeMinCm = 22, sizeMaxCm = 42, rarity = Rarity.Common,
+                minLegalSizeCm = 40, sizeMinCm = 28, sizeMaxCm = 65, rarity = Rarity.Common,
                 pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_cumi",
-                educationalFact = "Tongkol hidup bergerombol cepat di laut lepas; batas 28 cm memberi waktu ikan bertelur."
+                educationalFact = "Tongkol hidup bergerombol cepat di laut lepas, sering ditandai burung camar. Lm sekitar 40-45 cm."
             },
             new SpeciesDef
             {
@@ -262,17 +262,17 @@ namespace DermagaLestari
             {
                 id = "fish_tenggiri", localName = "Ikan Tenggiri", scientificName = "Scomberomorus commerson",
                 mapId = "open_sea", modelId = "Fish_Tenggiri", priceTPI = 28000, blackMarketPrice = 15000,
-                minLegalSizeCm = 40, sizeMinCm = 30, sizeMaxCm = 62, rarity = Rarity.Medium,
+                minLegalSizeCm = 65, sizeMinCm = 45, sizeMaxCm = 100, rarity = Rarity.Medium,
                 pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_cumi",
-                educationalFact = "Predator pelagis cepat; tarikan menyentak jauh. Minimal 40 cm agar populasi stabil."
+                educationalFact = "Predator pelagis cepat dan bahan pempek. Sering ditangkap terlalu muda; Lm sekitar 65-80 cm."
             },
             new SpeciesDef
             {
                 id = "fish_tuna_sirip_kuning", localName = "Tuna Sirip Kuning", scientificName = "Thunnus albacares",
                 mapId = "open_sea", modelId = "Fish_Tuna", priceTPI = 38000, blackMarketPrice = 22000,
-                minLegalSizeCm = 50, sizeMinCm = 38, sizeMaxCm = 85, rarity = Rarity.High,
+                minLegalSizeCm = 90, sizeMinCm = 60, sizeMaxCm = 140, rarity = Rarity.High,
                 pullStyle = PullStyle.ThrashingGiant, favoriteBaitId = "cons_bait_cumi",
-                educationalFact = "Komoditas utama PIT & ekspor Ekolabel (+25%). Tuna muda < 50 cm wajib dikembalikan ke laut."
+                educationalFact = "Komoditas utama PIT & ekspor Ekolabel (+25%). Lm sekitar 90-110 cm; tuna muda sebaiknya dikembalikan ke laut."
             },
             new SpeciesDef
             {

@@ -38,7 +38,7 @@
       "shortTag": "Batas Ukuran Minimum Ikan",
       "summary": "Ikan harus dibiarkan tumbuh hingga ukuran dewasa agar sempat memijah minimal 1 kali sebelum ditangkap.",
       "realPenalty": "Pelarangan pendaratan & penyitaan ikan di bawah ukuran layak.",
-      "gameEffect": "Kembung >= 20cm, Tongkol >= 28cm, Kakap Merah >= 30cm, Kerapu Macan >= 30cm, Tenggiri >= 40cm, Tuna Sirip Kuning >= 50cm."
+      "gameEffect": "Lm: Kembung >= 18cm, Tongkol >= 40cm, Kakap Merah >= 40cm, Kerapu Macan >= 45cm, Tenggiri >= 65cm, Tuna Sirip Kuning >= 90cm. Min. legal: Rajungan >= 10cm, Lobster Pasir >= 18cm."
     },
     {
       "lawId": "LAW_PROTECTED_TURTLE",

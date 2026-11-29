@@ -53,7 +53,7 @@ namespace DermagaLestari
             if (state != null && state.day == 1 && mapDef.id == "coral_reef" && state.reefCastsToday >= 2 && !state.HasFlag("seen_day1_juvenile"))
             {
                 species = GameDatabase.GetSpecies("fish_kakap_merah") ?? species;
-                sizeCm = 23; // Below minLegalSizeCm (30)
+                sizeCm = 30; // Below Lm kakap (40)
                 state.story.storyFlags.Add("seen_day1_juvenile");
             }
             else if (gear.category == GearCategory.NetIllegal && species.minLegalSizeCm > 0 && rng.NextDouble() < 0.70)
