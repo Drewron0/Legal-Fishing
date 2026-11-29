@@ -400,9 +400,11 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 | Label ENERGI/BBM terpotong di tepi bawah, label ECO tertutup kotak tutorial | [x] diperbaiki |
 | Toko tanpa deskripsi barang (status hukum tidak terbaca sebelum membeli) | [x] deskripsi saat hover |
 | Klik ganda "Lanjut" di dialog bisa error index | [x] pengaman |
-| Teks kecil (11-13 px pada acuan 1600x900) mendekati batas baca di 1280x720 | [ ] perlu naikkan ukuran font HUD |
+| Teks kecil (11-13 px pada acuan 1600x900) mendekati batas baca di 1280x720 | [x] minimum 14, audit `DLTextAudit` 0 temuan |
 | Thumbnail rajungan di panel sortir tampak seperti ikan | [ ] |
-| Menu utama sekarang medali kayu (Antigravity), bukan daftar teks sinematik referensi user | [ ] konfirmasi user |
+| Menu utama sekarang medali kayu (Antigravity), bukan daftar teks sinematik referensi user | [x] dikembalikan ke sinematik (user setuju) |
+| Tidak ada EventSystem: tombol tidak bisa diklik mouse/keyboard | [x] dikembalikan, dicek raycast |
+| Label tombol berikon rata kiri / meluap ("TARIK (SPASI)"), angka lencana HUD tidak di tengah | [x] dipusatkan |
 
 ### 2026-11-29 malam - Claude (bubu v2)
 - EditMode 17/17 (5 test baru `TrapLogicTests`). Play Mode Terumbu Karang Hari 2: tutorial bubu 4 baris -> dialog pasang

@@ -1,5 +1,16 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-29 malam (audit teks, menu sinematik, EventSystem, riwayat git - Claude)
+- **EventSystem hilang** sejak rewrite UI kayu (`d3785d9`): tidak ada tombol yang bisa diklik mouse/keyboard (uji berbasis
+  skrip tidak melihatnya). Dikembalikan di `UIStyleHelper.EnsureEventSystem` (Input System UI module), dicek lewat raycast.
+- Audit teks otomatis `GameplayEditor/Editor/DLTextAudit.cs` (ukuran < 14, meluap, tidak center) di semua layar:
+  sebelum 100+ temuan, sesudah 0. Perbaikan: ukuran minimum 14 (acuan 1600x900), ikon+label tombol dipusatkan sebagai
+  satu grup dengan ukuran yang menyesuaikan (`IconLabelCentering`; "TARIK (SPASI)" dkk tidak meluap lagi), angka lencana
+  HUD di tengah, lencana Fishdex dilebarkan, volume "100%" di menu jeda tidak lagi tersusun vertikal, kartu jeda pas isi.
+- Menu utama kembali ke tata letak sinematik referensi user (logo besar kanan atas, daftar teks rata kanan, bar sorot).
+- Riwayat git ditulis ulang untuk menghapus baris `Co-Authored-By: Claude` di commit Skozil45 (author tetap Skozil45);
+  force push `main` dan `Gameplay-dan-UI-Fix`. Cadangan lokal: `backup/sebelum-hapus-coauthor`, `backup/gameplay-fix-lama`.
+
 ## 2026-11-29 malam (QA desain dan perbaikan - Claude)
 - Bug editor (penting untuk demo dari editor): proyek memakai Enter Play Mode **tanpa domain reload**, jadi state statis
   terbawa ke sesi Play berikutnya. Akibatnya di sesi Play kedua semua teks ber-outline tidak terlihat (material outline

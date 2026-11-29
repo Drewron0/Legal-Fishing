@@ -46,6 +46,9 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 - **Enter Play Mode tanpa domain reload** (ProjectSettings): setiap field statis baru wajib punya reset
   `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]`, kalau tidak sesi Play kedua rusak.
   Uji bug semacam ini dengan Play -> Stop -> Play.
+- **Audit teks**: di Play Mode panggil `DermagaLestari.EditorTools.DLTextAudit.Run("label")` lewat `execute_code` setelah
+  membuka layar (dan `Canvas.ForceUpdateCanvases()`); daftar teks kecil, meluap, tidak center. Target 0 temuan.
+- **Klik sungguhan**: `onClick.Invoke()` tidak membuktikan tombol bisa diklik; cek juga raycast `EventSystem.RaycastAll`.
 - **QA tampilan**: Game View editor kecil membuat screenshot menyesatkan. Set ukuran lewat reflection
   (`UnityEditor.GameViewSizes` + `GameView.SizeSelectionCallback`, ukuran custom "QA 1080p" / "QA 720p" sudah ada).
 - Nama kelas di namespace `DermagaLestari` jangan bentrok dengan atribut editor (`MenuItem` pernah merusak compile).
