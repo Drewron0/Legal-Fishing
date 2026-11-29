@@ -1,5 +1,16 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-29 malam (bubu v2 - Claude)
+- Bubu bukan lagi minigame joran: tombol **Bubu** di Terumbu Karang (Pasang di sisi kapal / Angkat bila dekat pelampung
+  sendiri, jangkauan 7 m). Aturan di `Fishing/TrapLogic.cs` (08 bagian 5.7): 3 gerombolan tersembunyi per hari, arus harian,
+  jejak bau 6 petak ke hilir, waktu rendam, karang (`World/ReefLayout.cs`, dipakai juga oleh scene builder), tersangkut,
+  tanda pemilik Rp1.000, celah pelolosan, maks 2 bubu (`trapsLost` mengurangi, beli lagi di Toko mengisi ulang).
+- Visual `WorldBridge/TrapFieldVisuals.cs` (spawn otomatis di CoralReefScene): gelembung tanda ikan, plankton arus,
+  bubu di dasar + tali + pelampung (papan nama bila bertanda), jejak bau keruh, animasi turun / naik.
+- HUD: tombol Bubu + info arus dan jam rendam, dialog tutorial (Pak Haji Sabar), dialog pasang dan tersangkut,
+  antrean panel sortir untuk banyak tangkapan. Toko: bubu tidak lagi "dipasang" seperti joran.
+- EditMode 17/17, Play Mode diuji (lihat 06 bagian 5).
+
 ## 2026-11-29 malam (cek sumber Lm dan Permen KP - Claude)
 - Lm dicocokkan ke FishBase (SeaLifeBase untuk cumi), dibulatkan: kembung 21, kakap 58, kerapu 48, tongkol 42, tenggiri 75,
   tuna 103, cakalang 41, kuwe 60 (baronang 18 dan cumi 10 sudah cocok; ekor kuning 18, kakatua 20 tetap perkiraan).

@@ -16,6 +16,8 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 5. Angka ukuran sudah dicek (2026-11-29): Lm FishBase dibulatkan dan Permen KP 7/2024 jo. 5/2026 (sumber di `09`).
    Sisa: Lm ekor kuning dan kakatua tidak ada di FishBase (masih perkiraan); status napoleon belum dicek.
    Lobster/rajungan hanya keluar dari Bubu Lipat (`SpeciesDef.trapOnly`).
+6. Bubu v2 sudah di game (tombol Bubu di Terumbu Karang). Belum: tutorial/latihan alat lain (08 bagian 12), bubu NPC
+   pesaing, gerombolan bergeser per jam, pencuri bubu malam, minigame derek untuk bubu berat, thumbnail rajungan.
 
 ## 3. Tim dan aturan
 - 3 orang: Orang 1 = user (dibantu Claude Code), Orang 2/3 teman (Skozil45 pernah push branch `Gameplay-dan-UI-Fix`, sudah di-merge).

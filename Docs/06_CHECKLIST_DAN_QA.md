@@ -76,6 +76,11 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Energi, BBM, perpindahan zona (Reef -5 BBM, scene termuat), Open Sea terkunci tanpa Efficient Engine (terbuka di Hari 5 bila Rep >= 50)
 - [x] Event acak **8/8** (DOCS_CERITA bagian 6): + `EVT_DOLPHIN_GUIDE` (eco >= 70, ikan dewasa +40% hari itu) & `EVT_FIN_COLLECTOR_OFFER` (curiga >= 25); syarat via `minEcoPercent` / `minSuspicion`
 - [x] Fishdex: progres "X/18 tercatat", toast + SFX saat spesies baru, baris status hukum per spesies
+- [x] Bubu lipat v2 (Docs/08 5.7): tombol **Bubu** di Terumbu Karang (Pasang / Angkat), 3 gerombolan tersembunyi per hari
+  dengan tanda gelembung, arus harian + jejak bau ke hilir, waktu rendam (8 jam terbaik, > 24 jam bubu hantu), karang
+  (di atas = rusak, dekat = bisa tersangkut: goyang pelan / tarik paksa), pelampung bertanda nama (tanpa tanda 30% disita),
+  celah pelolosan (< 85% Lm lolos), maks 2 bubu, lobster/rajungan hanya dari bubu. `TrapLogic` + 5 unit test,
+  `TrapFieldVisuals` (bubu di dasar, tali, pelampung + papan nama, plankton arus). Diuji di Play Mode 2026-11-29.
 
 ### E. Ekonomi & angka resmi (Pemilik: C) - sumber: MASTER bagian 3
 - [x] Modal Rp50.000, Energi 10/10, BBM 10/20, harga BBM Rp1.000 (Hari 4 Rp1.500, subsidi Rp700)
@@ -384,6 +389,14 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 ---
 
 ## 5. Hasil QA terakhir (catat di sini, terbaru di atas)
+
+### 2026-11-29 malam - Claude (bubu v2)
+- EditMode 17/17 (5 test baru `TrapLogicTests`). Play Mode Terumbu Karang Hari 2: tutorial bubu 4 baris -> dialog pasang
+  (arus, dasar laut, umpan) -> bubu turun ke dasar dengan tali dan pelampung bertanda -> rendam 9 jam di hulu gerombolan
+  pasir -> 2 rajungan legal, disortir satu per satu lewat antrean. Pasang di atas karang: Eco 95 -> 90, Rep 30 -> 27.
+  Dekat karang: dialog tali tersangkut muncul, tarik paksa jalan. Console 0 error / 0 warning.
+- Catatan: thumbnail rajungan di panel sortir masih tampak seperti ikan; model bubu teammate sudah punya pelampung kecil
+  sendiri sehingga di dasar ada dua pelampung (yang di permukaan adalah pelampung game).
 
 ### 2026-11-29 sore - Antigravity (BGM, Prop_NoticeBoard, 18 Spesies Aktif, Mekanik Tensi, 12/12 Tests, & Build Release)
 | Kasus | Hasil | Catatan |

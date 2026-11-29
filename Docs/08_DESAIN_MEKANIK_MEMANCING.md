@@ -378,7 +378,7 @@ Ringkasan awal. Daftar lengkap per mekanik, termasuk kamera dan aset baru, ada d
 - [ ] Orang 2: tanda gigitan 5 pola (bagian 4) dan respons strike
 - [ ] Orang 2: minigame joran (5.1) dengan kotak tangkap, progres, tensi, drag, **3 model joran** dan **telegraph**
 - [ ] Orang 2: minigame pancing ulur (5.2) dengan **meter tensi bergaris merah** dan aksi **Ulur**
-- [ ] Orang 2: bubu v2 (5.7): gerombolan tersembunyi, arus dan jejak bau, tali tersangkut, tanda pemilik, celah pelolosan
+- [x] Bubu v2 (5.7): gerombolan tersembunyi, arus dan jejak bau, tali tersangkut, tanda pemilik, celah pelolosan (2026-11-29, `TrapLogic`, `TrapFieldVisuals`; 1 petak = 3 m)
 - [ ] Orang 2: tutorial dan latihan per alat (bagian 12), tombol "Cara main"
 - [ ] Orang 2: perilaku 8 spesies utama (bagian 6) sebagai data, bukan kode bercabang
 - [ ] Orang 1: hook `RodBend`, `FishingLineFx`, `Bobber.PlayBite`, `FishShadow` + kamera mendekat saat bertarung
