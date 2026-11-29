@@ -6,7 +6,8 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Tone = DermagaLestari.UIStyleHelper.Tone;
+using UnityEngine.EventSystems;
+using Tone =DermagaLestari.UIStyleHelper.Tone;
 
 namespace DermagaLestari
 {
@@ -92,7 +93,9 @@ namespace DermagaLestari
             modalCanvas = UIStyleHelper.CreateOverlayCanvas("ModalsCanvas", 20);
             modalCanvas.transform.SetParent(transform, false);
 
-            var bg = UIStyleHelper.CreatePlankBackdrop(modalCanvas.transform, "ModalBackdrop", 0.90f);
+            // dark scrim keeps the 3D world visible behind the card (style guide rule 3) without HUD ghosting
+            var bg = UIStyleHelper.CreatePanel(modalCanvas.transform, "ModalBackdrop", new Color(0.02f, 0.04f, 0.07f, 0.66f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             panelRoot = bg.gameObject;
 
             modalCard = UIStyleHelper.CreatePanel(bg, "ModalCard", UIStyleHelper.NavyCard,
@@ -152,8 +155,15 @@ namespace DermagaLestari
             stl.childAlignment = TextAnchor.MiddleLeft;
 
             var tackleBox = UIStyleHelper.CreatePanel(shopRt, "TackleBox", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 262f), new Vector2(970f, 452f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 290f), new Vector2(970f, 400f));
             UIStyleHelper.StyleTackleBox(tackleBox, false);
+
+            // item explanation line (hover a tile): legal notes such as "[ILEGAL - Pasal 85]" must be readable before buying
+            shopDescTxt = UIStyleHelper.CreateText(shopRt, "ShopDesc", ShopDescDefault, 15, UIStyleHelper.TextBody, TextAnchor.MiddleLeft);
+            shopDescTxt.rectTransform.anchorMin = shopDescTxt.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+            shopDescTxt.rectTransform.sizeDelta = new Vector2(940f, 52f);
+            shopDescTxt.rectTransform.anchoredPosition = new Vector2(0f, 60f);
+            shopDescTxt.textWrappingMode = TextWrappingModes.Normal;
 
             var gridVp = UIStyleHelper.AddDecor(tackleBox, "Viewport", null, Color.clear);
             gridVp.offsetMin = new Vector2(18, 18); gridVp.offsetMax = new Vector2(-26, -18);
@@ -431,6 +441,9 @@ namespace DermagaLestari
         void AddActionBtn(string label, Color col, UnityEngine.Events.UnityAction onClick, string iconName = "")
             => UIStyleHelper.CreateButton(contentList, "Btn", label, UIStyleHelper.ToneOf(col), onClick, new Vector2(900, 48), Color.white, iconName);
 
+        public bool IsPanelOpen => panelRoot != null && panelRoot.activeSelf;
+        public bool IsDialogueOpen => dialogueRoot != null && dialogueRoot.activeSelf;
+
         public void Close()
         {
             panelRoot.SetActive(false);
@@ -619,8 +632,24 @@ namespace DermagaLestari
                 }, new Vector2(220f, 44f), Color.white, icon);
         }
 
+        TextMeshProUGUI shopDescTxt;
+        const string ShopDescDefault = "Arahkan kursor ke barang untuk membaca penjelasan dan status hukumnya.";
+
+        void AttachShopHint(RectTransform tile, string text)
+        {
+            if (tile == null || shopDescTxt == null) return;
+            var et = tile.gameObject.GetComponent<EventTrigger>() ?? tile.gameObject.AddComponent<EventTrigger>();
+            var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            enter.callback.AddListener(_ => shopDescTxt.text = text);
+            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            exit.callback.AddListener(_ => shopDescTxt.text = ShopDescDefault);
+            et.triggers.Add(enter);
+            et.triggers.Add(exit);
+        }
+
         void PopulateShopGrid()
         {
+            if (shopDescTxt != null) shopDescTxt.text = ShopDescDefault;
             var s = GameManager.Instance.State;
             ClearChildren(shopGridContent, shopGridScroll);
             RefreshHeaderBadges();
@@ -628,15 +657,17 @@ namespace DermagaLestari
             if (activeShopTab == 0)
             {
                 int fuelPrice = EconomyManager.GetCurrentFuelPrice(s);
-                UIStyleHelper.CreateItemTile(shopGridContent, "Tile_Fuel", "+5 BBM SPBUN",
+                var fuelTile = UIStyleHelper.CreateItemTile(shopGridContent, "Tile_Fuel", "+5 BBM SPBUN",
                     UIStyleHelper.GetIcon("item_fuel"), $"Rp{fuelPrice * 5:N0}", Tone.Ocean, false, false,
                     () => { EconomyManager.BuyFuel(s, 5); PopulateShopGrid(); });
+                AttachShopHint(fuelTile, $"Isi 5 liter BBM di SPBUN (Rp{fuelPrice:N0} per liter). Terumbu Karang butuh 5, Laut Lepas lebih banyak.");
 
                 if (s.tengkulakDebt > 0)
                 {
-                    UIStyleHelper.CreateItemTile(shopGridContent, "Tile_Debt", $"Cicil Utang ({s.tengkulakDebt / 1000}K)",
+                    var debtTile = UIStyleHelper.CreateItemTile(shopGridContent, "Tile_Debt", $"Cicil Utang ({s.tengkulakDebt / 1000}K)",
                         UIStyleHelper.GetIcon("badge_coin_stack"), "Rp20.000", Tone.Amber, false, false,
                         () => { EconomyManager.PayDarmaDebt(s, 20000); PopulateShopGrid(); });
+                    AttachShopHint(debtTile, "Cicil utang ke Juragan Darma Rp20.000. Utang yang lunas membuka jalan ke akhir cerita terbaik.");
                 }
 
                 foreach (var g in GameDatabase.Gears)
@@ -645,12 +676,15 @@ namespace DermagaLestari
                     bool owned = g.category != GearCategory.Destructive && s.HasGear(g.id);
                     bool equipped = s.equippedGearId == g.id;
                     bool illegal = g.category == GearCategory.NetIllegal || g.category == GearCategory.Destructive;
-                    string badge = equipped ? "TERPASANG" : owned ? "PASANG" : $"Rp{g.price:N0}";
+                    bool trap = g.category == GearCategory.Trap;
+                    if (trap && s.trapsLost > 0) owned = false; // lost bubu can be bought again
+                    string badge = equipped ? "TERPASANG" : owned ? (trap ? "DIMILIKI" : "PASANG") : $"Rp{g.price:N0}";
                     Tone bt = equipped ? Tone.Emerald : owned ? Tone.Ocean : (illegal ? Tone.Crimson : Tone.Amber);
                     var gear = g;
-                    UIStyleHelper.CreateItemTile(shopGridContent, "Gear_" + gear.id, gear.name,
+                    var gearTile = UIStyleHelper.CreateItemTile(shopGridContent, "Gear_" + gear.id, gear.name,
                         UIStyleHelper.GetGearSprite(gear.id), badge, bt, equipped, owned,
                         () => { EconomyManager.BuyGear(s, gear.id); PopulateShopGrid(); });
+                    AttachShopHint(gearTile, gear.description);
                 }
             }
             else if (activeShopTab == 1)
@@ -660,10 +694,11 @@ namespace DermagaLestari
                     if (item.category != ShopItemCategory.Consumable) continue;
                     bool owned = item.isPermanent && (s.HasUpgrade(item.id) || (item.id == "cons_guide_kkp" && s.hasPocketGuide));
                     var it = item;
-                    UIStyleHelper.CreateItemTile(shopGridContent, "Item_" + it.id, it.name,
+                    var itemTile = UIStyleHelper.CreateItemTile(shopGridContent, "Item_" + it.id, it.name,
                         UIStyleHelper.GetIcon(UIStyleHelper.GetShopItemIconName(it.id)),
                         owned ? "DIMILIKI" : $"Rp{it.price:N0}", owned ? Tone.Emerald : Tone.Ocean, owned, owned,
                         owned ? (UnityEngine.Events.UnityAction)null : () => { EconomyManager.BuyShopItem(s, it.id); PopulateShopGrid(); });
+                    AttachShopHint(itemTile, it.description);
                 }
             }
             else
@@ -673,10 +708,11 @@ namespace DermagaLestari
                     if (item.category == ShopItemCategory.Consumable) continue;
                     bool owned = s.HasUpgrade(item.id) || s.HasDecoration(item.id);
                     var it = item;
-                    UIStyleHelper.CreateItemTile(shopGridContent, "Upg_" + it.id, it.name,
+                    var upgTile = UIStyleHelper.CreateItemTile(shopGridContent, "Upg_" + it.id, it.name,
                         UIStyleHelper.GetIcon(UIStyleHelper.GetShopItemIconName(it.id)),
                         owned ? "TERPASANG" : $"Rp{it.price:N0}", owned ? Tone.Emerald : Tone.Amber, owned, owned,
                         owned ? (UnityEngine.Events.UnityAction)null : () => { EconomyManager.BuyShopItem(s, it.id); PopulateShopGrid(); });
+                    AttachShopHint(upgTile, it.description);
                 }
             }
         }
@@ -861,7 +897,8 @@ namespace DermagaLestari
             if (!isLast)
             {
                 UIStyleHelper.CreateButton(dlgChoicesCol, "Next", "Lanjut", Tone.Ocean,
-                    () => { dialogueLineIdx++; RenderDialogueLine(); }, new Vector2(300, 44), Color.white, "ico_arrow_right");
+                    () => { if (activeDialogue != null && dialogueLineIdx < activeDialogue.lines.Length - 1) { dialogueLineIdx++; RenderDialogueLine(); } },
+                    new Vector2(300, 44), Color.white, "ico_arrow_right");
             }
             else if (activeDialogue.choices != null && activeDialogue.choices.Length > 0)
             {

@@ -320,7 +320,7 @@ namespace DermagaLestari
                 id = "gear_bubu_fold", name = "Bubu Lipat Ramah Karang", price = 40000,
                 category = GearCategory.Trap, legalClass = GearLegalClass.LegalAllZones,
                 juvenileAvoidance = 0.25f, protectedBycatchMod = 0.20f, minYield = 1, maxYield = 2,
-                description = "Perangkap ramah karang. Peluang tangkap hidup Kerapu/Kakap (+25% harga) tanpa merusak terumbu."
+                description = "2 perangkap untuk dasar pasir Terumbu Karang (tombol Bubu di laut). Pasang di hulu arus dari tanda ikan, rendam sekitar 8 jam. Satu-satunya cara menangkap lobster & rajungan. Jangan di atas karang."
             },
             new GearDef
             {

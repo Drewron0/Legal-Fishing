@@ -57,6 +57,7 @@ namespace DermagaLestari
 
         // Bubu (trap) controls - Docs/08 bagian 5.7
         Button btnBubu;
+        GameObject seaControls; // CAST wheel + quick buttons: hidden while fishing, sorting or in a dialogue
         TextMeshProUGUI bubuLblTxt, trapInfoTxt;
         float trapInfoTimer;
         readonly System.Collections.Generic.Queue<FishItem> sortQueue = new System.Collections.Generic.Queue<FishItem>();
@@ -162,7 +163,7 @@ namespace DermagaLestari
             toastBox.SetActive(false);
 
             var hRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "TutorialHint", UIStyleHelper.NavyCard,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -100f), new Vector2(390f, 70f));
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -114f), new Vector2(390f, 70f));
             hRt.pivot = new Vector2(0f, 1f);
             UIStyleHelper.StyleCard(hRt);
             var hIco = UIStyleHelper.CreateIcon(hRt, "Ico", "ico_compass", 28f, UIStyleHelper.GoldBrass);
@@ -177,7 +178,7 @@ namespace DermagaLestari
 
             // ================================================================== Bottom Dock Bar (Orbs + Wooden Tile Bar, Ref #4)
             var dockRoot = UIStyleHelper.CreatePanel(hudCanvas.transform, "DockBar", Color.clear,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 52f), new Vector2(960f, 94f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 68f), new Vector2(960f, 94f));
             dockRoot.GetComponent<Image>().raycastTarget = false;
             dockBar = dockRoot.gameObject;
 
@@ -228,6 +229,7 @@ namespace DermagaLestari
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(460f, 152f));
             seaWheelGroup.pivot = new Vector2(0.5f, 0f);
             seaWheelGroup.GetComponent<Image>().raycastTarget = false;
+            seaControls = seaWheelGroup.gameObject;
 
             // Left quick buttons
             var btnBait = UIStyleHelper.CreateIconTileButton(seaWheelGroup, "BtnBait", "ico_bait", "Umpan", Tone.Ocean, ToggleBait, new Vector2(74f, 62f));
@@ -610,6 +612,12 @@ namespace DermagaLestari
                     RefreshTrapInfo(gm, boatMover);
                 }
             }
+
+            // one focus per screen: bottom controls step aside for dialogues, modals, the fight and sorting
+            bool overlayOpen = modals != null && (modals.IsDialogueOpen || modals.IsPanelOpen);
+            bool fishingFocus = (gm.ActiveFishing != null && gm.ActiveFishing.IsActive) || catchPanel.activeSelf;
+            if (dockBar != null) dockBar.SetActive(!gm.State.IsAtSea && !overlayOpen);
+            if (seaControls != null) seaControls.SetActive(!overlayOpen && !fishingFocus);
 
             var bridge = WorldVisualBridge.Instance;
             bool atSea = gm.State.IsAtSea && bridge != null;
