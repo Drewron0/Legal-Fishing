@@ -325,6 +325,8 @@ namespace DermagaLestari.EditorTools
             mover.patrolling = false; mover.showRadius = false; mover.lightsOn = false; // docked
             PatrolLights(mover);
             Place("Prop_SignalFlare", c.props, new Vector3(1.6f, 1.03f, 9.2f), 0f).name = "Prop_SignalFlare_Larasati";
+            var nb = Place("Prop_NoticeBoard", c.props, new Vector3(-2.1f, 1.03f, 6.2f), 162f);
+            nb.name = "Prop_NoticeBoard_KKP";
             mover.ringMaterial = RingMaterial();
             mover.waypoints = new[] { new Vector3(3.1f, 0, 9f), new Vector3(40, 0, 60), new Vector3(-40, 0, 70) };
             patrol.SetActive(false);   // user 2026-11-29: no police boat waiting when you arrive; gameplay can enable it (Day 7 audit)
@@ -422,13 +424,18 @@ namespace DermagaLestari.EditorTools
                 if (p.y > 0.6f) Place("Palm", c.env, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.4f);
             }
 
-            // fauna: 40 swimmers max
-            School(c, "Fish_Kembung", new Vector3(-9, -1.5f, 12), new Vector3(7, 0.6f, 6), 10, new Vector2(0.2f, 0.28f));
-            School(c, "Fish_EkorKuning", new Vector3(9, -1.6f, 16), new Vector3(6, 0.6f, 6), 10, new Vector2(0.2f, 0.3f));
-            School(c, "Fish_Kakap", new Vector3(-3, -1.8f, 26), new Vector3(6, 0.5f, 5), 5, new Vector2(0.35f, 0.55f));
-            School(c, "Fish_Kerapu", new Vector3(13, -2f, 0), new Vector3(4, 0.4f, 4), 4, new Vector2(0.4f, 0.6f), speed: new Vector2(0.5f, 0.8f));
+            // fauna: 40 swimmers budget covering all 12 Coral Reef species in their micro-habitats
+            School(c, "Fish_Kembung", new Vector3(-9, -1.5f, 12), new Vector3(7, 0.6f, 6), 6, new Vector2(0.2f, 0.28f));
+            School(c, "Fish_EkorKuning", new Vector3(9, -1.6f, 16), new Vector3(6, 0.6f, 6), 6, new Vector2(0.2f, 0.3f));
+            School(c, "Fish_Kakap", new Vector3(-3, -1.8f, 26), new Vector3(6, 0.5f, 5), 4, new Vector2(0.35f, 0.55f));
+            School(c, "Fish_Kerapu", new Vector3(13, -2f, 0), new Vector3(4, 0.4f, 4), 3, new Vector2(0.4f, 0.6f), speed: new Vector2(0.5f, 0.8f));
             School(c, "Fish_Napoleon", new Vector3(-14, -1.8f, -2), new Vector3(5, 0.4f, 5), 2, new Vector2(0.8f, 1.0f), speed: new Vector2(0.4f, 0.6f));
-            School(c, "Fish_Cumi", new Vector3(4, -1.2f, 33), new Vector3(4, 0.4f, 3), 5, new Vector2(0.25f, 0.35f));
+            School(c, "Fish_Cumi", new Vector3(4, -1.2f, 33), new Vector3(4, 0.4f, 3), 3, new Vector2(0.25f, 0.35f));
+            School(c, "Fish_Baronang", new Vector3(-20, -1.2f, 18), new Vector3(5, 0.4f, 5), 3, new Vector2(0.24f, 0.34f));
+            School(c, "Fish_Kakatua", new Vector3(20, -1.4f, 10), new Vector3(5, 0.4f, 5), 3, new Vector2(0.30f, 0.42f));
+            School(c, "Fish_Kuwe", new Vector3(16, -1.3f, 28), new Vector3(6, 0.5f, 5), 2, new Vector2(0.55f, 0.78f), speed: new Vector2(1.4f, 1.9f));
+            School(c, "Fish_Rajungan", new Vector3(-12, -2.1f, 8), new Vector3(4, 0.2f, 4), 3, new Vector2(0.28f, 0.38f), speed: new Vector2(0.35f, 0.55f));
+            School(c, "Fish_LobsterPasir", new Vector3(8, -2.2f, 24), new Vector3(4, 0.2f, 4), 3, new Vector2(0.32f, 0.44f), speed: new Vector2(0.30f, 0.50f));
             Solo(c, "Fish_Penyu", new Vector3(0, -1.4f, 18), 0.7f, new Vector3(12, 0.5f, 12), 0.6f, 25f);
             Solo(c, "Fish_Penyu", new Vector3(-16, -1.6f, 30), 0.6f, new Vector3(10, 0.5f, 10), 0.5f, 25f);
 
@@ -478,9 +485,10 @@ namespace DermagaLestari.EditorTools
             Island(c, "Island_B", new Vector3(180, 0, 420), 80f, 14f, 4, rng);
             Island(c, "Island_C", new Vector3(380, 0, 160), 40f, 7f, 2, rng);
 
-            School(c, "Fish_Tuna", new Vector3(12, -1.4f, 22), new Vector3(10, 0.5f, 8), 8, new Vector2(0.9f, 1.3f), speed: new Vector2(2f, 2.8f), minDepth: 0.6f);
-            School(c, "Fish_Tongkol", new Vector3(-14, -1.0f, 16), new Vector3(9, 0.4f, 7), 10, new Vector2(0.4f, 0.55f), speed: new Vector2(1.8f, 2.4f), minDepth: 0.5f);
-            School(c, "Fish_Tenggiri", new Vector3(0, -1.3f, 40), new Vector3(9, 0.4f, 7), 6, new Vector2(0.6f, 0.9f), speed: new Vector2(1.6f, 2.2f), minDepth: 0.5f);
+            School(c, "Fish_Tuna", new Vector3(12, -1.4f, 22), new Vector3(10, 0.5f, 8), 6, new Vector2(0.9f, 1.3f), speed: new Vector2(2f, 2.8f), minDepth: 0.6f);
+            School(c, "Fish_Tongkol", new Vector3(-14, -1.0f, 16), new Vector3(9, 0.4f, 7), 8, new Vector2(0.4f, 0.55f), speed: new Vector2(1.8f, 2.4f), minDepth: 0.5f);
+            School(c, "Fish_Cakalang", new Vector3(4, -1.1f, -6), new Vector3(8, 0.4f, 6), 6, new Vector2(0.45f, 0.65f), speed: new Vector2(1.9f, 2.5f), minDepth: 0.5f);
+            School(c, "Fish_Tenggiri", new Vector3(0, -1.3f, 40), new Vector3(9, 0.4f, 7), 5, new Vector2(0.6f, 0.9f), speed: new Vector2(1.6f, 2.2f), minDepth: 0.5f);
             var dolph = School(c, "Fauna_LumbaLumba", new Vector3(-6, -0.6f, 34), new Vector3(16, 0.3f, 10), 4, new Vector2(2.0f, 2.4f), speed: new Vector2(3f, 3.6f), minDepth: 0.05f, porpoise: 0.45f, spread: 3.5f);
             dolph.anchorSpeed = 3f;
             c.dolphins.Add(dolph.gameObject);

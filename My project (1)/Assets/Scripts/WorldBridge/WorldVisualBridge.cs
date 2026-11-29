@@ -280,8 +280,21 @@ namespace DermagaLestari
                 {
                     _rigFighting = true; _rigCaught = false; _rigSnapped = false;
                     var st = GameManager.Instance.State;
-                    bool pro = st != null && (st.equippedGearId == "gear_rod_carbon_pro" || st.equippedGearId == "gear_circle_hook_rig");
-                    rig.SetGear(RigGear.Rod, pro);
+                    string gId = f.ActiveGearId ?? (st != null ? st.equippedGearId : "gear_rod_bamboo");
+                    bool pro = gId == "gear_rod_carbon_pro";
+                    bool handline = gId == "gear_circle_hook_rig";
+                    rig.SetGear(handline ? RigGear.Handline : RigGear.Rod, pro);
+
+                    BitePattern bite = f.CurrentPullStyle switch
+                    {
+                        PullStyle.Darting => BitePattern.Lari,
+                        PullStyle.HeavyBottom => BitePattern.TarikDiam,
+                        PullStyle.ThrashingGiant => BitePattern.Lari,
+                        PullStyle.SlowSteadyProtected => BitePattern.Berat,
+                        _ => BitePattern.Getar
+                    };
+                    rig.PlayBite(bite);
+
                     GameObject prefab = null;
                     var fish = f.PendingFish;
                     if (fish != null)
@@ -292,11 +305,9 @@ namespace DermagaLestari
                     }
                     rig.BeginFight(prefab, fish != null ? fish.sizeCm : 30f);
                 }
-                // needle far from the green zone = line under strain; the needle sweeps the fish left/right
-                float centre = f.GreenZoneStart + f.GreenZoneWidth * 0.5f;
                 bool inZone = f.PointerPos >= f.GreenZoneStart && f.PointerPos <= f.GreenZoneStart + f.GreenZoneWidth;
-                float strain = Mathf.Clamp01(0.25f + Mathf.Abs(f.PointerPos - centre) * 1.6f);
-                rig.SetFight(strain, inZone ? 0.6f : 0.35f, f.PointerPos, inZone ? 0.25f : 0.6f);
+                float strain = Mathf.Clamp01(f.Tension01);
+                rig.SetFight(strain, inZone ? 0.65f : 0.35f, f.PointerPos, inZone ? 0.25f : 0.6f);
             }
             else if (_rigFighting)
             {

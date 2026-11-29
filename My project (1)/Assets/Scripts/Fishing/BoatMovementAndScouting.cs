@@ -79,11 +79,19 @@ namespace DermagaLestari
             if (schoolName.Contains("Kerapu")) return "fish_kerapu_macan";
             if (schoolName.Contains("Napoleon")) return "fish_napoleon";
             if (schoolName.Contains("Cumi")) return "moll_cumi";
+            if (schoolName.Contains("Baronang")) return "fish_baronang";
+            if (schoolName.Contains("Kakatua")) return "fish_kakatua";
+            if (schoolName.Contains("Kuwe")) return "fish_kuwe";
+            if (schoolName.Contains("Rajungan")) return "crus_rajungan";
+            if (schoolName.Contains("Lobster")) return "crus_lobster_pasir";
             if (schoolName.Contains("Tuna")) return "fish_tuna_sirip_kuning";
             if (schoolName.Contains("Tongkol")) return "fish_tongkol";
+            if (schoolName.Contains("Cakalang")) return "fish_cakalang";
             if (schoolName.Contains("Tenggiri")) return "fish_tenggiri";
             return "";
         }
+
+        readonly Collider[] _overlapHits = new Collider[12];
 
         void Update()
         {
@@ -114,6 +122,22 @@ namespace DermagaLestari
                 flat = flat.normalized * seaBoundsRadius;
                 next.x = flat.x;
                 next.z = flat.y;
+            }
+
+            // QA NAV-03: Push cleanly away from reef boulders, islands, or dock piers so boat never clips
+            int hitCount = Physics.OverlapSphereNonAlloc(next + Vector3.up * 0.6f, 1.55f, _overlapHits);
+            for (int i = 0; i < hitCount; i++)
+            {
+                var c = _overlapHits[i];
+                if (c == null || c.isTrigger || c.transform.IsChildOf(transform)) continue;
+                Vector3 closest = c.ClosestPoint(next + Vector3.up * 0.6f);
+                Vector3 push = next - closest;
+                push.y = 0f;
+                float dist = push.magnitude;
+                if (dist > 0.0001f && dist < 1.65f)
+                    next += push.normalized * (1.65f - dist);
+                else if (dist <= 0.0001f)
+                    next = transform.position;
             }
 
             if (WaterSurface.Active != null)

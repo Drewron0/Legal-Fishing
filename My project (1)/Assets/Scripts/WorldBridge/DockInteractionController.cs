@@ -27,7 +27,8 @@ namespace DermagaLestari
             while (t != null)
             {
                 if (t.name.StartsWith("Bldg_") || t.name == "KM_HARAPAN_II" || t.name == "Boat_Penadah_Darma"
-                    || t.name.Contains("TrashBin") || t.name.StartsWith("GhostNet_") || t.name.StartsWith("Trash_"))
+                    || t.name.Contains("TrashBin") || t.name.StartsWith("Prop_NoticeBoard")
+                    || t.name.StartsWith("GhostNet_") || t.name.StartsWith("Trash_"))
                 {
                     matched = t.name;
                     break;
@@ -45,6 +46,7 @@ namespace DermagaLestari
                 else if (matched.Contains("KM_HARAPAN_II")) hud.modals.OpenMapSelect();
                 else if (matched.Contains("Boat_Penadah_Darma") && gm.State.story.blackMarketUnlocked) hud.modals.OpenMarket(true);
                 else if (matched.Contains("TrashBin")) EcoPopulationManager.DisposeWrappersAtDock(gm.State);
+                else if (matched.Contains("Prop_NoticeBoard")) hud.modals.OpenReference();
             }
             else
             {

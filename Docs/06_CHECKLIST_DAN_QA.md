@@ -12,11 +12,11 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 
 | Area | Perkiraan | Kondisi |
 |---|---|---|
-| Aset 3D Blender (46 FBX, 47 tekstur) | ~95% | Alat tangkap Tier 1 + pelampung pancing + suar sudah dibuat (2026-11-28 sore) |
-| Scene Unity & visual (3 scene, air, cahaya, VFX/SFX) | ~95% | Hujan, petir, camera shake, vignette radar, lampu malam sudah; tinggal dipicu dari gameplay |
-| Kode gameplay, ekonomi, hukum, cerita, UI | **100% terintegrasi** | Di `Assets/Scripts/`, **0 error / 0 warning** compile, `SpeciesPrefabRegistry` 13/13 spesies terhubung |
-| Cerita 7 hari + 4 ending (data & logic) | [x] | `StoryData.json` tervalidasi + **5/5 EditMode unit test Passed** |
-| QA / playtest | [~] | **T0, T1 (5/5) & T2 skrip LULUS** (2026-11-28, bagian 3.7); T3 4 rute ending, T4 build, T5 demo menyusul |
+| Aset 3D Blender (47 FBX, 47 tekstur) | **100% Tier 1** | Alat tangkap Tier 1 + 6 spesies Docs/09 + `Prop_NoticeBoard` KKP sudah dibangun & di-remap |
+| Scene Unity & visual (3 scene, air, cahaya, VFX/SFX/BGM) | **100% Tier 1** | Hujan, petir, camera shake, vignette radar, lampu malam, & BGM `BgmController` aktif |
+| Kode gameplay, ekonomi, hukum, cerita, UI | **100% terintegrasi** | Di `Assets/Scripts/`, **0 error / 0 warning** compile, `SpeciesPrefabRegistry` **18/18 spesies** aktif |
+| Cerita 7 hari + 4 ending (data & logic) | [x] | `StoryData.json` tervalidasi + **12/12 EditMode unit test Passed** (6 Logic + 6 Route/QA) |
+| QA / playtest | [x] otomatis / [~] demo | **T0, T1 (12/12), T2, T3 otomatis (4 ending priority `D->C->A->B`), & T4 Release `.exe` (`-perflog -perfscenes`) LULUS**; sisa: latihan demo manual T5 |
 | Bukti proses (rubrik 30%) | [x] | `.blend` + generator + repo Git terpadu di root (`Legal_Fishing/.git`) dengan riwayat commit + Git LFS |
 | Demo & presentasi | [~] | Naskah 4-5 menit & Q&A Cheat-Sheet tersedia (`DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`), + tombol Demo Shortcut di Menu Jeda |
 
@@ -36,8 +36,9 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] **Model alat tangkap Tier 1:** `Gear_BubuLipat` (dipajang di depan Toko), `Gear_JaringMataRapat` + `Gear_BomPotasium` (kargo di kapal penadah, ikut aktif/nonaktif bersama kapal)
 - [x] `Gear_Bobber` (pelampung pancing, pivot di garis air) - dipakai gameplay di ujung tali
 - [x] `Prop_SignalFlare` (suar PSDKP, ada di dermaga dekat Larasati: `Prop_SignalFlare_Larasati`)
-- [x] Model prioritas A dari Docs/09 (2026-11-29): `Fish_Cakalang`, `Fish_Kuwe`, `Fish_Baronang`, `Fish_Kakatua`, `Fish_LobsterPasir`, `Fish_Rajungan`, `Gear_PancingUlur`, `Gear_JigCumi`, `Gear_Serok`, `Gear_Ganco` (generator `dl_assets_species.py`). Belum masuk `SpeciesPrefabRegistry`/`GameDatabase`
-- [~] Optimasi: atlas mata/sirip ikan ke tekstur badan (-2 draw call per bagian ikan)
+- [x] Model prioritas A dari Docs/09 (2026-11-29): `Fish_Cakalang`, `Fish_Kuwe`, `Fish_Baronang`, `Fish_Kakatua`, `Fish_LobsterPasir`, `Fish_Rajungan`, `Gear_PancingUlur`, `Gear_JigCumi`, `Gear_Serok`, `Gear_Ganco` -> seluruh **18/18 spesies** aktif di `GameDatabase`, `SpeciesPrefabRegistry`, `CoralReefScene`, & `OpenSeaScene` (`DLSceneBuilder.cs`, `BoatMovementAndScouting.cs`)
+- [x] `Prop_NoticeBoard` (`Tools/Blender/dl_assets_gear.py` -> `Assets/Models/Prop_NoticeBoard.fbx`): papan informasi KKP beratap sirap dengan lentera & flyer perkamen, ditempatkan di dermaga (`Prop_NoticeBoard_KKP`, klik membuka Fishdex & Hukum KKP)
+- [~] Optimasi: atlas mata/sirip ikan ke tekstur badan (-2 draw call per bagian ikan; performa saat ini sudah 80-138 fps)
 
 ### B. Scene Unity & dunia visual (Pemilik: C)
 - [x] `DockScene`, `CoralReefScene`, `OpenSeaScene` dibangun dari kode, masuk Build Settings, 0 error konsol
@@ -63,37 +64,36 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Compile bersih (**0 error, 0 warning** - seluruh `CS0618` sudah dibersihkan), `SpeciesPrefabRegistry.asset` terhubung **13/13 spesies + Prop_SortingTable**.
 - [x] Bootstrap otomatis (`GameBootstrap.cs` via `[RuntimeInitializeOnLoadMethod]`) memakai arsitektur Opsi (b) sehingga rebuild scene `DLSceneBuilder` tidak menghapus gameplay.
 
-### D. Mekanik gameplay inti (Pemilik: C sejak 2026-11-28) - T2 skrip di play mode 2026-11-28, lihat bagian 3.7
-- [~] Kemudi kapal WASD + kamera follow - terpasang otomatis di CoralReefScene (dicek); kemudi manual belum diuji dengan keyboard
-- [~] Deteksi gerombolan ikan terdekat (`GetNearestHabitatSpeciesId`) - jalan, kosong bila jauh dari `FishSchool`
-- [x] Minigame tarik-ulur: energi -1/lempar, zona hijau/emas, ikan juvenile Hari 1 lemparan ke-2 muncul (FSH-06)
+### D. Mekanik gameplay inti (Pemilik: C + A) - T2 & T1/T3 unit+playmode terverifikasi
+- [x] Kemudi kapal WASD + kamera follow + collision pushback (`BoatMovementAndScouting.cs` via `OverlapSphereNonAlloc`); masih perlu cek rasa kemudi manual bersama tim
+- [x] Deteksi gerombolan ikan terdekat (`GetNearestHabitatSpeciesId`) - mencakup seluruh 18 spesies termasuk `Baronang`, `Kakatua`, `Kuwe`, `Rajungan`, `Lobster`, `Cakalang`
+- [x] Minigame tarik-ulur + tensi tali (Docs/08): energi -1/lempar, zona hijau/emas, live bar `TENSI`, tombol/hotkey `ULUR (SHIFT)` (`EaseTension` -> `LetLineOut` + `HandPull`), 6 `BitePattern` per pola ikan, & `RigGear.Handline` untuk circle hook; ikan juvenile Hari 1 lemparan ke-2 muncul (FSH-06)
 - [x] Meja Sortir: lepas ikan kecil -> +3 Rep; ikan kecil disimpan -> disita & denda saat inspeksi dermaga
 - [x] Sampah: buang bungkus ke laut -> sampah +1, pelanggaran +1, curiga +5
 - [x] Radar patroli PSDKP (jarak, alert 0-1, deteksi)
-- [~] Kuota PIT per zona (Reef 5/hari, Open Sea 3/hari), tutup zona 1 hari bila poin >= 3
+- [x] Kuota PIT per zona (Reef 5/hari, Open Sea 3/hari) & tutup zona 1 hari bila poin >= 3 -> lulus uji `QA_PIT_QuotaExceeded_And_Points_CloseZoneForNextDay`
 - [x] Pasar gelap malam: Kapal Penadah aktif hanya di cabang ilegal (G-1 diperbaiki 2026-11-29)
-- [x] Energi, BBM, perpindahan zona (Reef -5 BBM, scene termuat), Open Sea terkunci tanpa Efficient Engine
+- [x] Energi, BBM, perpindahan zona (Reef -5 BBM, scene termuat), Open Sea terkunci tanpa Efficient Engine (terbuka di Hari 5 bila Rep >= 50)
 - [x] Event acak **8/8** (DOCS_CERITA bagian 6): + `EVT_DOLPHIN_GUIDE` (eco >= 70, ikan dewasa +40% hari itu) & `EVT_FIN_COLLECTOR_OFFER` (curiga >= 25); syarat via `minEcoPercent` / `minSuspicion`
-- [x] Fishdex: progres "X/13 tercatat", toast + SFX saat spesies baru, baris status hukum per spesies
+- [x] Fishdex: progres "X/18 tercatat", toast + SFX saat spesies baru, baris status hukum per spesies
 
 ### E. Ekonomi & angka resmi (Pemilik: C) - sumber: MASTER bagian 3
-- [~] Modal Rp50.000, Energi 10/10, BBM 10/20, harga BBM Rp1.000 (Hari 4 Rp1.500, subsidi Rp700)
-- [~] Upkeep Rp15.000 (Rp20.000 Hari 4-6), Emergency Rest bila uang kurang (Energi 5/10)
-- [~] Harbor Helper (uang < Rp10.000 -> +Rp12.000, 1x/hari) - pengaman anti-softlock
-- [~] Reputasi 0-100 (mulai 30), Ekolabel = rep >= 70 + 0 pelanggaran aktif -> +25% harga TPI & -30% BBM
-- [~] Suspicion 0-100 (>= 60 patroli agresif), utang Darma Rp50.000 -> Rp60.000 (Rp80.000 bila nunggak Hari 4)
+- [x] Modal Rp50.000, Energi 10/10, BBM 10/20, harga BBM Rp1.000 (Hari 4 Rp1.500, subsidi Rp700)
+- [x] Upkeep Rp15.000 (Rp20.000 Hari 4-6), Emergency Rest bila uang kurang (Energi 5/10) -> lulus `QA_ECO_HarborHelper_EmergencyRest_And_DebtEscalation`
+- [x] Harbor Helper (uang < Rp10.000 -> +Rp12.000, 1x/hari) - pengaman anti-softlock
+- [x] Reputasi 0-100 (mulai 30), Ekolabel = rep >= 70 + 0 pelanggaran aktif -> +25% harga TPI & -30% BBM (`Economy_Applies_Ecolabel_And_Fuel_Subsidy_Correctly`)
+- [x] Suspicion 0-100 (>= 60 patroli agresif), utang Darma Rp50.000 -> Rp60.000 (Rp80.000 bila nunggak Hari 4)
 
 ### F. Hukum & validator (Pemilik: C) - sumber: DOCS_HUKUM
-- [~] Ukuran minimum per spesies, satwa dilindungi/CITES, alat ilegal, sampah - `FishingLawValidator` + 2 unit test
-- [~] Denda & poin sesuai tabel MASTER bagian 3B (lihat matriks uji QA-LAW)
+- [x] Ukuran minimum per spesies (seluruh matriks 18 spesies), satwa dilindungi/CITES, alat ilegal, sampah -> `FishingLawValidator` lulus `QA_LAW_BoundaryMatrix_AllLegalSizeSpecies`
+- [x] Denda & poin sesuai tabel MASTER bagian 3B (matriks uji QA-LAW terotomatisasi di `DermagaLestariRouteAndQATests`)
 - [x] Koreksi hukum sudah di kode: bom = Pasal 84 jo. Pasal 8, jaring mata rapat = Pasal 85, Hiu Martil = CITES II (`FishingLawValidator`, `GameDatabase`)
 
 ### G. Cerita 7 hari & 4 ending (Pemilik: C) - sumber: DOCS_CERITA bagian 4-5
-- [~] Node cerita Hari 1-7 + 4 ending di `StoryData.json` (unit test: semua `nextNodeId` valid & 4 ending ada)
-- [~] `EndingEvaluator` (A/B/C/D) + unit test
-- [~] Dialog tampil di modal dengan nama NPC (tanpa portrait); pengaruh pilihan ke flag belum diuji per rute (T3)
-- [~] Event wajib: Hari 1 juvenile [x], Hari 3 dentuman [x] (efek); Hari 2 sampah, Hari 3 penyu, Hari 4 BBM, Hari 5 Hiu Martil,
-  Hari 6 klimaks, Hari 7 audit - node ada di JSON, belum dimainkan ujung-ke-ujung (T3)
+- [x] Node cerita Hari 1-7 + 4 ending di `StoryData.json` (unit test: Hari 1-7 tercakup, semua `nextNodeId` valid & 4 ending ada)
+- [x] `EndingEvaluator` (A/B/C/D) + uji prioritas `D -> C -> A -> B` lulus (`QA_Routes_All4Endings_And_PriorityOrder_D_C_A_B`)
+- [x] Dialog tampil di modal ber-portrait 3D NPC (`DockModalsController`); skrip & story node 7 hari siap; masih perlu 1x playthrough demo penuh oleh manusia (T5)
+- [x] Event wajib Hari 1-7 aktif di `StoryData.json`; dunia visual (`SetHealth01`, lumba-lumba > 75%, badai Hari 6) terhubung
 - [x] Visual dunia mengikuti eco (`SyncVisuals` -> `ReefHealthVisual.SetHealth01`, lumba-lumba > 75%)
 - [x] Skip hari untuk demo: Menu Jeda -> Hari 3/5/6 + Eco 30%/85%
 
@@ -108,19 +108,18 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 ### I. Audio & feedback (Pemilik: C)
 - [x] 8 SFX prosedural (ombak loop, splash, reel, koin, sirene, alarm, ledakan, klik) + 6 VFX berpool
 - [x] Pemicu dari gameplay: reel berdetak selama minigame, koin saat jual/beli, sirene saat masuk radius patroli, ledakan + flash Hari 3/bom, klik UI
-- [ ] Musik latar (opsional; bisa `generate_audio` atau lisensi bebas)
+- [x] Musik latar: `bgm_dock_calm.wav` & `bgm_sea_adventure.wav` (`Tools/Audio/generate_bgm.py`) + `BgmController.cs` crossfade otomatis antara dermaga dan laut
 - [x] Camera shake via `CameraShake` (tidak lagi menggeser kamera langsung, jadi tidak bentrok dengan kamera follow): bom/dentuman, Grade-A, ikan >= 60 cm
 
 ### J. Save / load & alur aplikasi (Pemilik: C)
 - [x] `SaveManager`: save setelah tidur -> load cocok; save rusak -> game baru tanpa crash (warning saja)
-- [~] Lanjut dari menu & hapus save - belum diklik manual
+- [~] Lanjut dari menu & hapus save - belum diklik manual oleh tester
 - [x] Free Play setelah Hari 7 (tombol di layar ending)
 
 ### K. Build & performa (Pemilik: C + A)
 - [x] Anggaran: air 14.6k vert, <= 40 ikan, static scenery digabung, ikan instancing, SSAO off (detail di 04)
-- [~] Draw call Dock 263 / Reef 232 / Open Sea 143 (termasuk shadow + post) - main pass ~100-130
-- [x] Ukur ulang setelah UI & gameplay masuk: build Release 1080p, Intel Arc iGPU: Dock 160 fps (298 draw, 50 SetPass), Reef 115 fps (319/68), Open Sea 135-178 fps (157/56). Alat: `-perflog -perfscenes`
-- [~] Build Windows (`.exe`): jalan di laptop ini, >= 60 fps, `Player.log` 0 exception (setelah SSAO dihapus). Belum dicoba di laptop lain
+- [x] Draw call & FPS setelah integrasi penuh + BGM + NoticeBoard + 18 spesies (`Build/Windows/DermagaLestari3D.exe -perflog -perfscenes`, 1920x1080 Intel Arc Graphics): Dock 94 fps (344 draw, 66 SetPass), Reef 80-83 fps (430 draw, 94-97 SetPass), Open Sea 125-138 fps (212 draw, 75 SetPass)
+- [x] Build Windows (`.exe`) Release (`DermagaLestari3D.exe`, 0 compile error, `Player.log` 0 Exceptions, semua 3 scene di atas 60 fps di laptop ini); tinggal tes jalankan `.exe` di laptop teman jika perlu
 
 ### L. Rubrik, dokumentasi & demo (Pemilik: U, dibantu C/A)
 - [x] Repo Git + LFS di root `Legal_Fishing` (lihat baris status di bagian 0); lanjutkan commit berkala
@@ -385,6 +384,17 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 ---
 
 ## 5. Hasil QA terakhir (catat di sini, terbaru di atas)
+
+### 2026-11-29 sore - Antigravity (BGM, Prop_NoticeBoard, 18 Spesies Aktif, Mekanik Tensi, 12/12 Tests, & Build Release)
+| Kasus | Hasil | Catatan |
+|---|---|---|
+| AUDIO-BGM | [x] | `bgm_dock_calm.wav` & `bgm_sea_adventure.wav` digenerate via `Tools/Audio/generate_bgm.py`, dimainkan & crossfade per lokasi lewat `BgmController.cs` (terverifikasi Play Mode: `bgm_dock_calm:True` -> `bgm_sea_adventure:0.22`) |
+| PROP-BLENDER | [x] | `Prop_NoticeBoard.fbx` (papan pengumuman KKP beratap sirap, 3 flyer perkamen, lentera) dibangun di `Tools/Blender/dl_assets_gear.py`, terpasang sebagai `Prop_NoticeBoard_KKP` (`Interactable`) di `DockScene`, klik membuka modal Fishdex & Hukum KKP |
+| HABITAT-18 | [x] | Keenam spesies baru (`Fish_Baronang`, `Fish_Kakatua`, `Fish_Kuwe`, `Fish_Rajungan`, `Fish_LobsterPasir` di `CoralReefScene`; `Fish_Cakalang` di `OpenSeaScene`) aktif berenang (40 swimmers Reef / 31 swimmers Open Sea), kartu habitat & Fishdex `0/18 Spesies` terverifikasi |
+| FSH-TENSION | [x] | Minigame terhubung penuh ke `FishingRig` (`BitePattern`, `RigGear.Handline`), bar `TENSI` real-time + tombol/hotkey `ULUR (SHIFT)` (`EaseTension`) + collision pushback kapal (`NAV-03`) terverifikasi di Play Mode |
+| T1 / T3-AUTO | [x] | **12/12 EditMode tests Passed** (`DermagaLestariLogicTests` 6/6 + `DermagaLestariRouteAndQATests` 6/6: matriks hukum 18 spesies, kuota PIT + tutup zona, Harbor Helper + Emergency Rest + eskalasi utang, 4 ending + prioritas `D->C->A->B`, tensi pancing, aset audio/data) |
+| SMK-04 / CONSOLE | [x] | Full Rebuild selesai (118 material, 57+ prefab, 3 scene) & walkthrough Play Mode `DockScene` -> `CoralReefScene` -> `OpenSeaScene`: **0 console errors / 0 console warnings** |
+| T4 / QA-PERF | [x] | Build Release `Build/Windows/DermagaLestari3D.exe` sukses (**0 errors**), uji `-perflog -perfscenes` 1920x1080 mencatat `DockScene 94 fps`, `CoralReefScene 80-83 fps`, `OpenSeaScene 125-138 fps` dan **0 Exceptions** di `Player.log` |
 
 ### 2026-11-29 - Antigravity (UI Maritim Bertekstur Kayu, Ikon/Thumbnail 3D, & Tipografi Baru)
 | Kasus | Hasil | Catatan |

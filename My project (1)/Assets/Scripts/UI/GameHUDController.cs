@@ -58,6 +58,7 @@ namespace DermagaLestari
         // Minigame UI
         GameObject minigamePanel;
         RectTransform mgGreenZone, mgSweetSpot, mgPointer;
+        Image mgTensionFill;
         TextMeshProUGUI mgPullHintTxt;
 
         // Catch Sort UI (Visual Thumbnail Card)
@@ -316,21 +317,21 @@ namespace DermagaLestari
         {
             // Left-docked (Dredge style) so the 3D boat, bending rod, bobber & jumping fish remain visible in center!
             var rt = UIStyleHelper.CreatePanel(hudCanvas.transform, "MinigamePanel", UIStyleHelper.NavyCard,
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(280f, 10f), new Vector2(460f, 226f));
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(280f, 10f), new Vector2(468f, 246f));
             UIStyleHelper.StyleCard(rt);
             UIStyleHelper.AddHeaderStrip(rt, 50f);
             minigamePanel = rt.gameObject;
 
             var title = UIStyleHelper.CreateText(rt, "Title", "TARIK DI ZONA HIJAU!", 18, Color.white, TextAnchor.UpperCenter, FontStyle.Bold);
-            title.rectTransform.offsetMin = new Vector2(18, 174);
+            title.rectTransform.offsetMin = new Vector2(18, 194);
             title.rectTransform.offsetMax = new Vector2(-18, -12);
-            UIStyleHelper.Outline(title, 0.20f, UIStyleHelper.InkDark);
+            UIStyleHelper.Outline(title, 0.10f, UIStyleHelper.InkDark);
 
             mgPullHintTxt = UIStyleHelper.CreateText(rt, "PullHint", "Pola: ...", 14, UIStyleHelper.GoldBrass, TextAnchor.MiddleCenter, FontStyle.Bold);
-            mgPullHintTxt.rectTransform.anchoredPosition = new Vector2(0, 34);
+            mgPullHintTxt.rectTransform.anchoredPosition = new Vector2(0, 48);
 
             var track = UIStyleHelper.CreatePanel(rt, "Track", UIStyleHelper.NavyInset,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(396f, 44f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 12), new Vector2(396f, 44f));
             UIStyleHelper.StyleCard(track, false, UIStyleHelper.NavyInset);
 
             mgGreenZone = UIStyleHelper.CreatePanel(track, "GreenZone", new Color(0.18f, 0.78f, 0.52f, 0.94f),
@@ -351,11 +352,30 @@ namespace DermagaLestari
             po.effectColor = new Color(0.96f, 0.44f, 0.10f, 1f);
             po.effectDistance = new Vector2(2f, 2f);
 
-            var btnReel = UIStyleHelper.CreateButton(rt, "BtnReel", "TARIK! (SPASI)", Tone.Emerald, FinishMinigame, new Vector2(198, 46), Color.white, "ico_rod");
-            btnReel.GetComponent<RectTransform>().anchoredPosition = new Vector2(-104, -66);
+            // Live Line Tension bar underneath track (Docs/08)
+            var tLbl = UIStyleHelper.CreateText(rt, "TensLbl", "TENSI", 11, UIStyleHelper.TextMuted, TextAnchor.MiddleLeft, FontStyle.Bold);
+            tLbl.rectTransform.anchorMin = tLbl.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            tLbl.rectTransform.sizeDelta = new Vector2(54, 18);
+            tLbl.rectTransform.anchoredPosition = new Vector2(-172, -24);
 
-            var btnCut = UIStyleHelper.CreateButton(rt, "BtnCut", "POTONG", Tone.Crimson, CutLineEarly, new Vector2(168, 46), Color.white, "ico_close");
-            btnCut.GetComponent<RectTransform>().anchoredPosition = new Vector2(104, -66);
+            var tBg = UIStyleHelper.CreatePanel(rt, "TensionBg", UIStyleHelper.NavyInset,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(26, -24), new Vector2(336f, 14f));
+            UIStyleHelper.ApplySprite(tBg.GetComponent<Image>(), UIStyleHelper.PillSprite);
+            var tFillRt = UIStyleHelper.CreatePanel(tBg, "Fill", UIStyleHelper.ToneColor(Tone.Emerald),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            tFillRt.offsetMin = new Vector2(2, 2); tFillRt.offsetMax = new Vector2(-2, -2);
+            mgTensionFill = tFillRt.GetComponent<Image>();
+            mgTensionFill.type = Image.Type.Filled;
+            mgTensionFill.fillMethod = Image.FillMethod.Horizontal;
+
+            var btnReel = UIStyleHelper.CreateButton(rt, "BtnReel", "TARIK (SPASI)", Tone.Emerald, FinishMinigame, new Vector2(158, 44), Color.white, "ico_rod");
+            btnReel.GetComponent<RectTransform>().anchoredPosition = new Vector2(-132, -78);
+
+            var btnEase = UIStyleHelper.CreateButton(rt, "BtnEase", "ULUR (SHIFT)", Tone.Ocean, EaseMinigameTension, new Vector2(138, 44), Color.white, "ico_arrow_left");
+            btnEase.GetComponent<RectTransform>().anchoredPosition = new Vector2(18, -78);
+
+            var btnCut = UIStyleHelper.CreateButton(rt, "BtnCut", "POTONG", Tone.Crimson, CutLineEarly, new Vector2(114, 44), Color.white, "ico_close");
+            btnCut.GetComponent<RectTransform>().anchoredPosition = new Vector2(152, -78);
 
             minigamePanel.SetActive(false);
         }
@@ -586,6 +606,11 @@ namespace DermagaLestari
                     DermagaLestari.World.SfxLibrary.Play(DermagaLestari.World.SfxId.Reel, 0.35f);
                 }
                 if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) FinishMinigame();
+                if (Keyboard.current != null && (Keyboard.current.leftShiftKey.wasPressedThisFrame || Keyboard.current.rightShiftKey.wasPressedThisFrame)) EaseMinigameTension();
+            }
+            else if (minigamePanel != null && minigamePanel.activeSelf)
+            {
+                minigamePanel.SetActive(false);
             }
         }
 
@@ -611,6 +636,23 @@ namespace DermagaLestari
             mgSweetSpot.anchoredPosition = new Vector2(f.SweetSpotStart * trackW, 0);
             mgSweetSpot.sizeDelta = new Vector2(f.SweetSpotWidth * trackW, 0);
             mgPointer.anchoredPosition = new Vector2(f.PointerPos * trackW, 0);
+            if (mgTensionFill != null)
+            {
+                mgTensionFill.fillAmount = f.Tension01;
+                mgTensionFill.color = UIStyleHelper.ToneColor(f.Tension01 >= 0.72f ? Tone.Crimson : f.Tension01 >= 0.45f ? Tone.Amber : Tone.Emerald);
+            }
+        }
+
+        void EaseMinigameTension()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.ActiveFishing == null || !gm.ActiveFishing.IsActive) return;
+            gm.ActiveFishing.EaseTension();
+            if (DermagaLestari.World.FishingRig.Active != null)
+            {
+                DermagaLestari.World.FishingRig.Active.LetLineOut(true);
+                DermagaLestari.World.FishingRig.Active.HandPull();
+            }
         }
 
         void FinishMinigame()

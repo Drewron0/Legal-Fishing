@@ -176,7 +176,57 @@ def asset_flare(col):
     return "Prop_SignalFlare.fbx"
 
 
+def asset_notice_board(col):
+    """Stylized wooden pier notice board with pitched shingle roof, rope-wrapped posts,
+    parchment KKP flyers, and hanging harbor lantern (front = -Y -> Unity +Z)."""
+    A = _h(); T = A.T
+    b = Builder("Prop_NoticeBoard")
+
+    # Twin timber posts anchored into pier deck + crossbeams
+    for sx in (-0.68, 0.68):
+        b.box((0.11, 0.11, 2.05), "M_WoodDark", loc=(sx, 0, 1.025), bevel=0.012)
+        b.box((0.20, 0.20, 0.09), "M_MetalDark", loc=(sx, 0, 0.045), bevel=0.01)
+        # Rope collar wraps near base & top
+        for rz in (0.38, 1.72):
+            b.torus(0.068, 0.016, "M_Rope", loc=(sx, 0, rz), seg=10, ring=5)
+
+    b.box((1.58, 0.10, 0.10), "M_WoodDark", loc=(0, 0, 0.68), bevel=0.01)
+    b.box((1.58, 0.10, 0.10), "M_WoodDark", loc=(0, 0, 1.82), bevel=0.01)
+
+    # Framed wooden board backing (front face at y = -0.045)
+    b.box((1.28, 0.07, 1.06), "M_Wood", loc=(0, 0, 1.25), bevel=0.012)
+    b.box((1.16, 0.02, 0.94), "M_BoardBlack", loc=(0, -0.036, 1.25))
+
+    # Pitched maritime shingle A-frame roof over top (rain & spray overhang)
+    for side in (-1, 1):
+        b.box((1.72, 0.44, 0.055), "M_RoofShingle", loc=(0, side * 0.19, 2.04), rot=(side * 0.44, 0, 0), bevel=0.01)
+    b.box((1.74, 0.10, 0.08), "M_WoodDark", loc=(0, 0, 2.13), bevel=0.01)
+
+    # Carved header sign ("INFO KKP")
+    b.box((0.88, 0.04, 0.20), "M_WoodDark", loc=(0, -0.055, 1.90), bevel=0.008)
+    b.text("INFO KKP", 0.09, "M_SignText", M=T((0, -0.078, 1.895)), extrude=0.004)
+
+    # 3 staggered parchment notices pinned onto board front (-Y)
+    flyers = [
+        (-0.34, 1.38, 0.08, (0.38, 0.44), "M_PlasterYellow", "M_PaintRed"),
+        (0.04, 1.24, -0.06, (0.36, 0.48), "M_ClothKhaki", "M_PaintGreen"),
+        (0.38, 1.36, 0.04, (0.30, 0.36), "M_PlasterWhite", "M_PaintYellow"),
+    ]
+    for fx, fz, tilt, (fw, fh), fmat, pinmat in flyers:
+        b.box((fw, 0.008, fh), fmat, loc=(fx, -0.049, fz), rot=(0, tilt, 0))
+        b.sphere(0.018, pinmat, loc=(fx, -0.056, fz + fh * 0.38), seg=8, rings=5)
+
+    # Small hanging brass/glow harbor lantern on +X post arm
+    b.box((0.28, 0.05, 0.05), "M_MetalDark", loc=(0.82, -0.06, 1.96), bevel=0.006)
+    b.cyl((0.92, -0.06, 1.94), (0.92, -0.06, 1.80), 0.008, 0.008, "M_MetalDark", seg=6)
+    b.cyl((0.92, -0.06, 1.80), (0.92, -0.06, 1.66), 0.055, 0.045, "M_LampGlow", seg=8)
+    b.cyl((0.92, -0.06, 1.82), (0.92, -0.06, 1.80), 0.068, 0.068, "M_MetalDark", seg=8)
+
+    b.finish(col)
+    return "Prop_NoticeBoard.fbx"
+
+
 ASSETS = {
     "gear_bubu": asset_bubu, "gear_finenet": asset_finenet, "gear_bomb": asset_bomb,
-    "gear_bobber": asset_bobber, "prop_flare": asset_flare,
+    "gear_bobber": asset_bobber, "prop_flare": asset_flare, "prop_noticeboard": asset_notice_board,
 }

@@ -32,6 +32,13 @@ namespace DermagaLestari
                 menuGo.AddComponent<MainMenuAndPauseUI>();
             }
 
+            if (BgmController.Instance == null)
+            {
+                var bgmGo = new GameObject("[BgmController]");
+                Object.DontDestroyOnLoad(bgmGo);
+                bgmGo.AddComponent<BgmController>();
+            }
+
             SceneManager.sceneLoaded += (_, __) =>
             {
                 if (WorldVisualBridge.Instance != null)

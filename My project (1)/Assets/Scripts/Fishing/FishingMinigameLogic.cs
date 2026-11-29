@@ -15,7 +15,9 @@ namespace DermagaLestari
         public float SweetSpotStart { get; private set; }
         public float SweetSpotWidth { get; private set; }
         public float PointerPos { get; private set; }
+        public float Tension01 { get; private set; }
         public bool IsActive { get; private set; }
+        public string ActiveGearId { get; private set; }
 
         float pointerDir = 1f;
         float dashTimer;
@@ -96,6 +98,8 @@ namespace DermagaLestari
             SweetSpotStart = GreenZoneStart + (GreenZoneWidth - SweetSpotWidth) * 0.5f;
 
             PointerPos = 0.08f;
+            Tension01 = 0.25f;
+            ActiveGearId = gear != null ? gear.id : "gear_rod_bamboo";
             pointerDir = 1f;
             dashTimer = 0f;
             baseNeedleSpeed = 0.85f * mapDef.minigameDifficulty * gear.needleSpeedMultiplier;
@@ -135,6 +139,24 @@ namespace DermagaLestari
             PointerPos += pointerDir * speed * deltaTime;
             if (PointerPos >= 0.96f) { PointerPos = 0.96f; pointerDir = -1f; }
             if (PointerPos <= 0.04f) { PointerPos = 0.04f; pointerDir = 1f; }
+
+            // Dynamic line tension (Docs/08): climbs when fish thrashes outside green zone, settles inside zone
+            bool inZone = PointerPos >= GreenZoneStart && PointerPos <= (GreenZoneStart + GreenZoneWidth);
+            float center = GreenZoneStart + GreenZoneWidth * 0.5f;
+            float dist = Mathf.Abs(PointerPos - center);
+            float targetTension = inZone
+                ? 0.24f + dist * 0.6f
+                : Mathf.Clamp01(0.45f + dist * 1.15f + (CurrentPullStyle == PullStyle.ThrashingGiant ? 0.14f : 0f));
+            Tension01 = Mathf.MoveTowards(Tension01, targetTension, deltaTime * 0.85f);
+        }
+
+        /// <summary>Player eases line out (Shift / UI Ulur) to relieve high tension & trigger handline/rod slack.</summary>
+        public void EaseTension(float amount = 0.28f)
+        {
+            if (!IsActive) return;
+            Tension01 = Mathf.Clamp01(Tension01 - amount);
+            float center = GreenZoneStart + GreenZoneWidth * 0.5f;
+            PointerPos = Mathf.MoveTowards(PointerPos, center, 0.12f);
         }
 
         /// <summary>Player presses REEL IN. Returns caught FishItem if inside green zone, else null.</summary>

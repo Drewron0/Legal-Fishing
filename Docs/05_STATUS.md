@@ -1,5 +1,18 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-29 sore (BGM, NoticeBoard 3D, 18 Spesies, Mekanik Tensi, 12/12 Tests, Build Release - Antigravity)
+- **Audio BGM:** `Tools/Audio/generate_bgm.py` menghasilkan `Assets/Resources/Audio/bgm_dock_calm.wav` & `bgm_sea_adventure.wav`;
+  `BgmController.cs` (auto-spawn dari `GameBootstrap`) melakukan crossfade otomatis antara dermaga dan laut mengikuti volume `SfxLibrary`.
+- **Blender & Dermaga Prop:** `Prop_NoticeBoard.fbx` (`Tools/Blender/dl_assets_gear.py`) ditempatkan di `DockScene` sebagai
+  `Prop_NoticeBoard_KKP` (`Interactable`); diklik membuka modal Buku Saku KKP & Fishdex (`DockInteractionController`).
+- **18/18 Spesies & Mekanik Memancing:** `DLSceneBuilder.cs` & `BoatMovementAndScouting.cs` mengisi penuh 6 spesies baru ke habitat
+  (`Fish_Baronang`, `Fish_Kakatua`, `Fish_Kuwe`, `Fish_Rajungan`, `Fish_LobsterPasir` di `CoralReefScene`; `Fish_Cakalang` di `OpenSeaScene`)
+  plus collision pushback kapal. `FishingMinigameLogic`, `WorldVisualBridge`, & `GameHUDController` menghubungkan `Tension01`,
+  tombol/hotkey `ULUR (SHIFT)`, `BitePattern`, dan `RigGear.Handline`.
+- **QA & Build Release:** Full Rebuild (118 material, prefab, 3 scene), walkthrough Play Mode **0 console error / 0 warning**,
+  **12/12 EditMode tests Passed** (`DermagaLestariLogicTests` + `DermagaLestariRouteAndQATests`), dan build Release
+  `Build/Windows/DermagaLestari3D.exe` terverifikasi `-perflog -perfscenes` (1920x1080): Dock 94 fps, Reef 80-83 fps, Open Sea 125-138 fps, 0 Exceptions.
+
 ## 2026-11-29 siang (UI, patroli, nelayan lain - Claude)
 - UI: gaya "Playful Lagoon" + font Fredoka (OFL) untuk HUD/modal; menu utama diganti tata letak sinematik dari referensi user
   (dunia 3D penuh layar, logo besar kanan atas, menu teks rata kanan dengan bar sorot). Build `.exe` bersih, 0 exception.

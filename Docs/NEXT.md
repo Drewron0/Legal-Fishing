@@ -3,28 +3,16 @@
 Diperbarui 2026-11-29. Ringkasan keadaan + apa yang dikerjakan berikutnya + cara kerja yang terbukti di proyek ini.
 Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STATUS.md` (log), `06_CHECKLIST_DAN_QA.md` (checklist).
 
-## 1. Keadaan sekarang (main = `a1e7dd3`, sudah di GitHub)
-- Game jalan end-to-end: 3 scene (Dock, CoralReef, OpenSea), gameplay + cerita 7 hari + 4 ending, compile 0/0, EditMode 5/5,
-  build `.exe` bersih (Dock ~170 fps, Reef ~105, Open Sea ~175 di iGPU laptop ini).
-- UI: font maritim `CinzelDecorative-Bold` + `Barlow-SemiBold`/`BarlowCondensed-SemiBold` (`UIStyleHelper.cs`), tekstur kayu/perkamen + ikon warna + thumbnail 3D spesies & ke-5 NPC (`Assets/Resources/UI/`), Menu Utama 3 medali helm, HUD orb cair + CAST wheel, Tackle-Box Shop grid, Open Parchment Book Fishdex, Sea Chart Map Select, dan Dialog ber-portrait 3D.
-- 3D memancing: `FishingRig` (joran melengkung, tali, pelampung, ikan asli di air, mendarat ke dek, kamera mendekat), digerakkan
-  minigame lama lewat `WorldVisualBridge.UpdateFishingRig`.
-- Patroli PSDKP datang berkala (tidak ada saat masuk scene), `Summon` saat bom. Nelayan NPC (`FishermenTraffic`) per lokasi/jam.
-- Model baru: 6 spesies nyata (cakalang, kuwe, baronang, kakatua, lobster pasir, rajungan), 4 alat tangan, 2 perahu NPC.
-- Prototipe HTML mekanik memancing v3: `Docs/Prototype/memancing_prototype.html` (artifact claude.ai/artifact/8r8o62r8rYt6sV1FFyFcWQ).
+## 1. Keadaan sekarang (main, siap di-push ke GitHub)
+- Game jalan end-to-end: 3 scene (`DockScene`, `CoralReefScene`, `OpenSeaScene`), gameplay + cerita 7 hari + 4 ending, compile **0/0**, **12/12 EditMode tests Passed**, dan build Release `Build/Windows/DermagaLestari3D.exe` lulus `-perflog -perfscenes` 1080p (Dock 94 fps, Reef 80-83 fps, Open Sea 125-138 fps, 0 Exceptions di `Player.log`).
+- UI & Audio: font maritim `CinzelDecorative-Bold` + `Barlow-SemiBold`/`BarlowCondensed-SemiBold` (`UIStyleHelper.cs`), tekstur kayu/perkamen + ikon warna + thumbnail 3D 18 spesies & 5 NPC (`Assets/Resources/UI/`), HUD orb cair + CAST wheel + bar tensi `ULUR (SHIFT)`, serta musik latar crossfade `BgmController` (`bgm_dock_calm.wav`, `bgm_sea_adventure.wav`).
+- Dunia & 3D memancing: `Prop_NoticeBoard_KKP` interaktif di dermaga (`DockInteractionController`), `FishingRig` terhubung penuh ke `BitePattern` + `RigGear.Handline` + `Tension01`, serta seluruh **18/18 spesies** aktif berenang di habitat `CoralReefScene` & `OpenSeaScene` + collision pushback kapal (`BoatMovementAndScouting.cs`).
 
-## 2. Backlog (urut prioritas; P1 = penting untuk demo/rubrik)
-1. **P1 Playtest 4 rute ending (T3)** sampai Hari 7 (`06` bagian 3.4); catat angka tiap hari, perbaiki bug.
-2. **P1 Mekanik memancing baru di game** dari `08_DESAIN_MEKANIK_MEMANCING.md` + prototipe (joran per model, ulur dengan garis
-   tensi, bubu, tutorial per alat, tanda gigitan). Rig 3D sudah siap: `FishingRig.SetGear(Handline)`, `HandPull`, `LetLineOut`, `PlayBite`.
-3. **P1 Data spesies**: masukkan 6 spesies baru ke `GameDatabase.cs` + `SpeciesPrefabRegistry` (menu `Dermaga Lestari/4`);
-   ganti istilah "ukuran minimum legal" ikan bersirip jadi "ukuran layak tangkap (Lm)", angka Lm dari `09` (minta user cek sumber).
-4. **P1 Event wajib Hari 2-7** diuji satu per satu (sampah, penyu, krisis BBM, Hiu Martil, badai, audit Hari 7).
-5. P2 Menu jeda + modal (Toko, TPI, Fishdex, ending) ke gaya sinematik yang sama dengan menu utama bila user minta; cek 1280x720.
-6. P2 Usulan review `07_REVIEW_MULTI_PERSPEKTIF.md`: inspeksi dermaga berbasis peluang, tekanan ekonomi (keluarga, cicilan),
-   stok per spesies, `FishermenTraffic.BoatsNear` sebagai saksi.
-7. P2 Save/load uji manual; build di laptop lain; nama tim di `DockModalsController.CreditsTeam`.
-8. P3 Video proses (bahan di `Docs/Bukti_Proses/`), musik latar, atlas material ikan, zona Mangrove.
+## 2. Sisa pekerjaan (khusus tim/manual sebelum presentasi)
+1. **Isi nama anggota tim** di `DockModalsController.CreditsTeam` (`My project (1)/Assets/Scripts/UI/DockModalsController.cs`) agar kredit layar ending menampilkan nama tim lengkap.
+2. **Latihan demo live 4-5 menit (T5)** sesuai `Docs/Referensi/DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`: uji langsung klik `Lanjutkan`/`Hapus Save` + kemudi keyboard manual, siapkan save-state per babak (bisa dibantu menu jeda Skip Hari).
+3. **Pembagian Q&A dosen & video bukti proses:** siapkan jawaban tiap anggota (modelling Blender, shader air Gerstner, validator hukum & rute cerita) serta rekam video singkat proses kerja bila diminta rubrik.
+4. *(Opsional / Tier 2)* Uji jalankan `.exe` di laptop anggota lain, atlas material mata/sirip ikan, atau tambah zona Mangrove.
 
 ## 3. Tim dan aturan
 - 3 orang: Orang 1 = user (dibantu Claude Code), Orang 2/3 teman (Skozil45 pernah push branch `Gameplay-dan-UI-Fix`, sudah di-merge).
