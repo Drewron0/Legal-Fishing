@@ -61,7 +61,17 @@ namespace DermagaLestari
         public static string Num(string s) => $"<mspace=0.56em>{s}</mspace>";
 
         // ------------------------------------------------------------------ Font
-        public static TMP_FontAsset DefaultFont => TMP_Settings.defaultFontAsset;
+        // Fredoka (rounded, SIL OFL, Assets/Fonts/Fredoka/OFL.txt). Bold style uses the Fredoka-Bold weight;
+        // characters it lacks fall back to LiberationSans. Falls back to the TMP default if the asset is missing.
+        static TMP_FontAsset fredoka;
+        public static TMP_FontAsset DefaultFont
+        {
+            get
+            {
+                if (fredoka == null) fredoka = Resources.Load<TMP_FontAsset>("Fonts/Fredoka-SemiBold SDF");
+                return fredoka != null ? fredoka : TMP_Settings.defaultFontAsset;
+            }
+        }
 
         // ------------------------------------------------------------------ Generated 9-slice sprites
         const int SS = 2; // texture pixels per canvas unit
