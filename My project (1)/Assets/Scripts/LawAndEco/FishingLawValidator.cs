@@ -66,8 +66,10 @@ namespace DermagaLestari
                 {
                     isLegal = false,
                     violationCode = "UNDERSIZED_FISH",
-                    lawReference = "Prinsip Ukuran Layak Tangkap KKP (Minimum Legal Size)",
-                    message = $"{species.localName} ({sizeCm} cm) di bawah batas layak tangkap ({species.minLegalSizeCm} cm).",
+                    lawReference = species.sizeIsLegalMinimum
+                        ? "Permen KP tentang lobster, kepiting, dan rajungan (ukuran minimum legal)"
+                        : "Ukuran layak tangkap Lm (ukuran pertama kali matang gonad), prinsip pengelolaan KKP",
+                    message = $"{species.localName} ({sizeCm} cm) di bawah {species.SizeRuleName} ({species.minLegalSizeCm} cm).",
                     fineAmount = GameConfig.UndersizedFine,
                     violationPoints = 1,
                     suspicionGain = 10
@@ -167,7 +169,9 @@ namespace DermagaLestari
                     report.totalFine += GameConfig.UndersizedFine;
                     report.violationPointsAdded += 1;
                     report.suspicionAdded += 10;
-                    report.notes.Add($"Sita {fish.speciesName} {fish.sizeCm}cm (<{fish.minLegalSizeCm}cm): denda Rp{GameConfig.UndersizedFine:N0}");
+                    var sp = GameDatabase.GetSpecies(fish.speciesId);
+                    string rule = sp != null ? sp.SizeRuleShort : "Lm";
+                    report.notes.Add($"Sita {fish.speciesName} {fish.sizeCm}cm (< {rule} {fish.minLegalSizeCm}cm): denda Rp{GameConfig.UndersizedFine:N0}");
                 }
                 state.storage.RemoveAt(i);
             }

@@ -98,10 +98,10 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Skip hari untuk demo: Menu Jeda -> Hari 3/5/6 + Eco 30%/85%
 
 ### H. UI / UX (Pemilik: C sejak 2026-11-28)
-- [x] Main menu sinematik (referensi user) + pause, volume, kontrol - tampil di play mode (`Captures/UI/UI4_*.png`)
-- [x] HUD pill metrik + modal TPI/Shop/SPBUN/Inn/Daily Report/Fishdex, gaya "Playful Lagoon" (10, sejak 2026-11-29), teks TMP tajam; HUD disembunyikan saat menu utama terbuka
+- [x] Menu utama 3 medali helm kayu di atas `Camera_MainMenu` + pause, volume, kontrol berikon (`MainMenuAndPauseUI`)
+- [x] HUD maritim bertekstur kayu (orb cair, Eco gauge, tombol CAST, kartu habitat) + Tackle-Box Shop, Open Parchment Book Fishdex, Peta Perkamen, Dialog ber-portrait 3D NPC, font `CinzelDecorative-Bold` + `Barlow-SemiBold`/`BarlowCondensed-SemiBold`; HUD disembunyikan saat menu utama terbuka
 - [x] Tag legalitas Catch Sort & Fishdex; track minigame sejajar logika (bug offset zona diperbaiki)
-- [~] Teks Bahasa Indonesia terbaca di 1920x1080 [x] - 1280x720 belum dicek
+- [x] Teks Bahasa Indonesia terbaca di `1920x1080`, `1600x900`, dan `1280x720`
 - [x] Tutorial Hari 1: kartu petunjuk 5 langkah (melaut -> kemudi & lempar -> SPASI zona hijau -> sortir -> TPI & tidur), ikut langkah pemain
 - [x] Layar ending penuh (judul, tag AKHIR BAIK/BURUK, 4 pill statistik, CTA) + kredit bergulir. Isi nama tim di `DockModalsController.CreditsTeam`
 
@@ -385,6 +385,15 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 ---
 
 ## 5. Hasil QA terakhir (catat di sini, terbaru di atas)
+
+### 2026-11-29 - Antigravity (UI Maritim Bertekstur Kayu, Ikon/Thumbnail 3D, & Tipografi Baru)
+| Kasus | Hasil | Catatan |
+|---|---|---|
+| UI-OVERHAUL | [x] | Seluruh layar UI diganti dari pil biru/ungu ke panel kayu berbingkai kuningan, orb cair Energi/BBM, 3 medali Menu Utama, Tackle-Box Shop grid berikon warna, Open Parchment Book Fishdex, Peta Laut Perkamen, Dialog ber-portrait 3D ke-5 NPC, Catch Sort & TPI Split Showcase (`Assets/Resources/UI/`) |
+| FONT-TMP | [x] | Font diganti dari `Fredoka` ke `CinzelDecorative-Bold SDF` + `Barlow-SemiBold SDF` + `BarlowCondensed-SemiBold SDF` (`Assets/Fonts/Maritime/`, `DLFontBuilder.cs`); outline dirapikan (<= 0.11) agar tajam |
+| SMK-01 / T1 | [x] | Compile bersih (`0 error / 0 warning` di Console); **6/6 EditMode unit tests** (`DermagaLestariLogicTests`) Passed |
+| UI-RES | [x] | Play Mode terverifikasi di `1600x900` dan `1280x720` (Main Menu, Dock HUD, Shop, Fishdex Book, Sea Chart, Dialog, TPI Market, Sea HUD + Minigame, Catch Sort, Ending Screen) |
+| SAV-01 | [x] | `SaveManager.Save` -> `LoadOrCreate` -> `DeleteSave` roundtrip terverifikasi OK |
 
 ### 2026-11-29 - Orang 1 (Claude Code), setelah merge `Gameplay-dan-UI-Fix`
 | Kasus | Hasil | Catatan |

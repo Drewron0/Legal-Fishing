@@ -43,7 +43,7 @@ namespace DermagaLestari
             else if (roll < wProtected + wHigh) chosenRarity = Rarity.High;
             else if (roll < wProtected + wHigh + wMedium) chosenRarity = Rarity.Medium;
 
-            SpeciesDef species = GameDatabase.RollSpeciesFor(mapDef.id, chosenRarity, rng, preferredSpeciesId);
+            SpeciesDef species = GameDatabase.RollSpeciesFor(mapDef.id, chosenRarity, rng, preferredSpeciesId, gear.category == GearCategory.Trap);
             if (species == null) return null;
 
             // 2. Roll Size (Guaranteed Day 1 cast 2/3 juvenile Kakap for tutorial/QA-FSH-06)

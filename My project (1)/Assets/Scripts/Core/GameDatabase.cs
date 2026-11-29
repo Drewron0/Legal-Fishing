@@ -52,6 +52,13 @@ namespace DermagaLestari
         public Color tint = Color.white;
         public Vector3 modelScale = Vector3.one;
         public ContentTier tier = ContentTier.Tier1Core;
+        // true = batas ukuran tertulis di peraturan (lobster, kepiting, rajungan; Permen KP), dinyatakan "ukuran minimum legal".
+        // false = ikan bersirip: batasnya Lm (ukuran pertama kali matang gonad), dinyatakan "ukuran layak tangkap (Lm)".
+        public bool sizeIsLegalMinimum;
+        public bool trapOnly; // hanya masuk bubu (krustasea), tidak tertangkap joran
+
+        public string SizeRuleName => sizeIsLegalMinimum ? "ukuran minimum legal" : "ukuran layak tangkap (Lm)";
+        public string SizeRuleShort => sizeIsLegalMinimum ? "Min. legal" : "Lm";
     }
 
     [Serializable]
@@ -129,7 +136,7 @@ namespace DermagaLestari
             }
         };
 
-        // All 12 catchable species mapped directly to Claude Code's 3D models & scene habitats
+        // 18 catchable species mapped to the 3D models & scene habitats (12 awal + 6 spesies nyata dari Docs/09)
         public static readonly List<SpeciesDef> Species = new List<SpeciesDef>
         {
             // Coral Reef (7) — matches School_Kembung, EkorKuning, Kakap, Kerapu, Napoleon, Cumi, & Solo Penyu
@@ -190,6 +197,50 @@ namespace DermagaLestari
                 educationalFact = "Dilindungi Penuh (PP 7/1999 & CITES Appendix I). Tarikannya berat konstan—kenali polanya & segera lepaskan!"
             },
 
+            // Coral Reef - spesies nyata tambahan (Docs/09 prioritas A). Lm = perkiraan dari 09, perlu dicek sumbernya.
+            new SpeciesDef
+            {
+                id = "fish_baronang", localName = "Ikan Baronang", scientificName = "Siganus guttatus",
+                mapId = "coral_reef", modelId = "Fish_Baronang", priceTPI = 10000, blackMarketPrice = 5000,
+                minLegalSizeCm = 18, sizeMinCm = 13, sizeMaxCm = 30, rarity = Rarity.Common,
+                pullStyle = PullStyle.Steady, favoriteBaitId = "cons_bait_udang",
+                educationalFact = "Pemakan alga yang menjaga karang tetap bersih. Lm sekitar 18 cm. Duri siripnya berbisa ringan, pegang dengan hati-hati."
+            },
+            new SpeciesDef
+            {
+                id = "fish_kakatua", localName = "Ikan Kakatua", scientificName = "Scarus spp.",
+                mapId = "coral_reef", modelId = "Fish_Kakatua", priceTPI = 12000, blackMarketPrice = 6000,
+                minLegalSizeCm = 20, sizeMinCm = 15, sizeMaxCm = 42, rarity = Rarity.Medium,
+                pullStyle = PullStyle.Steady, favoriteBaitId = "",
+                educationalFact = "Mengikis alga dari karang dan menghasilkan pasir putih. Boleh ditangkap, tetapi banyak daerah menganjurkan melepasnya demi kesehatan terumbu."
+            },
+            new SpeciesDef
+            {
+                id = "fish_kuwe", localName = "Kuwe Rambe (GT)", scientificName = "Caranx ignobilis",
+                mapId = "coral_reef", modelId = "Fish_Kuwe", priceTPI = 24000, blackMarketPrice = 13000,
+                minLegalSizeCm = 55, sizeMinCm = 40, sizeMaxCm = 90, rarity = Rarity.High,
+                pullStyle = PullStyle.ThrashingGiant, favoriteBaitId = "cons_bait_cumi",
+                educationalFact = "Predator tepi karang yang sangat kuat. Lm sekitar 55-65 cm. Pemancing sport sering menangkap lalu melepasnya lagi."
+            },
+            new SpeciesDef
+            {
+                id = "crus_rajungan", localName = "Rajungan", scientificName = "Portunus pelagicus",
+                mapId = "coral_reef", modelId = "Fish_Rajungan", priceTPI = 14000, blackMarketPrice = 7000,
+                minLegalSizeCm = 10, sizeMinCm = 7, sizeMaxCm = 16, rarity = Rarity.Medium,
+                pullStyle = PullStyle.Steady, favoriteBaitId = "cons_bait_udang",
+                sizeIsLegalMinimum = true, trapOnly = true,
+                educationalFact = "Ukuran minimum legal: lebar karapas lebih dari 10 cm (Permen KP lobster, kepiting, rajungan). Rajungan bertelur wajib dilepas."
+            },
+            new SpeciesDef
+            {
+                id = "crus_lobster_pasir", localName = "Lobster Pasir", scientificName = "Panulirus homarus",
+                mapId = "coral_reef", modelId = "Fish_LobsterPasir", priceTPI = 35000, blackMarketPrice = 20000,
+                minLegalSizeCm = 18, sizeMinCm = 12, sizeMaxCm = 30, rarity = Rarity.High,
+                pullStyle = PullStyle.HeavyBottom, favoriteBaitId = "cons_bait_udang",
+                sizeIsLegalMinimum = true, trapOnly = true,
+                educationalFact = "Ukuran minimum legal: karapas lebih dari 6 cm atau berat lebih dari 150 g (Permen KP). Di game diukur panjang badan, setara sekitar 18 cm. Yang bertelur wajib dilepas."
+            },
+
             // Open Sea (5) — matches School_Tuna, Tongkol, Tenggiri, Solo PariManta, & Solo HiuMartil
             new SpeciesDef
             {
@@ -198,6 +249,14 @@ namespace DermagaLestari
                 minLegalSizeCm = 28, sizeMinCm = 22, sizeMaxCm = 42, rarity = Rarity.Common,
                 pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_cumi",
                 educationalFact = "Tongkol hidup bergerombol cepat di laut lepas; batas 28 cm memberi waktu ikan bertelur."
+            },
+            new SpeciesDef
+            {
+                id = "fish_cakalang", localName = "Cakalang", scientificName = "Katsuwonus pelamis",
+                mapId = "open_sea", modelId = "Fish_Cakalang", priceTPI = 17000, blackMarketPrice = 9000,
+                minLegalSizeCm = 40, sizeMinCm = 30, sizeMaxCm = 62, rarity = Rarity.Common,
+                pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_cumi",
+                educationalFact = "Tuna yang paling banyak ditangkap di Indonesia. Huhate (pole and line) tradisional sangat selektif. Lm sekitar 40-45 cm."
             },
             new SpeciesDef
             {
@@ -318,22 +377,29 @@ namespace DermagaLestari
         public static GearDef GetGear(string id) => Gears.Find(g => g.id == id);
         public static ShopItemDef GetShopItem(string id) => ShopItems.Find(i => i.id == id);
 
-        public static SpeciesDef RollSpeciesFor(string mapId, Rarity rarity, System.Random rng = null, string preferredSpeciesId = "")
+        // trapGear = alat yang dipakai bubu: krustasea (trapOnly) hanya bisa keluar dari bubu, dan bubu condong ke krustasea.
+        public static SpeciesDef RollSpeciesFor(string mapId, Rarity rarity, System.Random rng = null, string preferredSpeciesId = "", bool trapGear = false)
         {
             if (!string.IsNullOrEmpty(preferredSpeciesId))
             {
-                var pref = Species.Find(s => s.id == preferredSpeciesId && s.mapId == mapId);
+                var pref = Species.Find(s => s.id == preferredSpeciesId && s.mapId == mapId && (trapGear || !s.trapOnly));
                 if (pref != null && (!pref.isProtected && !pref.isCitesRestricted) && (rng == null || rng.NextDouble() < 0.60))
                     return pref;
             }
 
-            var matches = Species.FindAll(s => s.mapId == mapId && s.rarity == rarity);
+            var matches = Species.FindAll(s => s.mapId == mapId && s.rarity == rarity && (trapGear || !s.trapOnly));
+            if (trapGear)
+            {
+                var crustacea = matches.FindAll(s => s.trapOnly);
+                double r = rng != null ? rng.NextDouble() : UnityEngine.Random.value;
+                if (crustacea.Count > 0 && r < 0.5) matches = crustacea;
+            }
             if (matches.Count > 0)
             {
                 int idx = rng != null ? rng.Next(0, matches.Count) : UnityEngine.Random.Range(0, matches.Count);
                 return matches[idx];
             }
-            return Species.Find(s => s.mapId == mapId);
+            return Species.Find(s => s.mapId == mapId && !s.trapOnly);
         }
     }
 }

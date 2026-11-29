@@ -35,6 +35,40 @@ namespace DermagaLestari.Tests
         }
 
         [Test]
+        public void Crustacea_Only_From_Trap_And_Use_Legal_Minimum_Wording()
+        {
+            var rng = new System.Random(7);
+            bool trapGotCrustacea = false;
+            foreach (Rarity r in new[] { Rarity.Common, Rarity.Medium, Rarity.High })
+            {
+                for (int i = 0; i < 200; i++)
+                {
+                    var rod = GameDatabase.RollSpeciesFor("coral_reef", r, rng, "crus_lobster_pasir", false);
+                    Assert.IsFalse(rod.trapOnly, "Joran tidak boleh menangkap krustasea: " + rod.id);
+                    var trap = GameDatabase.RollSpeciesFor("coral_reef", r, rng, "", true);
+                    if (trap.trapOnly) trapGotCrustacea = true;
+                }
+            }
+            Assert.IsTrue(trapGotCrustacea, "Bubu harus bisa menangkap lobster/rajungan");
+
+            var zone = new MapState { id = "coral_reef", population = 20, dailyKeptFish = 0 };
+            var zoneDef = GameDatabase.GetMap("coral_reef");
+            var rajungan = GameDatabase.GetSpecies("crus_rajungan");
+            var small = FishingLawValidator.EvaluateCatchKeep(rajungan, 8, zone, zoneDef);
+            Assert.AreEqual("UNDERSIZED_FISH", small.violationCode);
+            StringAssert.Contains("ukuran minimum legal", small.message);
+            var kakap = GameDatabase.GetSpecies("fish_kakap_merah");
+            StringAssert.Contains("Lm", FishingLawValidator.EvaluateCatchKeep(kakap, 20, zone, zoneDef).message);
+
+            foreach (var sp in GameDatabase.Species)
+            {
+                Assert.LessOrEqual(sp.sizeMinCm, sp.sizeMaxCm, sp.id);
+                if (sp.minLegalSizeCm > 0)
+                    Assert.IsTrue(sp.minLegalSizeCm > sp.sizeMinCm && sp.minLegalSizeCm < sp.sizeMaxCm, "Batas ukuran harus di dalam rentang: " + sp.id);
+            }
+        }
+
+        [Test]
         public void LawValidator_Distinguishes_Pasal84_Bomb_From_Pasal85_FineNet()
         {
             var bomb = GameDatabase.GetGear("gear_bomb_potas_illegal");

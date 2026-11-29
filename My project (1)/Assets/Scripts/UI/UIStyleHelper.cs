@@ -1,169 +1,273 @@
-// Programmatic UI kit. Style: "Playful Lagoon" (Docs/10_PANDUAN_GAYA_UI.md, 2026-11-29): vibrant blue/violet cards with a
-// thick white rim and a chunky base, candy pill buttons with gloss + deep bevel, floating HUD pills, outlined titles.
-// Replaces the darker "Maritime Modern Glass" look of Docs/07_UI_STYLE_GUIDE.md; layout and public API are unchanged.
-// TextMeshPro SDF text + pixel-perfect canvases keep the UI sharp at any resolution; rounded 9-slice sprites,
-// borders and soft shadows are generated at runtime (2x supersampled), so there are no texture assets to maintain.
+// Tactile Wooden & Maritime UI toolkit ("let the picture do the work").
+// Uses generated wooden 9-slice panels, dock planks, RPG liquid orbs, helm medallions,
+// and custom vector icons + 3D thumbnails in Assets/Resources/UI/.
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace DermagaLestari
 {
     public static class UIStyleHelper
     {
-        // ------------------------------------------------------------------ Palette (07 §1)
         public enum Tone { Emerald, Ocean, Amber, Crimson, Slate }
 
-        // Names kept for compatibility. "Navy" bars are now invisible (alpha 0) so HUD pills and buttons float over the world.
-        public static readonly Color Navy = Hex("4A3FD6", 0.0f);
-        public static readonly Color NavyCard = Hex("4F63F0", 0.97f);      // lagoon blue-violet card
-        public static readonly Color NavyInset = Hex("2A1F86", 0.92f);
-        public static readonly Color NavyRow = Hex("6E7BFF", 0.97f);
-        public static readonly Color HeaderTop = Hex("FFC24A");             // sunny header strip
-        public static readonly Color HeaderBottom = Hex("FF8A3D");
-        public static readonly Color BorderCyan = new Color(1f, 1f, 1f, 0.55f); // white rim (name kept)
-        public static readonly Color TextBody = Hex("FFFFFF");
-        public static readonly Color TextMuted = Hex("E4DEFF");
-        static readonly Color CardBase = Hex("2E2496", 0.95f);              // chunky "tile" base under cards
-        static readonly Color ShadowTint = new Color(0.12f, 0.04f, 0.32f, 0.45f);
+        public sealed class HudBadge
+        {
+            public RectTransform root;
+            public Image bg;
+            public Image icon;
+            public TextMeshProUGUI value;
+            public TextMeshProUGUI sub;
+        }
 
-        // Emerald = mint, Ocean = sky, Amber = sunny, Crimson = coral, Slate = grape (bright, never grey)
-        static readonly Color[] ToneTop = { Hex("42F0B4"), Hex("52D3FF"), Hex("FFD84D"), Hex("FF8AA6"), Hex("B99CFF") };
-        static readonly Color[] ToneBottom = { Hex("12C48A"), Hex("1F86FF"), Hex("FF9E1F"), Hex("FF4672"), Hex("7C5CFF") };
-        static readonly Color[] ToneBevel = { Hex("0A8D63"), Hex("1556CF"), Hex("C26800"), Hex("C11E4E"), Hex("5233C9") };
+        public sealed class OrbGauge
+        {
+            public RectTransform root;
+            public Image liquid;
+            public Image icon;
+            public TextMeshProUGUI value;
+            public TextMeshProUGUI caption;
+        }
+
+        public sealed class RadialGauge
+        {
+            public RectTransform root;
+            public Image ringFill;
+            public Image icon;
+            public TextMeshProUGUI percentTxt;
+            public TextMeshProUGUI captionTxt;
+        }
+
+        // ------------------------------------------------------------------ Maritime Wood Palette
+        public static readonly Color Navy        = Hex(0x1E1610, 0.96f); // Warm dark teak wood (back-compat name)
+        public static readonly Color NavyCard    = Hex(0x281D15, 0.98f); // Carved oak panel
+        public static readonly Color NavyInset   = Hex(0x161B20, 0.94f); // Sunken slate/timber well
+        public static readonly Color NavyRow     = Hex(0x2D2218, 0.95f); // Warm wooden list card
+        public static readonly Color HeaderTop   = Hex(0x8C582D, 1.00f); // Weathered teak banner top
+        public static readonly Color HeaderBottom= Hex(0x5E381A, 1.00f); // Teak banner bottom
+        public static readonly Color BorderCyan  = Hex(0xD8A84E, 0.85f); // Brushed brass trim (back-compat name)
+        public static readonly Color GoldBrass   = Hex(0xF0C04E, 1.00f);
+        public static readonly Color Parchment   = Hex(0xF2E5C6, 1.00f);
+        public static readonly Color InkDark     = Hex(0x23170E, 1.00f);
+        public static readonly Color TextBody    = Hex(0xF4EAD5, 1.00f); // Warm ivory-cream
+        public static readonly Color TextMuted   = Hex(0xCBB799, 1.00f); // Sand/driftwood subtext
+        public static readonly Color ShadowColor = new Color(0.03f, 0.02f, 0.01f, 0.62f);
+
+        static readonly Color[] ToneTop = {
+            Hex(0x2A9D68), // Emerald (Sea-moss / legal green)
+            Hex(0x1D789C), // Ocean (Teal-cerulean)
+            Hex(0xD98A2B), // Amber (Warm brass-ochre)
+            Hex(0xBA3B34), // Crimson (Coral-terracotta red)
+            Hex(0x524438)  // Slate (Driftwood umber)
+        };
+        static readonly Color[] ToneBottom = {
+            Hex(0x186E47), Hex(0x12526D), Hex(0xA66218), Hex(0x88241F), Hex(0x362B22)
+        };
+        static readonly Color[] ToneBevel = {
+            Hex(0x0D422A), Hex(0x0B3347), Hex(0x63380C), Hex(0x521411), Hex(0x1E1610)
+        };
 
         public static Color ToneColor(Tone t) => ToneTop[(int)t];
-        public static Color ToneDark(Tone t) => ToneBottom[(int)t];
+        public static Color ToneDark(Tone t)  => ToneBottom[(int)t];
 
-        // shortcut: callers still pass legacy RGB colours; hue decides the semantic tone. Pass a Tone directly if a colour lands wrong.
         public static Tone ToneOf(Color c)
         {
-            Color.RGBToHSV(c, out float h, out float s, out _);
-            if (s < 0.55f) return Tone.Slate;
-            float deg = h * 360f;
-            if (deg < 20f || deg >= 300f) return Tone.Crimson;
-            if (deg < 65f) return Tone.Amber;
-            if (deg < 175f) return Tone.Emerald;
-            return deg < 260f ? Tone.Ocean : Tone.Crimson;
+            if (c.r > 0.55f && c.g < 0.35f) return Tone.Crimson;
+            if (c.r > 0.65f && c.g > 0.35f && c.b < 0.30f) return Tone.Amber;
+            if (c.g > 0.52f && c.g >= c.b * 1.15f) return Tone.Emerald;
+            if (c.b > 0.50f && c.b >= c.r * 1.3f) return Tone.Ocean;
+            return Tone.Slate;
         }
 
-        static Color Hex(string hex, float a = 1f)
+        public static Color Hex(int rgb, float a = 1f) =>
+            new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, a);
+
+        public static string Num(string text) => text;
+
+        // ------------------------------------------------------------------ Fonts & Sprite Cache
+        static TMP_FontAsset _font, _condensedFont, _titleFont;
+        public static TMP_FontAsset DefaultFont =>
+            _font != null ? _font : (_font = Resources.Load<TMP_FontAsset>("Fonts/Barlow-SemiBold SDF")
+                ?? Resources.Load<TMP_FontAsset>("Fonts/Fredoka-SemiBold SDF"));
+
+        public static TMP_FontAsset CondensedFont =>
+            _condensedFont != null ? _condensedFont : (_condensedFont = Resources.Load<TMP_FontAsset>("Fonts/BarlowCondensed-SemiBold SDF") ?? DefaultFont);
+
+        public static TMP_FontAsset TitleFont =>
+            _titleFont != null ? _titleFont : (_titleFont = Resources.Load<TMP_FontAsset>("Fonts/CinzelDecorative-Bold SDF") ?? DefaultFont);
+
+        static readonly Dictionary<string, Sprite> _spriteCache = new Dictionary<string, Sprite>();
+        static Sprite _fallbackPanel, _fallbackButton, _fallbackPill, _fallbackRing, _fallbackSmall;
+
+        public static Sprite PanelSprite    => LoadUI("UI/ui_wood_panel", ref _fallbackPanel, () => MakeRounded(40, 12, 0f, 12, 1f, 0.35f));
+        public static Sprite TackleSprite   => LoadUI("UI/ui_wood_panel_tackle", ref _fallbackPanel, () => PanelSprite);
+        public static Sprite SlotSprite     => LoadUI("UI/ui_wood_slot", ref _fallbackPanel, () => PanelSprite);
+        public static Sprite ParchmentSprite=> LoadUI("UI/ui_parchment_card", ref _fallbackPanel, () => PanelSprite);
+        public static Sprite HeaderSprite   => LoadUI("UI/ui_wood_header", ref _fallbackButton, () => ButtonSprite);
+        public static Sprite BarSprite      => LoadUI("UI/ui_wood_bar", ref _fallbackButton, () => PanelSprite);
+        public static Sprite PlanksBgSprite => LoadUI("UI/ui_wood_planks_bg", ref _fallbackSmall, () => SmallSprite);
+        public static Sprite TabSprite      => LoadUI("UI/ui_tab_wood", ref _fallbackButton, () => ButtonSprite);
+        public static Sprite ButtonSprite   => LoadUI("UI/ui_btn_wood", ref _fallbackButton, () => MakeRounded(32, 10, 0f, 10, 1f, 0.3f));
+        public static Sprite PillSprite     => LoadUI("UI/ui_wood_pill", ref _fallbackPill, () => MakeRounded(32, 16, 0f, 16, 1f, 0.35f));
+        public static Sprite CircleSprite   => LoadUI("UI/ui_circle_btn", ref _fallbackRing, () => PillSprite);
+        public static Sprite CircleWoodSprite => LoadUI("UI/ui_circle_wood_btn", ref _fallbackRing, () => PillSprite);
+        public static Sprite OrbRingSprite  => LoadUI("UI/ui_orb_ring", ref _fallbackRing, () => PillSprite);
+        public static Sprite OrbFillSprite  => LoadUI("UI/ui_orb_fill", ref _fallbackRing, () => PillSprite);
+        public static Sprite OrbMaskSprite  => LoadUI("UI/ui_orb_mask", ref _fallbackRing, () => PillSprite);
+        public static Sprite RadialRingSprite => LoadUI("UI/ui_ring_progress", ref _fallbackRing, () => PillSprite);
+        public static Sprite CastCircleSprite => LoadUI("UI/ui_cast_circle", ref _fallbackRing, () => CircleWoodSprite);
+        public static Sprite CastArcSprite  => LoadUI("UI/ui_cast_arc", ref _fallbackButton, () => PillSprite);
+        public static Sprite MedallionSprite=> LoadUI("UI/ui_medallion_ring", ref _fallbackRing, () => CircleWoodSprite);
+        public static Sprite OpenBookSprite => LoadUI("UI/ui_open_book", ref _fallbackPanel, () => PanelSprite);
+        public static Sprite SeaChartSprite => LoadUI("UI/ui_sea_chart", ref _fallbackPanel, () => ParchmentSprite);
+        public static Sprite RingSprite     => _fallbackRing ?? (_fallbackRing = MakeRounded(40, 12, 2f, 12, 0.55f, 0f));
+        public static Sprite RingButtonSprite => RingSprite;
+        public static Sprite RingPillSprite => RingSprite;
+        public static Sprite ShadowSprite   => MakeShadow();
+        public static Sprite SmallSprite    => _fallbackSmall ?? (_fallbackSmall = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f)));
+
+        static Sprite LoadUI(string resourcePath, ref Sprite fallbackSlot, System.Func<Sprite> fallbackBuilder)
         {
-            ColorUtility.TryParseHtmlString("#" + hex, out var c);
-            c.a = a;
-            return c;
+            if (_spriteCache.TryGetValue(resourcePath, out var cached) && cached != null) return cached;
+            var loaded = Resources.Load<Sprite>(resourcePath);
+            if (loaded != null) { _spriteCache[resourcePath] = loaded; return loaded; }
+            if (fallbackSlot == null) fallbackSlot = fallbackBuilder();
+            return fallbackSlot;
         }
 
-        /// <summary>Monospaced digits (tabular numbers) for values that change every frame/day.</summary>
-        public static string Num(string s) => $"<mspace=0.56em>{s}</mspace>";
-
-        // ------------------------------------------------------------------ Font
-        // Fredoka (rounded, SIL OFL, Assets/Fonts/Fredoka/OFL.txt). Bold style uses the Fredoka-Bold weight;
-        // characters it lacks fall back to LiberationSans. Falls back to the TMP default if the asset is missing.
-        static TMP_FontAsset fredoka;
-        public static TMP_FontAsset DefaultFont
+        public static Sprite GetIcon(string iconName)
         {
-            get
-            {
-                if (fredoka == null) fredoka = Resources.Load<TMP_FontAsset>("Fonts/Fredoka-SemiBold SDF");
-                return fredoka != null ? fredoka : TMP_Settings.defaultFontAsset;
-            }
-        }
-
-        // ------------------------------------------------------------------ Generated 9-slice sprites
-        const int SS = 2; // texture pixels per canvas unit
-        static Sprite sprPanel, sprPanelTop, sprButton, sprPill, sprRing, sprRingButton, sprRingPill, sprShadow, sprSmall;
-        const float ShadowBlur = 18f;
-
-        public static Sprite PanelSprite => Cached(ref sprPanel, 24, 0, 0, false);
-        static Sprite PanelTopSprite => Cached(ref sprPanelTop, 24, 0, 0, true);
-        static Sprite ButtonSprite => Cached(ref sprButton, 20, 0, 0, false);
-        static Sprite PillSprite => Cached(ref sprPill, 22, 0, 0, false);
-        static Sprite SmallSprite => Cached(ref sprSmall, 3, 0, 0, false);
-        static Sprite RingSprite => Cached(ref sprRing, 24, 3f, 0, false);
-        static Sprite RingButtonSprite => Cached(ref sprRingButton, 20, 2.5f, 0, false);
-        static Sprite RingPillSprite => Cached(ref sprRingPill, 22, 2.5f, 0, false);
-        static Sprite ShadowSprite => Cached(ref sprShadow, 24, 0, ShadowBlur, false);
-
-        // Unity's == (not ??=): with domain reload off, statics survive play sessions but their textures are destroyed.
-        static Sprite Cached(ref Sprite s, float radius, float stroke, float blur, bool topOnly)
-        {
-            if (s == null || s.texture == null) s = MakeSprite(radius, stroke, blur, topOnly);
+            if (string.IsNullOrEmpty(iconName)) return null;
+            string key = "UI/Icons/" + iconName;
+            if (_spriteCache.TryGetValue(key, out var cached)) return cached;
+            var s = Resources.Load<Sprite>(key);
+            if (s != null) _spriteCache[key] = s;
             return s;
         }
 
-        /// <param name="radius">corner radius in canvas units</param>
-        /// <param name="stroke">0 = filled, else ring of this width (canvas units)</param>
-        /// <param name="blur">0 = crisp, else soft falloff of this width (canvas units)</param>
-        /// <param name="topOnly">round only the top corners (modal header strip)</param>
-        static Sprite MakeSprite(float radius, float stroke, float blur, bool topOnly)
+        public static Sprite GetThumbnail(string modelOrKey, string fallbackIcon = "ico_fish")
         {
-            float r = radius * SS, w = stroke * SS, b = blur * SS;
-            int border = Mathf.CeilToInt(r + b) + 2;
-            int n = border * 2 + 2;
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false)
+            if (!string.IsNullOrEmpty(modelOrKey))
             {
-                wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave
-            };
-            var px = new Color32[n * n];
-            float half = n * 0.5f - b - 1f; // half extent of the shape inside the texture
-            for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float cx = x + 0.5f - n * 0.5f, cy = y + 0.5f - n * 0.5f;
-                float rr = topOnly && cy < 0f ? 0f : r;
-                float qx = Mathf.Abs(cx) - (half - rr), qy = Mathf.Abs(cy) - (half - rr);
-                float d = new Vector2(Mathf.Max(qx, 0f), Mathf.Max(qy, 0f)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0f) - rr;
-                float a;
-                if (b > 0f) { float t = Mathf.Clamp01((d + b * 0.35f) / b); a = (1f - t) * (1f - t); }
-                else if (w > 0f) a = Mathf.Clamp01(0.5f - (Mathf.Abs(d + w * 0.5f) - w * 0.5f));
-                else a = Mathf.Clamp01(0.5f - d);
-                px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                string key = "UI/Thumbnails/" + modelOrKey;
+                if (_spriteCache.TryGetValue(key, out var cached) && cached != null) return cached;
+                var s = Resources.Load<Sprite>(key);
+                if (s != null) { _spriteCache[key] = s; return s; }
             }
-            tex.SetPixels32(px);
-            tex.Apply(false, true);
-            return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect,
-                new Vector4(border, border, border, border));
+            return GetIcon(fallbackIcon);
         }
 
-        static void ApplySprite(Image img, Sprite s)
+        public static Sprite GetGearSprite(string gearId)
         {
-            img.sprite = s;
-            img.type = Image.Type.Sliced;
-            img.pixelsPerUnitMultiplier = SS;
+            string icon = gearId switch
+            {
+                "gear_rod_bamboo"        => "item_rod_bamboo",
+                "gear_rod_carbon_pro"    => "item_rod_carbon",
+                "gear_circle_hook_rig"   => "item_hook",
+                "gear_bubu_fold"         => "item_bubu",
+                "gear_net_fine_illegal"  => "item_net",
+                "gear_bomb_potas_illegal"=> "item_bomb",
+                _ => "item_rod_bamboo"
+            };
+            return GetIcon(icon) ?? GetIcon("ico_rod");
         }
 
-        // ------------------------------------------------------------------ Canvas
+        public static string GetShopItemIconName(string itemId) => itemId switch
+        {
+            "cons_bait_udang" => "item_bait_shrimp",
+            "cons_bait_cumi" => "item_bait_squid",
+            "cons_meal_nasi" => "item_meal_nasi",
+            "cons_meal_kotak_kertas" => "item_meal_paper",
+            "cons_ice_block" => "item_ice",
+            "cons_guide_kkp" => "item_book_kkp",
+            "upg_cooler_large" => "item_cooler",
+            "upg_engine_efficient" => "item_engine",
+            "upg_vms_transponder" => "item_vms",
+            "dec_lifejacket_kit" => "item_lifejacket",
+            "dec_nav_lights" => "item_navlights",
+            "dec_paint_stealth" => "item_paint",
+            _ => "ico_crate"
+        };
+
+        public static Sprite GetNpcPortrait(string speaker)
+        {
+            string s = (speaker ?? "").ToLowerInvariant();
+            string key = s.Contains("larasati") || s.Contains("psdkp") ? "NPC_Larasati"
+                : s.Contains("darma") || s.Contains("penadah") ? "NPC_Darma"
+                : s.Contains("sari") ? "NPC_MbakSari"
+                : s.Contains("sabar") ? "NPC_PakSabar"
+                : "NPC_Raka";
+            return GetThumbnail(key, "ico_anchor");
+        }
+
+        static Sprite MakeRounded(int size, int r, float stroke, int border, float bodyAlpha, float topEdge)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.ARGB32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear
+            };
+            float maxD = size - 1f, sMin = r - stroke;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float px = Mathf.Clamp(x, r, maxD - r) - x, py = Mathf.Clamp(y, r, maxD - r) - y;
+                float d = Mathf.Sqrt(px * px + py * py);
+                float outA = Mathf.Clamp01(r - d + 0.5f);
+                float a = stroke > 0f ? outA * (1f - Mathf.Clamp01(sMin - d + 0.5f)) : outA * bodyAlpha;
+                float rim = stroke == 0f && topEdge > 0f && y >= size - r ? ((y - (size - r)) / (float)r) * topEdge : 0f;
+                float c = stroke > 0f ? 1f : Mathf.Clamp01(1f + rim);
+                tex.SetPixel(x, y, new Color(c, c, c, a));
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0,
+                SpriteMeshType.FullRect, new Vector4(border, border, border, border));
+        }
+
+        static Sprite MakeShadow()
+        {
+            const int S = 44, pad = 10, r = 10;
+            var tex = new Texture2D(S, S, TextureFormat.ARGB32, false) { wrapMode = TextureWrapMode.Clamp };
+            float min = pad + r, max = S - 1 - pad - r;
+            for (int y = 0; y < S; y++)
+            for (int x = 0; x < S; x++)
+            {
+                float px = Mathf.Clamp(x, min, max) - x, py = Mathf.Clamp(y, min, max) - y;
+                float d = Mathf.Sqrt(px * px + py * py) - r;
+                float a = Mathf.Clamp01(1f - Mathf.Max(d, 0f) / pad);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100f, 0,
+                SpriteMeshType.FullRect, new Vector4(20, 20, 20, 20));
+        }
+
+        public static void ApplySprite(Image img, Sprite sp, Image.Type type = Image.Type.Sliced)
+        {
+            img.sprite = sp;
+            img.type = (sp != null && sp.border != Vector4.zero) ? type : Image.Type.Simple;
+        }
+
+        // ------------------------------------------------------------------ Canvas & Panels
         public static Canvas CreateOverlayCanvas(string name, int sortOrder = 10)
         {
-            if (Object.FindAnyObjectByType<EventSystem>() == null)
-            {
-                var es = new GameObject("EventSystem");
-                es.AddComponent<EventSystem>();
-                es.AddComponent<InputSystemUIInputModule>();
-                Object.DontDestroyOnLoad(es);
-            }
-
             var go = new GameObject(name);
             var canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = sortOrder;
-            canvas.pixelPerfect = true; // snap edges to whole pixels: no half-pixel blur on panels
-
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.referenceResolution = new Vector2(1600, 900);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
-
             go.AddComponent<GraphicRaycaster>();
             return canvas;
         }
 
-        // ------------------------------------------------------------------ Panels
-        public static RectTransform CreatePanel(Transform parent, string name, Color color, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 sizeDelta)
+        public static RectTransform CreatePanel(Transform parent, string name, Color color,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 sizeDelta)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -172,154 +276,214 @@ namespace DermagaLestari
             rt.anchorMax = anchorMax;
             rt.anchoredPosition = anchoredPos;
             rt.sizeDelta = sizeDelta;
-
             var img = go.AddComponent<Image>();
             img.color = color;
             return rt;
         }
 
-        /// <summary>Rounded navy card + thin cyan border (+ soft shadow). Keeps the panel's rect untouched.</summary>
+        public static RectTransform CreatePlankBackdrop(Transform parent, string name = "PlankBackdrop", float alpha = 0.96f)
+        {
+            var rt = CreatePanel(parent, name, new Color(1f, 1f, 1f, alpha), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var img = rt.GetComponent<Image>();
+            var sp = PlanksBgSprite;
+            if (sp != null && sp != SmallSprite)
+            {
+                img.sprite = sp;
+                img.type = Image.Type.Tiled;
+                img.color = new Color(0.86f, 0.78f, 0.68f, alpha);
+            }
+            else
+            {
+                img.color = new Color(0.16f, 0.11f, 0.08f, alpha);
+            }
+            var shade = CreateShade(rt, "Vignette", new Color(0.05f, 0.03f, 0.01f, 0.55f), new Color(0.05f, 0.03f, 0.01f, 0.15f), false);
+            shade.GetComponent<Image>().raycastTarget = false;
+            return rt;
+        }
+
         public static void StyleCard(RectTransform rt, bool shadow = true, Color? fill = null)
         {
             var img = rt.GetComponent<Image>();
-            ApplySprite(img, PanelSprite);
-            img.color = fill ?? NavyCard;
-            if (img.color.a < 0.05f) { img.raycastTarget = false; return; }   // floating bar: no frame, children float
-            // top-lit shading that multiplies whatever colour is set later (toasts recolour at runtime)
-            var g = rt.gameObject.AddComponent<VerticalGradient>();
-            g.top = Color.white; g.bottom = new Color(0.8f, 0.8f, 0.86f, 1f);
-            AddDecor(rt, "Border", RingSprite, BorderCyan).SetAsFirstSibling();
-            if (shadow) AddShadow(rt);
+            bool useWoodTex = fill == null || fill.Value == NavyCard || fill.Value == Navy || fill.Value == NavyRow;
+            if (useWoodTex && PanelSprite != _fallbackPanel)
+            {
+                ApplySprite(img, PanelSprite);
+                img.color = Color.white;
+            }
+            else if (fill != null && fill.Value == Parchment && ParchmentSprite != _fallbackPanel)
+            {
+                ApplySprite(img, ParchmentSprite);
+                img.color = Color.white;
+            }
+            else if (fill != null && fill.Value == NavyInset && SlotSprite != _fallbackPanel)
+            {
+                ApplySprite(img, SlotSprite);
+                img.color = Color.white;
+            }
+            else
+            {
+                ApplySprite(img, PanelSprite);
+                img.color = fill ?? NavyCard;
+            }
+
+            if (shadow && rt.parent != null && rt.parent.Find(rt.name + "_Shadow") == null)
+            {
+                var sh = new GameObject(rt.name + "_Shadow").AddComponent<RectTransform>();
+                sh.SetParent(rt.parent, false);
+                sh.SetSiblingIndex(rt.GetSiblingIndex());
+                sh.anchorMin = rt.anchorMin; sh.anchorMax = rt.anchorMax; sh.pivot = rt.pivot;
+                sh.sizeDelta = rt.sizeDelta + new Vector2(28, 28);
+                sh.anchoredPosition = rt.anchoredPosition + new Vector2(0, -8);
+                var si = sh.gameObject.AddComponent<Image>();
+                ApplySprite(si, ShadowSprite);
+                si.color = ShadowColor; si.raycastTarget = false;
+                sh.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                rt.gameObject.AddComponent<ShadowLink>().shadow = sh.gameObject;
+            }
         }
 
-        /// <summary>Gradient header strip with a divider line at the top of a card.</summary>
-        public static void AddHeaderStrip(RectTransform card, float height)
+        public static void StyleTackleBox(RectTransform rt, bool shadow = true)
         {
-            var strip = AddDecor(card, "HeaderStrip", PanelTopSprite, Color.white);
-            strip.anchorMin = new Vector2(0, 1);
-            strip.anchorMax = new Vector2(1, 1);
-            strip.pivot = new Vector2(0.5f, 1);
-            strip.sizeDelta = new Vector2(0, height);
-            strip.anchoredPosition = Vector2.zero;
-            var g = strip.gameObject.AddComponent<VerticalGradient>();
-            g.top = HeaderTop; g.bottom = HeaderBottom;
-            strip.SetAsFirstSibling(); // under the border ring and all content
-
-            var line = AddDecor(strip, "Divider", null, BorderCyan);
-            line.anchorMin = new Vector2(0, 0);
-            line.anchorMax = new Vector2(1, 0);
-            line.pivot = new Vector2(0.5f, 0);
-            line.sizeDelta = new Vector2(0, 1.5f);
-            line.anchoredPosition = Vector2.zero;
+            var img = rt.GetComponent<Image>();
+            ApplySprite(img, TackleSprite);
+            img.color = Color.white;
+            if (shadow && rt.parent != null && rt.parent.Find(rt.name + "_Shadow") == null)
+            {
+                var sh = new GameObject(rt.name + "_Shadow").AddComponent<RectTransform>();
+                sh.SetParent(rt.parent, false);
+                sh.SetSiblingIndex(rt.GetSiblingIndex());
+                sh.anchorMin = rt.anchorMin; sh.anchorMax = rt.anchorMax; sh.pivot = rt.pivot;
+                sh.sizeDelta = rt.sizeDelta + new Vector2(32, 32);
+                sh.anchoredPosition = rt.anchoredPosition + new Vector2(0, -10);
+                var si = sh.gameObject.AddComponent<Image>();
+                ApplySprite(si, ShadowSprite);
+                si.color = ShadowColor; si.raycastTarget = false;
+                sh.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                rt.gameObject.AddComponent<ShadowLink>().shadow = sh.gameObject;
+            }
         }
 
-        static RectTransform AddDecor(Transform parent, string name, Sprite sprite, Color color)
+        public static RectTransform AddHeaderStrip(RectTransform card, float height)
         {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            var rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-            var img = go.AddComponent<Image>();
-            if (sprite != null) ApplySprite(img, sprite);
-            img.color = color;
-            img.raycastTarget = false;
-            go.AddComponent<LayoutElement>().ignoreLayout = true;
+            var bar = AddDecor(card, "HeaderStrip", HeaderSprite, Color.white);
+            bar.anchorMin = new Vector2(0f, 1f); bar.anchorMax = new Vector2(1f, 1f);
+            bar.pivot = new Vector2(0.5f, 1f);
+            bar.sizeDelta = new Vector2(-18f, height);
+            bar.anchoredPosition = new Vector2(0f, -8f);
+            bar.SetAsFirstSibling();
+            return bar;
+        }
+
+        public static RectTransform AddDecor(Transform parent, string name, Sprite sp, Color c)
+        {
+            var rt = new GameObject(name).AddComponent<RectTransform>();
+            rt.SetParent(parent, false);
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.sizeDelta = Vector2.zero;
+            var img = rt.gameObject.AddComponent<Image>();
+            if (sp != null) ApplySprite(img, sp);
+            img.color = c; img.raycastTarget = false;
             return rt;
         }
 
-        static void AddShadow(RectTransform rt)
+        public static Image CreateIcon(Transform parent, string name, string iconName, float size, Color? tint = null)
         {
-            var go = new GameObject(rt.name + "_Shadow");
-            go.transform.SetParent(rt.parent, false);
-            go.transform.SetSiblingIndex(rt.GetSiblingIndex()); // drawn just before (behind) the panel
-            var s = go.AddComponent<RectTransform>();
-            s.anchorMin = rt.anchorMin;
-            s.anchorMax = rt.anchorMax;
-            s.pivot = rt.pivot;
-            s.anchoredPosition = rt.anchoredPosition + new Vector2(0, -6);
-            s.sizeDelta = rt.sizeDelta + new Vector2(ShadowBlur * 2f, ShadowBlur * 2f);
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(size, size);
             var img = go.AddComponent<Image>();
-            ApplySprite(img, ShadowSprite);
-            img.color = ShadowTint;
+            img.sprite = GetIcon(iconName);
+            img.preserveAspect = true;
+            img.color = tint ?? Color.white;
             img.raycastTarget = false;
-            go.AddComponent<LayoutElement>().ignoreLayout = true;
-            // crisp darker "base" 8 px under the card: the chunky toy-tile look of the reference UIs
-            var baseRt = AddDecor(go.transform, "Base", PanelSprite, CardBase);
-            baseRt.offsetMin = new Vector2(ShadowBlur, ShadowBlur - 2f);
-            baseRt.offsetMax = new Vector2(-ShadowBlur, -ShadowBlur - 2f);
-            rt.gameObject.AddComponent<ShadowLink>().shadow = go;
-            go.SetActive(rt.gameObject.activeInHierarchy);
+            return img;
         }
 
-        // ------------------------------------------------------------------ Text (TextMeshPro)
-        public static TextMeshProUGUI CreateText(Transform parent, string name, string content, int fontSize, Color color, TextAnchor alignment = TextAnchor.MiddleLeft, FontStyle style = FontStyle.Normal)
+        public static Image CreateThumbnailImage(Transform parent, string name, string thumbKey, string fallbackIcon, float size)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(size, size);
+            var img = go.AddComponent<Image>();
+            img.sprite = GetThumbnail(thumbKey, fallbackIcon);
+            img.preserveAspect = true;
+            img.color = Color.white;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        // ------------------------------------------------------------------ Typography
+        public static TextMeshProUGUI CreateText(Transform parent, string name, string content, int fontSize, Color color,
+            TextAnchor alignment = TextAnchor.MiddleLeft, FontStyle style = FontStyle.Normal)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var rt = go.AddComponent<RectTransform>();
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
-            rt.offsetMin = new Vector2(8, 4);
-            rt.offsetMax = new Vector2(-8, -4);
+            rt.sizeDelta = Vector2.zero;
 
             var txt = go.AddComponent<TextMeshProUGUI>();
-            txt.font = DefaultFont;
             txt.text = content;
             txt.fontSize = fontSize;
             txt.color = color;
             txt.alignment = MapAlign(alignment);
-            txt.fontStyle = style == FontStyle.Bold || style == FontStyle.BoldAndItalic ? FontStyles.Bold : FontStyles.Normal;
+            txt.fontStyle = style == FontStyle.Bold ? FontStyles.Bold : FontStyles.Normal;
             txt.textWrappingMode = TextWrappingModes.Normal;
-            txt.overflowMode = TextOverflowModes.Overflow;
             txt.raycastTarget = false;
-            if (fontSize >= 26 && txt.fontStyle == FontStyles.Bold) Outline(txt, 0.22f, CardBase);   // titles
+            if (DefaultFont != null) txt.font = DefaultFont;
             return txt;
         }
 
-        /// <summary>Thick outline (title / button-label look) via a shared outline material per (colour, width).
-        /// Never touches txt.outlineWidth: that setter throws on texts built under inactive panels and makes one
-        /// material instance per text.</summary>
         public static void Outline(TextMeshProUGUI txt, float width, Color color)
         {
-            var font = txt.font != null ? txt.font : DefaultFont;
-            if (font == null || font.material == null) return;
-            Color32 c = color;
-            int key = (c.r << 24) ^ (c.g << 16) ^ (c.b << 8) ^ Mathf.RoundToInt(width * 100f) ^ font.name.GetHashCode();
-            if (!outlineMats.TryGetValue(key, out var m) || m == null)
+            if (txt.font == null || txt.font.material == null) return;
+            float crispWidth = Mathf.Clamp(width, 0.04f, 0.11f);
+            int key = (txt.font.GetEntityId().GetHashCode() * 397) ^ color.GetHashCode() ^ crispWidth.GetHashCode();
+            if (!outlineMats.TryGetValue(key, out var mat))
             {
-                m = new Material(font.material) { name = font.material.name + "_Outline", hideFlags = HideFlags.DontSave };
-                m.EnableKeyword(ShaderUtilities.Keyword_Outline);
-                m.SetFloat(ShaderUtilities.ID_OutlineWidth, width);
-                m.SetColor(ShaderUtilities.ID_OutlineColor, color);
-                m.SetFloat(ShaderUtilities.ID_FaceDilate, width * 0.35f);   // keep the letter face thick inside the outline
-                outlineMats[key] = m;
+                mat = new Material(txt.font.material);
+                mat.SetFloat(ShaderUtilities.ID_OutlineWidth, crispWidth);
+                mat.SetColor(ShaderUtilities.ID_OutlineColor, color);
+                outlineMats[key] = mat;
             }
-            txt.fontSharedMaterial = m;
+            txt.fontSharedMaterial = mat;
         }
 
-        static readonly System.Collections.Generic.Dictionary<int, Material> outlineMats = new System.Collections.Generic.Dictionary<int, Material>();
+        public static void ApplyTitleFont(TextMeshProUGUI txt)
+        {
+            if (txt != null && TitleFont != null) txt.font = TitleFont;
+        }
+
+        public static void ApplyCondensedFont(TextMeshProUGUI txt)
+        {
+            if (txt != null && CondensedFont != null) txt.font = CondensedFont;
+        }
+
+        static readonly Dictionary<int, Material> outlineMats = new Dictionary<int, Material>();
 
         static TextAlignmentOptions MapAlign(TextAnchor a) => a switch
         {
-            TextAnchor.UpperLeft => TextAlignmentOptions.TopLeft,
+            TextAnchor.UpperLeft   => TextAlignmentOptions.TopLeft,
             TextAnchor.UpperCenter => TextAlignmentOptions.Top,
-            TextAnchor.UpperRight => TextAlignmentOptions.TopRight,
-            TextAnchor.MiddleLeft => TextAlignmentOptions.Left,
-            TextAnchor.MiddleCenter => TextAlignmentOptions.Center,
+            TextAnchor.UpperRight  => TextAlignmentOptions.TopRight,
+            TextAnchor.MiddleLeft  => TextAlignmentOptions.Left,
+            TextAnchor.MiddleCenter=> TextAlignmentOptions.Center,
             TextAnchor.MiddleRight => TextAlignmentOptions.Right,
-            TextAnchor.LowerLeft => TextAlignmentOptions.BottomLeft,
+            TextAnchor.LowerLeft   => TextAlignmentOptions.BottomLeft,
             TextAnchor.LowerCenter => TextAlignmentOptions.Bottom,
             _ => TextAlignmentOptions.BottomRight
         };
 
-        // ------------------------------------------------------------------ Buttons
+        // ------------------------------------------------------------------ Tactile Wooden Buttons
         public static Button CreateButton(Transform parent, string name, string label, Color bgColor, Color textColor, UnityAction onClick, Vector2 sizeDelta)
-            => CreateButton(parent, name, label, ToneOf(bgColor), onClick, sizeDelta, textColor);
+            => CreateButton(parent, name, label, ToneOf(bgColor), onClick, sizeDelta, textColor, null);
 
-        /// <summary>Gradient face on a darker bevel (3 px), hover +12% / press −15%, label auto-shrinks instead of wrapping.</summary>
         public static Button CreateButton(Transform parent, string name, string label, Tone tone, UnityAction onClick, Vector2 sizeDelta, Color? textColor = null)
+            => CreateButton(parent, name, label, tone, onClick, sizeDelta, textColor, null);
+
+        public static Button CreateButton(Transform parent, string name, string label, Tone tone, UnityAction onClick, Vector2 sizeDelta, Color? textColor, string iconName)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -331,40 +495,492 @@ namespace DermagaLestari
             bevel.color = ToneBevel[(int)tone];
 
             var faceRt = AddDecor(go.transform, "Face", ButtonSprite, Color.white);
-            faceRt.offsetMin = new Vector2(0, 6);   // chunky 6 px bevel under the face
+            faceRt.offsetMin = new Vector2(0, 5);
             var face = faceRt.GetComponent<Image>();
             var grad = faceRt.gameObject.AddComponent<VerticalGradient>();
             grad.top = ToneTop[(int)tone]; grad.bottom = ToneBottom[(int)tone];
-            AddDecor(faceRt, "Rim", RingButtonSprite, new Color(1f, 1f, 1f, 0.45f));
-            var gloss = AddDecor(faceRt, "Gloss", ButtonSprite, new Color(1f, 1f, 1f, 0.22f));   // candy shine on the top half
-            gloss.anchorMin = new Vector2(0f, 0.52f);
-            gloss.offsetMin = new Vector2(6f, 0f);
-            gloss.offsetMax = new Vector2(-6f, -4f);
+
             go.AddComponent<PressBounce>();
 
             var btn = go.AddComponent<Button>();
             btn.targetGraphic = face;
             btn.colors = InteractiveColors();
-            btn.onClick.AddListener(() =>
-            {
-                GameEvents.RaiseSfx(SfxType.Click);
-                onClick?.Invoke();
-            });
+            btn.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); onClick?.Invoke(); });
 
-            var txt = CreateText(faceRt, "Label", label, 19, textColor ?? Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            txt.rectTransform.offsetMin = new Vector2(14, 2);
-            txt.rectTransform.offsetMax = new Vector2(-14, -2);
-            txt.textWrappingMode = TextWrappingModes.NoWrap;
-            txt.enableAutoSizing = true;
-            txt.fontSizeMin = 12;
-            txt.fontSizeMax = 19;
-            Outline(txt, 0.2f, ToneBevel[(int)tone]);
+            bool hasIcon = !string.IsNullOrEmpty(iconName) && GetIcon(iconName) != null;
+            float iconSize = Mathf.Clamp(sizeDelta.y * 0.56f, 20f, 34f);
+
+            if (hasIcon)
+            {
+                var ic = CreateIcon(faceRt, "Icon", iconName, iconSize, textColor ?? Color.white);
+                var irt = ic.rectTransform;
+                irt.anchorMin = irt.anchorMax = new Vector2(0f, 0.5f);
+                irt.pivot = new Vector2(0f, 0.5f);
+                irt.anchoredPosition = new Vector2(14f, 0f);
+            }
+
+            if (!string.IsNullOrEmpty(label))
+            {
+                var txt = CreateText(faceRt, "Label", label, 18, textColor ?? Color.white,
+                    hasIcon ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter, FontStyle.Bold);
+                txt.rectTransform.offsetMin = new Vector2(hasIcon ? (20f + iconSize) : 12f, 2f);
+                txt.rectTransform.offsetMax = new Vector2(-12f, -2f);
+                txt.textWrappingMode = TextWrappingModes.NoWrap;
+                txt.enableAutoSizing = true;
+                txt.fontSizeMin = 12;
+                txt.fontSizeMax = 18;
+                Outline(txt, 0.18f, ToneBevel[(int)tone]);
+            }
+            else if (hasIcon)
+            {
+                var irt = faceRt.Find("Icon")?.GetComponent<RectTransform>();
+                if (irt != null)
+                {
+                    irt.anchorMin = irt.anchorMax = irt.pivot = new Vector2(0.5f, 0.5f);
+                    irt.anchoredPosition = Vector2.zero;
+                }
+            }
             return btn;
+        }
+
+        /// <summary>Compact vertical dock action tile: wooden carved square button with large centered icon + tiny 1-2 word caption.</summary>
+        public static Button CreateIconTileButton(Transform parent, string name, string iconName, string shortLabel, Tone tone, UnityAction onClick, Vector2 size)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = size;
+
+            var bevel = go.AddComponent<Image>();
+            ApplySprite(bevel, ButtonSprite);
+            bevel.color = ToneBevel[(int)tone];
+
+            var faceRt = AddDecor(go.transform, "Face", ButtonSprite, Color.white);
+            faceRt.offsetMin = new Vector2(0, 5);
+            var face = faceRt.GetComponent<Image>();
+            var grad = faceRt.gameObject.AddComponent<VerticalGradient>();
+            grad.top = ToneTop[(int)tone]; grad.bottom = ToneBottom[(int)tone];
+            go.AddComponent<PressBounce>();
+
+            var btn = go.AddComponent<Button>();
+            btn.targetGraphic = face;
+            btn.colors = InteractiveColors();
+            btn.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); onClick?.Invoke(); });
+
+            float iconSz = Mathf.Min(size.x * 0.44f, size.y * 0.48f);
+            var ic = CreateIcon(faceRt, "Icon", iconName, iconSz, Color.white);
+            ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0.5f, 0.62f);
+            ic.rectTransform.anchoredPosition = Vector2.zero;
+
+            if (!string.IsNullOrEmpty(shortLabel))
+            {
+                var txt = CreateText(faceRt, "Label", shortLabel, 13, Color.white, TextAnchor.LowerCenter, FontStyle.Bold);
+                txt.rectTransform.offsetMin = new Vector2(6f, 4f);
+                txt.rectTransform.offsetMax = new Vector2(-6f, -4f);
+                txt.textWrappingMode = TextWrappingModes.NoWrap;
+                txt.enableAutoSizing = true;
+                txt.fontSizeMin = 10;
+                txt.fontSizeMax = 13;
+                Outline(txt, 0.18f, ToneBevel[(int)tone]);
+            }
+            return btn;
+        }
+
+        /// <summary>Circular tactile button (X, ?, audio, settings, quick icon controls).</summary>
+        public static Button CreateCircleButton(Transform parent, string name, string iconName, Tone tone, UnityAction onClick, float diameter = 48f, bool woodRing = true, string fallbackGlyph = "")
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(diameter, diameter);
+
+            var img = go.AddComponent<Image>();
+            ApplySprite(img, woodRing ? CircleWoodSprite : CircleSprite, Image.Type.Simple);
+            img.color = ToneTop[(int)tone];
+            go.AddComponent<PressBounce>();
+
+            var btn = go.AddComponent<Button>();
+            btn.targetGraphic = img;
+            btn.colors = InteractiveColors();
+            btn.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); onClick?.Invoke(); });
+
+            var sp = GetIcon(iconName);
+            if (sp != null)
+            {
+                var ic = CreateIcon(rt, "Icon", iconName, diameter * 0.54f, Color.white);
+                ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            }
+            else if (!string.IsNullOrEmpty(fallbackGlyph))
+            {
+                var t = CreateText(rt, "Glyph", fallbackGlyph, Mathf.RoundToInt(diameter * 0.44f), Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+                Outline(t, 0.18f, ToneBevel[(int)tone]);
+            }
+            return btn;
+        }
+
+        // ------------------------------------------------------------------ Circular Liquid Orbs & Gauges
+        /// <summary>Reference #4 RPG glowing circular orb gauge with wood/brass bezel & vertical liquid level.</summary>
+        public static OrbGauge CreateOrbGauge(Transform parent, string name, string iconName, Color liquidColor, float diameter = 88f, string caption = "")
+        {
+            var root = new GameObject(name).AddComponent<RectTransform>();
+            root.SetParent(parent, false);
+            root.sizeDelta = new Vector2(diameter, diameter);
+
+            // Inner dark glass well
+            var maskRt = AddDecor(root, "Mask", OrbMaskSprite, new Color(0.06f, 0.08f, 0.10f, 0.94f));
+            maskRt.GetComponent<Image>().type = Image.Type.Simple;
+            maskRt.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+
+            // Liquid fill image
+            var liqRt = AddDecor(maskRt, "Liquid", OrbFillSprite, liquidColor);
+            var liq = liqRt.GetComponent<Image>();
+            liq.type = Image.Type.Filled;
+            liq.fillMethod = Image.FillMethod.Vertical;
+            liq.fillOrigin = (int)Image.OriginVertical.Bottom;
+            liq.fillAmount = 1f;
+
+            // Ornate wood + brass ring bezel
+            var ringRt = AddDecor(root, "Bezel", OrbRingSprite, Color.white);
+            ringRt.GetComponent<Image>().type = Image.Type.Simple;
+
+            var ic = CreateIcon(root, "Icon", iconName, diameter * 0.34f, new Color(1f, 1f, 1f, 0.95f));
+            ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0.5f, 0.65f);
+
+            var val = CreateText(root, "Value", "10/10", Mathf.RoundToInt(diameter * 0.22f), Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            ApplyCondensedFont(val);
+            val.rectTransform.anchorMin = new Vector2(0.1f, 0.16f);
+            val.rectTransform.anchorMax = new Vector2(0.9f, 0.50f);
+            val.textWrappingMode = TextWrappingModes.NoWrap;
+            val.enableAutoSizing = true; val.fontSizeMin = 11; val.fontSizeMax = 20;
+            Outline(val, 0.10f, InkDark);
+
+            TextMeshProUGUI capTxt = null;
+            if (!string.IsNullOrEmpty(caption))
+            {
+                capTxt = CreateText(root, "Cap", caption, 11, GoldBrass, TextAnchor.LowerCenter, FontStyle.Bold);
+                capTxt.rectTransform.anchorMin = new Vector2(0f, -0.17f);
+                capTxt.rectTransform.anchorMax = new Vector2(1f, 0.06f);
+                Outline(capTxt, 0.22f, InkDark);
+            }
+
+            return new OrbGauge { root = root, liquid = liq, icon = ic, value = val, caption = capTxt };
+        }
+
+        /// <summary>Reference #2 top-left circular radial gauge (Eco % / status ring).</summary>
+        public static RadialGauge CreateRadialGauge(Transform parent, string name, float diameter = 78f)
+        {
+            var root = new GameObject(name).AddComponent<RectTransform>();
+            root.SetParent(parent, false);
+            root.sizeDelta = new Vector2(diameter, diameter);
+
+            var track = AddDecor(root, "Track", CircleWoodSprite, new Color(0.18f, 0.13f, 0.09f, 0.96f));
+            track.GetComponent<Image>().type = Image.Type.Simple;
+
+            var fillRt = AddDecor(root, "RingFill", RadialRingSprite, ToneTop[(int)Tone.Emerald]);
+            var ring = fillRt.GetComponent<Image>();
+            ring.type = Image.Type.Filled;
+            ring.fillMethod = Image.FillMethod.Radial360;
+            ring.fillOrigin = (int)Image.Origin360.Top;
+            ring.fillClockwise = true;
+            ring.fillAmount = 1f;
+
+            var ic = CreateIcon(root, "Icon", "ico_leaf", diameter * 0.28f, new Color(0.75f, 1f, 0.85f));
+            ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0.5f, 0.68f);
+
+            var pct = CreateText(root, "Pct", "100%", Mathf.RoundToInt(diameter * 0.24f), Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            ApplyCondensedFont(pct);
+            pct.rectTransform.anchorMin = new Vector2(0.1f, 0.18f);
+            pct.rectTransform.anchorMax = new Vector2(0.9f, 0.54f);
+            pct.textWrappingMode = TextWrappingModes.NoWrap;
+            Outline(pct, 0.10f, InkDark);
+
+            var cap = CreateText(root, "Caption", "ECO", 11, GoldBrass, TextAnchor.LowerCenter, FontStyle.Bold);
+            cap.rectTransform.anchorMin = new Vector2(0f, -0.20f);
+            cap.rectTransform.anchorMax = new Vector2(1f, 0.04f);
+            Outline(cap, 0.20f, InkDark);
+
+            return new RadialGauge { root = root, ringFill = ring, icon = ic, percentTxt = pct, captionTxt = cap };
+        }
+
+        /// <summary>Reference #1 & #2 icon-first status badge (crisp icon left + concise number right).</summary>
+        public static HudBadge CreateIconBadge(Transform parent, string name, string iconName, Tone tone, Vector2 size, int fontSize = 16)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = size;
+            var bg = go.AddComponent<Image>();
+            ApplySprite(bg, PillSprite);
+            bg.raycastTarget = false;
+            bg.color = Color.Lerp(ToneDark(tone), Navy, 0.45f);
+
+            float icSz = Mathf.Clamp(size.y * 0.66f, 22f, 34f);
+            var ic = CreateIcon(rt, "Icon", iconName, icSz, Color.white);
+            ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            ic.rectTransform.pivot = new Vector2(0f, 0.5f);
+            ic.rectTransform.anchoredPosition = new Vector2(10f, 0f);
+
+            var val = CreateText(rt, "Val", "", fontSize, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+            ApplyCondensedFont(val);
+            val.rectTransform.offsetMin = new Vector2(icSz + 16f, 2f);
+            val.rectTransform.offsetMax = new Vector2(-10f, -2f);
+            val.textWrappingMode = TextWrappingModes.NoWrap;
+            val.enableAutoSizing = true; val.fontSizeMin = 12; val.fontSizeMax = fontSize;
+            Outline(val, 0.09f, InkDark);
+
+            return new HudBadge { root = rt, bg = bg, icon = ic, value = val };
+        }
+
+        public static void SetBadgeTone(HudBadge badge, Tone tone)
+        {
+            if (badge == null || badge.bg == null) return;
+            badge.bg.color = Color.Lerp(ToneDark(tone), Navy, 0.40f);
+        }
+
+        /// <summary>Reference #5 circular ornate wooden helm medallion for Main Menu modes.</summary>
+        public static Button CreateMedallionButton(Transform parent, string name, string thumbKey, string fallbackIcon,
+            string title, Tone accent, UnityAction onClick, float diameter = 190f)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(diameter, diameter + 54f);
+
+            var circleRoot = CreatePanel(rt, "RingRoot", new Color(0.09f, 0.14f, 0.18f, 0.94f),
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -diameter * 0.5f), new Vector2(diameter, diameter));
+            ApplySprite(circleRoot.GetComponent<Image>(), OrbMaskSprite, Image.Type.Simple);
+            circleRoot.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+
+            // Soft colored radial glow behind subject
+            var glow = AddDecor(circleRoot, "Glow", OrbFillSprite, Color.Lerp(ToneTop[(int)accent], Navy, 0.35f));
+            glow.GetComponent<Image>().type = Image.Type.Simple;
+
+            var thumb = CreateThumbnailImage(circleRoot, "Thumb", thumbKey, fallbackIcon, diameter * 0.84f);
+            thumb.rectTransform.anchorMin = thumb.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+
+            // Ornate helm frame over the portrait
+            var helm = AddDecor(rt, "Helm", MedallionSprite, Color.white);
+            helm.GetComponent<Image>().type = Image.Type.Simple;
+            helm.anchorMin = helm.anchorMax = new Vector2(0.5f, 1f);
+            helm.sizeDelta = new Vector2(diameter * 1.12f, diameter * 1.12f);
+            helm.anchoredPosition = new Vector2(0f, -diameter * 0.5f);
+
+            // Carved wooden banner underneath
+            var tag = CreatePanel(rt, "Banner", ToneTop[(int)accent],
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(diameter + 18f, 44f));
+            ApplySprite(tag.GetComponent<Image>(), HeaderSprite);
+            tag.GetComponent<Image>().color = Color.Lerp(Color.white, ToneTop[(int)accent], 0.35f);
+
+            var lbl = CreateText(tag, "Title", title, 18, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            lbl.rectTransform.offsetMin = new Vector2(14f, 2f);
+            lbl.rectTransform.offsetMax = new Vector2(-14f, -2f);
+            lbl.textWrappingMode = TextWrappingModes.NoWrap;
+            lbl.enableAutoSizing = true; lbl.fontSizeMin = 12; lbl.fontSizeMax = 18;
+            Outline(lbl, 0.22f, InkDark);
+
+            go.AddComponent<PressBounce>();
+            var btn = go.AddComponent<Button>();
+            btn.targetGraphic = tag.GetComponent<Image>();
+            btn.colors = InteractiveColors();
+            btn.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); onClick?.Invoke(); });
+            return btn;
+        }
+
+        /// <summary>Reference #1 Tackle-Box 3x3 Item Tile: centered artwork/icon + compact title + price coin pill.</summary>
+        public static RectTransform CreateItemTile(Transform parent, string name, string title, Sprite artwork,
+            string badgeText, Tone badgeTone, bool equipped, bool owned, UnityAction onClick)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(210f, 152f);
+
+            var bg = go.AddComponent<Image>();
+            ApplySprite(bg, SlotSprite);
+            bg.color = equipped ? new Color(0.88f, 1.0f, 0.88f, 1f) : Color.white;
+
+            if (equipped)
+            {
+                var hl = AddDecor(rt, "EquippedRim", RingSprite, GoldBrass);
+                hl.offsetMin = new Vector2(3, 3); hl.offsetMax = new Vector2(-3, -3);
+            }
+
+            var t = CreateText(rt, "Title", title, 14, TextBody, TextAnchor.UpperCenter, FontStyle.Bold);
+            t.rectTransform.anchorMin = new Vector2(0f, 0.74f);
+            t.rectTransform.anchorMax = new Vector2(1f, 0.98f);
+            t.rectTransform.offsetMin = new Vector2(8f, 0f);
+            t.rectTransform.offsetMax = new Vector2(-8f, -4f);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.overflowMode = TextOverflowModes.Truncate;
+            Outline(t, 0.18f, InkDark);
+
+            if (artwork != null)
+            {
+                var artGo = new GameObject("Art");
+                artGo.transform.SetParent(rt, false);
+                var artRt = artGo.AddComponent<RectTransform>();
+                artRt.anchorMin = new Vector2(0.14f, 0.26f);
+                artRt.anchorMax = new Vector2(0.86f, 0.76f);
+                artRt.sizeDelta = Vector2.zero;
+                var artImg = artGo.AddComponent<Image>();
+                artImg.sprite = artwork;
+                artImg.preserveAspect = true;
+                artImg.raycastTarget = false;
+            }
+
+            // Bottom coin / status pill
+            var pill = CreatePill(rt, "PricePill", badgeText, badgeTone, new Vector2(154f, 30f), true, 13);
+            var pRt = (RectTransform)pill.transform.parent;
+            pRt.anchorMin = pRt.anchorMax = new Vector2(0.5f, 0f);
+            pRt.pivot = new Vector2(0.5f, 0f);
+            pRt.anchoredPosition = new Vector2(0f, 8f);
+
+            if (!owned && GetIcon("badge_coin_stack") != null && badgeText.StartsWith("Rp"))
+            {
+                var c = CreateIcon(pRt, "Coin", "badge_coin_stack", 20f, Color.white);
+                c.rectTransform.anchorMin = c.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                c.rectTransform.anchoredPosition = new Vector2(14f, 0f);
+                pill.rectTransform.offsetMin = new Vector2(26f, 0f);
+            }
+
+            if (onClick != null)
+            {
+                go.AddComponent<PressBounce>();
+                var btn = go.AddComponent<Button>();
+                btn.targetGraphic = bg;
+                btn.colors = InteractiveColors();
+                btn.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); onClick(); });
+            }
+            else bg.raycastTarget = false;
+
+            return rt;
+        }
+
+        /// <summary>Reference #3 Visual Species Row Card (left thumbnail + stars/size + price/legal badge).</summary>
+        public static RectTransform CreateSpeciesRow(Transform parent, SpeciesDef sp, string rightBadge,
+            string subInfo, Tone accent, Tone badgeTone, UnityAction onClick, bool discovered = true, float height = 74f)
+        {
+            var go = new GameObject("SpeciesRow_" + (sp != null ? sp.id : "item"));
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(440f, height);
+
+            var img = go.AddComponent<Image>();
+            ApplySprite(img, SlotSprite);
+            img.color = Color.white;
+
+            // Left framed thumbnail box
+            var thumbBox = CreatePanel(rt, "ThumbBox", new Color(0.08f, 0.15f, 0.22f, 0.92f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(height - 14f, height - 14f));
+            thumbBox.pivot = new Vector2(0f, 0.5f);
+            ApplySprite(thumbBox.GetComponent<Image>(), SlotSprite);
+            var thumb = CreateThumbnailImage(thumbBox, "Fish", sp != null ? sp.modelId : "", "ico_fish", height - 22f);
+            thumb.rectTransform.anchorMin = thumb.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            if (!discovered) thumb.color = new Color(0.15f, 0.15f, 0.15f, 0.75f);
+
+            // Accent bar on left edge
+            var strip = AddDecor(rt, "Accent", SmallSprite, ToneTop[(int)accent]);
+            strip.anchorMin = new Vector2(0, 0); strip.anchorMax = new Vector2(0, 1);
+            strip.pivot = new Vector2(0, 0.5f);
+            strip.sizeDelta = new Vector2(5f, -14f);
+            strip.anchoredPosition = new Vector2(5f, 0f);
+
+            float textLeft = height + 10f;
+            float badgeW = string.IsNullOrEmpty(rightBadge) ? 10f : 124f;
+            var t = CreateText(rt, "Title", sp != null ? sp.localName : "", 16, TextBody, TextAnchor.UpperLeft, FontStyle.Bold);
+            t.rectTransform.offsetMin = new Vector2(textLeft, 24f);
+            t.rectTransform.offsetMax = new Vector2(-badgeW - 12f, -8f);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.overflowMode = TextOverflowModes.Truncate;
+            Outline(t, 0.16f, InkDark);
+
+            var sub = CreateText(rt, "Sub", subInfo, 13, TextMuted, TextAnchor.LowerLeft);
+            sub.rectTransform.offsetMin = new Vector2(textLeft, 8f);
+            sub.rectTransform.offsetMax = new Vector2(-badgeW - 12f, -34f);
+            sub.textWrappingMode = TextWrappingModes.NoWrap;
+            sub.overflowMode = TextOverflowModes.Truncate;
+
+            if (!string.IsNullOrEmpty(rightBadge))
+            {
+                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(114f, 30f), true, 13);
+                var prt = (RectTransform)p.transform.parent;
+                prt.anchorMin = prt.anchorMax = new Vector2(1f, 0.5f);
+                prt.pivot = new Vector2(1f, 0.5f);
+                prt.anchoredPosition = new Vector2(-10f, 0f);
+            }
+
+            if (onClick != null)
+            {
+                var btn = go.AddComponent<Button>();
+                btn.targetGraphic = img;
+                btn.colors = InteractiveColors();
+                btn.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); onClick(); });
+            }
+            else img.raycastTarget = false;
+            return rt;
+        }
+
+        /// <summary>Dredge-style light-parchment row inside the Open Book Fishdex (dark-ink text on cream).</summary>
+        public static RectTransform CreateBookSpeciesRow(Transform parent, SpeciesDef sp, string rightBadge,
+            string subInfo, Tone accent, Tone badgeTone, UnityAction onClick, bool selected = false)
+        {
+            var go = new GameObject("BookRow_" + (sp != null ? sp.id : "x"));
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(400f, 64f);
+
+            var img = go.AddComponent<Image>();
+            ApplySprite(img, PillSprite);
+            img.color = selected ? new Color(0.84f, 0.77f, 0.60f, 0.98f) : new Color(0.91f, 0.86f, 0.75f, 0.95f);
+
+            var strip = AddDecor(rt, "Accent", SmallSprite, ToneTop[(int)accent]);
+            strip.anchorMin = new Vector2(0, 0); strip.anchorMax = new Vector2(0, 1);
+            strip.pivot = new Vector2(0, 0.5f);
+            strip.sizeDelta = new Vector2(5f, -12f);
+            strip.anchoredPosition = new Vector2(6f, 0f);
+
+            var thumbBox = CreatePanel(rt, "ThumbBox", new Color(0.79f, 0.73f, 0.60f, 0.85f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(52f, 52f));
+            thumbBox.pivot = new Vector2(0f, 0.5f);
+            ApplySprite(thumbBox.GetComponent<Image>(), PillSprite);
+            var thumb = CreateThumbnailImage(thumbBox, "Fish", sp != null ? sp.modelId : "", "ico_fish", 46f);
+            thumb.rectTransform.anchorMin = thumb.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+
+            var t = CreateText(rt, "Title", sp != null ? sp.localName : "", 15, InkDark, TextAnchor.UpperLeft, FontStyle.Bold);
+            t.rectTransform.offsetMin = new Vector2(76f, 22f);
+            t.rectTransform.offsetMax = new Vector2(-120f, -7f);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.overflowMode = TextOverflowModes.Truncate;
+
+            var sub = CreateText(rt, "Sub", subInfo, 12, new Color(0.36f, 0.27f, 0.18f), TextAnchor.LowerLeft);
+            sub.rectTransform.offsetMin = new Vector2(76f, 7f);
+            sub.rectTransform.offsetMax = new Vector2(-120f, -28f);
+            sub.textWrappingMode = TextWrappingModes.NoWrap;
+            sub.overflowMode = TextOverflowModes.Truncate;
+
+            if (!string.IsNullOrEmpty(rightBadge))
+            {
+                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(106f, 26f), true, 11);
+                var prt = (RectTransform)p.transform.parent;
+                prt.anchorMin = prt.anchorMax = new Vector2(1f, 0.5f);
+                prt.pivot = new Vector2(1f, 0.5f);
+                prt.anchoredPosition = new Vector2(-10f, 0f);
+            }
+
+            if (onClick != null)
+            {
+                var btn = go.AddComponent<Button>();
+                btn.targetGraphic = img;
+                btn.colors = InteractiveColors();
+                btn.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); onClick(); });
+            }
+            else img.raycastTarget = false;
+            return rt;
         }
 
         static ColorBlock InteractiveColors()
         {
-            const float m = 1.12f; // colorMultiplier lets "highlighted" go 12% brighter than the base colour
+            const float m = 1.12f;
             var cb = ColorBlock.defaultColorBlock;
             cb.colorMultiplier = m;
             cb.normalColor = Grey(1f / m);
@@ -378,10 +994,9 @@ namespace DermagaLestari
 
         static Color Grey(float v) => new Color(v, v, v, 1f);
 
-        // ------------------------------------------------------------------ Cinematic menu (text list)
+        // ------------------------------------------------------------------ Cinematic menu (preserved for compat)
         static readonly Color MenuGold = new Color(1f, 0.82f, 0.48f, 0.9f);
 
-        /// <summary>Full-rect shade with a horizontal or vertical gradient (alpha only matters), no raycasts.</summary>
         public static RectTransform CreateShade(Transform parent, string name, Color from, Color to, bool horizontal)
         {
             var rt = AddDecor(parent, name, null, Color.white);
@@ -390,7 +1005,6 @@ namespace DermagaLestari
             return rt;
         }
 
-        /// <summary>Right-aligned text menu entry with a highlight bar (see <see cref="CinematicMenuItem"/>).</summary>
         public static Button CreateMenuItem(Transform parent, string name, string label, UnityAction onClick, float height = 64f, int fontSize = 40)
         {
             var go = new GameObject(name);
@@ -398,11 +1012,11 @@ namespace DermagaLestari
             var rt = go.AddComponent<RectTransform>();
             rt.sizeDelta = new Vector2(600f, height);
             var hit = go.AddComponent<Image>();
-            hit.color = new Color(0f, 0f, 0f, 0.001f);   // invisible but clickable
+            hit.color = new Color(0f, 0f, 0f, 0.001f);
 
             var barRt = AddDecor(rt, "Bar", null, Color.white);
             var bg = barRt.gameObject.AddComponent<HorizontalGradient>();
-            bg.left = new Color(0.04f, 0.03f, 0.08f, 0f); bg.right = new Color(0.06f, 0.04f, 0.10f, 0.82f);
+            bg.left = new Color(0.08f, 0.05f, 0.02f, 0f); bg.right = new Color(0.14f, 0.09f, 0.04f, 0.85f);
             var cg = barRt.gameObject.AddComponent<CanvasGroup>();
             cg.alpha = 0f; cg.blocksRaycasts = false; cg.interactable = false;
             for (int k = 0; k < 2; k++)
@@ -419,7 +1033,7 @@ namespace DermagaLestari
             txt.rectTransform.offsetMin = new Vector2(12, 0);
             txt.rectTransform.offsetMax = new Vector2(-28, 0);
             txt.textWrappingMode = TextWrappingModes.NoWrap;
-            Outline(txt, 0.12f, new Color(0.05f, 0.03f, 0.08f));
+            Outline(txt, 0.14f, InkDark);
             mi.bar = cg; mi.label = txt;
 
             var btn = go.AddComponent<Button>();
@@ -429,7 +1043,6 @@ namespace DermagaLestari
         }
 
         // ------------------------------------------------------------------ Pills, tags, row cards
-        /// <summary>Status pill. solid = filled tag (legality, badges); otherwise tinted glass pill (HUD metrics).</summary>
         public static TextMeshProUGUI CreatePill(Transform parent, string name, string label, Tone tone, Vector2 size, bool solid, int fontSize = 16)
         {
             var go = new GameObject(name);
@@ -439,13 +1052,12 @@ namespace DermagaLestari
             var img = go.AddComponent<Image>();
             ApplySprite(img, PillSprite);
             img.raycastTarget = false;
-            AddDecor(rt, "Ring", RingPillSprite, Color.white);
             var txt = CreateText(rt, "Text", label, fontSize, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
             txt.rectTransform.offsetMin = new Vector2(10, 0);
             txt.rectTransform.offsetMax = new Vector2(-10, 0);
             txt.textWrappingMode = TextWrappingModes.NoWrap;
             txt.enableAutoSizing = true;
-            txt.fontSizeMin = 12;
+            txt.fontSizeMin = 11;
             txt.fontSizeMax = fontSize;
             SetPillTone(txt, tone, solid);
             return txt;
@@ -456,15 +1068,12 @@ namespace DermagaLestari
             var pill = pillText.transform.parent;
             Color c = ToneTop[(int)tone];
             Color d = ToneBottom[(int)tone];
-            pill.GetComponent<Image>().color = solid ? c : new Color(d.r, d.g, d.b, 0.93f);
-            pill.Find("Ring").GetComponent<Image>().color = new Color(1f, 1f, 1f, solid ? 0.45f : 0.7f);
-            Outline(pillText, 0.18f, ToneBevel[(int)tone]);   // cached shared material: cheap to call on every refresh
+            pill.GetComponent<Image>().color = solid ? c : Color.Lerp(d, Navy, 0.35f);
+            Outline(pillText, 0.20f, ToneBevel[(int)tone]);
         }
 
-        /// <summary>Caption colour that reads on a tinted pill of this tone (lighter tint of the tone).</summary>
-        public static string CaptionHex(Tone tone) => ColorUtility.ToHtmlStringRGB(Color.Lerp(ToneTop[(int)tone], Color.white, 0.7f));
+        public static string CaptionHex(Tone tone) => ColorUtility.ToHtmlStringRGB(Color.Lerp(ToneTop[(int)tone], GoldBrass, 0.45f));
 
-        /// <summary>List row: left accent strip, left-aligned title (+ optional subtitle), right badge. onClick null = static row.</summary>
         public static RectTransform CreateRowCard(Transform parent, string title, string subtitle, string badge, Tone accent, Tone badgeTone, UnityAction onClick, float height = 56f)
         {
             var go = new GameObject("Row");
@@ -472,24 +1081,22 @@ namespace DermagaLestari
             var rt = go.AddComponent<RectTransform>();
             rt.sizeDelta = new Vector2(740f, height);
             var img = go.AddComponent<Image>();
-            ApplySprite(img, PanelSprite);
-            img.color = NavyRow;
-            AddDecor(rt, "Border", RingSprite, new Color(1f, 1f, 1f, 0.35f));
+            ApplySprite(img, SlotSprite);
+            img.color = Color.white;
 
             var strip = AddDecor(rt, "Accent", SmallSprite, ToneTop[(int)accent]);
-            strip.anchorMin = new Vector2(0, 0);
-            strip.anchorMax = new Vector2(0, 1);
+            strip.anchorMin = new Vector2(0, 0); strip.anchorMax = new Vector2(0, 1);
             strip.pivot = new Vector2(0, 0.5f);
             strip.sizeDelta = new Vector2(5f, -14f);
             strip.anchoredPosition = new Vector2(8f, 0);
 
             float badgeW = string.IsNullOrEmpty(badge) ? 0f : Mathf.Clamp(badge.Length * 9.5f + 30f, 84f, 230f);
             bool hasSub = !string.IsNullOrEmpty(subtitle);
-            var t = CreateText(rt, "Title", title, 16, Color.white, hasSub ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft, FontStyle.Bold);
+            var t = CreateText(rt, "Title", title, 16, TextBody, hasSub ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft, FontStyle.Bold);
             t.rectTransform.offsetMin = new Vector2(24, hasSub ? 4 : 2);
             t.rectTransform.offsetMax = new Vector2(-(badgeW + 22f), hasSub ? -8 : -2);
             t.textWrappingMode = TextWrappingModes.NoWrap;
-            t.overflowMode = TextOverflowModes.Truncate; // TMP can't resolve "…" for the bold weight of the static font
+            t.overflowMode = TextOverflowModes.Truncate;
             if (hasSub)
             {
                 var s = CreateText(rt, "Sub", subtitle, 13, TextMuted, TextAnchor.LowerLeft);
@@ -513,25 +1120,20 @@ namespace DermagaLestari
                 var btn = go.AddComponent<Button>();
                 btn.targetGraphic = img;
                 btn.colors = InteractiveColors();
-                btn.onClick.AddListener(() =>
-                {
-                    GameEvents.RaiseSfx(SfxType.Click);
-                    onClick();
-                });
+                btn.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); onClick(); });
             }
             else img.raycastTarget = false;
             return rt;
         }
 
-        // ------------------------------------------------------------------ Scroll list
-        /// <summary>Turns a panel into a clipped vertical ScrollRect with a thin scrollbar; returns the content to add rows to.</summary>
-        public static RectTransform MakeScrollList(RectTransform panel, int spacing = 8, int padding = 4)
+        // ------------------------------------------------------------------ Scroll list & Grid
+        public static RectTransform MakeScrollList(RectTransform panel, int spacing = 8, int padding = 8)
         {
             var viewport = AddDecor(panel, "Viewport", null, Color.clear);
-            viewport.offsetMin = new Vector2(10, 10);
-            viewport.offsetMax = new Vector2(-18, -10);
+            viewport.offsetMin = new Vector2(12, 12);
+            viewport.offsetMax = new Vector2(-20, -12);
             viewport.gameObject.AddComponent<RectMask2D>();
-            viewport.GetComponent<Image>().raycastTarget = true; // lets the wheel/drag hit the list between rows
+            viewport.GetComponent<Image>().raycastTarget = true;
 
             var content = new GameObject("Content").AddComponent<RectTransform>();
             content.SetParent(viewport, false);
@@ -543,14 +1145,14 @@ namespace DermagaLestari
             lg.childControlHeight = false;
             content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var sbRt = AddDecor(panel, "Scrollbar", PillSprite, new Color(BorderCyan.r, BorderCyan.g, BorderCyan.b, 0.10f));
+            var sbRt = AddDecor(panel, "Scrollbar", PillSprite, new Color(GoldBrass.r, GoldBrass.g, GoldBrass.b, 0.14f));
             sbRt.anchorMin = new Vector2(1, 0);
             sbRt.anchorMax = new Vector2(1, 1);
             sbRt.pivot = new Vector2(1, 0.5f);
-            sbRt.sizeDelta = new Vector2(6, -20);
-            sbRt.anchoredPosition = new Vector2(-6, 0);
+            sbRt.sizeDelta = new Vector2(7, -24);
+            sbRt.anchoredPosition = new Vector2(-8, 0);
             sbRt.GetComponent<Image>().raycastTarget = true;
-            var handle = AddDecor(sbRt, "Handle", PillSprite, new Color(BorderCyan.r, BorderCyan.g, BorderCyan.b, 0.65f));
+            var handle = AddDecor(sbRt, "Handle", PillSprite, new Color(GoldBrass.r, GoldBrass.g, GoldBrass.b, 0.72f));
             var sb = sbRt.gameObject.AddComponent<Scrollbar>();
             sb.direction = Scrollbar.Direction.BottomToTop;
             sb.handleRect = handle;
@@ -561,7 +1163,7 @@ namespace DermagaLestari
             sr.content = content;
             sr.horizontal = false;
             sr.movementType = ScrollRect.MovementType.Clamped;
-            sr.scrollSensitivity = 30f;
+            sr.scrollSensitivity = 32f;
             sr.verticalScrollbar = sb;
             sr.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
             return content;
@@ -592,37 +1194,23 @@ namespace DermagaLestari
         }
     }
 
-    /// <summary>Top→bottom vertex tint (button faces, header strips). Runs only when the mesh rebuilds.</summary>
     public class VerticalGradient : BaseMeshEffect
     {
         public Color top = Color.white, bottom = Color.white;
-
         public override void ModifyMesh(VertexHelper vh)
         {
             if (!IsActive() || vh.currentVertCount == 0) return;
             var v = new UIVertex();
             float min = float.MaxValue, max = float.MinValue;
-            for (int i = 0; i < vh.currentVertCount; i++)
-            {
-                vh.PopulateUIVertex(ref v, i);
-                min = Mathf.Min(min, v.position.y);
-                max = Mathf.Max(max, v.position.y);
-            }
+            for (int i = 0; i < vh.currentVertCount; i++) { vh.PopulateUIVertex(ref v, i); min = Mathf.Min(min, v.position.y); max = Mathf.Max(max, v.position.y); }
             float span = Mathf.Max(max - min, 0.001f);
-            for (int i = 0; i < vh.currentVertCount; i++)
-            {
-                vh.PopulateUIVertex(ref v, i);
-                v.color = (Color32)((Color)v.color * Color.Lerp(bottom, top, (v.position.y - min) / span));
-                vh.SetUIVertex(v, i);
-            }
+            for (int i = 0; i < vh.currentVertCount; i++) { vh.PopulateUIVertex(ref v, i); v.color = (Color32)((Color)v.color * Color.Lerp(bottom, top, (v.position.y - min) / span)); vh.SetUIVertex(v, i); }
         }
     }
 
-    /// <summary>Left-to-right vertex tint (cinematic menu shades, highlight bars). Runs only when the mesh rebuilds.</summary>
     public class HorizontalGradient : BaseMeshEffect
     {
         public Color left = Color.white, right = Color.white;
-
         public override void ModifyMesh(VertexHelper vh)
         {
             if (!IsActive() || vh.currentVertCount == 0) return;
@@ -630,49 +1218,34 @@ namespace DermagaLestari
             float min = float.MaxValue, max = float.MinValue;
             for (int i = 0; i < vh.currentVertCount; i++) { vh.PopulateUIVertex(ref v, i); min = Mathf.Min(min, v.position.x); max = Mathf.Max(max, v.position.x); }
             float span = Mathf.Max(max - min, 0.001f);
-            for (int i = 0; i < vh.currentVertCount; i++)
-            {
-                vh.PopulateUIVertex(ref v, i);
-                v.color = (Color32)((Color)v.color * Color.Lerp(left, right, (v.position.x - min) / span));
-                vh.SetUIVertex(v, i);
-            }
+            for (int i = 0; i < vh.currentVertCount; i++) { vh.PopulateUIVertex(ref v, i); v.color = (Color32)((Color)v.color * Color.Lerp(left, right, (v.position.x - min) / span)); vh.SetUIVertex(v, i); }
         }
     }
 
-    /// <summary>Cinematic menu entry (text list, Docs/10 bagian 4.1): a dark highlight bar with thin gold lines fades in and
-    /// the label slides left when the entry is hovered or selected with the keyboard (W/S, arrows, Enter).</summary>
     public class CinematicMenuItem : MonoBehaviour, IPointerEnterHandler, ISelectHandler, IDeselectHandler
     {
         public CanvasGroup bar;
         public TMPro.TextMeshProUGUI label;
         public Color normal = new Color(0.95f, 0.90f, 0.80f), hot = Color.white;
         bool _on; float _a = -1f;
-
         public void OnPointerEnter(PointerEventData e) { if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(gameObject); }
         public void OnSelect(BaseEventData e) { _on = true; }
         public void OnDeselect(BaseEventData e) { _on = false; }
         void OnDisable() { _on = false; Apply(0f); }
-
         void Update()
         {
             float target = _on ? 1f : 0f;
             if (Mathf.Abs(_a - target) < 0.001f) return;
             Apply(_a < 0f ? target : Mathf.MoveTowards(_a, target, Time.unscaledDeltaTime * 7f));
         }
-
         void Apply(float a)
         {
             _a = a;
             if (bar != null) bar.alpha = a;
-            if (label != null)
-            {
-                label.color = Color.Lerp(normal, hot, a);
-                label.rectTransform.anchoredPosition = new Vector2(-16f * a, 0f);
-            }
+            if (label != null) { label.color = Color.Lerp(normal, hot, a); label.rectTransform.anchoredPosition = new Vector2(-16f * a, 0f); }
         }
     }
 
-    /// <summary>Playful press feedback: squash to 94% on press, overshoot back on release (unscaled time, no allocations).</summary>
     public class PressBounce : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerExitHandler
     {
         float _target = 1f, _scale = 1f, _vel;
@@ -685,14 +1258,13 @@ namespace DermagaLestari
         {
             if (Mathf.Abs(_scale - _target) < 0.0005f && Mathf.Abs(_vel) < 0.0005f) return;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-            _vel += (_target - _scale) * 420f * dt;   // spring
-            _vel *= Mathf.Exp(-22f * dt);            // damping (slight overshoot = bounce)
+            _vel += (_target - _scale) * 420f * dt;
+            _vel *= Mathf.Exp(-22f * dt);
             _scale += _vel * dt;
             transform.localScale = new Vector3(_scale, _scale, 1f);
         }
     }
 
-    /// <summary>Keeps a panel's sibling shadow visible only while the panel is.</summary>
     public class ShadowLink : MonoBehaviour
     {
         public GameObject shadow;

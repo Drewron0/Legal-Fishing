@@ -6,8 +6,7 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 ## 1. Keadaan sekarang (main = `a1e7dd3`, sudah di GitHub)
 - Game jalan end-to-end: 3 scene (Dock, CoralReef, OpenSea), gameplay + cerita 7 hari + 4 ending, compile 0/0, EditMode 5/5,
   build `.exe` bersih (Dock ~170 fps, Reef ~105, Open Sea ~175 di iGPU laptop ini).
-- UI: font Fredoka, gaya cerah "Playful Lagoon" (`UIStyleHelper.cs`); **menu utama sinematik** (referensi user: dunia 3D penuh,
-  logo kanan atas, menu teks rata kanan + bar sorot). Menu jeda dan modal lain masih gaya kartu cerah.
+- UI: font maritim `CinzelDecorative-Bold` + `Barlow-SemiBold`/`BarlowCondensed-SemiBold` (`UIStyleHelper.cs`), tekstur kayu/perkamen + ikon warna + thumbnail 3D spesies & ke-5 NPC (`Assets/Resources/UI/`), Menu Utama 3 medali helm, HUD orb cair + CAST wheel, Tackle-Box Shop grid, Open Parchment Book Fishdex, Sea Chart Map Select, dan Dialog ber-portrait 3D.
 - 3D memancing: `FishingRig` (joran melengkung, tali, pelampung, ikan asli di air, mendarat ke dek, kamera mendekat), digerakkan
   minigame lama lewat `WorldVisualBridge.UpdateFishingRig`.
 - Patroli PSDKP datang berkala (tidak ada saat masuk scene), `Summon` saat bom. Nelayan NPC (`FishermenTraffic`) per lokasi/jam.

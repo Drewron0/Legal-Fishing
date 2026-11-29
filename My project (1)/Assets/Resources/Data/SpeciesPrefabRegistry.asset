@@ -40,3 +40,15 @@ MonoBehaviour:
     prefab: {fileID: 8344564102069971232, guid: 195272e22d584b84ca089f4083251ffd, type: 3}
   - modelId: Fauna_LumbaLumba
     prefab: {fileID: 1044988772272512781, guid: ccf455982ee70d448944768386a83138, type: 3}
+  - modelId: Fish_Baronang
+    prefab: {fileID: 1763365676001441185, guid: 25f6f40402763f94185aca73c21636d3, type: 3}
+  - modelId: Fish_Kakatua
+    prefab: {fileID: 5732807118507722390, guid: bc52e7a2252ed794290897f7578399f0, type: 3}
+  - modelId: Fish_Kuwe
+    prefab: {fileID: 8368256455524158183, guid: 42f520477c66ef14388bf14cf64d99f1, type: 3}
+  - modelId: Fish_Rajungan
+    prefab: {fileID: 5246662663934947800, guid: 267c3881887cb9048b6d357f95998c7d, type: 3}
+  - modelId: Fish_LobsterPasir
+    prefab: {fileID: 77899321929334589, guid: e9b7d9dfd17580c4298345177ddd8750, type: 3}
+  - modelId: Fish_Cakalang
+    prefab: {fileID: 4626059477263229037, guid: 04b75f26994680b43a39fb00e09010d2, type: 3}

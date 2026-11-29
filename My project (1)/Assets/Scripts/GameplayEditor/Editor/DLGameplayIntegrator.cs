@@ -34,7 +34,8 @@ namespace DermagaLestari.EditorTools
             string[] modelIds =
             {
                 "Fish_Kembung", "Fish_EkorKuning", "Fish_Cumi", "Fish_Kakap", "Fish_Kerapu", "Fish_Napoleon", "Fish_Penyu",
-                "Fish_Tongkol", "Fish_Tenggiri", "Fish_Tuna", "Fauna_PariManta", "Fish_HiuMartil", "Fauna_LumbaLumba"
+                "Fish_Tongkol", "Fish_Tenggiri", "Fish_Tuna", "Fauna_PariManta", "Fish_HiuMartil", "Fauna_LumbaLumba",
+                "Fish_Baronang", "Fish_Kakatua", "Fish_Kuwe", "Fish_Rajungan", "Fish_LobsterPasir", "Fish_Cakalang"
             };
 
             int found = 0;

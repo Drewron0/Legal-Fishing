@@ -1,24 +1,29 @@
-// Start Menu (Main Menu) and Pause / Settings / Controls Overlay using Input System & SfxLibrary.
+// Main Menu (3 carved wooden helm medallions over live 3D Camera_MainMenu sunset),
+// bottom wooden utility bar, wooden Pause & visual Controls overlay.
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using DermagaLestari.World;
+using Tone = DermagaLestari.UIStyleHelper.Tone;
 
 namespace DermagaLestari
 {
     public class MainMenuAndPauseUI : MonoBehaviour
     {
         public static MainMenuAndPauseUI Instance { get; private set; }
+        public static bool ShowOnFirstDockLoad = true;
 
-        Canvas menuCanvas;
+        Canvas canvas;
         GameObject mainMenuPanel, pausePanel, controlsPanel;
-        Button btnContinue, btnNew;
-        TextMeshProUGUI volLabelTxt;
-
-        public bool IsMenuOpen => (mainMenuPanel != null && mainMenuPanel.activeSelf)
-                               || (pausePanel != null && pausePanel.activeSelf)
-                               || (controlsPanel != null && controlsPanel.activeSelf);
+        RectTransform btnContinueRt, btnNewRt;
+        TextMeshProUGUI continueTitleTxt, volTxt;
+        Image muteBtnIcon;
+        bool _paused;
+        bool _muted;
+        bool _wasFraming;
 
         void Awake()
         {
@@ -26,295 +31,338 @@ namespace DermagaLestari
             Instance = this;
             DontDestroyOnLoad(gameObject);
             BuildUI();
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
-        static readonly Color MenuVeil = new Color(0.18f, 0.10f, 0.45f, 0.45f);   // playful violet veil (Docs/10)
+        void OnDestroy() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (ShowOnFirstDockLoad && scene.name == "DockScene")
+            {
+                ShowOnFirstDockLoad = false;
+                OpenMainMenu();
+            }
+            else if (mainMenuPanel != null && mainMenuPanel.activeSelf)
+            {
+                LeaveMainMenu();
+            }
+        }
 
         void BuildUI()
         {
-            menuCanvas = UIStyleHelper.CreateOverlayCanvas("MenuCanvas", 30);
-            menuCanvas.transform.SetParent(transform, false);
+            canvas = UIStyleHelper.CreateOverlayCanvas("MainMenuPauseCanvas", 30);
+            canvas.transform.SetParent(transform, false);
 
-            // 1. MAIN MENU: cinematic layout (user reference 2026-11-29). The live 3D harbour at golden hour fills the
-            // screen (Camera_MainMenu marker), a dark shade on the right carries a large logo and a plain text menu.
-            var mmRt = UIStyleHelper.CreatePanel(menuCanvas.transform, "MainMenuPanel", new Color(0f, 0f, 0f, 0.001f),
+            // ================================================================== Main Menu (Reference #5)
+            var mm = UIStyleHelper.CreatePanel(canvas.transform, "MainMenuPanel", Color.clear,
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            mainMenuPanel = mmRt.gameObject;
-            var shadeR = UIStyleHelper.CreateShade(mmRt, "ShadeRight", new Color(0.03f, 0.02f, 0.06f, 0f), new Color(0.03f, 0.02f, 0.06f, 0.78f), true);
-            shadeR.anchorMin = new Vector2(0.35f, 0f);
-            var shadeB = UIStyleHelper.CreateShade(mmRt, "ShadeBottom", new Color(0.02f, 0.01f, 0.04f, 0.65f), new Color(0.02f, 0.01f, 0.04f, 0f), false);
-            shadeB.anchorMax = new Vector2(1f, 0.22f);
+            mm.GetComponent<Image>().raycastTarget = false;
+            mainMenuPanel = mm.gameObject;
 
-            var logo = new GameObject("Logo").AddComponent<RectTransform>();
-            logo.SetParent(mmRt, false);
-            logo.anchorMin = logo.anchorMax = logo.pivot = new Vector2(1f, 1f);
-            logo.anchoredPosition = new Vector2(-120f, -90f);
-            logo.sizeDelta = new Vector2(980f, 300f);
-            var cream = new Color(1f, 0.95f, 0.85f);
-            var t1 = UIStyleHelper.CreateText(logo, "Title", "DERMAGA", 132, cream, TextAnchor.UpperRight, FontStyle.Bold);
-            t1.rectTransform.offsetMin = new Vector2(0, 120); t1.rectTransform.offsetMax = Vector2.zero;
-            t1.characterSpacing = 4f;
-            UIStyleHelper.Outline(t1, 0.18f, new Color(0.22f, 0.10f, 0.04f));
-            var t2 = UIStyleHelper.CreateText(logo, "Title2", "L E S T A R I", 50, new Color(1f, 0.80f, 0.45f), TextAnchor.UpperRight, FontStyle.Bold);
-            t2.rectTransform.offsetMin = new Vector2(0, 40); t2.rectTransform.offsetMax = new Vector2(-8, -170);
-            UIStyleHelper.Outline(t2, 0.16f, new Color(0.22f, 0.10f, 0.04f));
-            var tag = UIStyleHelper.CreateText(logo, "Tagline", "SIMULATOR NELAYAN  -  SDG 14  -  HUKUM PERIKANAN RI", 20, new Color(0.95f, 0.9f, 0.8f, 0.85f), TextAnchor.UpperRight);
-            tag.rectTransform.offsetMin = new Vector2(0, 0); tag.rectTransform.offsetMax = new Vector2(-10, -244);
-            tag.characterSpacing = 6f;
+            // Gentle top & bottom cinema shades so 3D sunset pier remains the star
+            UIStyleHelper.CreateShade(mm, "TopShade", new Color(0.05f, 0.04f, 0.03f, 0.0f), new Color(0.05f, 0.04f, 0.03f, 0.65f), false);
+            UIStyleHelper.CreateShade(mm, "BotShade", new Color(0.05f, 0.03f, 0.02f, 0.78f), new Color(0.05f, 0.03f, 0.02f, 0.0f), false);
 
-            var list = new GameObject("MenuList").AddComponent<RectTransform>();
-            list.SetParent(mmRt, false);
-            list.anchorMin = list.anchorMax = list.pivot = new Vector2(1f, 0.5f);
-            list.anchoredPosition = new Vector2(-90f, -150f);
-            list.sizeDelta = new Vector2(620f, 300f);
-            var vl = list.gameObject.AddComponent<VerticalLayoutGroup>();
-            vl.spacing = 6f; vl.childAlignment = TextAnchor.UpperRight;
-            vl.childControlWidth = false; vl.childControlHeight = false; vl.childForceExpandWidth = false; vl.childForceExpandHeight = false;
+            // Top-left carved wooden title crest
+            var crest = UIStyleHelper.CreatePanel(mm, "TitleCrest", Color.white,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -24f), new Vector2(440f, 88f));
+            crest.pivot = new Vector2(0f, 1f);
+            UIStyleHelper.ApplySprite(crest.GetComponent<Image>(), UIStyleHelper.HeaderSprite);
+            crest.GetComponent<Image>().raycastTarget = false;
 
-            btnContinue = UIStyleHelper.CreateMenuItem(list, "BtnContinue", "Lanjutkan", ContinueGame);
-            btnNew = UIStyleHelper.CreateMenuItem(list, "BtnNew", "Permainan Baru", StartNewGame);
-            UIStyleHelper.CreateMenuItem(list, "BtnControls", "Panduan & Hukum", () => controlsPanel.SetActive(true));
-            UIStyleHelper.CreateMenuItem(list, "BtnQuit", "Keluar", QuitGame);
+            var emblem = UIStyleHelper.CreateIcon(crest, "Emblem", "ico_anchor", 46f, UIStyleHelper.GoldBrass);
+            emblem.rectTransform.anchorMin = emblem.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            emblem.rectTransform.pivot = new Vector2(0f, 0.5f);
+            emblem.rectTransform.anchoredPosition = new Vector2(20f, 0f);
 
-            var hint = UIStyleHelper.CreateText(mmRt, "Hint", "W / S atau mouse untuk memilih     Enter untuk masuk", 18, new Color(0.95f, 0.9f, 0.8f, 0.7f), TextAnchor.LowerLeft);
-            hint.rectTransform.offsetMin = new Vector2(90, 54); hint.rectTransform.offsetMax = new Vector2(-90, -20);
-            var credit = UIStyleHelper.CreateText(mmRt, "Credit", "Proyek Grafika Komputer 2026  |  KM HARAPAN II, 7 hari di Teluk Lestari", 16, new Color(0.95f, 0.9f, 0.8f, 0.55f), TextAnchor.LowerCenter);
-            credit.rectTransform.offsetMin = new Vector2(90, 24); credit.rectTransform.offsetMax = new Vector2(-90, -20);
+            var logoTitle = UIStyleHelper.CreateText(crest, "Title", "DERMAGA LESTARI", 26, Color.white, TextAnchor.UpperLeft, FontStyle.Bold);
+            UIStyleHelper.ApplyTitleFont(logoTitle);
+            logoTitle.rectTransform.offsetMin = new Vector2(78f, 32f);
+            logoTitle.rectTransform.offsetMax = new Vector2(-18f, -12f);
+            UIStyleHelper.Outline(logoTitle, 0.11f, UIStyleHelper.InkDark);
 
-            // 2. PAUSE MENU OVERLAY
-            var pmRt = UIStyleHelper.CreatePanel(menuCanvas.transform, "PausePanel", MenuVeil,
+            var logoSub = UIStyleHelper.CreateText(crest, "Sub", "SIMULASI NELAYAN 3D", 12, UIStyleHelper.GoldBrass, TextAnchor.LowerLeft, FontStyle.Bold);
+            logoSub.rectTransform.offsetMin = new Vector2(80f, 14f);
+            logoSub.rectTransform.offsetMax = new Vector2(-18f, -44f);
+            UIStyleHelper.Outline(logoSub, 0.16f, UIStyleHelper.InkDark);
+
+            // Center 3 circular wooden helm medallions
+            var row = UIStyleHelper.CreatePanel(mm, "MedallionRow", Color.clear,
+                new Vector2(0.5f, 0.50f), new Vector2(0.5f, 0.50f), Vector2.zero, new Vector2(960f, 300f));
+            row.GetComponent<Image>().raycastTarget = false;
+            var hlg = UIStyleHelper.AddHorizontalLayout(row.gameObject, 52, 0);
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+
+            // Left Medallion: Permainan Baru
+            var bNew = UIStyleHelper.CreateMedallionButton(row, "BtnNew", "Menu_Raka", "ico_sail",
+                "PERMAINAN BARU", Tone.Amber, () =>
+                {
+                    GameManager.Instance.StartNewGame();
+                    LeaveMainMenu();
+                }, 182f);
+            btnNewRt = bNew.GetComponent<RectTransform>();
+
+            // Center Hero Medallion: Lanjutkan / Mulai Berlayar
+            var bCont = UIStyleHelper.CreateMedallionButton(row, "BtnContinue", "Menu_SailBoat", "ico_play",
+                "LANJUTKAN", Tone.Emerald, () =>
+                {
+                    LeaveMainMenu();
+                }, 226f);
+            btnContinueRt = bCont.GetComponent<RectTransform>();
+            continueTitleTxt = bCont.transform.Find("Banner/Title")?.GetComponent<TextMeshProUGUI>();
+
+            // Right Medallion: Fishdex & Hukum KKP
+            UIStyleHelper.CreateMedallionButton(row, "BtnFishdex", "Fish_Tuna", "ico_book",
+                "FISHDEX & KKP", Tone.Ocean, () =>
+                {
+                    if (GameHUDController.Instance != null && GameHUDController.Instance.modals != null)
+                        GameHUDController.Instance.modals.OpenReference();
+                }, 182f);
+
+            // Bottom sleek wooden utility bar (Reference #5 bottom dock)
+            var botBar = UIStyleHelper.CreatePanel(mm, "BottomUtilityBar", Color.white,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(980f, 64f));
+            botBar.pivot = new Vector2(0.5f, 0f);
+            UIStyleHelper.ApplySprite(botBar.GetComponent<Image>(), UIStyleHelper.BarSprite);
+            var blg = UIStyleHelper.AddHorizontalLayout(botBar.gameObject, 14, 8);
+            blg.childAlignment = TextAnchor.MiddleCenter;
+
+            UIStyleHelper.CreateButton(botBar, "BtnSettings", "PENGATURAN", Tone.Slate, OpenSettingsFromMenu, new Vector2(170f, 44f), Color.white, "ico_settings");
+            var muteBtn = UIStyleHelper.CreateButton(botBar, "BtnMute", "SUARA", Tone.Slate, ToggleMute, new Vector2(138f, 44f), Color.white, "ico_sound_on");
+            muteBtnIcon = muteBtn.transform.Find("Face/Icon")?.GetComponent<Image>();
+            UIStyleHelper.CreateButton(botBar, "BtnHelp", "KONTROL", Tone.Ocean, () => { controlsPanel.SetActive(true); }, new Vector2(150f, 44f), Color.white, "ico_help");
+            UIStyleHelper.CreateButton(botBar, "BtnQuit", "KELUAR", Tone.Crimson, QuitGame, new Vector2(142f, 44f), Color.white, "ico_close");
+
+            var cr = UIStyleHelper.CreateText(mm, "Credit", "Computer Graphic · SDG 14 · UU No. 45/2009 · Permen KP 18/2021",
+                12, new Color(1f, 0.94f, 0.82f, 0.62f), TextAnchor.LowerLeft);
+            cr.rectTransform.offsetMin = new Vector2(24f, 8f);
+            cr.rectTransform.offsetMax = new Vector2(-24f, -8f);
+
+            // ================================================================== Pause & Demo Panel
+            var pBg = UIStyleHelper.CreatePanel(canvas.transform, "PausePanel", new Color(0.03f, 0.02f, 0.01f, 0.72f),
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            pausePanel = pmRt.gameObject;
+            pausePanel = pBg.gameObject;
 
-            var pCard = UIStyleHelper.CreatePanel(pmRt, "PauseCard", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520f, 470f));
+            var pCard = UIStyleHelper.CreatePanel(pBg, "Card", UIStyleHelper.NavyCard,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(540f, 540f));
             UIStyleHelper.StyleCard(pCard);
-            UIStyleHelper.AddHeaderStrip(pCard, 62f);
+            UIStyleHelper.AddHeaderStrip(pCard, 66f);
 
-            var pTitle = UIStyleHelper.CreateText(pCard, "Title", "MENU JEDA (ESC)", 24, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            pTitle.rectTransform.offsetMin = new Vector2(20, 408);
-            pTitle.rectTransform.offsetMax = new Vector2(-20, 0);
+            var pt = UIStyleHelper.CreateText(pCard, "Title", "JEDA & PENGATURAN", 22, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            pt.rectTransform.offsetMin = new Vector2(24f, 474f);
+            pt.rectTransform.offsetMax = new Vector2(-24f, 0f);
+            UIStyleHelper.Outline(pt, 0.22f, UIStyleHelper.InkDark);
 
-            volLabelTxt = UIStyleHelper.CreateText(pCard, "VolTxt", "Volume Audio: 80%", 16, UIStyleHelper.TextBody, TextAnchor.MiddleCenter, FontStyle.Bold);
-            volLabelTxt.rectTransform.anchoredPosition = new Vector2(0, 118);
+            var col = UIStyleHelper.CreatePanel(pCard, "Body", Color.clear,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -26f), new Vector2(460f, 420f));
+            UIStyleHelper.AddVerticalLayout(col.gameObject, 10, 8);
 
-            var btnVolDown = UIStyleHelper.CreateButton(pCard, "VolDown", "Audio -", new Color(0.22f, 0.35f, 0.48f), Color.white, () => AdjustVolume(-0.2f), new Vector2(120, 40));
-            btnVolDown.GetComponent<RectTransform>().anchoredPosition = new Vector2(-100, 74);
+            // Volume row
+            var volRow = UIStyleHelper.CreatePanel(col, "VolRow", UIStyleHelper.NavyInset, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(440f, 50f));
+            UIStyleHelper.StyleCard(volRow, false, UIStyleHelper.NavyInset);
+            var vlg = UIStyleHelper.AddHorizontalLayout(volRow.gameObject, 10, 6);
+            UIStyleHelper.CreateIcon(volRow, "SndIco", "ico_sound_on", 24f, UIStyleHelper.GoldBrass);
+            UIStyleHelper.CreateCircleButton(volRow, "VolDown", "ico_arrow_left", Tone.Slate, () => SetVolume(-0.15f), 36f, true, "-");
+            volTxt = UIStyleHelper.CreateText(volRow, "VolTxt", "100%", 16, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            volTxt.gameObject.AddComponent<LayoutElement>().minWidth = 90f;
+            UIStyleHelper.CreateCircleButton(volRow, "VolUp", "ico_arrow_right", Tone.Slate, () => SetVolume(+0.15f), 36f, true, "+");
 
-            var btnVolUp = UIStyleHelper.CreateButton(pCard, "VolUp", "Audio +", new Color(0.22f, 0.35f, 0.48f), Color.white, () => AdjustVolume(0.2f), new Vector2(120, 40));
-            btnVolUp.GetComponent<RectTransform>().anchoredPosition = new Vector2(100, 74);
+            UIStyleHelper.CreateButton(col, "BtnResume", "LANJUTKAN MAIN", Tone.Emerald, () => TogglePause(false), new Vector2(440f, 48f), Color.white, "ico_play");
+            UIStyleHelper.CreateButton(col, "BtnHelp", "KONTROL & SIMBOL", Tone.Ocean, () => controlsPanel.SetActive(true), new Vector2(440f, 46f), Color.white, "ico_help");
+            UIStyleHelper.CreateButton(col, "BtnMM", "MENU UTAMA", Tone.Amber, () => { TogglePause(false); OpenMainMenu(); }, new Vector2(440f, 46f), Color.white, "ico_anchor");
 
-            var btnResume = UIStyleHelper.CreateButton(pCard, "BtnResume", "LANJUTKAN", new Color(0.08f, 0.62f, 0.42f), Color.white, TogglePause, new Vector2(340, 44));
-            btnResume.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 18);
+            // Compact Demo Shortcuts row for live showcase/QA
+            var demoHead = UIStyleHelper.CreateText(col, "DemoHead", "LOMPAT DEMO", 12, UIStyleHelper.GoldBrass, TextAnchor.MiddleCenter, FontStyle.Bold);
+            demoHead.gameObject.AddComponent<LayoutElement>().minHeight = 20f;
+            var demoRow = UIStyleHelper.CreatePanel(col, "DemoRow", Color.clear, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(440f, 44f));
+            UIStyleHelper.AddHorizontalLayout(demoRow.gameObject, 8, 0);
+            UIStyleHelper.CreateButton(demoRow, "DemoH3", "HARI 3", Tone.Slate, () => JumpDemoDay(3), new Vector2(138f, 40f));
+            UIStyleHelper.CreateButton(demoRow, "DemoH5", "HARI 5", Tone.Slate, () => JumpDemoDay(5), new Vector2(138f, 40f));
+            UIStyleHelper.CreateButton(demoRow, "DemoH6", "ENDING", Tone.Amber, () => JumpDemoDay(6), new Vector2(138f, 40f));
 
-            var btnHelp = UIStyleHelper.CreateButton(pCard, "BtnHelp", "LIHAT KONTROL", new Color(0.05f, 0.48f, 0.78f), Color.white, () => controlsPanel.SetActive(true), new Vector2(340, 42));
-            btnHelp.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -32);
+            var demoRow2 = UIStyleHelper.CreatePanel(col, "DemoRow2", Color.clear, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(440f, 44f));
+            UIStyleHelper.AddHorizontalLayout(demoRow2.gameObject, 10, 0);
+            UIStyleHelper.CreateButton(demoRow2, "DemoEcoLow", "ECO 30%", Tone.Crimson, () => SetDemoEco(6), new Vector2(210f, 40f));
+            UIStyleHelper.CreateButton(demoRow2, "DemoEcoHigh", "ECO 100%", Tone.Emerald, () => SetDemoEco(20), new Vector2(210f, 40f));
 
-            var btnBackMM = UIStyleHelper.CreateButton(pCard, "BtnMM", "KEMBALI KE MENU UTAMA", new Color(0.60f, 0.25f, 0.18f), Color.white, OpenMainMenu, new Vector2(340, 42));
-            btnBackMM.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -82);
+            // ================================================================== Visual Controls & Icon Guide Panel
+            var cBg = UIStyleHelper.CreatePanel(canvas.transform, "ControlsPanel", new Color(0.03f, 0.02f, 0.01f, 0.78f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            controlsPanel = cBg.gameObject;
+            var cCard = UIStyleHelper.CreatePanel(cBg, "Card", UIStyleHelper.NavyCard,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 520f));
+            UIStyleHelper.StyleCard(cCard);
+            UIStyleHelper.AddHeaderStrip(cCard, 64f);
 
-            // Demo / QA quick jump buttons (for 4-5 min lecturer presentation)
-            var demoLbl = UIStyleHelper.CreateText(pCard, "DemoLbl", "DEMO & QA SHORTCUT (Presentasi):", 13, new Color(0.99f, 0.83f, 0.42f), TextAnchor.MiddleCenter, FontStyle.Bold);
-            demoLbl.rectTransform.anchoredPosition = new Vector2(0, -124);
+            var ct = UIStyleHelper.CreateText(cCard, "Title", "KONTROL & PANDUAN CEPAT", 22, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            ct.rectTransform.offsetMin = new Vector2(24f, 456f);
+            ct.rectTransform.offsetMax = new Vector2(-24f, 0f);
+            UIStyleHelper.Outline(ct, 0.22f, UIStyleHelper.InkDark);
 
-            var d3 = UIStyleHelper.CreateButton(pCard, "DemoH3", "Hari 3", new Color(0.25f, 0.32f, 0.45f), Color.white, () => DemoJumpDay(3), new Vector2(104, 36));
-            d3.GetComponent<RectTransform>().anchoredPosition = new Vector2(-115, -162);
-            var d5 = UIStyleHelper.CreateButton(pCard, "DemoH5", "Hari 5", new Color(0.25f, 0.32f, 0.45f), Color.white, () => DemoJumpDay(5), new Vector2(104, 36));
-            d5.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -162);
-            var d6 = UIStyleHelper.CreateButton(pCard, "DemoH6", "Hari 6", new Color(0.25f, 0.32f, 0.45f), Color.white, () => DemoJumpDay(6), new Vector2(104, 36));
-            d6.GetComponent<RectTransform>().anchoredPosition = new Vector2(115, -162);
+            var cList = UIStyleHelper.CreatePanel(cCard, "List", UIStyleHelper.NavyInset,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -4f), new Vector2(620f, 340f));
+            UIStyleHelper.StyleCard(cList, false, UIStyleHelper.NavyInset);
+            var cScroll = UIStyleHelper.MakeScrollList(cList, 10, 10);
 
-            var ecoLow = UIStyleHelper.CreateButton(pCard, "DemoEcoLow", "Eco 30% (Bleach)", new Color(0.55f, 0.25f, 0.22f), Color.white, () => DemoSetEco(0.25f), new Vector2(165, 36));
-            ecoLow.GetComponent<RectTransform>().anchoredPosition = new Vector2(-88, -204);
-            var ecoHigh = UIStyleHelper.CreateButton(pCard, "DemoEcoHigh", "Eco 85% (Lumba)", new Color(0.12f, 0.52f, 0.36f), Color.white, () => DemoSetEco(0.85f), new Vector2(165, 36));
-            ecoHigh.GetComponent<RectTransform>().anchoredPosition = new Vector2(88, -204);
+            AddGuideRow(cScroll, "ico_sail", "W A S D / Panah", "Kemudi perahu & gerakkan karakter di dermaga", Tone.Ocean);
+            AddGuideRow(cScroll, "ico_rod", "SPASI / Klik", "Mulai memancing & tarik di zona hijau/emas", Tone.Emerald);
+            AddGuideRow(cScroll, "ico_ruler", "Sortir Tangkap", "Lepas ikan di bawah Lm & satwa dilindungi (CITES)", Tone.Amber);
+            AddGuideRow(cScroll, "ico_siren", "Patroli PSDKP", "Hindari alat ilegal; lengkapi pelampung di Hari 3", Tone.Crimson);
+            AddGuideRow(cScroll, "ico_settings", "ESC", "Buka Jeda, Audio, & Pintasan Demo", Tone.Slate);
+
+            var okC = UIStyleHelper.CreateButton(cCard, "BtnCloseControls", "MENGERTI", Tone.Emerald,
+                () => controlsPanel.SetActive(false), new Vector2(210f, 46f), Color.white, "ico_check");
+            okC.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -216f);
 
             pausePanel.SetActive(false);
-
-            // 3. CONTROLS & TIPS OVERLAY
-            var cRt = UIStyleHelper.CreatePanel(menuCanvas.transform, "ControlsPanel", MenuVeil,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            controlsPanel = cRt.gameObject;
-
-            var cCard = UIStyleHelper.CreatePanel(cRt, "ControlsCard", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 440f));
-            UIStyleHelper.StyleCard(cCard);
-            UIStyleHelper.AddHeaderStrip(cCard, 62f);
-
-            var cTitle = UIStyleHelper.CreateText(cCard, "Title", "KONTROL & PANDUAN SINGKAT", 22, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            cTitle.rectTransform.offsetMin = new Vector2(20, 378);
-            cTitle.rectTransform.offsetMax = new Vector2(-20, 0);
-
-            var cBody = UIStyleHelper.CreateText(cCard, "Body",
-                "• DI DERMAGA: Klik langsung bangunan 3D (TPI hijau, Toko biru, SPBUN, Penginapan, Tong Sampah, atau kapal KM HARAPAN II) atau pakai tombol di bawah layar.\n\n" +
-                "• DI LAUT: Kemudikan kapal dengan W/A/S/D atau Panah. Tahan Klik Kanan untuk memutar kamera. Dekati gerombolan ikan yang berenang di air untuk menangkap ikan habitat tersebut!\n\n" +
-                "• MINIGAME & SORTIR 3D: Tekan SPASI saat jarum di zona hijau (emas = Grade-A!). Jika tarikan berat lambat (Penyu/Hiu), pakai 'Potong Tali'. Di Meja Sortir 3D, lepaskan (RELEASE) ikan kecil & satwa dilindungi.\n\n" +
-                "• JEDA: Tekan ESC kapan saja untuk membuka Menu Jeda & Audio.",
-                15, UIStyleHelper.TextBody, TextAnchor.UpperLeft);
-            cBody.rectTransform.offsetMin = new Vector2(28, 90);
-            cBody.rectTransform.offsetMax = new Vector2(-28, -75);
-
-            var btnCloseCtrl = UIStyleHelper.CreateButton(cCard, "CloseCtrl", "MENGERTI", new Color(0.08f, 0.62f, 0.42f), Color.white, () => controlsPanel.SetActive(false), new Vector2(220, 46));
-            btnCloseCtrl.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -172);
-
             controlsPanel.SetActive(false);
-
-            OpenMainMenu();
+            mainMenuPanel.SetActive(false);
         }
 
-        void Update()
+        static void AddGuideRow(RectTransform parent, string iconName, string keyTitle, string desc, Tone tone)
         {
-            var kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame && !mainMenuPanel.activeSelf)
-            {
-                if (controlsPanel.activeSelf) controlsPanel.SetActive(false);
-                else TogglePause();
-            }
+            var row = UIStyleHelper.CreateRowCard(parent, keyTitle, desc, "", tone, tone, null, 58f);
+            var ic = UIStyleHelper.CreateIcon(row, "Ico", iconName, 30f, Color.white);
+            ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            ic.rectTransform.pivot = new Vector2(0f, 0.5f);
+            ic.rectTransform.anchoredPosition = new Vector2(18f, 0f);
+            var titleRt = row.Find("Title")?.GetComponent<RectTransform>();
+            var subRt = row.Find("Sub")?.GetComponent<RectTransform>();
+            if (titleRt != null) titleRt.offsetMin = new Vector2(60f, titleRt.offsetMin.y);
+            if (subRt != null) subRt.offsetMin = new Vector2(60f, subRt.offsetMin.y);
         }
 
         public void OpenMainMenu()
         {
+            Time.timeScale = 1f;
+            _paused = false;
             pausePanel.SetActive(false);
             controlsPanel.SetActive(false);
-            btnContinue.gameObject.SetActive(SaveManager.HasSave);
-            mainMenuPanel.SetActive(true);
+
+            bool hasSave = SaveManager.HasSave;
+            if (continueTitleTxt != null)
+            {
+                if (hasSave && GameManager.Instance != null && GameManager.Instance.State != null)
+                    continueTitleTxt.text = $"LANJUT · HARI {GameManager.Instance.State.day}";
+                else
+                    continueTitleTxt.text = "MULAI BERLAYAR";
+            }
+            if (btnNewRt != null) btnNewRt.gameObject.SetActive(hasSave);
+
             SetHudVisible(false);
-            DayNightLighting.Active?.SetTime(17.3f);   // golden-hour backdrop; SyncVisuals restores the game clock on leave
-            var first = btnContinue.gameObject.activeSelf ? btnContinue.gameObject : btnNew.gameObject;
-            if (UnityEngine.EventSystems.EventSystem.current != null) UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(first);
+            mainMenuPanel.SetActive(true);
+            if (EventSystem.current != null && btnContinueRt != null)
+                EventSystem.current.SetSelectedGameObject(btnContinueRt.gameObject);
         }
 
-        void LeaveMainMenu()
+        public void LeaveMainMenu()
         {
             mainMenuPanel.SetActive(false);
             SetHudVisible(true);
-            WorldVisualBridge.Instance?.SyncVisuals();
+            var gm = GameManager.Instance;
+            if (gm != null && gm.State != null) GameEvents.RaiseStateChanged();
         }
 
-        Canvas hudCanvasCache;
-        Transform menuCamMarker; string menuCamScene;
-
-        /// <summary>The game HUD (top pills, dock/sea buttons) must not show behind the main menu (QA G-5).</summary>
-        void SetHudVisible(bool on)
+        void OpenSettingsFromMenu()
         {
-            if (hudCanvasCache == null)
+            RefreshVolLabel();
+            pausePanel.SetActive(true);
+        }
+
+        void ToggleMute()
+        {
+            _muted = !_muted;
+            AudioListener.volume = _muted ? 0f : 1f;
+            if (muteBtnIcon != null)
+                muteBtnIcon.sprite = UIStyleHelper.GetIcon(_muted ? "ico_sound_off" : "ico_sound_on");
+            RefreshVolLabel();
+        }
+
+        static void SetHudVisible(bool visible)
+        {
+            var hud = GameHUDController.Instance;
+            if (hud != null)
             {
-                var go = GameObject.Find("GameHUDCanvas");
-                if (go != null) hudCanvasCache = go.GetComponent<Canvas>();
+                var c = hud.transform.Find("GameHUDCanvas")?.gameObject;
+                if (c != null) c.SetActive(visible);
             }
-            if (hudCanvasCache != null) hudCanvasCache.enabled = on;
+        }
+
+        void Update()
+        {
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                if (controlsPanel.activeSelf) { controlsPanel.SetActive(false); return; }
+                if (mainMenuPanel.activeSelf) { if (pausePanel.activeSelf) pausePanel.SetActive(false); return; }
+                TogglePause(!_paused);
+            }
         }
 
         void LateUpdate()
         {
-            // main-menu backdrop: render-time camera pose from the DockScene marker (never fights the follow camera)
-            bool menu = mainMenuPanel != null && mainMenuPanel.activeSelf;
-            string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-            if (menu && menuCamScene != scene)
+            if (mainMenuPanel != null && mainMenuPanel.activeSelf)
             {
-                menuCamScene = scene;
                 var m = GameObject.Find("Camera_MainMenu");
-                menuCamMarker = m != null ? m.transform : null;
-                DayNightLighting.Active?.SetTime(17.3f);   // golden hour behind the menu (scene loads reset the clock)
+                if (m != null)
+                {
+                    CameraShake.SetFraming(m.transform.position, m.transform.position + m.transform.forward * 10f, 1f);
+                    _wasFraming = true;
+                }
             }
-            if (menu && menuCamMarker != null)
-                DermagaLestari.World.CameraShake.SetFraming(menuCamMarker.position, menuCamMarker.position + menuCamMarker.forward * 10f, 1f);
-            else if (menuCamMarker != null)
+            else if (_wasFraming)
             {
-                DermagaLestari.World.CameraShake.SetFraming(Vector3.zero, Vector3.zero, 0f);
-                menuCamMarker = null; menuCamScene = null;
+                CameraShake.SetFraming(Vector3.zero, Vector3.zero, 0f);
+                _wasFraming = false;
             }
-            if (menu) SetHudVisible(false);
         }
 
-        public void TogglePause()
+        public void TogglePause(bool pause)
         {
-            bool next = !pausePanel.activeSelf;
-            pausePanel.SetActive(next);
-            if (next && GameManager.Instance?.State != null)
-            {
-                float vol = GameManager.Instance.State.masterVolume;
-                volLabelTxt.text = $"Volume Audio: {Mathf.RoundToInt(vol * 100f)}%";
-            }
+            _paused = pause;
+            Time.timeScale = pause ? 0f : 1f;
+            RefreshVolLabel();
+            pausePanel.SetActive(pause);
         }
 
-        void DemoJumpDay(int targetDay)
+        void SetVolume(float delta)
+        {
+            AudioListener.volume = Mathf.Clamp01(AudioListener.volume + delta);
+            _muted = AudioListener.volume <= 0.01f;
+            RefreshVolLabel();
+        }
+
+        void RefreshVolLabel()
+        {
+            if (volTxt != null) volTxt.text = UIStyleHelper.Num($"{Mathf.RoundToInt(AudioListener.volume * 100)}%");
+        }
+
+        void JumpDemoDay(int day)
         {
             var gm = GameManager.Instance;
-            if (gm == null || gm.State == null) return;
-            gm.State.day = targetDay;
-            gm.State.energy = GameConfig.MaxEnergy;
-            if (targetDay >= 5 && !gm.State.HasUpgrade("upg_engine_efficient"))
-            {
-                gm.State.ownedUpgradeIds.Add("upg_engine_efficient");
-                var open = gm.State.GetMap("open_sea");
-                if (open != null) open.unlocked = true;
-            }
-            SaveManager.Save(gm.State);
-            TogglePause();
-            GameEvents.RaiseDayAdvanced(targetDay);
+            var s = gm.State;
+            s.day = day;
+            s.energy = 10;
+            s.fuel = 20;
+            if (day >= 3) s.story.blackMarketUnlocked = true;
+            if (day >= 5) { s.reputation = 75; s.story.blackMarketUnlocked = true; }
+            if (day >= 6) s.money = Mathf.Max(s.money, 120000);
             GameEvents.RaiseStateChanged();
-            gm.Story.TryTriggerStory(gm.State, "OnMorningDock");
-            GameEvents.RaiseToast($"[DEMO] Melompat ke Hari {targetDay}.", ToastType.Info);
+            GameEvents.RaiseToast($"[Demo] Hari diset ke {day}", ToastType.Info);
+            TogglePause(false);
         }
 
-        void DemoSetEco(float ratio)
+        void SetDemoEco(int reefPop)
         {
             var gm = GameManager.Instance;
-            if (gm == null || gm.State == null) return;
-            foreach (var m in gm.State.maps)
-            {
-                var def = GameDatabase.GetMap(m.id);
-                if (def != null) m.population = Mathf.RoundToInt(def.maxPopulation * ratio);
-            }
-            SaveManager.Save(gm.State);
-            TogglePause();
+            var m = gm.State.GetMap("coral_reef");
+            if (m != null) m.population = reefPop;
             GameEvents.RaiseStateChanged();
-            GameEvents.RaiseToast($"[DEMO] EcoHealth diset ke {Mathf.RoundToInt(ratio * 100)}%.", ToastType.Info);
+            GameEvents.RaiseToast($"[Demo] Eco Terumbu Karang -> {EcoPopulationManager.CalculateEcoPercent(gm.State)}%", ToastType.Info);
+            TogglePause(false);
         }
 
-        void ContinueGame()
-        {
-            LeaveMainMenu();
-            var gm = GameManager.Instance;
-            if (gm != null && gm.State.IsAtSea)
-            {
-                string scene = GameDatabase.GetMap(gm.State.currentLocation)?.sceneName ?? "DockScene";
-                GameHUDController.LoadUnityScene(scene);
-            }
-            else if (gm != null && gm.State.day == 1)
-            {
-                gm.Story.TryTriggerStory(gm.State, "OnMorningDock");
-            }
-        }
-
-        void StartNewGame()
-        {
-            LeaveMainMenu();
-            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "DockScene")
-                GameHUDController.LoadUnityScene("DockScene");
-            GameManager.Instance.StartNewGame();
-        }
-
-        void AdjustVolume(float delta)
-        {
-            float nextVol = GameManager.Instance?.State != null
-                ? Mathf.Clamp01(GameManager.Instance.State.masterVolume + delta)
-                : (SfxLibrary.Active != null ? Mathf.Clamp01(SfxLibrary.Active.masterVolume + delta) : 0.8f);
-
-            if (GameManager.Instance?.State != null)
-            {
-                GameManager.Instance.State.masterVolume = nextVol;
-                SaveManager.Save(GameManager.Instance.State);
-            }
-            if (SfxLibrary.Active != null)
-                SfxLibrary.Active.masterVolume = nextVol;
-
-            volLabelTxt.text = $"Volume Audio: {Mathf.RoundToInt(nextVol * 100f)}%";
-            SfxLibrary.Play(SfxId.Click);
-        }
-
-        void QuitGame()
+        static void QuitGame()
         {
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;

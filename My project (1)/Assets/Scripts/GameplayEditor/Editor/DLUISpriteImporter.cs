@@ -1,0 +1,56 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace DermagaLestari.EditorTools
+{
+    /// <summary>
+    /// Ensures every PNG under Assets/Resources/UI/ imports as a crisp Sprite
+    /// with 9-slice borders automatically configured on framed panels/buttons/pills.
+    /// </summary>
+    public class DLUISpriteImporter : AssetPostprocessor
+    {
+        void OnPreprocessTexture()
+        {
+            string norm = assetPath.Replace('\\', '/');
+            if (!norm.StartsWith("Assets/Resources/UI/")) return;
+
+            var ti = (TextureImporter)assetImporter;
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.mipmapEnabled = false;
+            ti.alphaIsTransparency = true;
+            ti.filterMode = FilterMode.Bilinear;
+            ti.wrapMode = norm.EndsWith("ui_wood_planks_bg.png") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+
+            var settings = new TextureImporterSettings();
+            ti.ReadTextureSettings(settings);
+            settings.spriteMeshType = SpriteMeshType.FullRect;
+
+            if (norm.EndsWith("ui_wood_panel.png")) settings.spriteBorder = new Vector4(36, 36, 36, 36);
+            else if (norm.EndsWith("ui_wood_panel_tackle.png")) settings.spriteBorder = new Vector4(30, 30, 30, 30);
+            else if (norm.EndsWith("ui_wood_slot.png")) settings.spriteBorder = new Vector4(20, 20, 20, 20);
+            else if (norm.EndsWith("ui_parchment_card.png")) settings.spriteBorder = new Vector4(26, 26, 26, 26);
+            else if (norm.EndsWith("ui_wood_header.png") || norm.EndsWith("ui_wood_bar.png")) settings.spriteBorder = new Vector4(44, 20, 44, 20);
+            else if (norm.EndsWith("ui_btn_wood.png")) settings.spriteBorder = new Vector4(22, 22, 22, 24);
+            else if (norm.EndsWith("ui_tab_wood.png")) settings.spriteBorder = new Vector4(20, 6, 20, 20);
+            else if (norm.EndsWith("ui_wood_pill.png")) settings.spriteBorder = new Vector4(28, 14, 28, 14);
+            else settings.spriteBorder = Vector4.zero;
+
+            ti.SetTextureSettings(settings);
+        }
+
+        [MenuItem("Dermaga Lestari/UI/Reimport UI Sprites")]
+        public static void ReimportAllUISprites()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources/UI" });
+            foreach (string g in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(g);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            }
+            AssetDatabase.Refresh();
+            Debug.Log($"[DLUISpriteImporter] Reimported {guids.Length} UI sprites.");
+        }
+    }
+}
