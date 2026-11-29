@@ -16,7 +16,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 | Scene Unity & visual (3 scene, air, cahaya, VFX/SFX) | ~95% | Hujan, petir, camera shake, vignette radar, lampu malam sudah; tinggal dipicu dari gameplay |
 | Kode gameplay, ekonomi, hukum, cerita, UI | **100% terintegrasi** | Di `Assets/Scripts/`, **0 error / 0 warning** compile, `SpeciesPrefabRegistry` 13/13 spesies terhubung |
 | Cerita 7 hari + 4 ending (data & logic) | [x] | `StoryData.json` tervalidasi + **5/5 EditMode unit test Passed** |
-| QA / playtest | [~] | **T0 (Compile + DockScene Play Smoke) & T1 (5/5 Unit Test) LULUS**; T2-T5 playtest rute penuh menyusul |
+| QA / playtest | [~] | **T0, T1 (5/5) & T2 skrip LULUS** (2026-11-28, bagian 3.7); T3 4 rute ending, T4 build, T5 demo menyusul |
 | Bukti proses (rubrik 30%) | [x] | `.blend` + generator + repo Git terpadu di root (`Legal_Fishing/.git`) dengan riwayat commit + Git LFS |
 | Demo & presentasi | [~] | Naskah 4-5 menit & Q&A Cheat-Sheet tersedia (`DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`), + tombol Demo Shortcut di Menu Jeda |
 
@@ -46,69 +46,70 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Marker untuk gameplay (`World/Markers`), tag `Interactable`, collider pada objek interaktif
 - [x] Badai (Hari 6): ombak, kabut, **hujan + petir otomatis** saat `SetWeather(Storm)` (`WeatherFx`), suara hujan & guntur
 - [x] Malam: 3 point light lampu dermaga + lampu navigasi KM HARAPAN II menyala otomatis; lampu bar merah/biru patroli berkedip (point light)
-- [~] Efek "dentuman bom di kejauhan" Hari 3: semua hook ada (`VfxLibrary.Play(BombBlast)`, `SfxLibrary.PlayAt(Blast)`, `CameraShake.Shake`, `ScreenFx.Flash`) - Pemilik: A memicunya di event
-- [x] Vignette merah/biru radar: hook `ScreenFx.SetAlert01(float)` - Pemilik: A mengisi nilainya dari jarak ke patroli
-- [ ] Scene/menu utama terpisah (atau panel menu di DockScene - keputusan A)
+- [x] Efek "dentuman bom" Hari 3 (cast ke-3 di karang): SFX Blast + VFX ledakan di trawler + `CameraShake` + `ScreenFx.Flash` oranye
+- [x] Vignette merah/biru radar: HUD mengisi `ScreenFx.SetAlert01` dari jarak patroli (`WorldVisualBridge.GetPatrolAlert01`, naik mulai 2,5x radius) + sirene saat masuk radius
+- [x] Menu utama = panel overlay di atas DockScene (`MainMenuAndPauseUI`)
 - [~] Zona Mangrove (Tier 2) - tidak dikerjakan sampai Tier 1 lulus QA
 
-### C. Integrasi kode (Pemilik: A, dibantu C)
+### C. Integrasi kode (selesai)
 - [x] Pindahkan `Tools/UnityStaging/Scripts/*` -> `My project (1)/Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}`
 - [x] Pindahkan `Tools/UnityStaging/Resources/*` -> `Assets/Resources/` (StoryData.json, LawReferenceData.json)
 - [x] **Risiko compile diatasi:** `DLGameplayIntegrator.cs` & `DermagaLestariLogicTests.cs` ditempatkan di `Assets/Scripts/GameplayEditor/Editor/` (tidak di `Assets/Scripts/Editor/` yang dibatasi asmdef `DermagaLestari.EditorTools`).
 - [x] Compile bersih (**0 error, 0 warning** - seluruh `CS0618` sudah dibersihkan), `SpeciesPrefabRegistry.asset` terhubung **13/13 spesies + Prop_SortingTable**.
 - [x] Bootstrap otomatis (`GameBootstrap.cs` via `[RuntimeInitializeOnLoadMethod]`) memakai arsitektur Opsi (b) sehingga rebuild scene `DLSceneBuilder` tidak menghapus gameplay.
 
-### D. Mekanik gameplay inti (Pemilik: A)
-- [~] Kemudi kapal WASD + kamera follow (Input System) - kode ada
-- [~] Deteksi titik mancing / gerombolan ikan terdekat (pakai `FishSchool` & `World/Markers`) - kode ada
-- [~] Minigame tarik-ulur (green zone + sweet spot, pola tarikan per spesies, putus tali) - kode ada
-- [~] Meja Sortir 3D: ikan diskalakan `sizeCm/100` di samping penggaris, tombol Release/Keep - kode ada
-- [~] Pungut sampah laut & jaring hantu -> buang di tong dermaga
-- [~] Radar patroli PSDKP (jarak ke `PatrolBoatMover`, radius 3x untuk bom)
+### D. Mekanik gameplay inti (Pemilik: C sejak 2026-11-28) - T2 skrip di play mode 2026-11-28, lihat bagian 3.7
+- [~] Kemudi kapal WASD + kamera follow - terpasang otomatis di CoralReefScene (dicek); kemudi manual belum diuji dengan keyboard
+- [~] Deteksi gerombolan ikan terdekat (`GetNearestHabitatSpeciesId`) - jalan, kosong bila jauh dari `FishSchool`
+- [x] Minigame tarik-ulur: energi -1/lempar, zona hijau/emas, ikan juvenile Hari 1 lemparan ke-2 muncul (FSH-06)
+- [x] Meja Sortir: lepas ikan kecil -> +3 Rep; ikan kecil disimpan -> disita & denda saat inspeksi dermaga
+- [x] Sampah: buang bungkus ke laut -> sampah +1, pelanggaran +1, curiga +5
+- [x] Radar patroli PSDKP (jarak, alert 0-1, deteksi)
 - [~] Kuota PIT per zona (Reef 5/hari, Open Sea 3/hari), tutup zona 1 hari bila poin >= 3
 - [~] Pasar gelap malam (Kapal Penadah aktif hanya di cabang ilegal)
-- [~] Energi, BBM, perpindahan zona (Dock <-> Reef <-> Open Sea), syarat Efficient Engine untuk Open Sea
-- [ ] Event acak (8 skenario sampingan, maks 1/hari) - belum terlihat di staging
-- [ ] Fishdex lengkap (UI ada di modals; data/unlock perlu dicek)
+- [x] Energi, BBM, perpindahan zona (Reef -5 BBM, scene termuat), Open Sea terkunci tanpa Efficient Engine
+- [x] Event acak **8/8** (DOCS_CERITA bagian 6): + `EVT_DOLPHIN_GUIDE` (eco >= 70, ikan dewasa +40% hari itu) & `EVT_FIN_COLLECTOR_OFFER` (curiga >= 25); syarat via `minEcoPercent` / `minSuspicion`
+- [x] Fishdex: progres "X/13 tercatat", toast + SFX saat spesies baru, baris status hukum per spesies
 
-### E. Ekonomi & angka resmi (Pemilik: A) - sumber: MASTER bagian 3
+### E. Ekonomi & angka resmi (Pemilik: C) - sumber: MASTER bagian 3
 - [~] Modal Rp50.000, Energi 10/10, BBM 10/20, harga BBM Rp1.000 (Hari 4 Rp1.500, subsidi Rp700)
 - [~] Upkeep Rp15.000 (Rp20.000 Hari 4-6), Emergency Rest bila uang kurang (Energi 5/10)
 - [~] Harbor Helper (uang < Rp10.000 -> +Rp12.000, 1x/hari) - pengaman anti-softlock
 - [~] Reputasi 0-100 (mulai 30), Ekolabel = rep >= 70 + 0 pelanggaran aktif -> +25% harga TPI & -30% BBM
 - [~] Suspicion 0-100 (>= 60 patroli agresif), utang Darma Rp50.000 -> Rp60.000 (Rp80.000 bila nunggak Hari 4)
 
-### F. Hukum & validator (Pemilik: A) - sumber: DOCS_HUKUM
+### F. Hukum & validator (Pemilik: C) - sumber: DOCS_HUKUM
 - [~] Ukuran minimum per spesies, satwa dilindungi/CITES, alat ilegal, sampah - `FishingLawValidator` + 2 unit test
 - [~] Denda & poin sesuai tabel MASTER bagian 3B (lihat matriks uji QA-LAW)
-- [ ] Koreksi dokumen hukum yang tercatat di 05_STATUS (Pasal 84 vs 85, status Hiu Martil) sudah dipakai di kode? - cek
+- [x] Koreksi hukum sudah di kode: bom = Pasal 84 jo. Pasal 8, jaring mata rapat = Pasal 85, Hiu Martil = CITES II (`FishingLawValidator`, `GameDatabase`)
 
-### G. Cerita 7 hari & 4 ending (Pemilik: A) - sumber: DOCS_CERITA bagian 4-5
+### G. Cerita 7 hari & 4 ending (Pemilik: C) - sumber: DOCS_CERITA bagian 4-5
 - [~] Node cerita Hari 1-7 + 4 ending di `StoryData.json` (unit test: semua `nextNodeId` valid & 4 ending ada)
 - [~] `EndingEvaluator` (A/B/C/D) + unit test
-- [ ] Dialog tampil di dermaga dengan NPC yang benar (nama/portrait), pilihan memengaruhi flag
-- [ ] Event wajib: Hari 1 ikan juvenile ke-2/3, Hari 2 sampah 3-4, Hari 3 penyu terjerat + dentuman, Hari 4 krisis BBM,
-  Hari 5 Hiu Martil + radio, Hari 6 klimaks A/B, Hari 7 audit di dermaga
-- [ ] Visual dunia mengikuti ending (cerah + lumba-lumba vs memutih + kosong) - hook C sudah ada, tinggal dipanggil
-- [ ] Debug/skip hari untuk demo (DOCS_CERITA Bab 9 butuh save-state/chapter skip)
+- [~] Dialog tampil di modal dengan nama NPC (tanpa portrait); pengaruh pilihan ke flag belum diuji per rute (T3)
+- [~] Event wajib: Hari 1 juvenile [x], Hari 3 dentuman [x] (efek); Hari 2 sampah, Hari 3 penyu, Hari 4 BBM, Hari 5 Hiu Martil,
+  Hari 6 klimaks, Hari 7 audit - node ada di JSON, belum dimainkan ujung-ke-ujung (T3)
+- [x] Visual dunia mengikuti eco (`SyncVisuals` -> `ReefHealthVisual.SetHealth01`, lumba-lumba > 75%)
+- [x] Skip hari untuk demo: Menu Jeda -> Hari 3/5/6 + Eco 30%/85%
 
-### H. UI / UX (Pemilik: A)
-- [~] Main menu, pause, pengaturan volume, kontrol - kode ada
-- [~] HUD (uang, energi, BBM, reputasi, suspicion, hari/jam, radar), modal TPI/Shop/SPBUN/Inn/Daily Report/Fishdex - kode ada
-- [ ] Teks semua dalam Bahasa Indonesia, terbaca di 1920x1080 & 1280x720
-- [ ] Tutorial/hint Hari 1 (cara menyetir, memancing, menyortir)
-- [ ] Layar ending + kredit
+### H. UI / UX (Pemilik: C sejak 2026-11-28)
+- [x] Main menu, pause, pengaturan volume, kontrol - tampil di play mode (`Captures/UI/`)
+- [x] HUD pill metrik + modal TPI/Shop/SPBUN/Inn/Daily Report/Fishdex, gaya "Maritime Modern Glass" (07), teks TMP tajam
+- [x] Tag legalitas Catch Sort & Fishdex; track minigame sejajar logika (bug offset zona diperbaiki)
+- [~] Teks Bahasa Indonesia terbaca di 1920x1080 [x] - 1280x720 belum dicek
+- [x] Tutorial Hari 1: kartu petunjuk 5 langkah (melaut -> kemudi & lempar -> SPASI zona hijau -> sortir -> TPI & tidur), ikut langkah pemain
+- [x] Layar ending penuh (judul, tag AKHIR BAIK/BURUK, 4 pill statistik, CTA) + kredit bergulir. Isi nama tim di `DockModalsController.CreditsTeam`
 
-### I. Audio & feedback (Pemilik: C layanan, Pemilik: A pemicu)
+### I. Audio & feedback (Pemilik: C)
 - [x] 8 SFX prosedural (ombak loop, splash, reel, koin, sirene, alarm, ledakan, klik) + 6 VFX berpool
-- [ ] Pemicu dari gameplay: reel saat tarik, koin saat jual, sirene saat radar dekat, ledakan Hari 3, klik UI
+- [x] Pemicu dari gameplay: reel berdetak selama minigame, koin saat jual/beli, sirene saat masuk radius patroli, ledakan + flash Hari 3/bom, klik UI
 - [ ] Musik latar (opsional; bisa `generate_audio` atau lisensi bebas)
-- [~] Camera shake: hook `CameraShake.Shake(strength, seconds)` siap (petir sudah memakainya) - Pemilik: A memicu saat ikan besar/ombak; hit-stop = `Time.timeScale` di sisi A
+- [x] Camera shake via `CameraShake` (tidak lagi menggeser kamera langsung, jadi tidak bentrok dengan kamera follow): bom/dentuman, Grade-A, ikan >= 60 cm
 
-### J. Save / load & alur aplikasi (Pemilik: A)
-- [~] `SaveManager` (JSON) ada
-- [ ] Teruji: save setelah tidur, lanjut dari menu, hapus save, save rusak tidak crash
-- [ ] Free Play setelah Hari 7
+### J. Save / load & alur aplikasi (Pemilik: C)
+- [x] `SaveManager`: save setelah tidur -> load cocok; save rusak -> game baru tanpa crash (warning saja)
+- [~] Lanjut dari menu & hapus save - belum diklik manual
+- [x] Free Play setelah Hari 7 (tombol di layar ending)
 
 ### K. Build & performa (Pemilik: C + A)
 - [x] Anggaran: air 14.6k vert, <= 40 ikan, static scenery digabung, ikan instancing, SSAO off (detail di 04)
@@ -130,10 +131,10 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 | Kriteria (bobot) | Target 85-100 | Status sekarang | Yang masih kurang |
 |---|---|---|---|
 | Understanding of process (30%) | Jawab detail + tunjukkan bukti | [~] | Git history, rekaman proses, latihan tanya-jawab |
-| 3D Geometry (bagian 30%) | Model kompleks, material/tekstur konsisten | [x] | Model alat tangkap |
-| Game Mechanics | >= 3 mekanik saling terkait | [~] kode | Integrasi + uji (mancing, sortir, ekonomi, patroli, sampah, cerita) |
-| Gameplay Design | Menantang + pilihan bermakna | [~] kode | Balancing angka, playtest |
-| Player interaction & feedback | Kontrol responsif + feedback jelas | [ ] | UI di scene, SFX/VFX dipicu, camera shake |
+| 3D Geometry (bagian 30%) | Model kompleks, material/tekstur konsisten | [x] | - |
+| Game Mechanics | >= 3 mekanik saling terkait | [x] T2 | Uji kemudi manual dengan keyboard |
+| Gameplay Design | Menantang + pilihan bermakna | [~] | Balancing angka, playtest 4 rute (T3) |
+| Player interaction & feedback | Kontrol responsif + feedback jelas | [x] | Musik latar (opsional) |
 | Story structure / conflict (20%) | Narasi terhubung, konflik berkembang | [~] data | Dialog tampil & bercabang di game |
 | Story-gameplay integration | Aksi pemain mengubah cerita | [~] | Flag dari aksi nyata (bukan hanya pilihan dialog) |
 | SDG relevance / problem / solution (10%) | Target SDG 14.4/14.b, sebab-akibat jelas | [x] desain | Harus terlihat saat dimainkan (sortir, dunia memutih) |
@@ -340,6 +341,19 @@ Frekuensi: selalu / kadang (x dari 10)      Prioritas: P1 / P2 / P3
 Bukti: screenshot, potongan Console / Player.log
 Pemilik: C (aset/scene/visual) / A (gameplay/UI/cerita)
 ```
+
+### 3.7 Hasil T2 (2026-11-28, Claude - skrip di play mode via Unity MCP, game baru)
+| Area | Hasil | Catatan |
+|---|---|---|
+| ECO | [x] | Mulai Rp50.000 / Energi 10 / BBM 10 / Rep 30; jual 3 ikan legal +Rp48.300; tidur -Rp15.000 -> Hari 2 |
+| NAV | [x] | Reef -5 BBM, `CoralReefScene` termuat, kemudi + kamera follow + CameraShake + ScreenFx aktif; Open Sea terkunci |
+| FSH | [x] | 6 lempar = -6 energi; juvenile Kakap 23 cm di lempar ke-2 Hari 1; zona UI sejajar logika |
+| SRT | [x] | Lepas ikan kecil +3 Rep; ikan kecil disimpan -> inspeksi sita 1, denda Rp3.000 |
+| PAT | [x] | Jarak, alert 0-1, deteksi; sirene + vignette dari HUD |
+| TRS | [x] | Buang bungkus ke laut -> sampah +1, pelanggaran +1, curiga +5 |
+| SAV | [x] | Save/load cocok; save rusak -> game baru tanpa crash |
+| Event bus | [x] | Tanpa duplikasi handler di play session ke-2 (domain reload off) |
+Belum: kemudi manual dengan keyboard, klik "Lanjutkan" & hapus save dari menu, resolusi 1280x720.
 
 ### 3.6 Definition of Done (siap presentasi)
 - Semua kasus **P1** lulus di build Release; tidak ada bug P1 terbuka.

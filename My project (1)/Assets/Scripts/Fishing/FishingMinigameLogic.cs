@@ -62,6 +62,10 @@ namespace DermagaLestari
             {
                 sizeCm = rng.Next(species.minLegalSizeCm, species.sizeMaxCm + 1);
             }
+            else if (state != null && state.dolphinGuideDay == state.day && species.minLegalSizeCm > 0 && sizeCm < species.minLegalSizeCm && rng.NextDouble() < 0.40)
+            {
+                sizeCm = rng.Next(species.minLegalSizeCm, species.sizeMaxCm + 1); // dolphins lead to adult schools
+            }
 
             FishLegalStatus status = FishLegalStatus.LegalSize;
             if (species.isProtected) status = FishLegalStatus.ProtectedSpecies;

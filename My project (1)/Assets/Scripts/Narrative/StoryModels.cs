@@ -68,6 +68,9 @@ namespace DermagaLestari
         public int moneyDelta;
         public int reputationDelta;
         public int ecoDelta;
+        public int suspicionDelta;   // accepted offer → added to suspicion
+        public int minEcoPercent;    // event only rolls at/above this EcoHealth (0 = any)
+        public int minSuspicion;     // event only rolls at/above this suspicion (0 = any)
     }
 
     [Serializable]

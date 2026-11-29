@@ -22,6 +22,36 @@
 - Belum: Not yet verified in Unity (MCP server not running on 8081). Todo: `Dermaga Lestari/0 Full Rebuild` (prefab box collider
   is still sized for the old model) -> check `Display_BubuLipat` in front of the shop (VIS-12) and the console.
 
+## 2026-11-28 malam (gameplay feedback, events, tutorial, ending, T2 - Claude)
+- **Ownership (user):** Claude Code now owns all code incl. gameplay/story/law (CLAUDE.md, 00 bagian 3). Antigravity only on request.
+- **Hooks wired:** `WorldVisualBridge` camera shake -> world `CameraShake` (old direct camera jitter removed - it fought
+  `BoatCameraFollow`); explosion = Blast SFX + orange `ScreenFx.Flash`; big fish >= 60 cm shake + splash; HUD drives
+  `ScreenFx.SetAlert01` from `GetPatrolAlert01()` (new) + siren on entering radius; reel clicks during minigame.
+- **Random events 8/8:** `EVT_DOLPHIN_GUIDE` (eco >= 70 -> +40% adult sizes that day, `GameState.dolphinGuideDay`),
+  `EVT_FIN_COLLECTOR_OFFER` (suspicion >= 25, +Rp15.000/+15 curiga/-8 rep, decline +3 rep). New optional JSON fields
+  `minEcoPercent`, `minSuspicion`, `suspicionDelta`. Test now requires >= 8 events.
+- **Fishdex** progress X/13 + "new species" toast; **Day-1 tutorial** hint card (5 steps); **ending screen + credits roll**
+  (`DockModalsController.CreditsTeam` -> fill team names).
+- **Verified:** compile 0/0, EditMode 5/5, T2 scripted playtest all areas pass (06 bagian 3.7), captures in `Captures/UI/`.
+- Next: T3 four ending routes, manual keyboard steering, build `.exe` + 1280x720, team names in credits.
+
+## 2026-11-28 malam (UI overhaul - Claude)
+- **UI sharp + "Maritime Modern Glass" applied** (07 bagian 6): TMP replaces legacy `Text`, pixel-perfect canvases, runtime 9-slice
+  rounded sprites, borders, soft shadows, gradient+bevel buttons, HUD metric pills (tabular numbers, semantic colours),
+  Shop/Fishdex row cards in a ScrollRect, legality tag on Catch Sort, framed minigame track. Layout/anchors unchanged.
+- **Bug fixed:** minigame green zone / sweet spot were drawn half a width left of the logic (pivot 0.5 vs left-edge values).
+- Build default resolution 1920x1080. (Standalone quality was already PC.) TMP Essential Resources imported.
+- Verified in play mode (DockScene, two play sessions): 0 errors / 0 warnings; captures `My project (1)/Captures/UI/`.
+- UnityMCP: this Claude session reached it via direct HTTP; a new session loads the tools normally.
+
+## 2026-11-28 malam (UI style reference - Claude)
+- New **`Docs/07_UI_STYLE_GUIDE.md`**: "Maritime Modern Glass" UI style (palette + bevels, 9-slice rounded panels, shadows,
+  ColorBlock, HUD pills, row-card lists, legality tags, minigame track, typography). Visual only - keep existing layout/anchors.
+  Not implemented yet.
+- **Work split change (user):** UI (`Assets/Scripts/UI/`) is now Claude's lane (CLAUDE.md, 00 bagian 3). Next: fix blurry UI
+  (legacy `Text`+`LegacyRuntime.ttf` -> TextMeshPro, pixelPerfect, 9-slice sprites), apply 07, default quality PC, build 1920x1080.
+- UnityMCP config on this laptop pointed to 8080 -> re-added on 8081 (01 updated). Needs a new Claude session to load tools.
+
 ## 2026-11-28 malam (docs consolidation - Claude)
 - New **`Docs/00_PROJECT_BRIEF.md`**: whole project on one page for fresh sessions/teammates (design, numbers, law table, species
   sizes, gear, characters, story flags, exact ending logic from code, architecture, hooks, controls, rebuild/run, gotchas, next steps).

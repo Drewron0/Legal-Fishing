@@ -814,6 +814,37 @@
       "moneyDelta": 0,
       "reputationDelta": 2,
       "ecoDelta": 0
+    },
+    {
+      "eventId": "EVT_DOLPHIN_GUIDE",
+      "minDay": 2,
+      "maxDay": 6,
+      "minEcoPercent": 70,
+      "title": "Kawanan Lumba-Lumba Pemandu",
+      "description": "Laut yang sehat mengundang sekawanan lumba-lumba berenang di samping KM HARAPAN II. Mereka menunjukkan riak air tempat gerombolan ikan dewasa berkumpul hari ini.",
+      "acceptLabel": "Ikuti Lumba-Lumba (Peluang ikan dewasa +40% hari ini)",
+      "declineLabel": "Biarkan Saja",
+      "energyCost": 0,
+      "fuelCost": 0,
+      "moneyDelta": 0,
+      "reputationDelta": 2,
+      "ecoDelta": 0
+    },
+    {
+      "eventId": "EVT_FIN_COLLECTOR_OFFER",
+      "minDay": 2,
+      "maxDay": 6,
+      "minSuspicion": 25,
+      "title": "Tawaran Ilegal Kolektor Sirip",
+      "description": "Malam itu anak buah Juragan Darma mengetuk pintu penginapan. Mereka menawarkan uang muka Rp15.000 jika besok kamu membawa sirip hiu atau penyu untuk kolektor.",
+      "acceptLabel": "Terima Uang Muka (+Rp15.000, +15 Kecurigaan, -8 Reputasi)",
+      "declineLabel": "Tolak Tegas (+3 Reputasi, -5 Kecurigaan)",
+      "energyCost": 0,
+      "fuelCost": 0,
+      "moneyDelta": 15000,
+      "reputationDelta": -8,
+      "ecoDelta": 0,
+      "suspicionDelta": 15
     }
   ],
   "endings": [
