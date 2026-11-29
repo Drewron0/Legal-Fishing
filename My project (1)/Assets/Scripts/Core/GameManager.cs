@@ -551,17 +551,23 @@ namespace DermagaLestari
             }
             else
             {
-                bool triggeredStory = Story.TryTriggerStory(State, "OnMorningDock");
-                if (!triggeredStory)
-                {
-                    var rndEvt = Story.RollDailyRandomEvent(State);
-                    if (rndEvt != null) GameEvents.RaiseRandomEvent(rndEvt);
-                }
+                // Days 2-6 always have a morning story scene, so the daily random event must follow it (it used to run
+                // only when no scene matched, which made all 8 random events unreachable in a normal campaign).
+                bool triggeredStory = Story.TryTriggerStory(State, "OnMorningDock", RaiseDailyRandomEvent);
+                if (!triggeredStory) RaiseDailyRandomEvent();
             }
 
             SaveManager.Save(State);
             GameEvents.RaiseStateChanged();
             return summary;
+        }
+
+        void RaiseDailyRandomEvent()
+        {
+            var rndEvt = Story.RollDailyRandomEvent(State);
+            if (rndEvt == null) return;
+            SaveManager.Save(State);
+            GameEvents.RaiseRandomEvent(rndEvt);
         }
 
         public void ResolveRandomEvent(RandomEventData evt, bool accepted)
