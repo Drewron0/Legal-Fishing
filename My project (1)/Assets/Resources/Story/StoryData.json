@@ -169,7 +169,7 @@
         {
           "npcId": "sari",
           "speaker": "Mbak Sari",
-          "text": "Hari ini permintaan Kakap Merah layak tangkap (>= 40 cm) di TPI naik +20%! Pastikan tidak membuang bungkus bekal ke laut ya."
+          "text": "Hari ini permintaan Kakap Merah layak tangkap (>= 58 cm) di TPI naik +20%! Pastikan tidak membuang bungkus bekal ke laut ya."
         }
       ],
       "choices": [
@@ -462,7 +462,7 @@
         {
           "npcId": "larasati",
           "speaker": "Inspektur Larasati",
-          "text": "Eksportir resmi mencari Tuna Sirip Kuning layak tangkap (>= 90 cm) di Zona Laut Lepas (Jalur II-III)! Ingat, batas PIT Laut Lepas ketat: 3 ekor per hari, dan jika mengait Hiu Martil (CITES Appendix II / dilarang ekspor Permen KP 5/2018), wajib dilepas!"
+          "text": "Eksportir resmi mencari Tuna Sirip Kuning layak tangkap (>= 103 cm) di Zona Laut Lepas (Jalur II-III)! Ingat, batas PIT Laut Lepas ketat: 3 ekor per hari, dan jika mengait Hiu Martil (CITES Appendix II / dilarang ekspor Permen KP 5/2018), wajib dilepas!"
         }
       ],
       "choices": [],

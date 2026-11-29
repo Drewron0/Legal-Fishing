@@ -67,7 +67,7 @@ namespace DermagaLestari
                     isLegal = false,
                     violationCode = "UNDERSIZED_FISH",
                     lawReference = species.sizeIsLegalMinimum
-                        ? "Permen KP tentang lobster, kepiting, dan rajungan (ukuran minimum legal)"
+                        ? "Permen KP 7/2024 jo. 5/2026 tentang lobster, kepiting, dan rajungan (Pasal 8, 9, 12)"
                         : "Ukuran layak tangkap Lm (ukuran pertama kali matang gonad), prinsip pengelolaan KKP",
                     message = $"{species.localName} ({sizeCm} cm) di bawah {species.SizeRuleName} ({species.minLegalSizeCm} cm).",
                     fineAmount = GameConfig.UndersizedFine,
