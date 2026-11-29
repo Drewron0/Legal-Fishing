@@ -43,6 +43,18 @@ Names below are child GameObject names inside each FBX - **stable; find them by 
 | `Fauna_LumbaLumba.fbx` | `Lumba_Fluke` (**pitch**, not yaw) | eco > 75% visual |
 Tail pivots are at the tail joint; rotate around local up (Unity Y) +/-15-25 derajat. Not modelled yet (coastal zone, stretch): bandeng, belanak, kepiting, rajungan, lobster, dugong.
 
+
+### Priority-A species (added 2026-11-29, `Tools/Blender/dl_assets_species.py`)
+| FBX | Animated parts | Notes |
+|---|---|---|
+| `Fish_Cakalang.fbx` | `Cakalang_Tail` (yaw) | Skipjack, 4 belly stripes, finlets. 1 m nominal. |
+| `Fish_Kuwe.fbx` | `Kuwe_Tail` (yaw) | Giant trevally, deep body, scutes on the tail stalk. 1 m nominal. |
+| `Fish_Baronang.fbx` | `Baronang_Tail` (yaw) | Rabbitfish, long spiny dorsal, golden spots. 1 m nominal. |
+| `Fish_Kakatua.fbx` | `Kakatua_Tail` (yaw) | Parrotfish with white beak, big scales. 1 m nominal. |
+| `Fish_LobsterPasir.fbx` | none (one mesh `LobsterPasir`) | Spiny lobster, **1 m body length** (antennae extend ~0.8 m further). Scale `lengthCm/100`. |
+| `Fish_Rajungan.fbx` | none (one mesh `Rajungan`) | Blue swimming crab, **1 m carapace width incl. spines** (the legal measure). Scale `widthCm/100`. |
+Not yet in `SpeciesPrefabRegistry` / `GameDatabase` (gameplay data): add them there when the species are used.
+
 ## Reef & environment
 `Coral_Branching`, `Coral_Brain`, `Coral_Fan`, `Coral_Table`, `Seaweed`, `Reef_Rock`, `Prop_Bioreeftek`, `Prop_GhostNet`,
 `Trash.fbx` (`Trash_Bottle`, `Trash_Bag`), `Buoy_Marker.fbx` (conservation zone marker, emissive top).
@@ -58,6 +70,16 @@ service (planned `ReefHealthVisual.SetHealth01(float)`), **don't edit these shar
 | `Gear_Bobber` | diameter 6 cm, antenna to +0.11 | Fishing float. **Pivot at the waterline**; line attaches at the stem (y ~ -0.06). Put it at `WaterSurface.SampleHeight(pos)`. |
 | `Prop_SignalFlare` | diameter 5x31 cm, pivot at base, stands +Y | PSDKP hand flare (Day-6 climax). One on the pier: `Prop_SignalFlare_Larasati`. Pair with `VfxLibrary.Play(Sparkle)` + a red light if lit. |
 All five: prefab in `Assets/Prefabs/`, BoxCollider, tag `Interactable`, not static.
+
+
+### Handheld gear (added 2026-11-29, real scale, prefabs have a BoxCollider like other `Gear_*`)
+| FBX | Size | Notes |
+|---|---|---|
+| `Gear_PancingUlur` | 0.15 m spool + 0.3 m leader | Handline spool (kenur) with sinker and hook. On every KM HARAPAN II as `Boat_HandlineSpool` (shown by `FishingRig.SetGear(Handline)`). |
+| `Gear_JigCumi` | 0.10 m | Squid jig (egi) with umbrella hooks, faces +Z. |
+| `Gear_Serok` | 1.5 m | Landing net, lying flat. On deck as `Boat_Serok`. |
+| `Gear_Ganco` | 1.5 m | Gaff, lying flat. On deck as `Boat_Ganco`. |
+Deck copies have no collider and no `Interactable` tag (clicks still hit the boat).
 
 ## Props
 `Prop_SortingTable.fbx` - Meja Sortir with a 1 m wooden ruler (0-100 cm numerals) along the table's **+Z edge** (local z~+0.2),
@@ -99,13 +121,15 @@ service is missing (static calls no-op). No per-frame allocations.
 | VFX | `VfxLibrary.Play(VfxId id, Vector3 pos[, float scale])` | `Splash, FishJump, Coin, Sparkle, Bubbles, BombBlast` (blast adds a light flash). Pooled, 3 per effect. |
 | SFX | `SfxLibrary.Play(SfxId)`, `PlayAt(SfxId, pos)`, `StartLoop(SfxId, vol)` / `StopLoop(SfxId)` | Procedural clips: `WavesLoop` (auto ambient), `Splash, Reel, Coin, Siren, Alarm, Blast, Click, Thunder, RainLoop`. Real recordings can replace any clip via `overrides[]`. |
 | Camera shake | `CameraShake.Shake(float strength01, float seconds = 0.6f)` | Render-only offset (applied in beginCameraRendering, restored after) -> never fights your camera follow. 0.2 big fish, 0.5 storm wave, 1 bomb. Auto-adds itself to `Camera.main` if missing. |
+| Camera framing | `CameraShake.SetFraming(Vector3 camPos, Vector3 lookAt, float weight01)` | Render-time blend of the camera toward a pose (0 = off). Used by FishingRig for the close-up while fighting; shake is applied on top. |
+| 3D fishing | `FishingRig.Active?.SetGear(RigGear.Rod/Handline, proRod)`, `Cast()`, `PlayBite(BitePattern)`, `BeginFight(prefab, sizeCm)`, `SetFight(tension01, progress01, lateral01, depth01)`, `HandPull()`, `LetLineOut(bool)`, `Land()`, `Lose(snapped)`, `ResetRig()`; `IsBusy`, `HookPoint` | On `KM_HARAPAN_II` in all 3 scenes. Bends the visible rod mesh toward the line (Boat_Jukung is CPU-readable for this), draws a sagging/vibrating line, floats `Gear_Bobber` with 6 bite patterns (`Getar, TarikDiam, Lari, Pelan, Berat, Ketuk`), shows the real species prefab under water (surfaces and thrashes above 85% progress, comes in on the line side), lands it on `Boat_SortPoint` or lets it swim off (line whips if snapped), frames the camera while fighting. `WorldVisualBridge` already drives it from `GameManager.ActiveFishing`. |
 | Screen alert / flash | `ScreenFx.SetAlert01(float)`, `ScreenFx.Flash(Color, seconds, strength)` | Alert = pulsing red/blue vignette (patrol radar tension; drive it from distance to `PatrolBoatMover`). Flash = exposure spike (bomb, lightning). Own runtime Volume, priority 50. **Wired (2026-11-28):** HUD sets alert from `WorldVisualBridge.GetPatrolAlert01()`; `SfxType.Explosion` flashes orange; `GameEvents.CameraShake` -> `CameraShake.Shake`. |
 | Rain & lightning | automatic from `SetWeather(Storm)`, `WeatherFx.Active.LightningNow()`, `rainOverride` (-1 = follow weather) | Rain streaks follow the camera, `RainLoop` + `Thunder` SFX, lightning every 6-15 s in storms. |
 | Night lights | `DayNightLighting.lampLights` (+ `lampIntensity`) | Pier lamps (3), jukung nav light. Switch on with darkness/storm automatically. Patrol light bar: `PatrolBoatMover.redLight/blueLight`. |
 | Fish animation | `FishSwimmer` (auto on every pre-placed fish) | Animates parts by suffix: `_Tail` yaw, `_Fluke` pitch, `_Fins`/`_Wing*`/`_Flipper*` flap. Antigravity can add it to a caught-fish prop too (set `homeExtents` = 0 to keep it in place). |
 
 ### Scene objects gameplay can look up (`World/Markers`, names stable)
-- **DockScene**: `Spawn_Player_Pier`, `Mooring_KM_HARAPAN_II`, `Door_TPI`, `Door_Shop`, `Door_Inn`, `Pump_SPBUN`, `Exit_ToSea`.
+- **DockScene**: `Spawn_Player_Pier`, `Mooring_KM_HARAPAN_II`, `Camera_MainMenu` (full pose for the main-menu backdrop), `Door_TPI`, `Door_Shop`, `Door_Inn`, `Pump_SPBUN`, `Exit_ToSea`.
   Boats: `KM_HARAPAN_II`, `Boat_Penadah_Darma` (**inactive** - enable for the night/illegal branch), `PatrolBoat_PSDKP` (docked).
   NPCs: `NPC_PakSabar` (TPI), `NPC_MbakSari` (shop), `NPC_Larasati` (pier), `NPC_Darma` (T-head). Raka is not placed (player controller).
 - **CoralReefScene**: `Spawn_Boat`, `EventSpot_Trawler` (+ `Trawler_Pukat` **inactive**), `FishingSpot_Reef_A/B`,

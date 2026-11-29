@@ -41,9 +41,9 @@ Laut lepas, Mangrove, Pesisir. **Lm** dan **Maks** dalam cm (perkiraan). **Gigit
 | Kerapu macan | *Epinephelus fuscoguttatus* | Ya (`Fish_Kerapu`) | Karang, dasar | 45-55 | 120 | Udang hidup, ikan kecil | Tarik-diam, masuk lubang | Boleh | Hermafrodit protogini (betina dulu, jantan saat besar); diperdagangkan hidup, sering ditangkap pakai potasium secara ilegal | [ ] |
 | Ekor kuning | *Caesio cuning* | Ya (`Fish_EkorKuning`) | Tepi karang, tengah | 18-22 | 60 (umum 25-30) | Udang kecil | Getar cepat | Boleh | Bergerombol; ikan konsumsi murah populer | [ ] |
 | Ikan napoleon | *Cheilinus undulatus* | Ya (`Fish_Napoleon`) | Karang | sekitar 50 | 229 | - | Berat lambat | Dilindungi terbatas (Kepmen KP 37/2013), CITES II | Ikan karang terbesar; populasi turun karena perdagangan ikan hidup | [ ] |
-| Kuwe / GT | *Caranx ignobilis* | Prioritas A | Tepi karang, tubir | 55-65 | 170 | Ikan kecil, popper | Lari langsung, sangat kuat | Boleh | Favorit pemancing sport; sering tangkap-lepas | [ ] |
-| Baronang | *Siganus* spp. (mis. *S. guttatus*) | Prioritas A | Karang dangkal, lamun | 18-22 | 40 | Lumut, roti, udang | Ketuk-ketuk | Boleh | Pemakan alga, penting bagi kesehatan karang; duri sirip berbisa ringan | [ ] |
-| Ikan kakatua | *Scarus* spp. | Prioritas A | Karang | 20-30 | 50-70 | (jarang makan umpan) | - | Boleh, tapi sebaiknya dilepas | Memakan alga dari karang dan menghasilkan pasir; banyak daerah mendorong tidak menangkapnya | [ ] |
+| Kuwe / GT | *Caranx ignobilis* | Ya (`Fish_Kuwe`) | Tepi karang, tubir | 55-65 | 170 | Ikan kecil, popper | Lari langsung, sangat kuat | Boleh | Favorit pemancing sport; sering tangkap-lepas | [ ] |
+| Baronang | *Siganus* spp. (mis. *S. guttatus*) | Ya (`Fish_Baronang`) | Karang dangkal, lamun | 18-22 | 40 | Lumut, roti, udang | Ketuk-ketuk | Boleh | Pemakan alga, penting bagi kesehatan karang; duri sirip berbisa ringan | [ ] |
+| Ikan kakatua | *Scarus* spp. | Ya (`Fish_Kakatua`) | Karang | 20-30 | 50-70 | (jarang makan umpan) | - | Boleh, tapi sebaiknya dilepas | Memakan alga dari karang dan menghasilkan pasir; banyak daerah mendorong tidak menangkapnya | [ ] |
 | Barakuda | *Sphyraena barracuda* | Prioritas B | Tepi karang, permukaan | 50-70 | 200 | Umpan tiruan, ikan kecil | Lari langsung | Boleh | Gigi tajam: perlu senar kawat | [ ] |
 | Kerapu sunu | *Plectropomus leopardus* | Prioritas B | Karang | 30-40 | 120 | Ikan kecil | Tarik-diam | Boleh | Ikan hidup bernilai sangat tinggi untuk ekspor | [ ] |
 
@@ -53,7 +53,7 @@ Laut lepas, Mangrove, Pesisir. **Lm** dan **Maks** dalam cm (perkiraan). **Gigit
 |---|---|---|---|---|---|---|---|---|---|---|
 | Kembung | *Rastrelliger kanagurta* | Ya (`Fish_Kembung`) | Pesisir, permukaan | 18-20 | 35 | Udang kecil, jig kecil | Getar cepat | Boleh | Ikan rakyat paling umum di pasar | [ ] |
 | Tongkol komo | *Euthynnus affinis* | Ya (`Fish_Tongkol`) | Laut lepas, permukaan | 40-45 | 100 | Umpan tiruan | Lari langsung | Boleh | Gerombolan sering ditandai burung camar | [ ] |
-| Cakalang | *Katsuwonus pelamis* | Prioritas A | Laut lepas | 40-45 | 108 | Ikan teri hidup (huhate) | Lari langsung | Boleh | Ikan tuna paling banyak ditangkap di Indonesia; huhate tradisional dikenal selektif | [ ] |
+| Cakalang | *Katsuwonus pelamis* | Ya (`Fish_Cakalang`) | Laut lepas | 40-45 | 108 | Ikan teri hidup (huhate) | Lari langsung | Boleh | Ikan tuna paling banyak ditangkap di Indonesia; huhate tradisional dikenal selektif | [ ] |
 | Tenggiri | *Scomberomorus commerson* | Ya (`Fish_Tenggiri`) | Laut lepas, tepi | 65-80 | 240 | Ikan kecil, umpan tiruan | Lari panjang | Boleh | Bahan pempek dan otak-otak; sering ditangkap terlalu muda | [ ] |
 | Tuna sirip kuning | *Thunnus albacares* | Ya (`Fish_Tuna`) | Laut lepas, dalam | 90-110 | 239 | Cumi, ikan kecil | Lari lama, menyelam | Boleh, diatur kuota regional | Komoditas ekspor; diatur organisasi pengelolaan tuna regional (IOTC/WCPFC) | [ ] |
 | Lemadang | *Coryphaena hippurus* | Prioritas B | Laut lepas, sekitar benda mengapung | 45-55 | 210 | Umpan tiruan | Melompat | Boleh | Warna hijau-emas yang memudar saat mati | [ ] |
@@ -65,8 +65,8 @@ Laut lepas, Mangrove, Pesisir. **Lm** dan **Maks** dalam cm (perkiraan). **Gigit
 | Nama lokal | Nama ilmiah | Model | Zona | Ukuran | Status | Catatan | Cek |
 |---|---|---|---|---|---|---|---|
 | Cumi-cumi | *Uroteuthis (Photololigo)* spp., *Loligo* spp. | Ya (`Fish_Cumi`) | Pesisir, malam dengan lampu | Mantel Lm sekitar 10-15 | Boleh | Ditangkap dengan pancing cumi atau bagan; tertarik cahaya | [ ] |
-| Lobster pasir | *Panulirus homarus* | Prioritas A | Karang berbatu, bubu | **Ukuran minimum legal** (karapas/berat, lihat Permen KP terbaru) | Diatur: dilarang menangkap yang bertelur dan di bawah ukuran | Contoh nyata ukuran minimum legal | [ ] |
-| Rajungan | *Portunus pelagicus* | Prioritas A | Pesisir berpasir, bubu | **Ukuran minimum legal** lebar karapas (lihat Permen KP terbaru) | Diatur: dilarang yang bertelur dan di bawah ukuran | Komoditas ekspor kalengan | [ ] |
+| Lobster pasir | *Panulirus homarus* | Ya (`Fish_LobsterPasir`) | Karang berbatu, bubu | **Ukuran minimum legal** (karapas/berat, lihat Permen KP terbaru) | Diatur: dilarang menangkap yang bertelur dan di bawah ukuran | Contoh nyata ukuran minimum legal | [ ] |
+| Rajungan | *Portunus pelagicus* | Ya (`Fish_Rajungan`) | Pesisir berpasir, bubu | **Ukuran minimum legal** lebar karapas (lihat Permen KP terbaru) | Diatur: dilarang yang bertelur dan di bawah ukuran | Komoditas ekspor kalengan | [ ] |
 | Kepiting bakau | *Scylla serrata* | Prioritas B | Mangrove, bubu | **Ukuran minimum legal** lebar karapas | Diatur | Untuk zona Mangrove (tier 2) | [ ] |
 | Kima | *Tridacna* spp. | Prioritas C | Karang | - | Dilindungi (PP 7/1999) | Kerang raksasa, hidup bersimbiosis dengan alga | [ ] |
 
@@ -94,10 +94,10 @@ Permen KP 18/2021 tentang penempatan alat penangkapan ikan. **Cek ulang pasal da
 
 | Alat (nama Indonesia) | Nama umum | Model | Mekanik (08) | Sasaran | Kenapa ramah / catatan | Cek |
 |---|---|---|---|---|---|---|
-| Pancing ulur | Handline | Prioritas A (gulungan tali tangan) | 5.2 | Kembung, kakap, ekor kuning | Selektif, sangat murah, alat rakyat | [ ] |
+| Pancing ulur | Handline | Ya (`Gear_PancingUlur`, juga di dek kapal) | 5.2 | Kembung, kakap, ekor kuning | Selektif, sangat murah, alat rakyat | [ ] |
 | Joran + reel | Rod and reel | Ya (joran Basic/Pro di kapal) | 5.1 | Semua ikan sport dan konsumsi | Selektif; bisa tangkap-lepas | [ ] |
 | Pancing tonda | Troll line | Prioritas B (umpan tiruan + tiang) | 5.3 | Tongkol, tenggiri, cakalang | Selektif untuk pelagis | [ ] |
-| Pancing cumi | Squid jig | Prioritas A (jig berwarna) | 5.4 | Cumi | Selektif | [ ] |
+| Pancing cumi | Squid jig | Ya (`Gear_JigCumi`) | 5.4 | Cumi | Selektif | [ ] |
 | Huhate | Pole and line | Prioritas B (joran bambu panjang + semprotan) | 5.5 | Cakalang | Tradisional (Maluku, Sulawesi), sangat selektif | [ ] |
 | Rawai | Longline | Prioritas B (tali utama + kail cabang + pelampung) | 5.6 | Tuna, kakap | Risiko tangkapan sampingan; kail lingkar menguranginya | [ ] |
 | Bubu lipat | Folding trap | Ya (`Gear_BubuLipat`, model teammate) | 5.7 | Kerapu, kepiting, lobster | Selektif bila ada celah pelolosan dan dipasang di pasir, bukan di atas karang | [ ] |
@@ -125,9 +125,9 @@ yang dimasukkan lewat pipeline (contoh: bubu).
 
 | Prioritas | Model | Alasan |
 |---|---|---|
-| A | Cakalang, Kuwe, Baronang, Kakatua | Spesies nyata yang paling penting untuk mekanik baru dan edukasi karang |
-| A | Lobster pasir, Rajungan | Contoh nyata "ukuran minimum legal" + tangkapan bubu |
-| A | Gulungan pancing ulur, jig cumi, serok, ganco | Dibutuhkan untuk minigame per alat di dunia 3D |
+| A (selesai 2026-11-29) | Cakalang, Kuwe, Baronang, Kakatua | Spesies nyata yang paling penting untuk mekanik baru dan edukasi karang |
+| A (selesai 2026-11-29) | Lobster pasir, Rajungan | Contoh nyata "ukuran minimum legal" + tangkapan bubu |
+| A (selesai 2026-11-29) | Gulungan pancing ulur, jig cumi, serok, ganco | Dibutuhkan untuk minigame per alat di dunia 3D |
 | B | Lemadang, Barakuda, Kerapu sunu, Penyu hijau (varian), Kepiting bakau | Variasi dan zona mangrove |
 | B | Rawai (tali + pelampung), tonda, huhate, jaring insang | Alat untuk fase 2 |
 | C | Ikan terbang, Layang, Kima, Hiu paus, Dugong, Bagan | Pemandangan dan event langka |
