@@ -55,6 +55,12 @@ namespace DermagaLestari
 
         Button btnHarborHelper, btnDisposeTrash, btnBlackMarket, btnCollectTrash, btnCast;
 
+        // Bubu (trap) controls - Docs/08 bagian 5.7
+        Button btnBubu;
+        TextMeshProUGUI bubuLblTxt, trapInfoTxt;
+        float trapInfoTimer;
+        readonly System.Collections.Generic.Queue<FishItem> sortQueue = new System.Collections.Generic.Queue<FishItem>();
+
         // Minigame UI
         GameObject minigamePanel;
         RectTransform mgGreenZone, mgSweetSpot, mgPointer;
@@ -265,6 +271,17 @@ namespace DermagaLestari
             var btnRet = UIStyleHelper.CreateIconTileButton(seaWheelGroup, "BtnReturn", "ico_anchor", "Pulang", Tone.Slate,
                 () => GameManager.Instance.ReturnToDock(LoadUnityScene), new Vector2(74f, 62f));
             btnRet.GetComponent<RectTransform>().anchoredPosition = new Vector2(172f, -14f);
+
+            // Bubu: place at the boat side, or haul when the boat is next to one of your buoys
+            btnBubu = UIStyleHelper.CreateIconTileButton(seaWheelGroup, "BtnBubu", "ico_bubu", "Bubu", Tone.Amber, OnBubuClicked, new Vector2(74f, 62f));
+            btnBubu.GetComponent<RectTransform>().anchoredPosition = new Vector2(250f, -14f);
+            bubuLblTxt = btnBubu.GetComponentInChildren<TextMeshProUGUI>(true);
+            trapInfoTxt = UIStyleHelper.CreateText(seaWheelGroup, "TrapInfo", "", 12, Color.white, TextAnchor.LowerCenter, FontStyle.Bold);
+            trapInfoTxt.rectTransform.anchorMin = trapInfoTxt.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            trapInfoTxt.rectTransform.sizeDelta = new Vector2(220f, 54f);
+            trapInfoTxt.rectTransform.anchoredPosition = new Vector2(250f, 50f);
+            trapInfoTxt.textWrappingMode = TextWrappingModes.NoWrap;
+            UIStyleHelper.Outline(trapInfoTxt, 0.22f, UIStyleHelper.InkDark);
 
             // Bottom-Right: Live Habitat Fish & Gear Preview Card (Reference #2 bottom-right card)
             var pCard = UIStyleHelper.CreatePanel(seaRoot, "SeaHabitatCard", UIStyleHelper.NavyCard,
@@ -516,6 +533,10 @@ namespace DermagaLestari
             {
                 var map = s.GetMap(s.currentLocation);
                 btnCollectTrash.gameObject.SetActive(map != null && map.trashCount > 0);
+                bool canTrap = gm.CanUseTrapsHere;
+                btnBubu.gameObject.SetActive(canTrap);
+                trapInfoTxt.gameObject.SetActive(canTrap);
+                trapInfoTimer = 0f;
                 RefreshSeaPreviewCard(s, "");
             }
         }
@@ -582,6 +603,12 @@ namespace DermagaLestari
             {
                 var boatMover = FindAnyObjectByType<BoatMovementAndScouting>();
                 RefreshSeaPreviewCard(gm.State, boatMover != null ? boatMover.GetNearestHabitatSpeciesId() : "");
+                trapInfoTimer -= Time.deltaTime;
+                if (trapInfoTimer <= 0f && btnBubu.gameObject.activeSelf)
+                {
+                    trapInfoTimer = 0.3f;
+                    RefreshTrapInfo(gm, boatMover);
+                }
             }
 
             var bridge = WorldVisualBridge.Instance;
@@ -669,6 +696,11 @@ namespace DermagaLestari
 
         void OpenCatchSortPanel(FishItem fish)
         {
+            if (catchPanel.activeSelf && pendingSortFish != null)
+            {
+                sortQueue.Enqueue(fish); // several fish from one bubu: sort them one by one
+                return;
+            }
             pendingSortFish = fish;
             if (sortingTable != null) sortingTable.ShowFishOnTable(fish);
 
@@ -699,6 +731,112 @@ namespace DermagaLestari
             if (sortingTable != null) sortingTable.ClearTable();
             GameManager.Instance.ResolveCatchDecision(pendingSortFish, keep);
             pendingSortFish = null;
+            if (sortQueue.Count > 0) OpenCatchSortPanel(sortQueue.Dequeue());
+        }
+
+        // ------------------------------------------------------------------ Bubu (trap)
+        static Vector3 TrapDropPoint(Transform boat) => boat.position + boat.right * 2f;
+
+        void RefreshTrapInfo(GameManager gm, BoatMovementAndScouting boat)
+        {
+            var s = gm.State;
+            var dir = TrapLogic.CurrentDir(s.day, TrapLogic.MapId);
+            var sb = new System.Text.StringBuilder();
+            sb.Append("Arus ke ").Append(TrapLogic.CompassName(dir));
+            sb.Append("\nBubu ").Append(s.traps.Count).Append('/').Append(gm.TrapCapacity);
+            for (int i = 0; i < s.traps.Count; i++)
+                sb.Append(i == 0 ? ": " : ", ").Append(Mathf.FloorToInt(TrapLogic.SoakHours(s, s.traps[i]))).Append(" jam");
+            trapInfoTxt.text = sb.ToString();
+
+            bool nearOwn = boat != null && gm.FindOwnTrapNear(boat.transform.position, TrapLogic.HaulReach) != null;
+            if (bubuLblTxt != null) bubuLblTxt.text = nearOwn ? "Angkat" : "Pasang";
+        }
+
+        void OnBubuClicked()
+        {
+            var gm = GameManager.Instance;
+            var boat = FindAnyObjectByType<BoatMovementAndScouting>();
+            if (gm == null || boat == null) return;
+            if (gm.ActiveFishing != null && gm.ActiveFishing.IsActive) return;
+
+            var near = gm.FindOwnTrapNear(boat.transform.position, TrapLogic.HaulReach);
+            if (near != null) { HaulTrap(near); return; }
+
+            Vector3 drop = TrapDropPoint(boat.transform);
+            if (!gm.State.trapTutorialSeen) { ShowTrapTutorial(drop); return; }
+            AskPlaceTrap(drop);
+        }
+
+        void ShowTrapTutorial(Vector3 drop)
+        {
+            const string who = "Pak Haji Sabar";
+            GameEvents.RaiseDialogue(new DialogueRequest
+            {
+                nodeId = "TUTORIAL_BUBU",
+                lines = new[]
+                {
+                    new DialogueLine("sabar", who, "Bubu itu tanam lalu panen. Cari tanda ikan: gelembung yang naik ke permukaan. Gerombolannya ada di sekitar gelembung, bukan persis di bawahnya."),
+                    new DialogueLine("sabar", who, "Lihat bintik plankton yang hanyut, itu arah arus. Bau umpan terbawa ke hilir, jadi pasang bubu di HULU gerombolan, kira-kira 5 sampai 15 meter."),
+                    new DialogueLine("sabar", who, "Pasang di pasir atau lamun, jangan di atas karang. Rendam sekitar 8 jam, boleh ditinggal semalam, tapi jangan lebih dari sehari. Pelampung wajib diberi tanda nama pemilik."),
+                    new DialogueLine("sabar", who, "Celah pelolosan membuat ikan kecil keluar sendiri. Lobster dan rajungan yang bertelur atau di bawah ukuran minimum legal tetap wajib dilepas.")
+                },
+                onComplete = () =>
+                {
+                    var st = GameManager.Instance.State;
+                    st.trapTutorialSeen = true;
+                    SaveManager.Save(st);
+                    AskPlaceTrap(drop);
+                }
+            });
+        }
+
+        void AskPlaceTrap(Vector3 drop)
+        {
+            var gm = GameManager.Instance;
+            var s = gm.State;
+            if (s.traps.Count >= gm.TrapCapacity)
+            {
+                ShowToast(gm.TrapCapacity == 0 ? "Semua bubu hilang. Beli lagi di Toko Pancing." : "Semua bubu sudah terpasang. Dekati pelampungmu untuk mengangkat.", ToastType.Warn);
+                return;
+            }
+            bool onCoral, nearCoral;
+            TrapLogic.ClassifySeabed(new Vector2(drop.x, drop.z), out onCoral, out nearCoral);
+            string seabed = onCoral ? "<color=#F87171>KARANG HIDUP (bubu akan merusaknya)</color>"
+                : nearCoral ? "<color=#FACC15>pasir dekat karang (tali bisa tersangkut)</color>"
+                : "<color=#34D399>pasir / lamun (aman)</color>";
+            string bait = s.activeBaitId == "cons_bait_udang" ? "udang (menarik kerapu, lobster)"
+                : s.activeBaitId == "cons_bait_cumi" ? "potongan cumi (menarik kakap, rajungan)" : "tanpa umpan (hasil kecil)";
+            string text = $"Arus mengalir ke {TrapLogic.CompassName(TrapLogic.CurrentDir(s.day, TrapLogic.MapId))}.\n" +
+                          $"Dasar laut: {seabed}.\nUmpan: {bait}.\nBubu terpasang {s.traps.Count}/{gm.TrapCapacity}.";
+            bool patrolNear = WorldVisualBridge.Instance != null && WorldVisualBridge.Instance.IsPlayerDetectedByPatrol(false);
+            GameEvents.RaiseDialogue(new DialogueRequest
+            {
+                nodeId = "BUBU_PASANG",
+                lines = new[] { new DialogueLine("", "Pasang Bubu", text) },
+                choices = new[]
+                {
+                    new DialogueChoice($"Pasang + pelampung bertanda nama (Rp{TrapLogic.TagCost:N0})", () => gm.TryPlaceTrap(drop, true, patrolNear)),
+                    new DialogueChoice("Pasang tanpa tanda (bisa disita)", () => gm.TryPlaceTrap(drop, false, patrolNear)),
+                    new DialogueChoice("Batal", null)
+                }
+            });
+        }
+
+        void HaulTrap(TrapState t)
+        {
+            var gm = GameManager.Instance;
+            bool snagged;
+            if (!gm.BeginTrapHaul(t, out snagged) || !snagged) return;
+            GameEvents.RaiseDialogue(new DialogueRequest
+            {
+                nodeId = "BUBU_TERSANGKUT",
+                lines = new[] { new DialogueLine("", "Tali Tersangkut", "Tali bubu tersangkut di karang! Goyang pelan butuh waktu dan tenaga. Tarik paksa lebih cepat, tetapi bisa mematahkan karang atau memutus tali sehingga bubu hilang.") },
+                choices = new[]
+                {
+                    new DialogueChoice("Goyang pelan (+1 Energi, aman)", () => gm.FinishTrapHaul(t, TrapHaulMode.GentleShake)),
+                    new DialogueChoice("Tarik paksa (cepat, berisiko)", () => gm.FinishTrapHaul(t, TrapHaulMode.ForcePull))
+                }
+            });
         }
 
         void ToggleBait()

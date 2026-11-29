@@ -30,6 +30,8 @@ namespace DermagaLestari.EditorTools
 
             registry.speciesPrefabs.Clear();
             registry.sortingTablePrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsRoot}/Prop_SortingTable.prefab");
+            registry.trapPrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsRoot}/Gear_BubuLipat.prefab");
+            registry.buoyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsRoot}/Buoy_Marker.prefab");
 
             string[] modelIds =
             {

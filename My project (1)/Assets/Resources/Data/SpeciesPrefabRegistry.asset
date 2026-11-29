@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: SpeciesPrefabRegistry
   m_EditorClassIdentifier: Assembly-CSharp::DermagaLestari.SpeciesPrefabRegistry
   sortingTablePrefab: {fileID: 1965275472436378900, guid: f5f6777132203a24fa1945e9a37487fa, type: 3}
+  trapPrefab: {fileID: 3097573798029642097, guid: a3cbf20a7c0d88d4db4d47d2c7c43192, type: 3}
+  buoyPrefab: {fileID: 1128266866461308864, guid: f94140406a406ea439dfeda7df1a15f6, type: 3}
   speciesPrefabs:
   - modelId: Fish_Kembung
     prefab: {fileID: 5210607913843510337, guid: 77cff582749bfca4aacd033b4b11816a, type: 3}
