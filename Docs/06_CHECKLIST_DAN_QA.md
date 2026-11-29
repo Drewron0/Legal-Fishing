@@ -69,7 +69,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Sampah: buang bungkus ke laut -> sampah +1, pelanggaran +1, curiga +5
 - [x] Radar patroli PSDKP (jarak, alert 0-1, deteksi)
 - [~] Kuota PIT per zona (Reef 5/hari, Open Sea 3/hari), tutup zona 1 hari bila poin >= 3
-- [~] Pasar gelap malam (Kapal Penadah aktif hanya di cabang ilegal)
+- [x] Pasar gelap malam: Kapal Penadah aktif hanya di cabang ilegal (G-1 diperbaiki 2026-11-29)
 - [x] Energi, BBM, perpindahan zona (Reef -5 BBM, scene termuat), Open Sea terkunci tanpa Efficient Engine
 - [x] Event acak **8/8** (DOCS_CERITA bagian 6): + `EVT_DOLPHIN_GUIDE` (eco >= 70, ikan dewasa +40% hari itu) & `EVT_FIN_COLLECTOR_OFFER` (curiga >= 25); syarat via `minEcoPercent` / `minSuspicion`
 - [x] Fishdex: progres "X/13 tercatat", toast + SFX saat spesies baru, baris status hukum per spesies
