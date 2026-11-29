@@ -1,5 +1,18 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-30 (kritik tester Jermy - Claude)
+- Oval: sprite `ui_wood_pill` dibuat ulang lewat `Tools/UI/generate_ui_assets.py` (kapsul polos, tanpa garis krem dan pita
+  kilap) dan warna oval dipaksa buram (`UIStyleHelper.Opaque`): hilang garis putih di lencana Fishdex, pita terang di HUD,
+  dan serat kayu yang tembus di oval uang/BBM header. Garis aksen hijau di baris Fishdex dihapus.
+- Panel Kontrol: kartu dan daftar ditinggikan, kelima baris muat. Dialog: kotak di tengah, potret di dalam sisi kiri,
+  tombol Lanjut/pilihan dipusatkan di atas kotak.
+- Saran tester diterapkan: lengkung "LEMPAR ALAT", bar tensi dan fitur ULUR (tombol + SHIFT) dihapus (tensi tetap
+  menggerakkan lekukan joran 3D). Kamera memancing stabil: close-up `FishingRig` dan guncangan ikan besar dimatikan.
+- Kapal kemasukan air / buritan bolong: lantai lama di z -0,3 berada di bawah garis air dan berhenti sebelum buritan.
+  `waterline_deck` di `Tools/Blender/dl_assets.py` membuat dek di atas garis air mengikuti lambung (KM HARAPAN II,
+  perahu pancing, perahu jaring); kotak pendingin, styrofoam, tali, jaring, `Boat_SortPoint` dinaikkan ke dek.
+- Audit teks semua layar 0 temuan nyata, EditMode 17/17.
+
 ## 2026-11-29 malam (alur uji lengkap, event acak, nama Legal Fishing - Claude)
 - Bug: 8 event acak tidak pernah muncul karena Hari 2-6 selalu punya adegan pagi dan event hanya diundi bila tidak ada
   adegan. Sekarang event diundi setelah adegan pagi selesai (`GameManager.RaiseDailyRandomEvent`). Dicek: Hari 2 ->

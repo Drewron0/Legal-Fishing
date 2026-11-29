@@ -390,6 +390,17 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 
 ## 5. Hasil QA terakhir (catat di sini, terbaru di atas)
 
+### 2026-11-30 - Claude (kritik tester "Jermy's Professional Critics")
+| Kritik | Status |
+|---|---|
+| Teks Kontrol & Panduan Cepat keluar kotak | [x] semua baris muat |
+| Dialog tidak center | [x] kotak, potret, tombol di tengah |
+| Garis putih di lencana ukuran Fishdex, garis hijau vertikal di samping ikon ikan | [x] dihapus |
+| Serat kayu tembus oval uang & BBM, perbaiki semua oval | [x] sprite kapsul baru + warna buram |
+| Kamera berpindah-pindah saat memancing | [x] close-up dan guncangan ikan besar dimatikan |
+| Kapal kemasukan air, buritan kapal & perahu bolong | [x] dek di atas garis air (Blender) |
+| Saran: hapus LEMPAR ALAT, bar tensi, fitur ulur | [x] dihapus |
+
 ### 2026-11-29 malam - Claude (QA desain di Game View 1920x1080 dan 1280x720)
 | Temuan | Status |
 |---|---|

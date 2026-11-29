@@ -28,7 +28,6 @@ Cara memakai dokumen ini:
 |---|---|
 | Kemudi kapal di laut | W A S D atau panah |
 | Tarik saat minigame | SPASI atau tombol TARIK |
-| Ulur tali (turunkan tensi) | SHIFT atau tombol ULUR |
 | Potong tali (lepas ikan sebelum naik) | tombol POTONG |
 | Menu jeda | ESC |
 | Pilih menu utama | W / S atau mouse, Enter untuk masuk |
@@ -247,7 +246,7 @@ Urutan prioritas ending: **D lalu C lalu A lalu B** (yang syaratnya terpenuhi le
 | # | Langkah | Hasil yang diharapkan | Lulus |
 |---|---|---|---|
 | S13 | Tarik di luar zona hijau | Tali terlepas, ikan lolos, Energi tetap terpakai | [ ] |
-| S14 | Tahan tensi tinggi (bar merah) | Peringatan; ULUR menurunkan tensi dan memutar joran | [ ] |
+| S14 | Lihat panel minigame dan kamera saat ikan melawan | Hanya zona hijau, TARIK, POTONG (tanpa bar tensi / ULUR); kamera tetap di posisi biasa, tidak berpindah | [ ] |
 | S15 | Gaya tarik berbeda per spesies | Teks petunjuk berganti (misalnya "Menahan dasar (Kakap/Kerapu)", "Gesit menyentak (Pelagis)") | [ ] |
 | S16 | Gaya "berat lambat" (satwa dilindungi), tekan POTONG | Ikan dilepas sebelum naik | [ ] |
 | S17 | Saat minigame dan sortir | Tombol CAST/Umpan/Pulang menyingkir, yang tampil hanya panel minigame / sortir | [ ] |
