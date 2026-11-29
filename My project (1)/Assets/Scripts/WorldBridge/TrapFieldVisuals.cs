@@ -120,6 +120,10 @@ namespace DermagaLestari
             trapGo.name = "Bubu_" + t.id;
             trapGo.transform.SetParent(transform, true);
             foreach (var c in trapGo.GetComponentsInChildren<Collider>()) Destroy(c);
+            // the teammate's bubu mesh carries its own small float + rope (submeshes 1, 2); on the seabed that gave a
+            // second, sunken float. Draw only the trap body (submesh 0); the game adds the surface buoy and rope.
+            foreach (var r in trapGo.GetComponentsInChildren<MeshRenderer>())
+                if (r.sharedMaterials.Length > 1) r.sharedMaterials = new[] { r.sharedMaterials[0] };
             v.trap = trapGo.transform;
             v.trap.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
 
