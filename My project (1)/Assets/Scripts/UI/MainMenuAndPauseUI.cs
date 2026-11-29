@@ -28,44 +28,47 @@ namespace DermagaLestari
             BuildUI();
         }
 
+        static readonly Color MenuVeil = new Color(0.18f, 0.10f, 0.45f, 0.45f);   // playful violet veil (Docs/10)
+
         void BuildUI()
         {
             menuCanvas = UIStyleHelper.CreateOverlayCanvas("MenuCanvas", 30);
             menuCanvas.transform.SetParent(transform, false);
 
             // 1. MAIN MENU OVERLAY
-            var mmRt = UIStyleHelper.CreatePanel(menuCanvas.transform, "MainMenuPanel", new Color(0.03f, 0.08f, 0.16f, 0.86f),
+            var mmRt = UIStyleHelper.CreatePanel(menuCanvas.transform, "MainMenuPanel", MenuVeil,
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             mainMenuPanel = mmRt.gameObject;
 
             var card = UIStyleHelper.CreatePanel(mmRt, "MenuCard", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 470f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600f, 500f));
             UIStyleHelper.StyleCard(card);
 
             // Hero title: the one place above the 20–24 px title range (07 §5).
-            var title = UIStyleHelper.CreateText(card, "Title", "DERMAGA LESTARI 3D", 34, new Color(0.45f, 0.92f, 1f), TextAnchor.UpperCenter, FontStyle.Bold);
-            title.rectTransform.offsetMin = new Vector2(20, 360);
+            var title = UIStyleHelper.CreateText(card, "Title", "DERMAGA LESTARI", 50, new Color(1f, 0.85f, 0.30f), TextAnchor.UpperCenter, FontStyle.Bold);
+            title.rectTransform.offsetMin = new Vector2(20, 380);
             title.rectTransform.offsetMax = new Vector2(-20, -28);
-            title.characterSpacing = 4f;
+            title.characterSpacing = 2f;
+            UIStyleHelper.Outline(title, 0.28f, new Color(0.18f, 0.12f, 0.55f));
 
             var sub = UIStyleHelper.CreateText(card, "Sub", "Simulasi Nelayan Berkelanjutan • SDG 14 & Hukum Perikanan RI\nKM HARAPAN II — Siklus 7 Hari", 16, UIStyleHelper.TextBody, TextAnchor.UpperCenter);
-            sub.rectTransform.offsetMin = new Vector2(24, 290);
-            sub.rectTransform.offsetMax = new Vector2(-24, -95);
+            sub.rectTransform.offsetMin = new Vector2(24, 300);
+            sub.rectTransform.offsetMax = new Vector2(-24, -110);
 
-            btnContinue = UIStyleHelper.CreateButton(card, "BtnContinue", "LANJUTKAN PERMAINAN", new Color(0.06f, 0.62f, 0.42f), Color.white, ContinueGame, new Vector2(360, 52));
-            btnContinue.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 20);
+            btnContinue = UIStyleHelper.CreateButton(card, "BtnContinue", "LANJUTKAN PERMAINAN", new Color(0.06f, 0.62f, 0.42f), Color.white, ContinueGame, new Vector2(420, 64));
+            btnContinue.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 22);
 
-            var btnNew = UIStyleHelper.CreateButton(card, "BtnNew", "MULAI PERMAINAN BARU (HARI 1)", new Color(0.05f, 0.48f, 0.78f), Color.white, StartNewGame, new Vector2(360, 52));
-            btnNew.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -45);
+            var btnNew = UIStyleHelper.CreateButton(card, "BtnNew", "MULAI PERMAINAN BARU (HARI 1)", new Color(0.05f, 0.48f, 0.78f), Color.white, StartNewGame, new Vector2(420, 64));
+            btnNew.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -52);
 
-            var btnCtrl = UIStyleHelper.CreateButton(card, "BtnControls", "PANDUAN KONTROL & HUKUM", new Color(0.24f, 0.34f, 0.48f), Color.white, () => controlsPanel.SetActive(true), new Vector2(360, 48));
-            btnCtrl.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -108);
+            var btnCtrl = UIStyleHelper.CreateButton(card, "BtnControls", "PANDUAN KONTROL & HUKUM", new Color(0.24f, 0.34f, 0.48f), Color.white, () => controlsPanel.SetActive(true), new Vector2(420, 56));
+            btnCtrl.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -122);
 
-            var btnQuit = UIStyleHelper.CreateButton(card, "BtnQuit", "KELUAR", new Color(0.58f, 0.18f, 0.22f), Color.white, QuitGame, new Vector2(360, 46));
-            btnQuit.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -168);
+            var btnQuit = UIStyleHelper.CreateButton(card, "BtnQuit", "KELUAR", new Color(0.58f, 0.18f, 0.22f), Color.white, QuitGame, new Vector2(300, 50));
+            btnQuit.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -188);
 
             // 2. PAUSE MENU OVERLAY
-            var pmRt = UIStyleHelper.CreatePanel(menuCanvas.transform, "PausePanel", new Color(0.02f, 0.06f, 0.12f, 0.78f),
+            var pmRt = UIStyleHelper.CreatePanel(menuCanvas.transform, "PausePanel", MenuVeil,
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             pausePanel = pmRt.gameObject;
 
@@ -115,7 +118,7 @@ namespace DermagaLestari
             pausePanel.SetActive(false);
 
             // 3. CONTROLS & TIPS OVERLAY
-            var cRt = UIStyleHelper.CreatePanel(menuCanvas.transform, "ControlsPanel", new Color(0.02f, 0.06f, 0.12f, 0.85f),
+            var cRt = UIStyleHelper.CreatePanel(menuCanvas.transform, "ControlsPanel", MenuVeil,
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             controlsPanel = cRt.gameObject;
 
@@ -161,6 +164,42 @@ namespace DermagaLestari
             controlsPanel.SetActive(false);
             btnContinue.gameObject.SetActive(SaveManager.HasSave);
             mainMenuPanel.SetActive(true);
+            SetHudVisible(false);
+        }
+
+        Canvas hudCanvasCache;
+        Transform menuCamMarker; string menuCamScene;
+
+        /// <summary>The game HUD (top pills, dock/sea buttons) must not show behind the main menu (QA G-5).</summary>
+        void SetHudVisible(bool on)
+        {
+            if (hudCanvasCache == null)
+            {
+                var go = GameObject.Find("GameHUDCanvas");
+                if (go != null) hudCanvasCache = go.GetComponent<Canvas>();
+            }
+            if (hudCanvasCache != null) hudCanvasCache.enabled = on;
+        }
+
+        void LateUpdate()
+        {
+            // main-menu backdrop: render-time camera pose from the DockScene marker (never fights the follow camera)
+            bool menu = mainMenuPanel != null && mainMenuPanel.activeSelf;
+            string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (menu && menuCamScene != scene)
+            {
+                menuCamScene = scene;
+                var m = GameObject.Find("Camera_MainMenu");
+                menuCamMarker = m != null ? m.transform : null;
+            }
+            if (menu && menuCamMarker != null)
+                DermagaLestari.World.CameraShake.SetFraming(menuCamMarker.position, menuCamMarker.position + menuCamMarker.forward * 10f, 1f);
+            else if (menuCamMarker != null)
+            {
+                DermagaLestari.World.CameraShake.SetFraming(Vector3.zero, Vector3.zero, 0f);
+                menuCamMarker = null; menuCamScene = null;
+            }
+            if (menu) SetHudVisible(false);
         }
 
         public void TogglePause()
@@ -212,6 +251,7 @@ namespace DermagaLestari
         void ContinueGame()
         {
             mainMenuPanel.SetActive(false);
+            SetHudVisible(true);
             var gm = GameManager.Instance;
             if (gm != null && gm.State.IsAtSea)
             {
@@ -227,6 +267,7 @@ namespace DermagaLestari
         void StartNewGame()
         {
             mainMenuPanel.SetActive(false);
+            SetHudVisible(true);
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "DockScene")
                 GameHUDController.LoadUnityScene("DockScene");
             GameManager.Instance.StartNewGame();

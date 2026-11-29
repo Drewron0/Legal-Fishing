@@ -1,4 +1,6 @@
-// Programmatic UI kit, "Maritime Modern Glass" style (Docs/07_UI_STYLE_GUIDE.md).
+// Programmatic UI kit. Style: "Playful Lagoon" (Docs/10_PANDUAN_GAYA_UI.md, 2026-11-29): vibrant blue/violet cards with a
+// thick white rim and a chunky base, candy pill buttons with gloss + deep bevel, floating HUD pills, outlined titles.
+// Replaces the darker "Maritime Modern Glass" look of Docs/07_UI_STYLE_GUIDE.md; layout and public API are unchanged.
 // TextMeshPro SDF text + pixel-perfect canvases keep the UI sharp at any resolution; rounded 9-slice sprites,
 // borders and soft shadows are generated at runtime (2x supersampled), so there are no texture assets to maintain.
 using TMPro;
@@ -15,19 +17,23 @@ namespace DermagaLestari
         // ------------------------------------------------------------------ Palette (07 §1)
         public enum Tone { Emerald, Ocean, Amber, Crimson, Slate }
 
-        public static readonly Color Navy = Hex("0A182C", 0.94f);
-        public static readonly Color NavyCard = Hex("0D1C30", 0.96f);
-        public static readonly Color NavyInset = Hex("081322", 0.90f);
-        public static readonly Color NavyRow = Hex("13253D", 0.96f);
-        public static readonly Color HeaderTop = Hex("132C4A");
-        public static readonly Color HeaderBottom = Hex("0E223A");
-        public static readonly Color BorderCyan = new Color(103f / 255f, 212f / 255f, 245f / 255f, 0.28f);
-        public static readonly Color TextBody = Hex("D6E4F0");
-        public static readonly Color TextMuted = Hex("8FA6BF");
+        // Names kept for compatibility. "Navy" bars are now invisible (alpha 0) so HUD pills and buttons float over the world.
+        public static readonly Color Navy = Hex("4A3FD6", 0.0f);
+        public static readonly Color NavyCard = Hex("4F63F0", 0.97f);      // lagoon blue-violet card
+        public static readonly Color NavyInset = Hex("2A1F86", 0.92f);
+        public static readonly Color NavyRow = Hex("6E7BFF", 0.97f);
+        public static readonly Color HeaderTop = Hex("FFC24A");             // sunny header strip
+        public static readonly Color HeaderBottom = Hex("FF8A3D");
+        public static readonly Color BorderCyan = new Color(1f, 1f, 1f, 0.55f); // white rim (name kept)
+        public static readonly Color TextBody = Hex("FFFFFF");
+        public static readonly Color TextMuted = Hex("E4DEFF");
+        static readonly Color CardBase = Hex("2E2496", 0.95f);              // chunky "tile" base under cards
+        static readonly Color ShadowTint = new Color(0.12f, 0.04f, 0.32f, 0.45f);
 
-        static readonly Color[] ToneTop = { Hex("16B37A"), Hex("0EA5E9"), Hex("D9821E"), Hex("DC2626"), Hex("3C4F6B") };
-        static readonly Color[] ToneBottom = { Hex("0E855A"), Hex("0284C7"), Hex("AB610C"), Hex("991B1B"), Hex("2A3950") };
-        static readonly Color[] ToneBevel = { Hex("095C3E"), Hex("0369A1"), Hex("754005"), Hex("7F1D1D"), Hex("1C2738") };
+        // Emerald = mint, Ocean = sky, Amber = sunny, Crimson = coral, Slate = grape (bright, never grey)
+        static readonly Color[] ToneTop = { Hex("42F0B4"), Hex("52D3FF"), Hex("FFD84D"), Hex("FF8AA6"), Hex("B99CFF") };
+        static readonly Color[] ToneBottom = { Hex("12C48A"), Hex("1F86FF"), Hex("FF9E1F"), Hex("FF4672"), Hex("7C5CFF") };
+        static readonly Color[] ToneBevel = { Hex("0A8D63"), Hex("1556CF"), Hex("C26800"), Hex("C11E4E"), Hex("5233C9") };
 
         public static Color ToneColor(Tone t) => ToneTop[(int)t];
         public static Color ToneDark(Tone t) => ToneBottom[(int)t];
@@ -62,15 +68,15 @@ namespace DermagaLestari
         static Sprite sprPanel, sprPanelTop, sprButton, sprPill, sprRing, sprRingButton, sprRingPill, sprShadow, sprSmall;
         const float ShadowBlur = 18f;
 
-        public static Sprite PanelSprite => Cached(ref sprPanel, 12, 0, 0, false);
-        static Sprite PanelTopSprite => Cached(ref sprPanelTop, 12, 0, 0, true);
-        static Sprite ButtonSprite => Cached(ref sprButton, 8, 0, 0, false);
-        static Sprite PillSprite => Cached(ref sprPill, 14, 0, 0, false);
+        public static Sprite PanelSprite => Cached(ref sprPanel, 24, 0, 0, false);
+        static Sprite PanelTopSprite => Cached(ref sprPanelTop, 24, 0, 0, true);
+        static Sprite ButtonSprite => Cached(ref sprButton, 20, 0, 0, false);
+        static Sprite PillSprite => Cached(ref sprPill, 22, 0, 0, false);
         static Sprite SmallSprite => Cached(ref sprSmall, 3, 0, 0, false);
-        static Sprite RingSprite => Cached(ref sprRing, 12, 1.5f, 0, false);
-        static Sprite RingButtonSprite => Cached(ref sprRingButton, 8, 1.5f, 0, false);
-        static Sprite RingPillSprite => Cached(ref sprRingPill, 14, 1.5f, 0, false);
-        static Sprite ShadowSprite => Cached(ref sprShadow, 12, 0, ShadowBlur, false);
+        static Sprite RingSprite => Cached(ref sprRing, 24, 3f, 0, false);
+        static Sprite RingButtonSprite => Cached(ref sprRingButton, 20, 2.5f, 0, false);
+        static Sprite RingPillSprite => Cached(ref sprRingPill, 22, 2.5f, 0, false);
+        static Sprite ShadowSprite => Cached(ref sprShadow, 24, 0, ShadowBlur, false);
 
         // Unity's == (not ??=): with domain reload off, statics survive play sessions but their textures are destroyed.
         static Sprite Cached(ref Sprite s, float radius, float stroke, float blur, bool topOnly)
@@ -168,6 +174,10 @@ namespace DermagaLestari
             var img = rt.GetComponent<Image>();
             ApplySprite(img, PanelSprite);
             img.color = fill ?? NavyCard;
+            if (img.color.a < 0.05f) { img.raycastTarget = false; return; }   // floating bar: no frame, children float
+            // top-lit shading that multiplies whatever colour is set later (toasts recolour at runtime)
+            var g = rt.gameObject.AddComponent<VerticalGradient>();
+            g.top = Color.white; g.bottom = new Color(0.8f, 0.8f, 0.86f, 1f);
             AddDecor(rt, "Border", RingSprite, BorderCyan).SetAsFirstSibling();
             if (shadow) AddShadow(rt);
         }
@@ -222,9 +232,13 @@ namespace DermagaLestari
             s.sizeDelta = rt.sizeDelta + new Vector2(ShadowBlur * 2f, ShadowBlur * 2f);
             var img = go.AddComponent<Image>();
             ApplySprite(img, ShadowSprite);
-            img.color = new Color(0f, 0.02f, 0.06f, 0.55f);
+            img.color = ShadowTint;
             img.raycastTarget = false;
             go.AddComponent<LayoutElement>().ignoreLayout = true;
+            // crisp darker "base" 8 px under the card: the chunky toy-tile look of the reference UIs
+            var baseRt = AddDecor(go.transform, "Base", PanelSprite, CardBase);
+            baseRt.offsetMin = new Vector2(ShadowBlur, ShadowBlur - 2f);
+            baseRt.offsetMax = new Vector2(-ShadowBlur, -ShadowBlur - 2f);
             rt.gameObject.AddComponent<ShadowLink>().shadow = go;
             go.SetActive(rt.gameObject.activeInHierarchy);
         }
@@ -250,8 +264,32 @@ namespace DermagaLestari
             txt.textWrappingMode = TextWrappingModes.Normal;
             txt.overflowMode = TextOverflowModes.Overflow;
             txt.raycastTarget = false;
+            if (fontSize >= 26 && txt.fontStyle == FontStyles.Bold) Outline(txt, 0.22f, CardBase);   // titles
             return txt;
         }
+
+        /// <summary>Thick outline (title / button-label look) via a shared outline material per (colour, width).
+        /// Never touches txt.outlineWidth: that setter throws on texts built under inactive panels and makes one
+        /// material instance per text.</summary>
+        public static void Outline(TextMeshProUGUI txt, float width, Color color)
+        {
+            var font = txt.font != null ? txt.font : DefaultFont;
+            if (font == null || font.material == null) return;
+            Color32 c = color;
+            int key = (c.r << 24) ^ (c.g << 16) ^ (c.b << 8) ^ Mathf.RoundToInt(width * 100f) ^ font.name.GetHashCode();
+            if (!outlineMats.TryGetValue(key, out var m) || m == null)
+            {
+                m = new Material(font.material) { name = font.material.name + "_Outline", hideFlags = HideFlags.DontSave };
+                m.EnableKeyword(ShaderUtilities.Keyword_Outline);
+                m.SetFloat(ShaderUtilities.ID_OutlineWidth, width);
+                m.SetColor(ShaderUtilities.ID_OutlineColor, color);
+                m.SetFloat(ShaderUtilities.ID_FaceDilate, width * 0.35f);   // keep the letter face thick inside the outline
+                outlineMats[key] = m;
+            }
+            txt.fontSharedMaterial = m;
+        }
+
+        static readonly System.Collections.Generic.Dictionary<int, Material> outlineMats = new System.Collections.Generic.Dictionary<int, Material>();
 
         static TextAlignmentOptions MapAlign(TextAnchor a) => a switch
         {
@@ -283,11 +321,16 @@ namespace DermagaLestari
             bevel.color = ToneBevel[(int)tone];
 
             var faceRt = AddDecor(go.transform, "Face", ButtonSprite, Color.white);
-            faceRt.offsetMin = new Vector2(0, 3);
+            faceRt.offsetMin = new Vector2(0, 6);   // chunky 6 px bevel under the face
             var face = faceRt.GetComponent<Image>();
             var grad = faceRt.gameObject.AddComponent<VerticalGradient>();
             grad.top = ToneTop[(int)tone]; grad.bottom = ToneBottom[(int)tone];
-            AddDecor(faceRt, "Rim", RingButtonSprite, new Color(1f, 1f, 1f, 0.10f));
+            AddDecor(faceRt, "Rim", RingButtonSprite, new Color(1f, 1f, 1f, 0.45f));
+            var gloss = AddDecor(faceRt, "Gloss", ButtonSprite, new Color(1f, 1f, 1f, 0.22f));   // candy shine on the top half
+            gloss.anchorMin = new Vector2(0f, 0.52f);
+            gloss.offsetMin = new Vector2(6f, 0f);
+            gloss.offsetMax = new Vector2(-6f, -4f);
+            go.AddComponent<PressBounce>();
 
             var btn = go.AddComponent<Button>();
             btn.targetGraphic = face;
@@ -298,13 +341,14 @@ namespace DermagaLestari
                 onClick?.Invoke();
             });
 
-            var txt = CreateText(faceRt, "Label", label, 16, textColor ?? Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            txt.rectTransform.offsetMin = new Vector2(12, 2);
-            txt.rectTransform.offsetMax = new Vector2(-12, -2);
+            var txt = CreateText(faceRt, "Label", label, 19, textColor ?? Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            txt.rectTransform.offsetMin = new Vector2(14, 2);
+            txt.rectTransform.offsetMax = new Vector2(-14, -2);
             txt.textWrappingMode = TextWrappingModes.NoWrap;
             txt.enableAutoSizing = true;
             txt.fontSizeMin = 12;
-            txt.fontSizeMax = 16;
+            txt.fontSizeMax = 19;
+            Outline(txt, 0.2f, ToneBevel[(int)tone]);
             return btn;
         }
 
@@ -351,12 +395,14 @@ namespace DermagaLestari
         {
             var pill = pillText.transform.parent;
             Color c = ToneTop[(int)tone];
-            pill.GetComponent<Image>().color = solid ? c : new Color(c.r * 0.42f, c.g * 0.42f, c.b * 0.42f, 0.9f);
-            pill.Find("Ring").GetComponent<Image>().color = solid ? new Color(1f, 1f, 1f, 0.18f) : new Color(c.r, c.g, c.b, 0.70f);
+            Color d = ToneBottom[(int)tone];
+            pill.GetComponent<Image>().color = solid ? c : new Color(d.r, d.g, d.b, 0.93f);
+            pill.Find("Ring").GetComponent<Image>().color = new Color(1f, 1f, 1f, solid ? 0.45f : 0.7f);
+            Outline(pillText, 0.18f, ToneBevel[(int)tone]);   // cached shared material: cheap to call on every refresh
         }
 
         /// <summary>Caption colour that reads on a tinted pill of this tone (lighter tint of the tone).</summary>
-        public static string CaptionHex(Tone tone) => ColorUtility.ToHtmlStringRGB(Color.Lerp(ToneTop[(int)tone], Color.white, 0.55f));
+        public static string CaptionHex(Tone tone) => ColorUtility.ToHtmlStringRGB(Color.Lerp(ToneTop[(int)tone], Color.white, 0.7f));
 
         /// <summary>List row: left accent strip, left-aligned title (+ optional subtitle), right badge. onClick null = static row.</summary>
         public static RectTransform CreateRowCard(Transform parent, string title, string subtitle, string badge, Tone accent, Tone badgeTone, UnityAction onClick, float height = 56f)
@@ -368,7 +414,7 @@ namespace DermagaLestari
             var img = go.AddComponent<Image>();
             ApplySprite(img, PanelSprite);
             img.color = NavyRow;
-            AddDecor(rt, "Border", RingSprite, new Color(BorderCyan.r, BorderCyan.g, BorderCyan.b, 0.16f));
+            AddDecor(rt, "Border", RingSprite, new Color(1f, 1f, 1f, 0.35f));
 
             var strip = AddDecor(rt, "Accent", SmallSprite, ToneTop[(int)accent]);
             strip.anchorMin = new Vector2(0, 0);
@@ -509,6 +555,26 @@ namespace DermagaLestari
                 v.color = (Color32)((Color)v.color * Color.Lerp(bottom, top, (v.position.y - min) / span));
                 vh.SetUIVertex(v, i);
             }
+        }
+    }
+
+    /// <summary>Playful press feedback: squash to 94% on press, overshoot back on release (unscaled time, no allocations).</summary>
+    public class PressBounce : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerExitHandler
+    {
+        float _target = 1f, _scale = 1f, _vel;
+        public void OnPointerDown(PointerEventData e) => _target = 0.94f;
+        public void OnPointerUp(PointerEventData e) => _target = 1f;
+        public void OnPointerEnter(PointerEventData e) => _target = 1.04f;
+        public void OnPointerExit(PointerEventData e) => _target = 1f;
+        void OnDisable() { _scale = _target = 1f; _vel = 0f; transform.localScale = Vector3.one; }
+        void Update()
+        {
+            if (Mathf.Abs(_scale - _target) < 0.0005f && Mathf.Abs(_vel) < 0.0005f) return;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            _vel += (_target - _scale) * 420f * dt;   // spring
+            _vel *= Mathf.Exp(-22f * dt);            // damping (slight overshoot = bounce)
+            _scale += _vel * dt;
+            transform.localScale = new Vector3(_scale, _scale, 1f);
         }
     }
 
