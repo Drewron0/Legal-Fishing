@@ -1222,7 +1222,7 @@ ASSETS = {
 # per-asset-group source .blend files (MASTER doc: Blender/<group>.blend)
 BLEND_GROUPS = {
     "Boat_KMHarapanII": ["boat"],
-    "Patrol_And_Trawler_Boats": ["patrol", "trawler", "penadah"],
+    "Patrol_And_Trawler_Boats": ["patrol", "trawler", "penadah", *S2.BOAT_KEYS],
     "Dock_Buildings_Props": ["pier", "shore", "tpi", "shop", "inn", "fuel", "palm", "sorting_table", "mangrove"],
     "Fish_Species_Pack": ["kembung", "kakap", "kerapu", "ekorkuning", "napoleon", "penyu", "cumi", "tongkol", "tenggiri",
                           "tuna", "hiu", "manta", "dolphin", *S2.SPECIES_KEYS],

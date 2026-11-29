@@ -14,6 +14,7 @@ Fish keep the project convention: separate `<Pre>_Tail` object (animated by Fish
 Registered in dl_assets via TEXTURES / MATS / ASSETS / BLEND_GROUPS.
 """
 import math
+import bpy
 import numpy as np
 from mathutils import Vector
 import dl_lib as L
@@ -335,10 +336,92 @@ def asset_ganco(col):
     return "Gear_Ganco.fbx"
 
 
+# ================================================================ OTHER FISHERMEN'S BOATS (ambient traffic, 2026-11-29)
+def _fisher(b, loc, yaw, shirt, sitting=True, arms_to=None):
+    """Low-poly fisherman with a caping (conical straw hat). loc = seat point; faces -Y rotated by yaw."""
+    A = _h(); T = A.T
+    M = T(loc, (0, 0, yaw))
+    hip = 0.0 if sitting else 0.45
+    if sitting:
+        for s in (1, -1):   # thighs forward + shins down
+            b.box((0.11, 0.36, 0.11), "M_ClothNavy", M=M @ T((s * 0.09, -0.16, 0.06)))
+            b.box((0.1, 0.1, 0.34), "M_ClothNavy", M=M @ T((s * 0.09, -0.34, -0.1)))
+    else:
+        for s in (1, -1):
+            b.box((0.11, 0.12, 0.5), "M_ClothNavy", M=M @ T((s * 0.09, 0, 0.2)))
+    b.box((0.34, 0.22, 0.46), shirt, M=M @ T((0, 0, hip + 0.33)), bevel=0.04)
+    b.sphere(0.1, "M_Skin", loc=(0, 0, 0), M=M @ T((0, -0.02, hip + 0.68)))
+    b.lathe([(0.0, 0.0), (0.27, 0.0), (0.0, 0.16)], "M_Straw", seg=14, M=M @ T((0, -0.02, hip + 0.72)))
+    for s in (1, -1):
+        sh = Vector((s * 0.2, 0, hip + 0.5))
+        hand = Vector(arms_to) if arms_to is not None else Vector((s * 0.12, -0.3, hip + 0.3))
+        A.polyline_cyl(b, [M @ sh, M @ ((sh + hand) * 0.5 + Vector((0, 0, -0.05))), M @ hand], 0.045, shirt, seg=6)
+
+
+def _perahu_hull(b, L_, W, paint, outrigger):
+    A = _h()
+    stbd, port, ys, ws, gz, kz = A.build_hull(b, L_, W, 0.4, paint, "M_WoodGray", transom=0.5, bow_rise=0.35, base_z=0.25)
+    A.polyline_cyl(b, [p + Vector((0.02, 0, 0.03)) for p in stbd], 0.035, "M_Wood", seg=6)
+    A.polyline_cyl(b, [p + Vector((-0.02, 0, 0.03)) for p in port], 0.035, "M_Wood", seg=6)
+    A.polyline_cyl(b, A.bezier((0, -L_ / 2 + 0.05, kz[-1] + 0.1), (0, -L_ / 2 - 0.2, gz[-1] - 0.1),
+                              (0, -L_ / 2 - 0.28, gz[-1] + 0.4), 7), 0.045, "M_PaintYellow", seg=8, r_end=0.03)
+    for y in (1.2, -0.3, -1.4):
+        i = min(range(len(ys)), key=lambda q: abs(ys[q] - y))
+        b.box((ws[i] * 1.8, 0.2, 0.04), "M_Wood", loc=(0, y, gz[i] - 0.15))
+    if outrigger:
+        for sx in (1, -1):
+            b.cyl((sx * 1.8, 1.7, -0.16), (sx * 1.8, -2.0, -0.16), 0.07, 0.07, "M_Bamboo", seg=8)
+            for y in (1.0, -1.0):
+                A.polyline_cyl(b, A.bezier((sx * 0.08, y, 0.42), (sx * 1.0, y, 0.6), (sx * 1.8, y, -0.1), 8), 0.04, "M_Bamboo", seg=6)
+    return ys, gz
+
+
+def asset_perahu_pancing(col):
+    """Blue outrigger canoe with one fisherman holding a rod over the starboard side (activity: memancing)."""
+    A = _h(); T = A.T
+    b = Builder("Boat_PerahuPancing")
+    L_ = 5.2
+    _perahu_hull(b, L_, 0.62, "M_PaintBlue", True)
+    _fisher(b, (0, 1.2, 0.12), math.radians(-60), "M_ClothTeal", True, arms_to=(0.25, -0.35, 0.42))
+    rod0 = Vector((0.35, 1.0, 0.5)); M = T(rod0, (math.radians(-55), math.radians(50), 0))
+    b.cyl((0, 0, 0), (0, 0, 2.4), 0.022, 0.006, "M_Bamboo", seg=6, M=M)
+    b.box((0.4, 0.3, 0.25), "M_PlasticBlue", loc=(0, -0.6, -0.05), bevel=0.03)     # cool box
+    b.finish(col)
+    tip = bpy.data.objects.new("Perahu_RodTip", None)
+    tip.location = M @ Vector((0, 0, 2.4))
+    col.objects.link(tip)
+    return "Boat_PerahuPancing.fbx"
+
+
+def asset_perahu_jaring(col):
+    """Green canoe with a small tarp shelter, a net pile with floats and two fishermen (activity: menarik jaring)."""
+    A = _h(); T = A.T
+    b = Builder("Boat_PerahuJaring")
+    L_ = 5.8
+    ys, gz = _perahu_hull(b, L_, 0.72, "M_PaintGreen", False)
+    for x in (-0.45, 0.45):
+        for y in (1.1, 2.1):
+            b.box((0.05, 0.05, 1.2), "M_WoodDark", loc=(x, y, 0.55))
+    b.box((1.2, 1.3, 0.04), "M_Tarp", loc=(0, 1.6, 1.17), rot=(0.08, 0, 0))
+    b.ico(0.45, "M_Net", loc=(0, -0.5, 0.05), subdiv=2, noise=0.3, seed=91, scale=(1.0, 1.5, 0.45), smooth=True)
+    for k in range(7):
+        a = k / 7 * math.tau
+        b.sphere(0.06, "M_PlasticOrange", loc=(math.cos(a) * 0.42, -0.5 + math.sin(a) * 0.62, 0.2), seg=8, rings=5)
+    _fisher(b, (0.12, -1.6, 0.05), math.radians(15), "M_ClothKhaki", False, arms_to=(0.0, -0.45, 0.55))
+    _fisher(b, (-0.05, 0.4, 0.1), math.radians(170), "M_ClothTeal", True)
+    b.finish(col)
+    np_ = bpy.data.objects.new("Perahu_NetPoint", None)   # where the net goes into the water (bow, port side)
+    np_.location = (-0.55, -L_ / 2 + 0.6, 0.2)
+    col.objects.link(np_)
+    return "Boat_PerahuJaring.fbx"
+
+
 ASSETS = {
+    "perahu_pancing": asset_perahu_pancing, "perahu_jaring": asset_perahu_jaring,
     "cakalang": asset_cakalang, "kuwe": asset_kuwe, "baronang": asset_baronang, "kakatua": asset_kakatua,
     "lobster": asset_lobster, "rajungan": asset_rajungan,
     "gear_ulur": asset_pancing_ulur, "gear_jig": asset_jig_cumi, "gear_serok": asset_serok, "gear_ganco": asset_ganco,
 }
 SPECIES_KEYS = ["cakalang", "kuwe", "baronang", "kakatua", "lobster", "rajungan"]
 GEAR_KEYS = ["gear_ulur", "gear_jig", "gear_serok", "gear_ganco"]
+BOAT_KEYS = ["perahu_pancing", "perahu_jaring"]
