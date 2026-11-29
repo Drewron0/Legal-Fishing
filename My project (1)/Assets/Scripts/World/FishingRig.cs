@@ -39,8 +39,12 @@ namespace DermagaLestari.World
         public float castDistance = 9f;
         [Range(0f, 1f)] public float maxBend = 0.38f;
         public float lineWidth = 0.014f;
-        public bool frameCameraWhileFighting = true;
+        [Tooltip("Close-up camera while a fish fights. Off by default: testers found the camera jumping around (2026-11-29).")]
+        public bool frameCameraWhileFighting = false;
         public float framingDistance = 7.5f;
+        /// <summary>Global switch: scenes built earlier serialized frameCameraWhileFighting = true, so the game turns the
+        /// close-up off here instead of requiring a scene rebuild.</summary>
+        public static bool FramingAllowed = false;
 
         enum Phase { Idle, Casting, Floating, Fighting, Landing, Escaping }
         Phase _phase;
@@ -378,7 +382,7 @@ namespace DermagaLestari.World
 
         void UpdateFraming(float dt)
         {
-            bool want = frameCameraWhileFighting && (_phase == Phase.Fighting || _phase == Phase.Landing);
+            bool want = frameCameraWhileFighting && FramingAllowed && (_phase == Phase.Fighting || _phase == Phase.Landing);
             _frameW = Mathf.MoveTowards(_frameW, want ? 1f : 0f, dt * 1.6f);
             if (_frameW <= 0f) { CameraShake.SetFraming(Vector3.zero, Vector3.zero, 0f); return; }
             var cam = Camera.main;

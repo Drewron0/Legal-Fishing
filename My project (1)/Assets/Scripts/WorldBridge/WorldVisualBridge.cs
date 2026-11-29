@@ -175,12 +175,9 @@ namespace DermagaLestari
             Vector3 pos = FishingRig.Active != null && FishingRig.Active.IsBusy ? FishingRig.Active.HookPoint
                         : playerBoatRoot != null ? playerBoatRoot.transform.position + playerBoatRoot.transform.forward * 4f : Vector3.zero;
             VfxLibrary.Play(VfxId.FishJump, pos);
-            // Big fish (tuna, kakap/kerapu besar, protected giants) land with a heavy thump
+            // Big fish land with a big splash (no camera shake: testers found the fishing camera too jumpy, 2026-11-29)
             if (fish != null && fish.sizeCm >= BigFishCm)
-            {
-                CameraShake.Shake(Mathf.Clamp01(0.35f + (fish.sizeCm - BigFishCm) / 150f), 0.5f);
                 VfxLibrary.Play(VfxId.Splash, pos);
-            }
         }
 
         const int BigFishCm = 60;
