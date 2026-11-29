@@ -298,6 +298,8 @@ namespace DermagaLestari
             previewGearTxt.rectTransform.offsetMin = previewGearTxt.rectTransform.offsetMax = Vector2.zero;
             previewGearTxt.textWrappingMode = TextWrappingModes.NoWrap;
             previewGearTxt.overflowMode = TextOverflowModes.Truncate;
+            previewGearTxt.enableAutoSizing = true; // long gear names ("JORAN BAMBU TRADISIONAL") shrink instead of being cut
+            previewGearTxt.fontSizeMin = UIStyleHelper.MinFontFit; previewGearTxt.fontSizeMax = UIStyleHelper.MinFont;
 
             var well = UIStyleHelper.CreatePanel(pCard, "Well", UIStyleHelper.NavyInset,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(176f, 76f));
@@ -614,7 +616,8 @@ namespace DermagaLestari
             }
 
             // one focus per screen: bottom controls step aside for dialogues, modals, the fight and sorting
-            bool overlayOpen = modals != null && (modals.IsDialogueOpen || modals.IsPanelOpen);
+            bool overlayOpen = (modals != null && (modals.IsDialogueOpen || modals.IsPanelOpen))
+                               || (MainMenuAndPauseUI.Instance != null && MainMenuAndPauseUI.Instance.IsOverlayOpen);
             bool fishingFocus = (gm.ActiveFishing != null && gm.ActiveFishing.IsActive) || catchPanel.activeSelf;
             if (dockBar != null) dockBar.SetActive(!gm.State.IsAtSea && !overlayOpen);
             if (seaControls != null) seaControls.SetActive(!overlayOpen && !fishingFocus);

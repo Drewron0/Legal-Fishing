@@ -229,7 +229,7 @@ namespace DermagaLestari
             splitShowFact.rectTransform.anchorMin = new Vector2(0.06f, 0.04f);
             splitShowFact.rectTransform.anchorMax = new Vector2(0.94f, 0.28f);
             splitShowFact.rectTransform.offsetMin = splitShowFact.rectTransform.offsetMax = Vector2.zero;
-            splitShowFact.enableAutoSizing = true; splitShowFact.fontSizeMin = 11; splitShowFact.fontSizeMax = 13;
+            splitShowFact.enableAutoSizing = true; splitShowFact.fontSizeMin = UIStyleHelper.MinFontFit; splitShowFact.fontSizeMax = 15;
 
             var rightCol = UIStyleHelper.CreatePanel(spRt, "RightCol", Color.clear,
                 new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-28f, -34f), new Vector2(566f, -118f));
@@ -324,7 +324,7 @@ namespace DermagaLestari
             bookShowFact.rectTransform.anchorMin = new Vector2(0.04f, 0.01f);
             bookShowFact.rectTransform.anchorMax = new Vector2(0.96f, 0.17f);
             bookShowFact.rectTransform.offsetMin = bookShowFact.rectTransform.offsetMax = Vector2.zero;
-            bookShowFact.enableAutoSizing = true; bookShowFact.fontSizeMin = 11; bookShowFact.fontSizeMax = 13;
+            bookShowFact.enableAutoSizing = true; bookShowFact.fontSizeMin = UIStyleHelper.MinFontFit; bookShowFact.fontSizeMax = 15;
 
             // Right Page (0.53 .. 0.96)
             var rightPage = UIStyleHelper.CreatePanel(bookSpread, "RightPage", Color.clear,
