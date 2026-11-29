@@ -2,6 +2,7 @@
 
 | I need to... | Read | Owner |
 |---|---|---|
+| **Start a new session: current state, backlog, team rules, proven recipes** | [NEXT.md](NEXT.md) | Claude |
 | **Understand the whole project fast** (design, numbers, law, story, endings, architecture, how to run) | [00_PROJECT_BRIEF.md](00_PROJECT_BRIEF.md) | Claude |
 | Know what's done / what's next / open issues | [05_STATUS.md](05_STATUS.md) | Claude |
 | What is left, full checklist, QA test plan, ending playthrough routes | [06_CHECKLIST_DAN_QA.md](06_CHECKLIST_DAN_QA.md) | Claude <-> Antigravity <-> User |

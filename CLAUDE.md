@@ -3,13 +3,14 @@
 Game kuliah (rubrik `Docs/Referensi/20261-CG-Penilaian ALP.pdf`, target 85-100): simulator nelayan legal fishing / SDG 14, Blender -> Unity 6 URP.
 Unity project lives in `My project (1)/` (folder name kept on purpose - renaming breaks Unity Hub). Repo: GitHub `Drewron0/Legal-Fishing`, `main`, Git LFS.
 
-**Start here:** read `Docs/00_PROJECT_BRIEF.md` (whole project on one page: design, numbers, law, story, endings, architecture,
-collaboration, how to run). Then `Docs/05_STATUS.md` (latest log) and only the doc `Docs/INDEX.md` routes you to.
+**Start here:** read `Docs/NEXT.md` first (current state, prioritized backlog, team rules, proven MCP/Blender/build recipes).
+Only if needed: `Docs/00_PROJECT_BRIEF.md` (whole project on one page), `Docs/05_STATUS.md` (log), and the doc `Docs/INDEX.md` routes you to.
+Talk to the user in Indonesian. Before work: `git fetch` + check `git branch -r` for teammates' branches.
 **Do not read the big design docs whole** - grep them by ID (`fish_kakap_merah`, `DAY3_`, `ENDING_C`, `Pasal 84`).
 
 ## Work split (updated by the user, 2026-11-28)
 - **Claude Code owns all code now**: Blender assets, Unity scenes/world visuals/VFX/SFX, editor tooling, tech docs (`Docs/`),
-  **UI** (`Assets/Scripts/UI/`, style `Docs/07_UI_STYLE_GUIDE.md`) and **gameplay/story/law C#**
+  **UI** (`Assets/Scripts/UI/`, style `Docs/10_PANDUAN_GAYA_UI.md` + main-menu reference = cinematic text list) and **gameplay/story/law C#**
   (`Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,WorldBridge,GameplayEditor}`, `Assets/Resources/`).
 - **Antigravity** works only when the user asks; if it does, coordinate through `Docs/06_CHECKLIST_DAN_QA.md` and commit first.
 - Gameplay numbers stay as in `GameConfig.cs` / MASTER bagian 3 unless the user asks; keep public APIs stable (UI and WorldBridge call them).

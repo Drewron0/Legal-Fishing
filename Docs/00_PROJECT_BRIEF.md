@@ -137,6 +137,7 @@ Sabar SOS, restaurant order, surprise inspection, dolphin guides, fin collector,
   the Game view may be a tiny portrait - use `DLCapture` for screenshots; scene builder overwrites the 3 scenes.
 
 ## 7. Status & what's next (details: `05_STATUS.md`, `06_CHECKLIST_DAN_QA.md`)
+- **Current state and prioritized backlog: `NEXT.md`** (kept up to date; the lines below are the 2026-11-28 snapshot).
 - Done: all Tier-1 assets (46 FBX incl. gear), 3 scenes with water/lighting/weather/VFX/SFX, gameplay + UI + story integrated,
   0 compile errors, EditMode tests pass, play-mode smoke test clean.
 - Also done (2026-11-28): UI overhaul (07), all feedback hooks triggered (blast/flash/shake, radar vignette + siren, reel/coin SFX),
