@@ -97,7 +97,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 
 ### H. UI / UX (Pemilik: C sejak 2026-11-28)
 - [x] Main menu, pause, pengaturan volume, kontrol - tampil di play mode (`Captures/UI/`)
-- [x] HUD pill metrik + modal TPI/Shop/SPBUN/Inn/Daily Report/Fishdex, gaya "Maritime Modern Glass" (07), teks TMP tajam
+- [x] HUD pill metrik + modal TPI/Shop/SPBUN/Inn/Daily Report/Fishdex, gaya "Playful Lagoon" (10, sejak 2026-11-29), teks TMP tajam; HUD disembunyikan saat menu utama terbuka
 - [x] Tag legalitas Catch Sort & Fishdex; track minigame sejajar logika (bug offset zona diperbaiki)
 - [~] Teks Bahasa Indonesia terbaca di 1920x1080 [x] - 1280x720 belum dicek
 - [x] Tutorial Hari 1: kartu petunjuk 5 langkah (melaut -> kemudi & lempar -> SPASI zona hijau -> sortir -> TPI & tidur), ikut langkah pemain
