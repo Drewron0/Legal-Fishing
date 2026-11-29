@@ -327,6 +327,9 @@ namespace DermagaLestari.EditorTools
             Place("Prop_SignalFlare", c.props, new Vector3(1.6f, 1.03f, 9.2f), 0f).name = "Prop_SignalFlare_Larasati";
             mover.ringMaterial = RingMaterial();
             mover.waypoints = new[] { new Vector3(3.1f, 0, 9f), new Vector3(40, 0, 60), new Vector3(-40, 0, 70) };
+            patrol.SetActive(false);   // user 2026-11-29: no police boat waiting when you arrive; gameplay can enable it (Day 7 audit)
+            Traffic(c, new[] { new Vector3(22, 0, 48), new Vector3(-24, 0, 56), new Vector3(36, 0, 72), new Vector3(-12, 0, 84), new Vector3(8, 0, 66) },
+                new Vector3(0, 0, 170), 5, 0.9f);   // busy harbour
 
             // legal gear on display in front of Toko Pancing
             Place("Gear_BubuLipat", c.props, new Vector3(-9.7f, 1.05f, -12.3f), 20f).name = "Display_BubuLipat";
@@ -440,6 +443,9 @@ namespace DermagaLestari.EditorTools
             NavLight(c, jukung);
             mover.detectionRadius = 25f;
             mover.waypoints = Circle(new Vector3(0, 0, 16), 48f, 8);
+            mover.periodicVisits = true; mover.offstagePoint = new Vector3(0, 0, 190);
+            Traffic(c, new[] { new Vector3(26, 0, 22), new Vector3(-30, 0, 30), new Vector3(16, 0, 46), new Vector3(-18, 0, 50) },
+                new Vector3(-160, 0, 90), 3, 0.6f);   // medium: reef fishing grounds
             var trawler = Boat(c, "Trawler_Pukat", new Vector3(70, 0, 60), -120f, 6.5f, 3f);
             trawler.SetActive(false); // Day-3 event — Antigravity activates it
 
@@ -493,6 +499,9 @@ namespace DermagaLestari.EditorTools
             mover.detectionRadius = 35f;
             mover.speed = 6f;
             mover.waypoints = Circle(new Vector3(0, 0, 30), 85f, 10);
+            mover.periodicVisits = true; mover.offstagePoint = new Vector3(220, 0, 160);
+            Traffic(c, new[] { new Vector3(42, 0, 44), new Vector3(-48, 0, 28), new Vector3(30, 0, -42) },
+                new Vector3(-200, 0, 180), 2, 0.4f);   // quiet open sea
             var trawler = Boat(c, "Trawler_Pukat", new Vector3(-110, 0, 140), 150f, 6.5f, 3f);
             trawler.SetActive(false);
 
@@ -988,6 +997,21 @@ namespace DermagaLestari.EditorTools
             foreach (var col in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(col);
             foreach (var tr in go.GetComponentsInChildren<Transform>(true)) tr.gameObject.tag = "Untagged";
             return go;
+        }
+
+        /// <summary>Other fishermen's boats (ambient life). crowd 0..1 = how busy this place is; FishermenTraffic adds the hour.</summary>
+        static void Traffic(Ctx c, Vector3[] spots, Vector3 offstage, int maxBoats, float crowd)
+        {
+            var go = new GameObject("FishermenTraffic");
+            go.transform.SetParent(c.boats, false);
+            var tr = go.AddComponent<FishermenTraffic>();
+            tr.boatPrefabs = new[]
+            {
+                AssetDatabase.LoadAssetAtPath<GameObject>($"{DLPrefabBuilder.PrefabsRoot}/Boat_PerahuPancing.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>($"{DLPrefabBuilder.PrefabsRoot}/Boat_PerahuJaring.prefab"),
+            };
+            tr.lineMaterial = LineMaterial();
+            tr.spots = spots; tr.offstagePoint = offstage; tr.maxBoats = maxBoats; tr.crowd = crowd;
         }
 
         static Material LineMaterial()

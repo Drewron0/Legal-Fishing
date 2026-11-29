@@ -124,6 +124,8 @@ namespace DermagaLestari
 
             if (SfxLibrary.Active != null)
                 SfxLibrary.Active.masterVolume = s.masterVolume;
+            PatrolBoatMover.SetPressure01(s.suspicion / 100f);   // more suspicion = patrol visits more often
+            FishermenTraffic.SetHour(GameConfig.DayStartHour + s.energyUsedToday * GameConfig.HoursPerEnergy);
 
             // 1. Eco health -> ReefHealthVisual (bleaching, murk, fish schools, dolphins > 75%)
             if (ReefHealthVisual.Active != null)
@@ -238,6 +240,8 @@ namespace DermagaLestari
                 case SfxType.Explosion:
                     SfxLibrary.Play(SfxId.Blast);
                     ScreenFx.Flash(new Color(1f, 0.62f, 0.25f), 0.35f, 0.9f);
+                    // a blast is heard far away: the PSDKP patrol comes to look (it is not always around)
+                    if (patrolBoat != null && playerBoatRoot != null) patrolBoat.Summon(playerBoatRoot.transform.position);
                     break;
                 case SfxType.Success: SfxLibrary.Play(SfxId.Coin, 0.6f); break;
                 case SfxType.TrashPickup: SfxLibrary.Play(SfxId.Splash, 0.6f); break;
