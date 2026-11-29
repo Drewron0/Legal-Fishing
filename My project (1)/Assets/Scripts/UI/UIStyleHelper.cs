@@ -82,6 +82,8 @@ namespace DermagaLestari
             return Tone.Slate;
         }
 
+        public static Color Opaque(Color c) { c.a = 1f; return c; }
+
         public static Color Hex(int rgb, float a = 1f) =>
             new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, a);
 
@@ -741,7 +743,7 @@ namespace DermagaLestari
             var bg = go.AddComponent<Image>();
             ApplySprite(bg, PillSprite);
             bg.raycastTarget = false;
-            bg.color = Color.Lerp(ToneDark(tone), Navy, 0.45f);
+            bg.color = Opaque(Color.Lerp(ToneDark(tone), Navy, 0.45f)); // opaque: wood grain must not show through ovals
 
             float icSz = Mathf.Clamp(size.y * 0.66f, 22f, 34f);
             var ic = CreateIcon(rt, "Icon", iconName, icSz, Color.white);
@@ -763,7 +765,7 @@ namespace DermagaLestari
         public static void SetBadgeTone(HudBadge badge, Tone tone)
         {
             if (badge == null || badge.bg == null) return;
-            badge.bg.color = Color.Lerp(ToneDark(tone), Navy, 0.40f);
+            badge.bg.color = Opaque(Color.Lerp(ToneDark(tone), Navy, 0.40f));
         }
 
         /// <summary>Reference #5 circular ornate wooden helm medallion for Main Menu modes.</summary>
@@ -962,11 +964,8 @@ namespace DermagaLestari
             ApplySprite(img, PillSprite);
             img.color = selected ? new Color(0.84f, 0.77f, 0.60f, 0.98f) : new Color(0.91f, 0.86f, 0.75f, 0.95f);
 
-            var strip = AddDecor(rt, "Accent", SmallSprite, ToneTop[(int)accent]);
-            strip.anchorMin = new Vector2(0, 0); strip.anchorMax = new Vector2(0, 1);
-            strip.pivot = new Vector2(0, 0.5f);
-            strip.sizeDelta = new Vector2(5f, -12f);
-            strip.anchoredPosition = new Vector2(6f, 0f);
+            // (no coloured accent strip here: tester feedback 2026-11-29, the green line beside the fish looked like a glitch;
+            //  the legal / protected state is already shown by the badge on the right)
 
             var thumbBox = CreatePanel(rt, "ThumbBox", new Color(0.79f, 0.73f, 0.60f, 0.85f),
                 new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(52f, 52f));
@@ -1098,7 +1097,7 @@ namespace DermagaLestari
             var pill = pillText.transform.parent;
             Color c = ToneTop[(int)tone];
             Color d = ToneBottom[(int)tone];
-            pill.GetComponent<Image>().color = solid ? c : Color.Lerp(d, Navy, 0.35f);
+            pill.GetComponent<Image>().color = Opaque(solid ? c : Color.Lerp(d, Navy, 0.35f));
             Outline(pillText, 0.20f, ToneBevel[(int)tone]);
         }
 

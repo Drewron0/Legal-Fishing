@@ -209,15 +209,15 @@ def build_tackle_tab(path: Path, w=160, h=72):
 
 
 def build_wood_pill(path: Path, w=192, h=64):
-    """Brass-rimmed tintable wood/enamel pill (sharp capsule)."""
+    """Clean tintable capsule: opaque fill + one dark rim. Tester feedback 2026-11-29: the inner cream ring and the
+    top gloss band read as a stray white line / light stripe on every oval, and the slight transparency let the wood
+    grain of headers show through."""
     S = 2
     W, H = w * S, h * S
     R = H // 2 - 2
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([2, 2, W - 3, H - 3], radius=R, fill=(230, 230, 230, 250), outline=(55, 42, 28, 220), width=4)
-    d.rounded_rectangle([7, 7, W - 8, H - 8], radius=R - 5, outline=(255, 240, 200, 175), width=3)
-    d.rounded_rectangle([14, 9, W - 15, int(H * 0.46)], radius=(R - 8) // 2, fill=(255, 255, 255, 52))
+    d.rounded_rectangle([2, 2, W - 3, H - 3], radius=R, fill=(235, 235, 235, 255), outline=(50, 38, 26, 235), width=4)
     img.resize((w, h), Image.Resampling.LANCZOS).save(path)
 
 
