@@ -39,11 +39,15 @@ namespace DermagaLestari.EditorTools
             // All 18 species (snout is local +Z -> yaw +90 faces snout RIGHT when camera looks toward +Z)
             foreach (var sp in GameDatabase.Species)
             {
-                bool topThreeQuarter = sp.modelId == "Fish_Penyu" || sp.modelId == "Fauna_PariManta"
-                    || sp.modelId == "Fish_Rajungan" || sp.modelId == "Fish_LobsterPasir";
+                bool topThreeQuarter = sp.modelId == "Fish_Penyu" || sp.modelId == "Fauna_PariManta";
                 Vector3 rot = topThreeQuarter
                     ? new Vector3(32f, 54f, -8f)
                     : new Vector3(6f, 82f, -4f);
+                // flat crustaceans read best from above (field-guide view); the 3/4 view made them thin diagonal slivers
+                if (sp.modelId == "Fish_Rajungan")
+                    rot = Quaternion.Euler(-62f, 0f, 0f).eulerAngles;                                    // claws up
+                else if (sp.modelId == "Fish_LobsterPasir")
+                    rot = (Quaternion.Euler(0f, 0f, -90f) * Quaternion.Euler(-62f, 0f, 0f)).eulerAngles; // head right
                 targets.Add((sp.modelId, sp.modelId, rot, 0.86f));
             }
 
