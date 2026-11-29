@@ -88,7 +88,14 @@ Gradien latar layar menu/koleksi: `#7FE3FF` ke `#B69CFF` (atas ke bawah).
 
 ## 4. Layar dan isinya
 
-### 4.1 Menu utama
+### 4.1 Menu utama (diterapkan 2026-11-29: tata letak sinematik dari referensi user)
+- Dunia 3D memenuhi layar (dermaga + KM HARAPAN II dari penanda `Camera_MainMenu`, jam 17.3), bayangan gelap di sisi kanan.
+- Logo besar "DERMAGA" + "LESTARI" di kanan atas, tagline kecil berjarak huruf lebar.
+- Menu = daftar teks rata kanan (Lanjutkan, Permainan Baru, Panduan & Hukum, Keluar) tanpa kotak; item terpilih memakai
+  bar sorot gelap bergaris emas dan teks bergeser sedikit (`UIStyleHelper.CreateMenuItem`, `CinematicMenuItem`). W/S atau mouse, Enter.
+- Footer kecil: petunjuk kontrol di kiri bawah, kredit di tengah bawah. HUD disembunyikan selama menu terbuka.
+
+Usulan awal (sebelum referensi sinematik):
 - Latar: kamera menu khusus di DockScene (pagi cerah, KM HARAPAN II di dermaga). Hook kamera dari Orang 1 bila perlu.
 - Logo besar "DERMAGA LESTARI" dengan ikon ikan; subjudul kecil "Nelayan muda, laut yang harus dijaga".
 - Tombol: **MAIN** (pil besar gradien laut), Lanjutkan, Panduan, Pengaturan, Keluar (kecil, di pojok).

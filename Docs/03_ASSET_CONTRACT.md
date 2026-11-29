@@ -72,6 +72,13 @@ service (planned `ReefHealthVisual.SetHealth01(float)`), **don't edit these shar
 All five: prefab in `Assets/Prefabs/`, BoxCollider, tag `Interactable`, not static.
 
 
+### NPC fishing boats (added 2026-11-29, `dl_assets_species.py`)
+| FBX | Parts | Notes |
+|---|---|---|
+| `Boat_PerahuPancing` | `Perahu_RodTip` (empty) | 5.2 m blue outrigger canoe, one fisherman with caping holding a rod, cool box. |
+| `Boat_PerahuJaring` | `Perahu_NetPoint` (empty) | 5.8 m green canoe, tarp shelter, net pile with floats, two fishermen. |
+Spawned at runtime by `FishermenTraffic` (colliders off, `WaveFloater` added).
+
 ### Handheld gear (added 2026-11-29, real scale, prefabs have a BoxCollider like other `Gear_*`)
 | FBX | Size | Notes |
 |---|---|---|
@@ -123,6 +130,8 @@ service is missing (static calls no-op). No per-frame allocations.
 | Camera shake | `CameraShake.Shake(float strength01, float seconds = 0.6f)` | Render-only offset (applied in beginCameraRendering, restored after) -> never fights your camera follow. 0.2 big fish, 0.5 storm wave, 1 bomb. Auto-adds itself to `Camera.main` if missing. |
 | Camera framing | `CameraShake.SetFraming(Vector3 camPos, Vector3 lookAt, float weight01)` | Render-time blend of the camera toward a pose (0 = off). Used by FishingRig for the close-up while fighting; shake is applied on top. |
 | 3D fishing | `FishingRig.Active?.SetGear(RigGear.Rod/Handline, proRod)`, `Cast()`, `PlayBite(BitePattern)`, `BeginFight(prefab, sizeCm)`, `SetFight(tension01, progress01, lateral01, depth01)`, `HandPull()`, `LetLineOut(bool)`, `Land()`, `Lose(snapped)`, `ResetRig()`; `IsBusy`, `HookPoint` | On `KM_HARAPAN_II` in all 3 scenes. Bends the visible rod mesh toward the line (Boat_Jukung is CPU-readable for this), draws a sagging/vibrating line, floats `Gear_Bobber` with 6 bite patterns (`Getar, TarikDiam, Lari, Pelan, Berat, Ketuk`), shows the real species prefab under water (surfaces and thrashes above 85% progress, comes in on the line side), lands it on `Boat_SortPoint` or lets it swim off (line whips if snapped), frames the camera while fighting. `WorldVisualBridge` already drives it from `GameManager.ActiveFishing`. |
+| Patrol visits | `PatrolBoatMover.periodicVisits`, `IsPresent`, `Summon(Vector3)`, static `SetPressure01(float)` | Reef + Open Sea: the PSDKP boat starts **away** (hidden offstage, cannot detect), first visit after 75-140 s, patrols 55-95 s, leaves, returns after 110-220 s (shorter with pressure = suspicion/100, set by `WorldVisualBridge`). `Summon` brings it to a spot now (the bridge calls it on a bomb blast). `IsInRange` is false while away. DockScene: patrol boat placed **inactive** (enable it for the Day-7 audit). |
+| Other fishermen | `FishermenTraffic.Active`, static `SetHour(float)`, `Crowd01`, `BoatsNear(pos, radius)` | Ambient NPC boats (`Boat_PerahuPancing`, `Boat_PerahuJaring`) per scene: Dock busy (max 5), Reef medium (3), Open Sea quiet (2), scaled by the hour (dawn busy, night few). Activities: memancing (rod line, fish jumps), menjaring (drifting, net line), berlayar, pulang. `BoatsNear` can serve as witnesses. |
 | Screen alert / flash | `ScreenFx.SetAlert01(float)`, `ScreenFx.Flash(Color, seconds, strength)` | Alert = pulsing red/blue vignette (patrol radar tension; drive it from distance to `PatrolBoatMover`). Flash = exposure spike (bomb, lightning). Own runtime Volume, priority 50. **Wired (2026-11-28):** HUD sets alert from `WorldVisualBridge.GetPatrolAlert01()`; `SfxType.Explosion` flashes orange; `GameEvents.CameraShake` -> `CameraShake.Shake`. |
 | Rain & lightning | automatic from `SetWeather(Storm)`, `WeatherFx.Active.LightningNow()`, `rainOverride` (-1 = follow weather) | Rain streaks follow the camera, `RainLoop` + `Thunder` SFX, lightning every 6-15 s in storms. |
 | Night lights | `DayNightLighting.lampLights` (+ `lampIntensity`) | Pier lamps (3), jukung nav light. Switch on with darkness/storm automatically. Patrol light bar: `PatrolBoatMover.redLight/blueLight`. |

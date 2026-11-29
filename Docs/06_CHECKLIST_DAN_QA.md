@@ -52,6 +52,8 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Menu utama = panel overlay di atas DockScene (`MainMenuAndPauseUI`); marker kamera latar `Camera_MainMenu` tersedia (belum dipakai UI)
 - [x] Memancing tampil 3D (2026-11-29): `FishingRig` di KM HARAPAN II, joran melengkung, tali melengkung/bergetar, pelampung 6 pola gigitan, model spesies asli di air, muncul ke permukaan, mendarat di dek atau lepas, kamera mendekat; disambung ke minigame lewat `WorldVisualBridge`
 - [x] Perlengkapan di dek: gulungan pancing ulur, serok, ganco
+- [x] Patroli PSDKP tidak selalu ada (2026-11-29): tidak ada saat masuk scene, kunjungan berkala, dipanggil ledakan bom
+- [x] Nelayan lain (2026-11-29): perahu NPC memancing/menjaring/berlayar, jumlah sesuai keramaian lokasi dan jam
 - [~] Zona Mangrove (Tier 2) - tidak dikerjakan sampai Tier 1 lulus QA
 
 ### C. Integrasi kode (selesai)
@@ -96,7 +98,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Skip hari untuk demo: Menu Jeda -> Hari 3/5/6 + Eco 30%/85%
 
 ### H. UI / UX (Pemilik: C sejak 2026-11-28)
-- [x] Main menu, pause, pengaturan volume, kontrol - tampil di play mode (`Captures/UI/`)
+- [x] Main menu sinematik (referensi user) + pause, volume, kontrol - tampil di play mode (`Captures/UI/UI4_*.png`)
 - [x] HUD pill metrik + modal TPI/Shop/SPBUN/Inn/Daily Report/Fishdex, gaya "Playful Lagoon" (10, sejak 2026-11-29), teks TMP tajam; HUD disembunyikan saat menu utama terbuka
 - [x] Tag legalitas Catch Sort & Fishdex; track minigame sejajar logika (bug offset zona diperbaiki)
 - [~] Teks Bahasa Indonesia terbaca di 1920x1080 [x] - 1280x720 belum dicek

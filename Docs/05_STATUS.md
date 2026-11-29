@@ -1,5 +1,12 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-29 siang (UI, patroli, nelayan lain - Claude)
+- UI: gaya "Playful Lagoon" + font Fredoka (OFL) untuk HUD/modal; menu utama diganti tata letak sinematik dari referensi user
+  (dunia 3D penuh layar, logo besar kanan atas, menu teks rata kanan dengan bar sorot). Build `.exe` bersih, 0 exception.
+- Patroli PSDKP tidak lagi selalu ada: di dermaga tidak aktif saat masuk; di karang/laut lepas mulai di luar area dan datang
+  berkala (lebih sering bila kecurigaan tinggi), dipanggil saat ledakan bom (`Summon`).
+- Nelayan lain: 2 model perahu NPC + `FishermenTraffic` (keramaian per lokasi dan jam; memancing, menjaring, berlayar, pulang).
+
 ## 2026-11-29 (checklist Orang 1 + merge branch teammate - Claude)
 - Merge `origin/Gameplay-dan-UI-Fix` (Skozil45: UI "Maritime Modern Glass" + TMP, hook feedback terpasang, 8 event acak,
   tutorial Hari 1, ending + kredit, T2). Konflik hanya di dokumen; isi mereka dipakai, lalu dibersihkan dari simbol non-keyboard.
