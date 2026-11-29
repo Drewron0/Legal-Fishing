@@ -252,6 +252,30 @@ def build_hull(b, L_, W, D, mat_outer, mat_inner, stations=26, half=7, transom=0
     port = [outer[i][-1] for i in range(stations)]
     return stbd, port, ys, ws, gz, kz
 
+def waterline_deck(b, ys, ws, gz, kz, deck_z, mat, fullness=0.8, thick=0.03):
+    """Solid deck that follows the inside of a build_hull() hull at deck_z (above the waterline, z = 0).
+    Tester feedback 2026-11-29: the floor boards sat below the waterline and stopped before the stern, so the sea
+    surface showed inside the boat ("kemasukan air", "belakangnya bolong"). A smooth strip lofted through the exact
+    inner half-width of every station (no stair-step gaps at the edges), built both ways so it is double-sided."""
+    def inner_half(i):
+        depth = gz[i] - kz[i]
+        ratio = (gz[i] + 0.05 - deck_z) / max(1e-4, depth)
+        if ratio <= 0.0 or ratio >= 1.0:
+            return 0.0
+        s = ratio ** (1 / 0.85)
+        c = math.sqrt(max(0.0, 1 - s * s))
+        return 0.93 * ws[i] * (c ** fullness)
+    secs = []
+    for i in range(len(ys)):
+        hw = inner_half(i) - 0.004
+        if hw > 0.02:
+            secs.append((ys[i], hw))
+    if len(secs) < 2:
+        return
+    top = [[Vector((hw, y, deck_z)), Vector((-hw, y, deck_z))] for y, hw in secs]
+    b.loft(top, mat, closed=False, smooth=False, uv_custom=False)   # box-projected UVs like the other planks
+    b.loft([[p[1], p[0]] for p in top], mat, closed=False, smooth=False, uv_custom=False)
+
 # ================================================================ ASSET: FISHING BOAT (Jukung)
 def asset_boat(col):
     b = Builder("Boat_Hull")
@@ -264,9 +288,8 @@ def asset_boat(col):
     polyline_cyl(b, bezier((0, -Lb / 2 + 0.05, kz[-1] + 0.1), (0, -Lb / 2 - 0.25, gz[-1] - 0.1),
                            (0, -Lb / 2 - 0.35, gz[-1] + 0.55), 8), 0.06, "M_PaintRed", seg=8, r_end=0.035)
     b.sphere(0.07, "M_PaintYellow", loc=(0, -Lb / 2 - 0.36, gz[-1] + 0.6))
-    # floor boards + thwarts
-    for k, x in enumerate((-0.22, 0.0, 0.22)):
-        b.box((0.18, 4.6, 0.03), "M_WoodGray", loc=(x, 0.2, -0.3))
+    # deck above the waterline, bow to transom (the old floor boards at z -0.3 were under water) + thwarts
+    waterline_deck(b, ys, ws, gz, kz, 0.12, "M_WoodGray")
     for y in (1.9, 0.2, -1.5):
         i = min(range(len(ys)), key=lambda q: abs(ys[q] - y))
         b.box((ws[i] * 1.8, 0.24, 0.05), "M_Wood", loc=(0, y, gz[i] - 0.18))
@@ -309,7 +332,7 @@ def asset_boat(col):
     b.cyl((0.45, cy0 + 0.2, cz1 + 0.13), (0.45, cy0 + 0.2, cz1 + 0.26), 0.045, 0.045, "M_LampGlow", seg=10)
     b.cyl((-0.5, cy1 - 0.1, cz1 + 0.1), (-0.5, cy1 - 0.1, cz1 + 1.4), 0.01, 0.005, "M_MetalDark", seg=5)
     # cooler box (kotak pendingin) -------------------------------------------
-    cx, cyy, cz = 0.0, -0.35, -0.08
+    cx, cyy, cz = 0.0, -0.35, 0.135   # standing on the waterline deck
     b.box((0.8, 0.5, 0.42), "M_PlasticBlue", loc=(cx, cyy, cz + 0.21), bevel=0.035)
     b.box((0.84, 0.54, 0.08), "M_PlasticWhite", loc=(cx, cyy, cz + 0.46), bevel=0.025)
     for sx in (1, -1):
@@ -318,7 +341,7 @@ def asset_boat(col):
     for sy in (1, -1):
         b.box((0.07, 0.03, 0.08), "M_PlasticWhite", loc=(cx + 0.2 * sy, cyy - 0.26, cz + 0.4))
     b.text("IKAN", 0.11, "M_SignText", M=T((cx, cyy - 0.255, cz + 0.2)), extrude=0.006)
-    b.box((0.45, 0.35, 0.3), "M_PlasticWhite", loc=(0.0, -1.0, -0.15), bevel=0.02)          # styrofoam box
+    b.box((0.45, 0.35, 0.3), "M_PlasticWhite", loc=(0.0, -1.0, 0.28), bevel=0.02)           # styrofoam box (on deck)
     # outboard engine --------------------------------------------------------
     ey = Lb / 2 + 0.12
     b.box((0.16, 0.12, 0.22), "M_MetalDark", loc=(0, ey - 0.05, 0.25))
@@ -339,8 +362,8 @@ def asset_boat(col):
             b.torus(0.15, 0.06, "M_Rubber", loc=(sx * (ws[i] + 0.08), y, gz[i] - 0.25), rot=(0, math.pi / 2, 0), seg=12, ring=6)
             b.cyl((sx * (ws[i] + 0.06), y, gz[i] - 0.12), (sx * (ws[i] + 0.03), y, gz[i] + 0.03), 0.012, 0.012, "M_Rope", seg=4)
     for k in range(4):
-        b.torus(0.22 - k * 0.012, 0.022, "M_Rope", loc=(0.1, -2.15, -0.22 + k * 0.04), seg=14, ring=5)
-    b.ico(0.4, "M_Net", loc=(-0.2, 0.25, -0.2), subdiv=2, noise=0.25, seed=3, scale=(1.0, 1.4, 0.35), smooth=True)
+        b.torus(0.22 - k * 0.012, 0.022, "M_Rope", loc=(0.1, -2.15, 0.16 + k * 0.04), seg=14, ring=5)
+    b.ico(0.4, "M_Net", loc=(-0.2, 0.25, 0.2), subdiv=2, noise=0.25, seed=3, scale=(1.0, 1.4, 0.35), smooth=True)
     b.cyl((-0.35, Lb / 2 - 0.15, gz[0]), (-0.35, Lb / 2 - 0.15, gz[0] + 1.6), 0.02, 0.015, "M_Wood", seg=6)
     b.prism([(0, 0), (0.55, 0), (0.55, 0.17), (0, 0.17)], 0.008, "M_FlagRed",
             M=T((-0.35, Lb / 2 - 0.15, gz[0] + 1.42), (0, 0, math.pi / 2)))
@@ -370,7 +393,7 @@ def asset_boat(col):
         lj.box((0.03, 0.46, 0.025), "M_ClothDark", loc=(-cw - 0.13, (cy0 + cy1) / 2 - 0.2, 0.33 + k * 0.1))
     lj.finish(col)
     sp = bpy.data.objects.new("Boat_SortPoint", None)   # where the 3D sorting table sits (deck, fwd of cooler)
-    sp.location = (0, -1.45, -0.27)
+    sp.location = (0, -1.45, 0.135)   # on the waterline deck
     col.objects.link(sp)
     # rods: Basic (bambu) and Pro (carbon) share the pivot & tip; code toggles which is visible
     rb = Builder("Boat_RodBasic")

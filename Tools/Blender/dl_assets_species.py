@@ -361,6 +361,7 @@ def _fisher(b, loc, yaw, shirt, sitting=True, arms_to=None):
 def _perahu_hull(b, L_, W, paint, outrigger):
     A = _h()
     stbd, port, ys, ws, gz, kz = A.build_hull(b, L_, W, 0.4, paint, "M_WoodGray", transom=0.5, bow_rise=0.35, base_z=0.25)
+    A.waterline_deck(b, ys, ws, gz, kz, 0.10, "M_WoodGray")   # no sea surface inside the canoe (tester 2026-11-29)
     A.polyline_cyl(b, [p + Vector((0.02, 0, 0.03)) for p in stbd], 0.035, "M_Wood", seg=6)
     A.polyline_cyl(b, [p + Vector((-0.02, 0, 0.03)) for p in port], 0.035, "M_Wood", seg=6)
     A.polyline_cyl(b, A.bezier((0, -L_ / 2 + 0.05, kz[-1] + 0.1), (0, -L_ / 2 - 0.2, gz[-1] - 0.1),
