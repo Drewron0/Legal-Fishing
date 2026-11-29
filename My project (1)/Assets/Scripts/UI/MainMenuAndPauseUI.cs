@@ -85,13 +85,13 @@ namespace DermagaLestari
             logo.anchorMin = logo.anchorMax = logo.pivot = new Vector2(1f, 1f);
             logo.anchoredPosition = new Vector2(-90f, -70f);
             logo.sizeDelta = new Vector2(900f, 250f);
-            var t1 = UIStyleHelper.CreateText(logo, "Title", "DERMAGA", 104, cream, TextAnchor.UpperRight, FontStyle.Bold);
+            var t1 = UIStyleHelper.CreateText(logo, "Title", "LEGAL", 104, cream, TextAnchor.UpperRight, FontStyle.Bold);
             UIStyleHelper.ApplyTitleFont(t1);
             t1.rectTransform.offsetMin = new Vector2(0f, 100f); t1.rectTransform.offsetMax = Vector2.zero;
             t1.textWrappingMode = TextWrappingModes.NoWrap;
             UIStyleHelper.Outline(t1, 0.11f, ink);
-            // body font with tracking: Cinzel Decorative's "ST" pairing left an uneven gap ("LE STARI")
-            var t2 = UIStyleHelper.CreateText(logo, "Title2", "LESTARI", 46, new Color(1f, 0.80f, 0.45f), TextAnchor.UpperRight, FontStyle.Bold);
+            // game title is "Legal Fishing" (user 2026-11-29); body font with tracking under the Cinzel word
+            var t2 = UIStyleHelper.CreateText(logo, "Title2", "FISHING", 46, new Color(1f, 0.80f, 0.45f), TextAnchor.UpperRight, FontStyle.Bold);
             t2.rectTransform.offsetMin = new Vector2(0f, 40f); t2.rectTransform.offsetMax = new Vector2(-6f, -128f);
             t2.textWrappingMode = TextWrappingModes.NoWrap;
             t2.characterSpacing = 42f;

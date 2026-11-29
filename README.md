@@ -1,4 +1,6 @@
-# Dermaga Lestari 3D
+# Legal Fishing
+
+(Nama kode lama di dalam proyek: Dermaga Lestari 3D / namespace `DermagaLestari`.)
 
 Game simulasi nelayan 3D bertema SDG 14 (Life Below Water, target 14.4 dan 14.b) dan hukum perikanan Indonesia.
 Aset dibuat di Blender lewat skrip Python, game dibangun di Unity 6 (URP). Proyek kuliah Computer Graphics,
@@ -73,6 +75,6 @@ Hanya Orang 1 yang menjalankan `Dermaga Lestari/0 Full Rebuild` dan meng-commit 
 ## Menjalankan
 
 1. Buka `My project (1)` di Unity Hub (Unity 6000.6.7f1), buka `Assets/Scenes/DockScene.unity`, tekan Play.
-2. Atau jalankan build: `Build/Windows/DermagaLestari3D.exe` (dibuat lewat File > Build Profiles, target Windows).
-3. Uji performa build: `DermagaLestari3D.exe -perflog -perfscenes` lalu lihat baris `[PERF]` di
-   `%USERPROFILE%\AppData\LocalLow\DermagaLestari\Dermaga Lestari 3D\Player.log`.
+2. Atau jalankan build: `Build/Windows/LegalFishing.exe` (dibuat lewat File > Build Profiles, target Windows).
+3. Uji performa build: `LegalFishing.exe -perflog -perfscenes` lalu lihat baris `[PERF]` di
+   `%USERPROFILE%\AppData\LocalLow\LegalFishing\Legal Fishing\Player.log`.

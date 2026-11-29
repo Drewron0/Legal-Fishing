@@ -7,8 +7,8 @@ namespace DermagaLestari.World
 {
     /// <summary>
     /// Build-only performance logger for QA-PERF. Off unless the player is started with a flag:
-    ///   DermagaLestari3D.exe -perflog                 log every 10 s for the scene that is loaded
-    ///   DermagaLestari3D.exe -perflog -perfscenes     visit every Build Settings scene for 25 s each, then quit
+    ///   LegalFishing.exe -perflog                 log every 10 s for the scene that is loaded
+    ///   LegalFishing.exe -perflog -perfscenes     visit every Build Settings scene for 25 s each, then quit
     /// Lines start with "[PERF]" in Player.log (%USERPROFILE%\AppData\LocalLow\&lt;company&gt;\&lt;product&gt;\Player.log).
     /// No per-frame allocations: frame times go into a fixed buffer.
     /// </summary>

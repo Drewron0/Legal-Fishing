@@ -13,7 +13,7 @@ namespace DermagaLestari
 {
     public class DockModalsController : MonoBehaviour
     {
-        public static string[] CreditsTeam = { "Tim Pengembang Dermaga Lestari" };
+        public static string[] CreditsTeam = { "Tim Pengembang Legal Fishing" };
 
         Canvas modalCanvas;
         GameObject panelRoot;
@@ -1040,7 +1040,7 @@ namespace DermagaLestari
 
             string team = string.Join("\n", CreditsTeam);
             var t = UIStyleHelper.CreateText(view, "Roll",
-                "<size=40><b><color=#F0C04E>DERMAGA LESTARI 3D</color></b></size>\n" +
+                "<size=40><b><color=#F0C04E>LEGAL FISHING</color></b></size>\n" +
                 "Simulasi Nelayan Berkelanjutan · SDG 14 Life Below Water\n\n\n" +
                 "<size=14><color=#CBB799>PROYEK MATA KULIAH</color></size>\nComputer Graphic · Semester 5\n\n" +
                 $"<size=14><color=#CBB799>TIM PENGEMBANG</color></size>\n{team}\n\n" +

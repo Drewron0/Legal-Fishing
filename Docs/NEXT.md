@@ -39,9 +39,9 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 - **Blender headless** (tanpa GUI): `"/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b Blender/DermagaLestari_Assets.blend --python <skrip>`;
   skrip: `sys.path.insert(0, Tools/Blender)`, `import dl_assets`, `dl_assets.run([...keys..., "blends"])`. Setelah itu
   `git checkout` file `Blender/*.blend` grup lain yang ikut tertulis tanpa perubahan. Aset baru: `Tools/Blender/dl_assets_species.py`.
-- **Build + uji performa**: `manage_build(action=build, target=windows64, output_path=Build/Windows/DermagaLestari3D.exe)`, lalu
-  `DermagaLestari3D.exe -perflog -perfscenes -screen-width 1920 -screen-height 1080 -screen-fullscreen 0`, baca baris `[PERF]`
-  dan hitung `Exception` di `%USERPROFILE%/AppData/LocalLow/DermagaLestari/Dermaga Lestari 3D/Player.log` (pakai `rtk proxy grep -a`).
+- **Build + uji performa**: `manage_build(action=build, target=windows64, output_path=Build/Windows/LegalFishing.exe)`, lalu
+  `LegalFishing.exe -perflog -perfscenes -screen-width 1920 -screen-height 1080 -screen-fullscreen 0`, baca baris `[PERF]`
+  dan hitung `Exception` di `%USERPROFILE%/AppData/LocalLow/LegalFishing/Legal Fishing/Player.log` (pakai `rtk proxy grep -a`).
 - TMP: jangan set `outlineWidth` per teks (crash bila objek belum aktif); pakai `UIStyleHelper.Outline` (material bersama).
 - **Enter Play Mode tanpa domain reload** (ProjectSettings): setiap field statis baru wajib punya reset
   `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]`, kalau tidak sesi Play kedua rusak.
@@ -49,7 +49,7 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 - **Audit teks**: di Play Mode panggil `DermagaLestari.EditorTools.DLTextAudit.Run("label")` lewat `execute_code` setelah
   membuka layar (dan `Canvas.ForceUpdateCanvases()`); daftar teks kecil, meluap, tidak center. Target 0 temuan.
 - **Klik sungguhan**: `onClick.Invoke()` tidak membuktikan tombol bisa diklik; cek raycast `EventSystem.RaycastAll`, dan
-  di build jalankan `DermagaLestari3D.exe -uiclicktest -screen-fullscreen 0`, lalu baca baris `[UITEST]` di Player.log.
+  di build jalankan `LegalFishing.exe -uiclicktest -screen-fullscreen 0`, lalu baca baris `[UITEST]` di Player.log.
 - **QA tampilan**: Game View editor kecil membuat screenshot menyesatkan. Set ukuran lewat reflection
   (`UnityEditor.GameViewSizes` + `GameView.SizeSelectionCallback`, ukuran custom "QA 1080p" / "QA 720p" sudah ada).
 - Nama kelas di namespace `DermagaLestari` jangan bentrok dengan atribut editor (`MenuItem` pernah merusak compile).
