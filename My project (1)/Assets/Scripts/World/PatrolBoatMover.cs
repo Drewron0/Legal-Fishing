@@ -43,6 +43,8 @@ namespace DermagaLestari.World
         bool _summoned; Vector3 _summonPoint;
         Renderer[] _renderers;
         static float _pressure;   // 0..1, e.g. suspicion: more pressure = shorter gaps between visits
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { _pressure = 0f; } // play mode runs without domain reload
 
         /// <summary>True while the boat is in the area (visible, can detect). False while away in the fog.</summary>
         public bool IsPresent => _visit != Visit.Away;

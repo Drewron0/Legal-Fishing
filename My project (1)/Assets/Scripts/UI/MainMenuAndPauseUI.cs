@@ -16,6 +16,10 @@ namespace DermagaLestari
         public static MainMenuAndPauseUI Instance { get; private set; }
         public static bool ShowOnFirstDockLoad = true;
 
+        // Enter Play Mode runs without domain reload (ProjectSettings/EditorSettings): reset static state each Play.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { ShowOnFirstDockLoad = true; Instance = null; }
+
         Canvas canvas;
         GameObject mainMenuPanel, pausePanel, controlsPanel;
         RectTransform btnContinueRt, btnNewRt;
@@ -35,6 +39,9 @@ namespace DermagaLestari
         }
 
         void OnDestroy() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
+        // GameBootstrap creates this after the first scene has loaded, so its sceneLoaded may already have fired.
+        void Start() => OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {

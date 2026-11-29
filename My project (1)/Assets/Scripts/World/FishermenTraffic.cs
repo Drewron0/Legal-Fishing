@@ -30,6 +30,8 @@ namespace DermagaLestari.World
         public float speed = 3.2f;
 
         static float _hour = 7f;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { _hour = 7f; Active = null; } // play mode runs without domain reload
         /// <summary>Game clock (hour 0..24). Set by WorldVisualBridge whenever the state changes.</summary>
         public static void SetHour(float hour) => _hour = Mathf.Repeat(hour, 24f);
 

@@ -74,6 +74,15 @@ namespace DermagaLestari
         public static event Action<RandomEventData> RandomEventRequested;
         public static event Action<EndingResult> EndingTriggered;
 
+        // Enter Play Mode runs without domain reload (ProjectSettings/EditorSettings): reset static state each Play.
+        // Drops listeners left behind by objects of the previous Play session.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            StateChanged = null; Toast = null; PlaySfx = null; PlayVfx = null; CameraShake = null; FishCaught = null;
+            LocationChanged = null; DayAdvanced = null; DialogueRequested = null; RandomEventRequested = null; EndingTriggered = null;
+        }
+
         public static void RaiseStateChanged() => StateChanged?.Invoke();
         public static void RaiseToast(string msg, ToastType type = ToastType.Info) => Toast?.Invoke(msg, type);
         public static void RaiseSfx(SfxType sfx) => PlaySfx?.Invoke(sfx);

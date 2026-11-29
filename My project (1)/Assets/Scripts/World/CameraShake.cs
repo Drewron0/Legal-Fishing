@@ -25,6 +25,8 @@ namespace DermagaLestari.World
         float _trauma, _decay = 1f, _seed;
         Vector3 _savedPos; Quaternion _savedRot; bool _applied;
         static Vector3 _framePos, _frameLook; static float _frameW;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { _framePos = _frameLook = Vector3.zero; _frameW = 0f; Active = null; } // no domain reload
 
         /// <summary>Render-time camera framing (e.g. FishingRig close-up while fighting a fish). The follow camera keeps
         /// owning the transform; each frame the rendered pose is blended toward (pos, lookAt) by weight01, then restored.

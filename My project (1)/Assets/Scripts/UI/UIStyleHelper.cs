@@ -88,6 +88,19 @@ namespace DermagaLestari
         public static string Num(string text) => text;
 
         // ------------------------------------------------------------------ Fonts & Sprite Cache
+        // Enter Play Mode runs without domain reload (ProjectSettings/EditorSettings): reset static state each Play.
+        // Without this, cached outline materials keep pointing at a dynamic font atlas from the previous Play
+        // session and every outlined text renders invisible (found in QA 2026-11-29).
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            foreach (var m in outlineMats.Values) if (m != null) Object.Destroy(m);
+            outlineMats.Clear();
+            _spriteCache.Clear();
+            _font = _condensedFont = _titleFont = null;
+            _fallbackPanel = _fallbackButton = _fallbackPill = _fallbackRing = _fallbackSmall = null;
+        }
+
         static TMP_FontAsset _font, _condensedFont, _titleFont;
         public static TMP_FontAsset DefaultFont =>
             _font != null ? _font : (_font = Resources.Load<TMP_FontAsset>("Fonts/Barlow-SemiBold SDF")

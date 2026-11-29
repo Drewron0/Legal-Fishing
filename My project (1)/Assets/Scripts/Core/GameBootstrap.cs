@@ -39,16 +39,20 @@ namespace DermagaLestari
                 bgmGo.AddComponent<BgmController>();
             }
 
-            SceneManager.sceneLoaded += (_, __) =>
+            // named handler so a second Play session (no domain reload) does not add it twice
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (WorldVisualBridge.Instance != null)
             {
-                if (WorldVisualBridge.Instance != null)
-                {
-                    WorldVisualBridge.Instance.AutoBindSceneObjects();
-                    WorldVisualBridge.Instance.SyncVisuals();
-                }
-                if (GameHUDController.Instance != null)
-                    GameHUDController.Instance.RefreshHUD();
-            };
+                WorldVisualBridge.Instance.AutoBindSceneObjects();
+                WorldVisualBridge.Instance.SyncVisuals();
+            }
+            if (GameHUDController.Instance != null)
+                GameHUDController.Instance.RefreshHUD();
         }
     }
 }
