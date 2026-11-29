@@ -1,5 +1,13 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-29 (prototipe memancing v3 dan dokumen 08 - Claude, sesi samping)
+- Prototipe (`Docs/Prototype/memancing_prototype.html`, artifact sama): 3 model joran (bambu, spinning, carbon) yang
+  menentukan kesulitan, ikan 40% lebih lambat dan memberi tanda (berkedip) sebelum lari, ikon merah + "LARI!" selama lari.
+  Pancing ulur dengan meter tensi bergaris merah dan aksi Ulur (tahan S); pesan kalah menyebut sebabnya. Bubu v2:
+  gerombolan tersembunyi dengan tanda, arus dan jejak bau, tali tersangkut, pelampung bertanda nama. Tutorial + latihan per alat.
+- Dokumen 08: revisi 5.1, 5.2, 5.7; baru 3.3 (modifier yang terasa), 12 (tutorial), 13 (tampilan 3D + daftar hook untuk
+  Orang 1), 14 (hasil playtest bot); tabel tuning diganti angka prototipe.
+
 ## 2026-11-28 larut malam (build, rapikan folder, dokumen 07-10, prototipe - Orang 1 / Claude)
 - Build Windows pertama: renderer URP gagal dibuat di player (fitur SSAO nonaktif tapi resource-nya terbuang saat build),
   `Player.log` 117 MB berisi "Blitter is already initialized" tiap frame. Perbaikan: `DLSceneBuilder.ConfigurePipeline`
