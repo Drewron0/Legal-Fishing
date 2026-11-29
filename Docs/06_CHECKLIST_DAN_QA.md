@@ -362,7 +362,7 @@ Pemilik: C (aset/scene/visual) / A (gameplay/UI/cerita)
 | TRS | [x] | Buang bungkus ke laut -> sampah +1, pelanggaran +1, curiga +5 |
 | SAV | [x] | Save/load cocok; save rusak -> game baru tanpa crash |
 | Event bus | [x] | Tanpa duplikasi handler di play session ke-2 (domain reload off) |
-Belum: kemudi manual dengan keyboard, klik "Lanjutkan" & hapus save dari menu, resolusi 1280x720.
+Belum: kemudi manual dengan keyboard, klik "Lanjutkan" & hapus save dari menu. Resolusi 1280x720 dicek 2026-11-29 (Claude, Game View).
 
 ### 3.6 Definition of Done (siap presentasi)
 - Semua kasus **P1** lulus di build Release; tidak ada bug P1 terbuka.
@@ -389,6 +389,20 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 ---
 
 ## 5. Hasil QA terakhir (catat di sini, terbaru di atas)
+
+### 2026-11-29 malam - Claude (QA desain di Game View 1920x1080 dan 1280x720)
+| Temuan | Status |
+|---|---|
+| Sesi Play kedua di editor: teks ber-outline tak terlihat, menu utama tidak muncul (Enter Play Mode tanpa domain reload) | [x] diperbaiki |
+| Jam 06:00 gelap keunguan di dermaga dan karang | [x] diperbaiki (kunci pagi digeser) |
+| Bar bawah tumpang tindih dengan dialog, tombol CAST tetap tampil saat minigame dan sortir | [x] diperbaiki |
+| Latar modal papan kayu penuh layar, HUD tembus samar | [x] diganti tirai gelap |
+| Label ENERGI/BBM terpotong di tepi bawah, label ECO tertutup kotak tutorial | [x] diperbaiki |
+| Toko tanpa deskripsi barang (status hukum tidak terbaca sebelum membeli) | [x] deskripsi saat hover |
+| Klik ganda "Lanjut" di dialog bisa error index | [x] pengaman |
+| Teks kecil (11-13 px pada acuan 1600x900) mendekati batas baca di 1280x720 | [ ] perlu naikkan ukuran font HUD |
+| Thumbnail rajungan di panel sortir tampak seperti ikan | [ ] |
+| Menu utama sekarang medali kayu (Antigravity), bukan daftar teks sinematik referensi user | [ ] konfirmasi user |
 
 ### 2026-11-29 malam - Claude (bubu v2)
 - EditMode 17/17 (5 test baru `TrapLogicTests`). Play Mode Terumbu Karang Hari 2: tutorial bubu 4 baris -> dialog pasang

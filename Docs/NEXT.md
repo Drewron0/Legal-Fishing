@@ -41,4 +41,9 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
   `DermagaLestari3D.exe -perflog -perfscenes -screen-width 1920 -screen-height 1080 -screen-fullscreen 0`, baca baris `[PERF]`
   dan hitung `Exception` di `%USERPROFILE%/AppData/LocalLow/DermagaLestari/Dermaga Lestari 3D/Player.log` (pakai `rtk proxy grep -a`).
 - TMP: jangan set `outlineWidth` per teks (crash bila objek belum aktif); pakai `UIStyleHelper.Outline` (material bersama).
+- **Enter Play Mode tanpa domain reload** (ProjectSettings): setiap field statis baru wajib punya reset
+  `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]`, kalau tidak sesi Play kedua rusak.
+  Uji bug semacam ini dengan Play -> Stop -> Play.
+- **QA tampilan**: Game View editor kecil membuat screenshot menyesatkan. Set ukuran lewat reflection
+  (`UnityEditor.GameViewSizes` + `GameView.SizeSelectionCallback`, ukuran custom "QA 1080p" / "QA 720p" sudah ada).
 - Nama kelas di namespace `DermagaLestari` jangan bentrok dengan atribut editor (`MenuItem` pernah merusak compile).

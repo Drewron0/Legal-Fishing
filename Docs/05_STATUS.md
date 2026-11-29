@@ -1,5 +1,18 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-29 malam (QA desain dan perbaikan - Claude)
+- Bug editor (penting untuk demo dari editor): proyek memakai Enter Play Mode **tanpa domain reload**, jadi state statis
+  terbawa ke sesi Play berikutnya. Akibatnya di sesi Play kedua semua teks ber-outline tidak terlihat (material outline
+  menunjuk atlas font lama) dan menu utama tidak muncul (`ShowOnFirstDockLoad` tetap false). Diperbaiki dengan reset
+  `[RuntimeInitializeOnLoadMethod(SubsystemRegistration)]` di UIStyleHelper, MainMenuAndPauseUI, GameEvents, CameraShake,
+  FishermenTraffic, PatrolBoatMover, plus handler `sceneLoaded` bernama di GameBootstrap dan cek menu di `Start`.
+- Pencahayaan: jam 06:00 (awal hari bermain) dulu masih fajar gelap keunguan; kunci pagi digeser (terbit 05:30-06:30,
+  `dayF` penuh di 05:48, matahari sekitar 24 derajat di 06:00).
+- UI fokus: bar bawah (dermaga / kontrol laut) disembunyikan saat dialog, modal, minigame dan sortir; latar modal jadi
+  tirai gelap transparan (bukan papan kayu penuh layar dengan HUD tembus); label ENERGI/BBM dan ECO tidak terpotong;
+  toko menampilkan deskripsi barang saat kursor di atas kartu; pengaman klik ganda "Lanjut" di dialog.
+- Dicek di Game View 1920x1080 dan 1280x720. EditMode 17/17, console 0 error / 0 warning.
+
 ## 2026-11-29 malam (bubu v2 - Claude)
 - Bubu bukan lagi minigame joran: tombol **Bubu** di Terumbu Karang (Pasang di sisi kapal / Angkat bila dekat pelampung
   sendiri, jangkauan 7 m). Aturan di `Fishing/TrapLogic.cs` (08 bagian 5.7): 3 gerombolan tersembunyi per hari, arus harian,
