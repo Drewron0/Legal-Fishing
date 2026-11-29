@@ -152,7 +152,7 @@ namespace DermagaLestari
 
             // 4. Story boats visibility
             if (penadahBoatRoot != null)
-                penadahBoatRoot.SetActive(s.story.blackMarketUnlocked || s.day >= 2);
+                penadahBoatRoot.SetActive(s.story.blackMarketUnlocked);   // QA PAT-04: never on the legal route
             if (trawlerBoatRoot != null)
                 trawlerBoatRoot.SetActive(!s.story.darmaArrested && (s.day == 3 || s.day == 6));
 
@@ -169,7 +169,9 @@ namespace DermagaLestari
 
         void OnFishCaughtVfx(FishItem fish)
         {
-            Vector3 pos = playerBoatRoot != null ? playerBoatRoot.transform.position + playerBoatRoot.transform.forward * 4f : Vector3.zero;
+            _rigCaught = true;
+            Vector3 pos = FishingRig.Active != null && FishingRig.Active.IsBusy ? FishingRig.Active.HookPoint
+                        : playerBoatRoot != null ? playerBoatRoot.transform.position + playerBoatRoot.transform.forward * 4f : Vector3.zero;
             VfxLibrary.Play(VfxId.FishJump, pos);
             // Big fish (tuna, kakap/kerapu besar, protected giants) land with a heavy thump
             if (fish != null && fish.sizeCm >= BigFishCm)
@@ -239,7 +241,7 @@ namespace DermagaLestari
                     break;
                 case SfxType.Success: SfxLibrary.Play(SfxId.Coin, 0.6f); break;
                 case SfxType.TrashPickup: SfxLibrary.Play(SfxId.Splash, 0.6f); break;
-                case SfxType.LineSnap:
+                case SfxType.LineSnap: _rigSnapped = true; SfxLibrary.Play(SfxId.Splash, 0.5f); break;
                 case SfxType.Fail: SfxLibrary.Play(SfxId.Splash, 0.5f); break;
             }
         }
@@ -260,8 +262,54 @@ namespace DermagaLestari
         // World CameraShake offsets only during rendering, so it never fights BoatCameraFollow. amp is in metres (~0.1–0.5).
         void OnCameraShake(float amp, float dur) => CameraShake.Shake(Mathf.Clamp01(amp * 1.6f), dur + 0.2f);
 
+        // ------------------------------------------------------------------ 3D fishing rig (Docs/03 FishingRig)
+        // The minigame state drives the world: bobber, bending rod, taut line, the real species model under water,
+        // surfacing, landing on deck or swimming off. The straight debug line below is only a fallback without a rig.
+        bool _rigFighting, _rigCaught, _rigSnapped;
+        SpeciesPrefabRegistry _registry;
+
+        void UpdateFishingRig(FishingRig rig, FishingSession f)
+        {
+            if (f.IsActive)
+            {
+                if (!_rigFighting)
+                {
+                    _rigFighting = true; _rigCaught = false; _rigSnapped = false;
+                    var st = GameManager.Instance.State;
+                    bool pro = st != null && (st.equippedGearId == "gear_rod_carbon_pro" || st.equippedGearId == "gear_circle_hook_rig");
+                    rig.SetGear(RigGear.Rod, pro);
+                    GameObject prefab = null;
+                    var fish = f.PendingFish;
+                    if (fish != null)
+                    {
+                        if (_registry == null) _registry = Resources.Load<SpeciesPrefabRegistry>("Data/SpeciesPrefabRegistry");
+                        var sp = GameDatabase.GetSpecies(fish.speciesId);
+                        if (_registry != null && sp != null) prefab = _registry.GetSpeciesPrefab(sp.modelId);
+                    }
+                    rig.BeginFight(prefab, fish != null ? fish.sizeCm : 30f);
+                }
+                // needle far from the green zone = line under strain; the needle sweeps the fish left/right
+                float centre = f.GreenZoneStart + f.GreenZoneWidth * 0.5f;
+                bool inZone = f.PointerPos >= f.GreenZoneStart && f.PointerPos <= f.GreenZoneStart + f.GreenZoneWidth;
+                float strain = Mathf.Clamp01(0.25f + Mathf.Abs(f.PointerPos - centre) * 1.6f);
+                rig.SetFight(strain, inZone ? 0.6f : 0.35f, f.PointerPos, inZone ? 0.25f : 0.6f);
+            }
+            else if (_rigFighting)
+            {
+                _rigFighting = false;
+                if (_rigCaught) rig.Land(); else rig.Lose(_rigSnapped);
+            }
+        }
+
         void Update()
         {
+            var gmR = GameManager.Instance;
+            if (FishingRig.Active != null && gmR != null && gmR.ActiveFishing != null)
+            {
+                UpdateFishingRig(FishingRig.Active, gmR.ActiveFishing);
+                if (fishingLine != null) fishingLine.enabled = false;
+                return;
+            }
             // Draw 3D fishing line from Boat_RodTip into water while fishing minigame is active
             if (fishingLine != null)
             {
