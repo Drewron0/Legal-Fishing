@@ -15,6 +15,7 @@
 | Deeper fishing mechanics per gear / fish / condition, scenarios, build checklist | [08_DESAIN_MEKANIK_MEMANCING.md](08_DESAIN_MEKANIK_MEMANCING.md) | Orang 2 (code), Orang 1 (3D) |
 | Real Indonesian species and fishing gear (Lm, legal status, which models to build) | [09_KATALOG_SPESIES_DAN_ALAT_NYATA.md](09_KATALOG_SPESIES_DAN_ALAT_NYATA.md) | Orang 3 (verify), Orang 1 (models) |
 | UI look and feel (playful, vibrant), tokens, screens | [10_PANDUAN_GAYA_UI.md](10_PANDUAN_GAYA_UI.md) | Orang 2 |
+| Full test walkthrough: every route, ending, system, species (expected results) | [11_ALUR_UJI_LENGKAP.md](11_ALUR_UJI_LENGKAP.md) | Semua |
 | Playable fishing prototype (open in a browser) | [Prototype/memancing_prototype.html](Prototype/memancing_prototype.html) | Team feedback |
 | Process evidence images for the presentation | [Bukti_Proses/README.md](Bukti_Proses/README.md) | Orang 3 (demo) |
 | Share the project / Git LFS / anti-conflict rules | [../COLLABORATION_GUIDE.md](../COLLABORATION_GUIDE.md) | Team |

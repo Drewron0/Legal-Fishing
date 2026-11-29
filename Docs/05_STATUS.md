@@ -1,5 +1,13 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-29 malam (alur uji lengkap, event acak, nama Legal Fishing - Claude)
+- Bug: 8 event acak tidak pernah muncul karena Hari 2-6 selalu punya adegan pagi dan event hanya diundi bila tidak ada
+  adegan. Sekarang event diundi setelah adegan pagi selesai (`GameManager.RaiseDailyRandomEvent`). Dicek: Hari 2 ->
+  adegan pagi -> "Jaring Hantu di Terumbu Karang".
+- Nama game di layar: **Legal Fishing** (logo menu, kredit, nama produk/jendela, `LegalFishing.exe`; log di
+  `LocalLow/LegalFishing/Legal Fishing`). Namespace kode `DermagaLestari` tetap. Build baru: `-uiclicktest` 6/6, 0 exception.
+- `Docs/11_ALUR_UJI_LENGKAP.md`: panduan uji semua konten (4 rute ending, kartu uji sistem, 8 event, 18 spesies, visual).
+
 ## 2026-11-29 malam (perbaikan bug sisa + uji klik di build - Claude)
 - Thumbnail rajungan dan lobster dirender dari atas (`DLThumbnailRenderer`), tidak lagi tampak seperti ikan.
 - Bubu di dasar laut hanya menggambar badan bubu (submesh 0); pelampung bawaan model tidak lagi muncul dobel.
