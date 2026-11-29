@@ -49,11 +49,30 @@ button{font:inherit;color:inherit}
 /* scene */
 .scene{position:relative;overflow:hidden;padding:0;aspect-ratio:16/10;min-height:340px;max-width:100%}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.bubble{position:absolute;left:16px;top:16px;max-width:min(70%,420px);background:#fff;border-radius:20px;padding:10px 14px;
+.bubble{position:absolute;left:16px;top:16px;max-width:min(52%,420px);background:#fff;border-radius:20px;padding:10px 14px;
   font-weight:800;box-shadow:0 5px 0 var(--garis);font-size:15px;line-height:1.35}
 .bubble b{font-family:var(--display);font-weight:600;color:var(--laut2)}
 .bubble.warn{background:#FFF1F2;box-shadow:0 5px 0 #FFC9CF}
 .bubble.good{background:#ECFFF9;box-shadow:0 5px 0 #B3F2E2}
+.fishicon.tele{animation:tele .12s linear infinite;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 3px #FF4D4F)}
+.fishicon.run{filter:drop-shadow(0 0 4px #FF4D4F) drop-shadow(0 0 8px #FF4D4F)}
+.fishicon.run path{fill:#FF8A5B}
+@keyframes tele{0%{translate:-3px 0}50%{translate:3px 0}100%{translate:-3px 0}}
+.umeter{position:absolute;right:22px;top:64px;bottom:84px;width:96px;display:flex;gap:8px;align-items:stretch}
+.utrack{position:relative;flex:0 0 38px;border-radius:20px;background:linear-gradient(180deg,#0E5AA7,#06325F);box-shadow:inset 0 0 0 4px rgba(255,255,255,.65),0 6px 0 rgba(0,0,0,.15);overflow:hidden}
+.ufill{position:absolute;left:5px;right:5px;bottom:5px;border-radius:14px;background:linear-gradient(0deg,#22D3B6,#A7FFE9);height:20%}
+.ufill.hot{background:linear-gradient(0deg,#FFB020,#FFE07A)}.ufill.over{background:linear-gradient(0deg,#FF4D4F,#FF9DB3)}
+.uline{position:absolute;left:0;right:0;bottom:80%;height:4px;background:#FF4D4F;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.uline span{position:absolute;right:42px;top:-9px;font-size:11px;font-weight:800;color:#fff;background:#FF4D4F;border-radius:8px;padding:1px 6px;white-space:nowrap}
+.ustate{position:absolute;right:0;bottom:-30px;width:150px;text-align:right;font-family:var(--display);font-weight:600;font-size:15px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.lblrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.howto{border:0;cursor:pointer;border-radius:999px;padding:5px 12px;font-weight:800;font-size:12px;color:#fff;background:linear-gradient(180deg,#B794FF,var(--ungu));box-shadow:0 3px 0 #5B33C7}
+.rodnote{font-size:12px;color:var(--inkSoft);line-height:1.4}
+.tut{display:flex;flex-direction:column;gap:10px}
+.tstep{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;background:#F4F8FF;border-radius:20px;padding:10px 12px}
+.tstep svg{width:88px;height:64px;display:block}
+.tstep p{margin:0;font-size:15px;line-height:1.45}
+.tstep b{font-family:var(--display);font-weight:600;color:var(--laut2)}
 .scene:focus{outline:none}
 .scene:focus-visible{outline:3px solid var(--matahari);outline-offset:3px}
 .kbhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;border:0;cursor:pointer;border-radius:999px;
@@ -196,6 +215,11 @@ kbd{font-family:var(--display);background:#fff;border-radius:8px;padding:1px 7px
           <circle id="tarc" cx="43" cy="43" r="34" fill="none" stroke="#22D3B6" stroke-width="10" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" transform="rotate(-90 43 43)"/></svg>
         <div id="tlabel">TENSI<br>0%</div>
       </div>
+      <div class="umeter" id="umeter" hidden>
+        <div class="utrack"><div class="ufill" id="ufill"></div><div class="uline"><span>batas</span></div></div>
+        <div class="prog"><span id="uprog" style="height:10%"></span></div>
+        <div class="ustate" id="ustate">TARIK</div>
+      </div>
       <div class="ctrlbar" id="ctrlbar">
         <button class="big sun" id="mainBtn">Lempar</button>
       </div>
@@ -203,7 +227,8 @@ kbd{font-family:var(--display);background:#fff;border-radius:8px;padding:1px 7px
 
     <aside class="card panel" aria-label="Perlengkapan">
       <h2>Perlengkapan</h2>
-      <div class="grp"><label>Alat</label><div class="chips" id="cGear"></div></div>
+      <div class="grp"><div class="lblrow"><label>Alat</label><button class="howto" id="howto">Cara main</button></div><div class="chips" id="cGear"></div></div>
+      <div class="grp" id="gRod"><label>Model joran</label><div class="chips" id="cRod"></div><div class="rodnote" id="rodnote"></div></div>
       <div class="grp"><label>Zona</label><div class="chips" id="cZone"></div></div>
       <div class="grp" id="gDepth"><label>Kedalaman</label><div class="chips" id="cDepth"></div></div>
       <div class="grp"><label>Waktu</label><div class="chips" id="cTime"></div></div>
@@ -214,7 +239,7 @@ kbd{font-family:var(--display);background:#fff;border-radius:8px;padding:1px 7px
       <div class="grp" id="gBubu" hidden>
         <label>Bubu</label>
         <div class="chips" id="cSoak"></div>
-        <div class="chips"><button class="chip" id="vent">Celah pelolosan: mati</button></div>
+        <div class="chips"><button class="chip" id="vent">Celah pelolosan: mati</button><button class="chip" id="mark">Pelampung bertanda nama: ya</button></div>
       </div>
       <div class="note" id="tip"></div>
       <div class="grp"><span class="lbl">Keahlian</span><div class="skills" id="skills"></div></div>
@@ -234,8 +259,8 @@ kbd{font-family:var(--display);background:#fff;border-radius:8px;padding:1px 7px
     </div>
   </section>
 
-  <p class="foot">Kontrol: <kbd>Spasi</kbd> lempar / strike / tahan untuk menggulung. Pancing ulur: <kbd>A</kbd> dan <kbd>D</kbd> bergantian, berhenti saat SENTAK.
-  <kbd>Q</kbd>/<kbd>E</kbd> atur drag. Angka ukuran adalah perkiraan literatur untuk prototipe; lihat Docs/09 sebelum dipakai di game.</p>
+  <p class="foot">Kontrol: <kbd>Spasi</kbd> lempar / strike / tahan untuk menggulung. Pancing ulur: <kbd>A</kbd> dan <kbd>D</kbd> bergantian untuk menarik, tahan <kbd>S</kbd> untuk mengulur saat tali bergetar.
+  <kbd>Q</kbd>/<kbd>E</kbd> atur drag. Tombol <b>Cara main</b> membuka tutorial dan latihan. Angka ukuran adalah perkiraan literatur untuk prototipe; lihat Docs/09 sebelum dipakai di game.</p>
 </div>
 
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -280,9 +305,18 @@ const OPT={
  soak:[["4","Rendam 4 jam"],["8","8 jam"],["24","24 jam"]]
 };
 const LINE_LIMIT={"10":.72,"20":.86,"40":1.0}, LINE_BITE={"10":1.12,"20":1,"40":.85};
+// Rod model decides how the fight feels: catch-box size, how fast it rises/falls, how much the rod soaks up the fish, line strength.
+OPT.rod=[["bambu","Joran bambu"],["spinning","Spinning"],["carbon","Carbon + baitcasting"]];
+const ROD={
+ bambu:{box:.32,lift:2.0,grav:1.25,fish:.72,limit:.85,prog:.9,note:"Pemula: kotak besar dan pelan, joran lentur meredam tarikan ikan. Tali cepat tegang."},
+ spinning:{box:.25,lift:2.5,grav:1.6,fish:.85,limit:1,prog:1,note:"Seimbang: kotak sedang, cocok untuk kebanyakan ikan."},
+ carbon:{box:.19,lift:3.3,grav:2.1,fish:1,limit:1.15,prog:1.25,note:"Pro: kotak kecil tapi sangat responsif, rem kuat. Ikan besar lebih cepat lelah."}
+};
+const FISH_SPEED=.6; // global calm-down after playtest: fish moved too fast
 
 // ---------------------------------------------------------------- state
-const S={gear:"joran",zone:"karang",depth:"bot",time:"pagi",bait:"udang",hook:"kecil",line:"20",drag:3,soak:"8",vent:false,
+const S={gear:"joran",rod:"spinning",zone:"karang",depth:"bot",time:"pagi",bait:"udang",hook:"kecil",line:"20",drag:3,soak:"8",vent:false,mark:true,
+ practice:false,tutSeen:{},
  money:50000,rep:30,baits:12,stock:Object.fromEntries(SP.map(s=>[s.id,s.Lm?80:60])),dex:{},skill:{joran:0,ulur:0,bubu:0},
  mode:"idle",t:0,traps:[],map:null,coralHit:0};
 const $=id=>document.getElementById(id);
@@ -295,15 +329,17 @@ function lvl(g){return Math.min(5,1+Math.floor(S.skill[g]/3))}
 function chips(el,list,key,cls){
   const box=$(el);box.innerHTML="";
   list.forEach(([v,l])=>{const b=document.createElement("button");b.className="chip"+(cls?" "+cls:"");b.textContent=l;b.dataset.v=v;
-    b.onclick=()=>{if(busy())return;S[key]=v;refresh();};box.appendChild(b);});
+    b.onclick=()=>{if(busy())return;S[key]=v;refresh();if(key==="gear"&&!S.tutSeen[v])openTutorial(v);};box.appendChild(b);});
 }
 function busy(){return !["idle","bubu"].includes(S.mode)}
 function refresh(){
-  for(const [el,key] of [["cGear","gear"],["cZone","zone"],["cDepth","depth"],["cTime","time"],["cBait","bait"],["cHook","hook"],["cLine","line"],["cSoak","soak"]])
+  for(const [el,key] of [["cGear","gear"],["cRod","rod"],["cZone","zone"],["cDepth","depth"],["cTime","time"],["cBait","bait"],["cHook","hook"],["cLine","line"],["cSoak","soak"]])
     for(const b of $(el).children){b.classList.toggle("on",b.dataset.v===S[key]);b.disabled=busy();}
   const bubu=S.gear==="bubu";
   $("gBubu").hidden=!bubu;["gDepth","gHook","gLine","gDrag"].forEach(id=>$(id).hidden=bubu);
+  $("gRod").hidden=S.gear!=="joran";$("gDrag").hidden=S.gear!=="joran";$("rodnote").textContent=ROD[S.rod].note;
   $("vent").textContent="Celah pelolosan: "+(S.vent?"aktif":"mati");$("vent").classList.toggle("on",S.vent);
+  $("mark").textContent="Pelampung bertanda nama: "+(S.mark?"ya (Rp1.000/bubu)":"tidak");$("mark").classList.toggle("on",S.mark);
   $("sMoney").textContent=fmt(S.money);$("sRep").textContent=S.rep;$("sTime").textContent=OPT.time.find(t=>t[0]===S.time)[1];$("sBait").textContent=S.baits;
   $("skills").innerHTML=OPT.gear.map(([g,l])=>`<span class="skill">${l}: Lv ${lvl(g)}</span>`).join("");
   $("tags").innerHTML=[OPT.zone.find(z=>z[0]===S.zone)[1],bubu?"":OPT.depth.find(z=>z[0]===S.depth)[1],BAITS[S.bait]].filter(Boolean).map(t=>`<span class="chipmini">${t}</span>`).join("");
@@ -314,12 +350,12 @@ function refresh(){
   setMain();renderDex();renderStock();
 }
 function tip(){
-  if(S.gear==="bubu"){ $("tip").innerHTML="Klik peta untuk memasang hingga 3 bubu. <b>Pasir dekat karang</b> paling banyak ikan. Memasang di atas karang hidup merusaknya. Celah pelolosan membiarkan ikan kecil keluar sendiri.";return;}
+  if(S.gear==="bubu"){ $("tip").innerHTML="Cari <b>gelembung dan bayangan ikan</b>. Arus membawa bau umpan ke hilir, jadi pasang bubu di <b>hulu</b> dari tanda ikan, di pasir atau lamun. Jangan di atas karang hidup.";return;}
   const w=weights(),tot=w.reduce((a,b)=>a+b.w,0);
   const top=w.filter(x=>!SPI[x.id].prot).sort((a,b)=>b.w-a.w).slice(0,3).filter(x=>x.w>0.02);
   const speed=tot>1.5?"ramai":tot>.6?"sedang":"sepi";
   $("tip").innerHTML=`Perkiraan gigitan: <b>${speed}</b>. Paling mungkin: ${top.map(x=>SPI[x.id].nm).join(", ")||"hampir tidak ada"}.`+
-    (S.gear==="ulur"?" Pancing ulur: tarik bergantian A dan D, berhenti saat SENTAK.":"")+(S.hook==="lingkar"?" Kail lingkar: penyu lebih jarang tersangkut dan ikan yang dilepas lebih mungkin hidup.":"");
+    (S.gear==="ulur"?" Pancing ulur: tarik A dan D bergantian, jaga tensi di bawah garis merah, tahan S saat tali bergetar.":"")+(S.hook==="lingkar"?" Kail lingkar: penyu lebih jarang tersangkut dan ikan yang dilepas lebih mungkin hidup.":"");
 }
 function setMain(){
   const b=$("mainBtn");
@@ -330,6 +366,7 @@ function setMain(){
   else if(m==="cast"||m==="wait"||m==="bite"){b.textContent="Strike!";b.className="big rose";}
   else if(m==="fight"){b.textContent="Tahan untuk menggulung";b.className="big mint";}
   else if(m==="ulur"){b.textContent="Tarik (A / D)";b.className="big mint";}
+  if(S.practice&&m==="idle"){b.textContent="Lempar (latihan)";b.className="big grape";}
 }
 function say(html,kind){const e=$("bubble");e.innerHTML=html;e.className="bubble"+(kind?" "+kind:"");}
 function log(t){const d=document.createElement("div");d.innerHTML=t;$("log").prepend(d);}
@@ -496,23 +533,23 @@ function drawFish(c,x,y,len,s,dir,shadow,t){
 
 // ---------------------------------------------------------------- rod / handline flow
 function cast(){
-  if(S.baits<=0){S.money-=5000;S.baits+=5;log("Beli 5 umpan, Rp5.000.");refresh();return;}
-  S.baits--;S.mode="cast";S.castT=0;bite=null;refresh();say("Melempar...");
+  if(!S.practice&&S.baits<=0){S.money-=5000;S.baits+=5;log("Beli 5 umpan, Rp5.000.");refresh();return;}
+  if(!S.practice)S.baits--;S.mode="cast";S.castT=0;bite=null;refresh();say(S.practice?"Latihan: umpan dilempar...":"Melempar...");
 }
 function startWait(){
-  S.mode="wait";const w=weights().reduce((a,b)=>a+b.w,0)*LINE_BITE[S.line];
-  S.waitT=w>0?clamp(rnd(2,5)/Math.max(.35,w),1.2,9):999;S.waitMax=S.waitT;S.noBite=w<=0.05;
-  say(S.noBite?"Sepi sekali... coba ganti umpan, kedalaman, atau waktu.":"Menunggu gigitan. Perhatikan pelampung.");setMain();
+  S.mode="wait";const w=S.practice?2:weights().reduce((a,b)=>a+b.w,0)*LINE_BITE[S.line];
+  S.waitT=w>0?clamp(rnd(2,5)/Math.max(.35,w),1.2,9):999;S.waitMax=S.waitT;S.noBite=!S.practice&&w<=0.05;
+  say(S.practice?"Latihan: tunggu dulu. Lihat pelampung, sebentar lagi ia bergetar.":S.noBite?"Sepi sekali... coba ganti umpan, kedalaman, atau waktu.":"Menunggu gigitan. Perhatikan pelampung.");setMain();
 }
 function startBite(){
-  const s=pickSpecies();if(!s){say("Tidak ada yang menggigit. Ganti umpan atau kedalaman.","warn");endTrip();return;}
-  const p=s.bite;const win=(p==="lari"?.38:p==="getar"?.5:p==="tarikdiam"?.75:p==="pelan"?.9:p==="ketuk"?.4:1.6)*(1+(lvl(S.gear)-1)*.06)*(S.hook==="lingkar"?1.15:1);
+  const s=S.practice?SPI.kembung:pickSpecies();if(!s){say("Tidak ada yang menggigit. Ganti umpan atau kedalaman.","warn");endTrip();return;}
+  const p=s.bite;const win=(p==="lari"?.38:p==="getar"?.5:p==="tarikdiam"?.75:p==="pelan"?.9:p==="ketuk"?.4:1.6)*(1+(lvl(S.gear)-1)*.06)*(S.hook==="lingkar"?1.15:1)*(S.practice?2.2:1);
   bite={sp:s,p,t:0,phase:0,win,ok:false,anim:0};
   if(p==="tarikdiam"){bite.okFrom=1.6;bite.okTo=1.6+win;}
   else if(p==="getar"){bite.okFrom=.9;bite.okTo=.9+win;}
   else if(p==="ketuk"){bite.okFrom=.3;bite.okTo=.3+win;}
   else{bite.okFrom=.05;bite.okTo=.05+win;}
-  S.mode="bite";say("<b>"+BITE[p].nm+".</b> "+BITE[p].hint);setMain();
+  S.mode="bite";say(S.practice?"Pelampung mulai <b>bergetar cepat</b>. Tunggu getaran ketiga, lalu tekan <kbd>Spasi</kbd>.":"<b>"+BITE[p].nm+".</b> "+BITE[p].hint);setMain();
 }
 function tickBite(dt){
   const b=bite;b.t+=dt;const t=b.t;
@@ -523,12 +560,15 @@ function tickBite(dt){
   else if(b.p==="ketuk")b.anim=(Math.sin(t*17)>.6?5:0);
   else if(b.p==="berat")b.anim=Math.min(26,t*8);
   if(b.p==="tarikdiam"&&t>.35&&t<.45)splash(W*.6,H*.42+30,5);
+  if(S.practice&&t>=b.okFrom&&t<b.okTo&&!b.told){b.told=1;say("Sekarang! Tekan <kbd>Spasi</kbd>.","good");}
   if(t>b.okTo+.15){
+    if(S.practice){b.t=0;b.told=0;say("Terlewat. Tidak apa-apa, ikan mencoba lagi. Tekan <kbd>Spasi</kbd> saat muncul tulisan Sekarang.");return;}
     if(b.p==="berat"){openBycatch(b.sp,false);return;}
     say(b.p==="ketuk"?"Umpanmu dicuri ikan kecil.":"Terlambat! Ikan melepas umpan.","warn");log(`${BITE[b.p].nm}: terlambat strike.`);endTrip();
   }
 }
 function strike(){
+  if(S.practice&&(S.mode==="cast"||S.mode==="wait"||(bite&&bite.t<bite.okFrom))){say("Terlalu cepat. Di latihan ini tidak apa-apa: tunggu pelampung bergetar dulu.","warn");return;}
   if(S.mode==="cast"||S.mode==="wait"){say("Terlalu cepat! Belum ada gigitan, umpan terlepas.","warn");log("Strike terlalu cepat.");endTrip();return;}
   const b=bite;if(!b)return;
   if(b.t<b.okFrom){say(b.p==="tarikdiam"?"Terlalu cepat! Itu baru tarikan pertama, ikan kabur.":"Terlalu cepat! Ikan belum makan umpan.","warn");log("Strike terlalu cepat.");endTrip();return;}
@@ -539,85 +579,135 @@ function strike(){
 }
 function startFight(s){
   const size=rollSize(s),big=size/s.mx;
-  fight={sp:s,size,prog:.3,tension:0,str:s.str*(.6+.8*big),stam:s.stam*(.7+.6*big),t:0,limit:LINE_LIMIT[S.line]*(s.style==="soft"?.62:1)};
-  F.y=.55;F.v=0;F.tgt=.5;F.run=0;F.runT=rnd(1,2.5);F.reefT=0;BOX.y=.35;BOX.v=0;BOX.h=clamp(.2+(lvl("joran")-1)*.02-(s.str>3?.03:0),.12,.32);
+  const R=ROD[S.rod],pr=S.practice;
+  fight={sp:s,size,prog:.3,tension:0,str:s.str*(.6+.8*big),stam:s.stam*(.7+.6*big),t:0,practice:pr,R,
+    limit:LINE_LIMIT[S.line]*R.limit*(s.style==="soft"?.62:1)};
+  F.y=.55;F.v=0;F.tgt=.5;F.run=0;F.runT=pr?1:rnd(1.4,2.6);F.reefT=0;F.tele=0;F.pend=.5;F.pendT=1;
+  BOX.y=.35;BOX.v=0;BOX.h=clamp(R.box+(lvl("joran")-1)*.02-(s.str>3?.03:0)+(pr?.06:0),.12,.42);
   $("fightbar").hidden=false;$("tension").hidden=false;$("reefline").hidden=s.style!=="dive";
-  S.mode="fight";setMain();say(`<b>Terkait!</b> ${s.style==="dive"?"Ia menukik ke karang, angkat cepat!":s.style==="run"?"Ia lari! Jangan tahan saat tali ditarik.":s.style==="soft"?"Tarik halus, tensi jangan tinggi.":"Jaga ikan tetap di kotak hijau."}`);
+  S.mode="fight";setMain();
+  say(pr?"Latihan: <b>tahan Spasi</b> untuk menaikkan kotak hijau, lepas untuk menurunkan. Tutupi ikan kuning.":`<b>Terkait!</b> ${s.style==="dive"?"Ia akan menukik ke karang, angkat cepat!":s.style==="run"?"Saat ikan berkedip, ia akan lari: lepaskan Spasi.":s.style==="soft"?"Tarik halus, tensi jangan tinggi.":"Jaga ikan tetap di kotak hijau."}`);
 }
-let holding=false;
+let holding=false,lastTip="";
+function practiceTip(key,html){if(lastTip!==key){lastTip=key;say(html,key==="ok"?"good":key==="hot"||key==="tele"?"warn":"");}}
 function tickFight(dt){
-  const f=fight,s=f.sp;f.t+=dt;
-  // fish AI on bar
-  F.runT-=dt;
-  if(F.runT<=0){
-    if(s.style==="run"){F.run=F.run?0:1;F.tgt=F.run?(Math.random()<.5?.06:.94):rnd(.3,.7);F.runT=F.run?rnd(1.2,2.4)*(f.str/3+.4):rnd(1,2.2);}
-    else if(s.style==="dive"){F.run=Math.random()<.45?1:0;F.tgt=F.run?.04:rnd(.35,.8);F.runT=F.run?rnd(1,1.8):rnd(.8,1.6);}
-    else if(s.style==="soft"){F.run=0;F.tgt=rnd(.3,.75);F.runT=rnd(1.2,2.2);}
-    else{F.run=Math.random()<.3?1:0;F.tgt=rnd(.08,.92);F.runT=rnd(.35,.9);}
-  }
-  const spd=(s.style==="dart"?3.2:s.style==="soft"?1.1:2.2)*(.6+f.str*.22);
-  F.v+=(F.tgt-F.y)*spd*6*dt;F.v*=Math.pow(.02,dt);F.y=clamp(F.y+F.v*dt,0,1);
-  // player box
-  BOX.v+=(holding?2.7:-1.7)*dt;BOX.y+=BOX.v*dt;
+  const f=fight,s=f.sp,R=f.R,pr=f.practice;f.t+=dt;
+  // fish AI on bar. Every dash or dive is announced first (telegraph) so it can be read.
+  const slow=pr?1.5:1;
+  const telegraph=(tgt,dur)=>{F.tele=pr?.9:.45;F.pend=tgt;F.pendT=dur;F.run=0;F.runT=99;};
+  if(F.tele>0){F.tele-=dt;if(F.tele<=0){F.run=1;F.tgt=F.pend;F.runT=F.pendT;}}
+  else{F.runT-=dt;if(F.runT<=0){
+    if(s.style==="run"){if(F.run){F.run=0;F.tgt=rnd(.3,.7);F.runT=rnd(1.4,2.6)*slow;}else telegraph(Math.random()<.5?.08:.92,rnd(1.1,2)*(f.str/3+.4));}
+    else if(s.style==="dive"){if(!F.run&&Math.random()<.5)telegraph(.04,rnd(1,1.6));else{F.run=0;F.tgt=rnd(.35,.8);F.runT=rnd(1.2,2.2)*slow;}}
+    else if(s.style==="soft"){F.run=0;F.tgt=rnd(.3,.75);F.runT=rnd(1.6,2.6);}
+    else{if(!F.run&&Math.random()<(pr?.65:.3))telegraph(F.y>.5?rnd(.1,.3):rnd(.7,.9),rnd(.5,.9));else{F.run=0;F.tgt=clamp(F.y+rnd(-.28,.28),.08,.92);F.runT=rnd(.7,1.3)*slow;}}
+  }}
+  const spd=(s.style==="dart"?3.2:s.style==="soft"?1.1:2.2)*(.6+f.str*.22)*FISH_SPEED*R.fish*(pr?.55:1)*(F.run?1.35:1);
+  F.v+=(F.tgt-F.y)*spd*6*dt;F.v*=Math.pow(.015,dt);F.y=clamp(F.y+F.v*dt,0,1);
+  // player box: rod model decides lift, gravity and size
+  BOX.v+=(holding?R.lift:-R.grav)*dt;BOX.v*=Math.pow(.6,dt);BOX.y+=BOX.v*dt;
   if(BOX.y<0){BOX.y=0;BOX.v*=-.3;} if(BOX.y>1-BOX.h){BOX.y=1-BOX.h;BOX.v*=-.3;}
   const inBox=F.y>=BOX.y&&F.y<=BOX.y+BOX.h;
   if(inBox&&holding)F.v+=1.4*dt/(.5+f.str*.2); // reeling lifts the fish (key to beating reef divers)
   const dragK=1+(S.drag-3)*.15;
-  const drain=(F.run&&!holding)?.06:.19; // letting a running fish take line is correct play
-  f.prog+=(inBox?.2*dragK*(3/(2+f.str*.5))*(8/Math.max(8,f.stam))*1.6:-drain)*dt;
+  // progress per second: small fish ~4 s in the box, big fish 15-35 s. Losing is scaled to the same rate,
+  // and letting a running fish take line costs little (that is the correct play).
+  const gain=.15*dragK*R.prog*(3/(2+f.str*.5))*Math.sqrt(8/Math.max(8,f.stam))*1.6*(pr?.6:1);
+  const drain=(F.run&&!holding)?gain*.3:gain*(pr?.5:.9);
+  f.prog+=(inBox?gain:-drain)*dt;
   // tension
   const pulling=F.run||(Math.abs(F.v)>.9);
-  if(holding&&pulling)f.tension+=.55*(f.str/3+.3)*dragK*dt*(s.style==="soft"?2.2:1);
-  else if(holding)f.tension+=.06*dt*dragK;
-  else f.tension-=.75*dt;
+  if(holding&&pulling)f.tension+=.5*(f.str/3+.3)*dragK*dt*(s.style==="soft"?2.2:1);
+  else if(holding)f.tension+=.05*dt*dragK;
+  else f.tension-=.8*dt;
   f.tension=clamp(f.tension,0,1.2);
-  if(s.style==="dive"){if(F.y<.15)F.reefT+=dt;else F.reefT=Math.max(0,F.reefT-dt*2);if(F.reefT>2){return failFight("Ikan masuk ke celah karang dan tali tergesek putus.");}}
-  if(f.tension>=f.limit)return failFight(s.style==="soft"?"Terlalu kencang! Tentakel cumi lepas dari jig.":`Tensi melewati batas senar ${S.line} lb. Tali putus!`);
-  if(f.prog<=0)return failFight("Ikan berhasil lepas dari kail.");
-  if(f.prog>=1){endFightUI();S.skill.joran++;landed(s,f.size);return;}
+  if(pr){ // practice never fails, it explains instead
+    if(f.tension>=f.limit*.9)f.tension=f.limit*.9;
+    if(f.prog<.05)f.prog=.05;
+    if(F.tele>0)practiceTip("tele","Ikan <b>berkedip</b>: ia akan lari. <b>Lepaskan Spasi</b> sebentar supaya tali tidak putus.");
+    else if(F.run&&holding)practiceTip("run","Ikan sedang <b>lari</b> (ikon merah). Biarkan dulu: lepaskan Spasi sampai warnanya kembali kuning.");
+    else if(f.tension>f.limit*.7)practiceTip("hot","Tensi tinggi (lingkaran merah). Lepaskan Spasi sebentar.");
+    else if(!inBox)practiceTip("out","Ikan keluar kotak. <b>Tahan Spasi</b> untuk naik, lepas untuk turun.");
+    else practiceTip("ok","Bagus! Jaga ikan di kotak sampai bar di kanan penuh.");
+  }else{
+    if(s.style==="dive"){if(F.y<.15)F.reefT+=dt;else F.reefT=Math.max(0,F.reefT-dt*2);if(F.reefT>2.4){return failFight("Ikan masuk ke celah karang dan tali tergesek putus. Angkat lebih cepat saat ia menukik.");}}
+    if(f.tension>=f.limit)return failFight(s.style==="soft"?"Terlalu kencang! Tentakel cumi lepas dari jig.":`Tensi melewati batas (senar ${S.line} lb, ${OPT.rod.find(r=>r[0]===S.rod)[1]}). Tali putus! Lepaskan Spasi saat ikan lari.`);
+    if(f.prog<=0)return failFight("Ikan berhasil lepas dari kail.");
+  }
+  if(f.prog>=1){endFightUI();if(pr){finishPractice("joran");return;}S.skill.joran++;landed(s,f.size);return;}
   // UI
   const tr=$("track").clientHeight;
   $("zone").style.top=((1-BOX.y-BOX.h)*tr)+"px";$("zone").style.height=(BOX.h*tr)+"px";
-  $("ficon").style.top=((1-F.y)*tr)+"px";$("ficon").style.transform=F.run?"scale(1.15)":"none";
+  $("ficon").style.top=((1-F.y)*tr)+"px";$("ficon").style.transform=F.run?"scale(1.15)":"none";$("ficon").classList.toggle("tele",F.tele>0);$("ficon").classList.toggle("run",F.run===1&&F.tele<=0);
+  if(F.tele>0&&Math.random()<.15)splash(W*.6,H*.45,2);
   $("progfill").style.height=(clamp(f.prog,0,1)*100)+"%";
   const tp=clamp(f.tension/f.limit,0,1);$("tarc").setAttribute("stroke-dashoffset",String(213.6*(1-tp)));
-  $("tarc").setAttribute("stroke",tp>.8?"#FF4D4F":tp>.55?"#FFC83D":"#22D3B6");$("tlabel").innerHTML="TENSI<br>"+Math.round(tp*100)+"%";
+  $("tarc").setAttribute("stroke",tp>.8?"#FF4D4F":tp>.55?"#FFC83D":"#22D3B6");$("tlabel").innerHTML=(F.run&&F.tele<=0?"LARI!":"TENSI")+"<br>"+Math.round(tp*100)+"%";
 }
 function failFight(msg){endFightUI();say(msg,"warn");log(`<b>${fight.sp.nm}</b> lepas: ${msg}`);fight=null;endTrip();}
 function endFightUI(){$("fightbar").hidden=true;$("tension").hidden=true;}
 
 function startUlur(s){
   const size=rollSize(s),big=size/s.mx;
-  ulur={sp:s,size,prog:.1,tension:0,last:"",cuts:0,sentak:0,nextSentak:rnd(1.2,2.4),t:0,str:s.str*(.6+.8*big),tempo:0};
-  $("tension").hidden=false;S.mode="ulur";setMain();ctrlUlur(true);
-  say(`<b>Terkait!</b> Tarik bergantian <kbd>A</kbd> <kbd>D</kbd>. Saat <b>SENTAK</b>, lepaskan tangan.`);
+  // Handline: one visible rule. Keep tension under the red line (U_LIMIT).
+  // Pulling (A/D alternately) adds line and tension. Holding S (Ulur) lets line out: tension drops fast, a little line is lost.
+  // The fish announces each sentak (line vibrates) about 0.5 s before it spikes tension.
+  ulur={sp:s,size,prog:.12,tension:.15,last:"",cuts:0,phase:"calm",phT:S.practice?1.6:rnd(1.8,2.8),t:0,str:s.str*(.6+.8*big),hold:false,practice:S.practice,slipT:0};
+  $("umeter").hidden=false;S.mode="ulur";setMain();ctrlUlur(true);lastTip="";
+  say(S.practice?"Latihan: tarik bergantian <kbd>A</kbd> <kbd>D</kbd>. Lihat meter di kanan, jangan sampai melewati garis merah.":`<b>Terkait!</b> Tarik <kbd>A</kbd> <kbd>D</kbd> bergantian. Saat tali bergetar, tahan <kbd>S</kbd> untuk mengulur.`);
 }
+const U_LIMIT=.8;
 function ctrlUlur(on){
   const bar=$("ctrlbar");
-  if(on){bar.innerHTML='<button class="big mint" id="uL">Tangan kiri (A)</button><button class="big mint" id="uR">Tangan kanan (D)</button>';
-    $("uL").onpointerdown=e=>{e.preventDefault();pull("L");};$("uR").onpointerdown=e=>{e.preventDefault();pull("R");};}
+  if(on){bar.innerHTML='<button class="big mint" id="uL">Tarik kiri (A)</button><button class="big grape" id="uS">Ulur (tahan S)</button><button class="big mint" id="uR">Tarik kanan (D)</button>';
+    $("uL").onpointerdown=e=>{e.preventDefault();pull("L");};$("uR").onpointerdown=e=>{e.preventDefault();pull("R");};
+    const us=$("uS");us.onpointerdown=e=>{e.preventDefault();setUlurHold(true);};us.onpointerup=us.onpointerleave=us.onpointercancel=()=>setUlurHold(false);}
   else{bar.innerHTML='<button class="big sun" id="mainBtn">Lempar</button>';bindMain();}
 }
+function setUlurHold(on){if(!ulur)return;ulur.hold=on;const b=$("uS");if(b)b.classList.toggle("pressed",on);}
 function pull(h){
-  const u=ulur;if(!u)return;
-  if(u.sentak>0){u.cuts++;u.tension=Math.min(1.2,u.tension+.4);splash(W*.3,H*.38,6,"#FF9DB3");
-    say(`Aduh! Menarik saat sentak (${u.cuts}/3). Lepaskan tangan saat SENTAK!`,"warn");
-    if(u.cuts>=3){ctrlUlur(false);$("tension").hidden=true;say("Tali menyayat tangan. Ikan lepas.","warn");log(`<b>${u.sp.nm}</b> lepas: menarik saat sentak.`);ulur=null;endTrip();}return;}
-  if(h===u.last){u.prog-=.01;return;} // same hand twice = slip
-  u.last=h;u.prog+=(.075/(.6+u.str*.35))*(1+(lvl("ulur")-1)*.08);u.tension=Math.min(1,u.tension+.12);
+  const u=ulur;if(!u||u.hold)return;
+  if(h===u.last){u.tension+=.05;u.slipT=1.2;if(!u.practice)say("Tangan yang sama dua kali: tali selip. Tarik <b>bergantian</b> A lalu D.","warn");return;}
+  u.last=h;u.prog+=(.07/(.6+u.str*.35))*(1+(lvl("ulur")-1)*.08)*(u.practice?.35:1);u.tension+=.11*(.85+u.str*.08);
   const btn=$(h==="L"?"uL":"uR");if(btn){btn.classList.add("pressed");setTimeout(()=>btn.classList.remove("pressed"),90);}
-  if(u.prog>=1){ctrlUlur(false);$("tension").hidden=true;S.skill.ulur++;const s=u.sp,z=u.size;ulur=null;landed(s,z);}
+  if(u.prog>=1){endUlurUI();if(u.practice){ulur=null;finishPractice("ulur");return;}S.skill.ulur++;const s=u.sp,z=u.size;ulur=null;landed(s,z);}
 }
 function tickUlur(dt){
-  const u=ulur;u.t+=dt;u.tension=Math.max(0,u.tension-.5*dt);
-  u.prog=Math.max(0,u.prog-dt*.035*(.5+u.str*.4));
-  if(u.sentak>0){u.sentak-=dt;if(u.sentak<=0)say("Lanjut tarik! <kbd>A</kbd> <kbd>D</kbd> bergantian.");}
-  else{u.nextSentak-=dt;if(u.nextSentak<=0){u.sentak=rnd(.55,.95);u.nextSentak=rnd(1.3,3)/(.6+u.str*.25);say("<b>SENTAK!</b> Lepaskan tangan!","warn");splash(W*.6,H*.45,10);}}
-  if(u.prog<=0&&u.t>2){ctrlUlur(false);$("tension").hidden=true;say("Ikan menarik tali sampai habis dan lepas.","warn");log(`<b>${u.sp.nm}</b> lepas: terlalu lambat.`);ulur=null;endTrip();return;}
-  const tp=clamp(u.tension,0,1);$("tarc").setAttribute("stroke-dashoffset",String(213.6*(1-tp)));
-  $("tarc").setAttribute("stroke",u.sentak>0?"#FF4D4F":"#22D3B6");$("tlabel").innerHTML=u.sentak>0?"SENTAK!":"TALI<br>"+Math.round(clamp(u.prog,0,1)*100)+"%";
+  const u=ulur,pr=u.practice;u.t+=dt;u.slipT=Math.max(0,u.slipT-dt);
+  u.phT-=dt;
+  if(u.phT<=0){
+    if(u.phase==="calm"){u.phase="warn";u.phT=pr?1.1:.55;splash(W*.6,H*.45,4);if(!pr)say("Tali <b>bergetar</b>... ikan akan menyentak. Tahan <kbd>S</kbd>!","warn");}
+    else if(u.phase==="warn"){u.phase="sentak";u.phT=rnd(.6,.9);splash(W*.6,H*.45,12);}
+    else{u.phase="calm";u.phT=rnd(1.6,3)/(.6+u.str*.2)*(pr?1.5:1);if(!pr)say("Sentakan lewat. Tarik lagi <kbd>A</kbd> <kbd>D</kbd>.");}
+  }
+  const sent=u.phase==="sentak";
+  const fishPull=.05*(.5+u.str*.3)+(sent?(pr?.55:1)*(.65+u.str*.15):0);
+  u.tension+=fishPull*dt;
+  if(u.hold){u.tension-=1.3*dt;u.prog-=.045*dt;}else{u.tension-=.26*dt;u.prog-=dt*.018*(.5+u.str*.4);}
+  u.tension=clamp(u.tension,0,1.2);
+  if(u.tension>=U_LIMIT){
+    const cause=(sent&&!u.hold)?"sentak":"cepat";
+    if(pr){u.tension=.5;u.msgT=2.2;say(cause==="sentak"?"Tensi lewat garis merah karena <b>tidak mengulur</b> saat sentak. Tahan <kbd>S</kbd> waktu tali bergetar.":"Tensi lewat garis merah karena <b>menarik terlalu cepat</b>. Beri jeda sebentar di antara tarikan.","warn");lastTip="x";}
+    else{u.cuts++;u.tension=.45;splash(W*.3,H*.38,6,"#FF9DB3");
+      say((cause==="sentak"?"Kena sentak tanpa mengulur.":"Menarik terlalu cepat, tensi lewat garis merah.")+` Tali menyayat tangan (${u.cuts}/3).`,"warn");
+      if(u.cuts>=3){endUlurUI();say("Tangan terluka, tali terlepas. Ikan lepas.","warn");log(`<b>${u.sp.nm}</b> lepas: ${cause==="sentak"?"tidak mengulur saat sentak":"menarik terlalu cepat"}.`);ulur=null;endTrip();return;}}
+  }
+  if(u.prog<=0&&u.t>2){if(pr)u.prog=.05;else{endUlurUI();say("Tali habis ditarik ikan. Terlalu lama mengulur atau terlalu lambat menarik.","warn");log(`<b>${u.sp.nm}</b> lepas: kalah tarik.`);ulur=null;endTrip();return;}}
+  u.msgT=Math.max(0,(u.msgT||0)-dt);
+  if(pr&&u.msgT<=0){
+    if(u.phase==="warn")practiceTip("warn","Tali <b>bergetar</b>! Sebentar lagi ikan menyentak. <b>Tahan S</b> (tombol Ulur) sekarang.");
+    else if(sent)practiceTip(u.hold?"sok":"snot",u.hold?"Bagus, terus ulur sampai sentakan selesai.":"Ikan sedang menyentak! Tahan <b>S</b>.");
+    else if((u.hotTip=u.tension>.62||(u.hotTip&&u.tension>.45)))practiceTip("hot","Tensi mendekati garis merah. Beri jeda sebentar.");
+    else practiceTip("pull","Tarik bergantian <kbd>A</kbd> lalu <kbd>D</kbd>. Bar tipis di kanan adalah tali yang sudah tergulung.");
+  }
+  // UI
+  const tp=clamp(u.tension,0,1);const fill=$("ufill");fill.style.height=(tp*100)+"%";
+  fill.classList.toggle("hot",tp>.6&&tp<U_LIMIT);fill.classList.toggle("over",tp>=U_LIMIT-.02);
+  $("uprog").style.height=(clamp(u.prog,0,1)*100)+"%";
+  $("ustate").textContent=u.hold?"MENGULUR":sent?"SENTAK!":u.phase==="warn"?"TALI BERGETAR":u.slipT>0?"SELIP":"TARIK";
 }
-function endTrip(){S.mode="idle";bite=null;fight=null;holding=false;refresh();}
+function endUlurUI(){ctrlUlur(false);$("umeter").hidden=true;}
+function endTrip(){S.mode="idle";bite=null;fight=null;holding=false;if(!ulur)$("umeter").hidden=true;refresh();}
 
 // ---------------------------------------------------------------- landing / sorting
 function landed(s,size){S.mode="sort";splash(W*.3,H*.4,18,"#FFE07A");openSort(s,size,"rod");}
@@ -693,8 +783,17 @@ function genMap(force){
     let k=n>1.1?"coral":n>.3?"sand":n>-.6?"grass":"deep";
     if(S.zone==="lepas")k=n>.6?"sand":"deep";
     tiles.push({c,r,k,dead:false});}
-  S.map={cols,rows,tiles,zone:S.zone};geo();
+  // hidden fish groups: the player only sees signs (bubbles, shadows) placed near them, never exactly on them
+  const ok=tiles.filter(q=>q.k!=="deep"&&q.c>1&&q.c<cols-2&&q.r>1&&q.r<rows-2);const hot=[];
+  const kinds=S.zone==="lepas"?["kembung","kakap","ekorkuning"]:["kerapu","kakap","baronang"];
+  for(let i=0;i<3&&ok.length;i++){const q=ok.splice(Math.floor(Math.random()*ok.length),1)[0];
+    hot.push({c:q.c,r:q.r,sp:kinds[i],str:rnd(.8,1.4),sc:q.c+Math.round(rnd(-1,1)),sr:q.r+Math.round(rnd(-1,1))});}
+  const dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];const d=dirs[Math.floor(Math.random()*8)];const L=Math.hypot(d[0],d[1]);
+  S.map={cols,rows,tiles,zone:S.zone,hot,cur:{x:d[0]/L,y:d[1]/L,str:rnd(.6,1)}};geo();
 }
+// how much scent from a trap at (c,r) reaches fish group h: fish downstream smell it and swim up-current to the trap
+function plume(c,r,h){const m=S.map,vx=h.c-c,vy=h.r-r;const along=vx*m.cur.x+vy*m.cur.y,perp=Math.abs(vx*m.cur.y-vy*m.cur.x);
+  const near=Math.hypot(vx,vy)<=1.5?.45:0;const down=(along>0&&along<=6)?(1-along/7)*Math.max(0,1-perp/1.8)*m.cur.str:0;return Math.max(near,down);}
 function geo(){const m=S.map;if(!m)return;m.cell=Math.min(W/m.cols,H/m.rows);m.ox=(W-m.cols*m.cell)/2;m.oy=(H-m.rows*m.cell)/2;}
 function tileAt(x,y){const m=S.map;const c=Math.floor((x-m.ox)/m.cell),r=Math.floor((y-m.oy)/m.cell);if(c<0||r<0||c>=m.cols||r>=m.rows)return null;return m.tiles[r*m.cols+c];}
 function neighCoral(t){const m=S.map;let n=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const q=m.tiles[(t.r+dr)*m.cols+(t.c+dc)];if(q&&q!==t&&q.c===t.c+dc&&q.k==="coral"&&!q.dead)n++;}return n;}
@@ -709,8 +808,24 @@ function drawMap(){
     if(q.k==="grass"){cx.strokeStyle="#2E9E62";cx.lineWidth=2;for(let i=0;i<3;i++){const gx=x+m.cell*(.3+i*.2);cx.beginPath();cx.moveTo(gx,y+m.cell*.8);cx.quadraticCurveTo(gx+Math.sin(t*2+i)*4,y+m.cell*.5,gx,y+m.cell*.25);cx.stroke();}}}
   // caustics
   cx.globalAlpha=.08;cx.fillStyle="#fff";for(let i=0;i<18;i++){cx.beginPath();cx.ellipse((i*97+t*20)%W,(i*53)%H,40,10,i,0,7);cx.fill();}cx.globalAlpha=1;
-  // swimming fish dots
-  for(let i=0;i<8;i++){const fx=(i*131+t*(20+i*4))%(W+60)-30,fy=m.oy+((i*67)%(m.rows*m.cell));cx.globalAlpha=.55;drawFish(cx,fx,fy,22,SP[i%6],1,true,t);}cx.globalAlpha=1;
+  // current: drifting arrows across the whole map
+  const cu=m.cur;cx.strokeStyle="rgba(255,255,255,.95)";cx.lineWidth=3.5;cx.lineCap="round";
+  for(let gy=0;gy<4;gy++)for(let gx=0;gx<6;gx++){const ph=((t*.35*cu.str)+(gx+gy)*.17)%1;
+    const bx=m.ox+(gx+.5)/6*m.cols*m.cell+cu.x*ph*m.cell*1.4,by=m.oy+(gy+.5)/4*m.rows*m.cell+cu.y*ph*m.cell*1.4;
+    const ax=cu.x*m.cell*.35,ay=cu.y*m.cell*.35;cx.globalAlpha=Math.sin(ph*Math.PI)*.8;cx.beginPath();cx.moveTo(bx-ax,by-ay);cx.lineTo(bx+ax,by+ay);
+    cx.moveTo(bx+ax,by+ay);cx.lineTo(bx+ax-cu.x*8+cu.y*6,by+ay-cu.y*8-cu.x*6);cx.moveTo(bx+ax,by+ay);cx.lineTo(bx+ax-cu.x*8-cu.y*6,by+ay-cu.y*8+cu.x*6);cx.stroke();}
+  cx.globalAlpha=1;
+  // scent plumes from placed traps
+  for(const b of S.traps){const x=m.ox+(b.t.c+.5)*m.cell,y=m.oy+(b.t.r+.5)*m.cell;const ex=x+cu.x*m.cell*5,ey=y+cu.y*m.cell*5;
+    const pg=cx.createLinearGradient(x,y,ex,ey);pg.addColorStop(0,"rgba(255,140,40,.7)");pg.addColorStop(1,"rgba(255,140,40,0)");
+    cx.strokeStyle=pg;cx.lineWidth=m.cell*1.1;cx.beginPath();cx.moveTo(x,y);cx.lineTo(ex,ey);cx.stroke();}
+  cx.lineCap="butt";
+  // signs of hidden fish groups: bubbles and shadows near (not on) each group
+  for(const [i,h] of m.hot.entries()){const x=m.ox+(h.sc+.5)*m.cell,y=m.oy+(h.sr+.5)*m.cell;
+    const rp=(t*.5+i*.3)%1;cx.strokeStyle="rgba(255,255,255,.9)";cx.lineWidth=2;cx.globalAlpha=(1-rp)*.8;cx.beginPath();cx.ellipse(x,y,m.cell*(.3+rp*.6),m.cell*(.18+rp*.35),0,0,7);cx.stroke();
+    cx.lineWidth=2;for(let k=0;k<4;k++){const ph=(t*.6+k*.25+i*.2)%1;cx.globalAlpha=1-ph;cx.beginPath();cx.arc(x+Math.sin(k*2+t)*7,y-ph*m.cell*.9,3+k*1.2,0,7);cx.stroke();}
+    cx.globalAlpha=.65;for(let k=0;k<2;k++){const a=t*(.6+k*.2)+i+k*3;drawFish(cx,x+Math.cos(a)*m.cell*.7,y+Math.sin(a)*m.cell*.45,m.cell*.8,SPI[h.sp],Math.sin(a)>0?-1:1,true,t);}}
+  cx.globalAlpha=1;
   for(const [i,b] of S.traps.entries()){const x=m.ox+(b.t.c+.5)*m.cell,y=m.oy+(b.t.r+.5)*m.cell;
     cx.fillStyle="rgba(0,0,0,.2)";cx.beginPath();cx.ellipse(x,y+m.cell*.28,m.cell*.38,m.cell*.12,0,0,7);cx.fill();
     cx.strokeStyle="#16B597";cx.lineWidth=3;cx.fillStyle="rgba(34,211,182,.35)";cx.beginPath();cx.ellipse(x,y,m.cell*.36,m.cell*.24,0,0,7);cx.fill();cx.stroke();
@@ -721,6 +836,11 @@ function drawMap(){
   const lg=[["Karang","#FF8FA8"],["Pasir","#FFE3A8"],["Lamun","#58C98A"],["Dalam","#1572C9"]];
   cx.font="800 12px Nunito, sans-serif";let lx=16;const ly=H-18;
   for(const [n,c] of lg){cx.fillStyle="rgba(255,255,255,.9)";const w=cx.measureText(n).width+34;cx.beginPath();cx.roundRect?cx.roundRect(lx,ly-14,w,22,11):cx.rect(lx,ly-14,w,22);cx.fill();cx.fillStyle=c;cx.beginPath();cx.arc(lx+12,ly-3,6,0,7);cx.fill();cx.fillStyle="#13305C";cx.fillText(n,lx+22,ly+1);lx+=w+6;}
+  // current badge (bottom right): which way the scent drifts
+  const bw=92,bx2=W-bw-16,by2=H-40;cx.fillStyle="rgba(255,255,255,.95)";cx.beginPath();cx.roundRect?cx.roundRect(bx2,by2,bw,28,14):cx.rect(bx2,by2,bw,28);cx.fill();
+  cx.fillStyle="#13305C";cx.fillText("Arus",bx2+12,by2+18);const ax2=bx2+66,ay2=by2+14;cx.strokeStyle="#FF8C28";cx.lineWidth=3;cx.lineCap="round";
+  cx.beginPath();cx.moveTo(ax2-cu.x*11,ay2-cu.y*11);cx.lineTo(ax2+cu.x*11,ay2+cu.y*11);cx.moveTo(ax2+cu.x*11,ay2+cu.y*11);cx.lineTo(ax2+cu.x*4+cu.y*6,ay2+cu.y*4-cu.x*6);
+  cx.moveTo(ax2+cu.x*11,ay2+cu.y*11);cx.lineTo(ax2+cu.x*4-cu.y*6,ay2+cu.y*4+cu.x*6);cx.stroke();cx.lineCap="butt";
 }
 cv.addEventListener("pointerdown",e=>{
   if(S.gear!=="bubu"||S.mode!=="bubu")return;const r=cv.getBoundingClientRect();const q=tileAt(e.clientX-r.left,e.clientY-r.top);if(!q)return;
@@ -732,16 +852,36 @@ cv.addEventListener("pointerdown",e=>{
   else say(`Bubu ${S.traps.length} dipasang di ${q.k==="sand"?"pasir":"lamun"} dengan umpan ${BAITS[S.bait].toLowerCase()}.`);
   setMain();
 });
+// Lifting traps: traps on or next to live coral may snag. Each snag is a quick decision before the results.
 function soakBubu(){
-  const hours=+S.soak;const results=[];let dmg=0,escaped=0,lost=0,dead=0;
-  for(const b of S.traps){
+  const snags=S.traps.map((b,i)=>({b,i})).filter(x=>(x.b.t.k==="coral"||neighCoral(x.b.t)>0)&&Math.random()<.4);
+  const fate={};const next=()=>{const s=snags.shift();if(!s){resolveBubu(fate);return;}
+    S.mode="sort";const sheet=$("sheet");
+    sheet.innerHTML=`<div class="hero lind"><h3>Tali bubu ${s.i+1} tersangkut</h3><em>Bubu terjepit di antara karang saat ditarik</em></div>
+     <div class="sbody"><div class="edu">Menarik paksa cepat, tapi bisa mematahkan karang dan memutus tali. Menggoyang pelan memakan waktu dan tenaga, tapi aman.</div>
+     <div class="reslist"><button class="big mint" id="sg1">Goyang pelan sampai lepas (aman, tambah 1 jam)</button><button class="big rose" id="sg2">Tarik paksa (cepat, berisiko)</button></div></div>`;
+    $("modal").hidden=false;$("sg1").focus();
+    $("sg1").onclick=()=>{closeModal();fate[s.i]="slow";next();};
+    $("sg2").onclick=()=>{closeModal();fate[s.i]=Math.random()<.5?"broke":"lost";if(fate[s.i]==="lost"&&Math.random()<.4)fate[s.i]="ok";next();};};
+  next();
+}
+function resolveBubu(fate){
+  const hours=+S.soak;const results=[];let dmg=0,escaped=0,lost=0,dead=0,seized=0,broke=0;const m=S.map;
+  if(S.mark)S.money-=1000*S.traps.length;
+  for(const [ti,b] of S.traps.entries()){
     const q=b.t,nc=neighCoral(q);
     if(q.k==="coral"&&!q.dead){q.dead=true;dmg++;}
+    if(fate[ti]==="broke"){const nb=m.tiles.find(x=>Math.abs(x.c-q.c)<=1&&Math.abs(x.r-q.r)<=1&&x.k==="coral"&&!x.dead);if(nb){nb.dead=true;broke++;}}
+    if(fate[ti]==="lost"){lost++;continue;}
+    if(!S.mark&&Math.random()<.3){seized++;continue;}
     if(hours>=24&&Math.random()<.3){lost++;continue;}
-    const base=(q.k==="sand"?.6+nc*.35:q.k==="grass"?.7:q.k==="coral"?.9:.2)*(hours>=8?1:.55);
-    const n=Math.min(5,Math.floor(base*rnd(1.2,3.2)));
-    const pool=q.k==="grass"?{baronang:3,ekorkuning:.5,kembung:.3}:{kerapu:1.4*(nc?1:.3),kakap:1,baronang:1,ekorkuning:.7,kembung:.2};
-    if(b.bait==="udang"){pool.kerapu=(pool.kerapu||0)*1.3;} if(b.bait==="ikan"){pool.kakap=(pool.kakap||0)*1.4;} if(b.bait==="jig"){for(const k in pool)pool[k]*=.3;}
+    // catch comes from fish groups whose scent plume reaches this trap, plus a few wandering small fish
+    let score=0;const pool={};
+    for(const h of m.hot){const p=plume(q.c,q.r,h)*h.str;if(p>0){score+=p;pool[h.sp]=(pool[h.sp]||0)+p*2;}}
+    pool.kembung=(pool.kembung||0)+.25;pool.ekorkuning=(pool.ekorkuning||0)+.2;if(q.k==="grass")pool.baronang=(pool.baronang||0)+.6;
+    const soakK=hours>=24?.9:hours>=8?1:.45; // bait is gone after ~10 h, so 24 h adds nothing but risk
+    const n=Math.min(6,Math.floor((score*3.2+rnd(0,.9))*soakK*(q.k==="coral"?.6:1)));
+    if(b.bait==="udang"&&pool.kerapu)pool.kerapu*=1.3; if(b.bait==="ikan"&&pool.kakap)pool.kakap*=1.4; if(b.bait==="jig"){for(const k in pool)pool[k]*=.3;}
     if(S.zone==="karang"&&Math.random()<.05)pool.penyu=.4;
     for(let i=0;i<n;i++){
       let tot=0;for(const k in pool)tot+=pool[k]*(S.stock[k]/100);let r=Math.random()*tot,id=null;for(const k in pool){if((r-=pool[k]*(S.stock[k]/100))<=0){id=k;break;}}if(!id)continue;
@@ -751,9 +891,10 @@ function soakBubu(){
       results.push({s,size,dead:false});
     }
   }
-  if(dmg){S.rep=clamp(S.rep-4*dmg,0,100);log(`${dmg} bubu diletakkan di atas karang: karang rusak, reputasi -${4*dmg}.`);}
-  if(lost)log(`${lost} bubu hilang setelah direndam terlalu lama. Bubu hilang bisa menjadi <b>bubu hantu</b> yang terus menangkap ikan.`);
-  S.skill.bubu++;S.traps=[];showBubuResults(results,{dmg,escaped,lost,dead,hours});
+  if(dmg||broke){S.rep=clamp(S.rep-4*dmg-3*broke,0,100);log(`Karang rusak: ${dmg} bubu di atas karang, ${broke} patah saat ditarik paksa.`);}
+  if(lost)log(`${lost} bubu hilang. Bubu yang hilang bisa menjadi <b>bubu hantu</b> yang terus menangkap ikan.`);
+  if(seized)log(`${seized} bubu tanpa tanda pemilik disita petugas. Alat tangkap wajib diberi tanda pengenal.`);
+  S.skill.bubu++;S.traps=[];showBubuResults(results,{dmg:dmg+broke,escaped,lost,dead,hours,seized});
 }
 function showBubuResults(res,info){
   S.mode="sort";const sheet=$("sheet");
@@ -761,9 +902,11 @@ function showBubuResults(res,info){
     return `<div class="resi"><canvas data-i="${i}"></canvas><div class="what"><b>${r.s.nm}</b> ${r.size} cm<br><small>${r.dead?"Mati di bubu (busuk)":prot?r.s.prot:under?"Di bawah Lm":"Layak tangkap, Rp"+fmt(price)}</small></div>
     ${r.dead?"":`<button class="chip ${under||prot?"on":""}" data-k="${i}">${under||prot?"Lepas":"Simpan"}</button>`}</div>`;}).join("");
   sheet.innerHTML=`<div class="hero"><h3>Hasil bubu (${info.hours} jam)</h3><em>${res.length?res.length+" hewan di dalam":"Kosong"}${info.escaped?`, ${info.escaped} ikan kecil keluar lewat celah pelolosan`:""}</em></div>
-  <div class="sbody"><div class="reslist">${rows||'<div class="edu">Tidak ada isi. Coba pasir dekat karang, umpan udang, dan rendam 8 jam.</div>'}</div>
+  <div class="sbody"><div class="reslist">${rows||'<div class="edu">Kosong. Bau umpan tidak sampai ke gerombolan ikan. Lihat arah arus: pasang bubu di hulu dari gelembung dan bayangan ikan.</div>'}</div>
   ${info.dmg?`<div class="edu">${info.dmg} bubu merusak karang hidup. Pasang di pasir.</div>`:""}
   ${info.dead?`<div class="edu">${info.dead} ikan mati karena bubu direndam terlalu lama.</div>`:""}
+  ${info.seized?`<div class="edu">${info.seized} bubu disita karena pelampungnya tidak bertanda nama pemilik.</div>`:""}
+  ${info.lost?`<div class="edu">${info.lost} bubu hilang (tali putus atau terbawa arus).</div>`:""}
   <div class="row"><button class="big mint" id="bDone">Selesai (simpan yang ditandai)</button></div></div>`;
   $("modal").hidden=false;
   const choice=res.map(r=>!(r.s.Lm&&r.size<r.s.Lm)&&!r.s.prot&&!r.dead);
@@ -772,6 +915,51 @@ function showBubuResults(res,info){
   $("bDone").onclick=()=>{closeModal();res.forEach((r,i)=>{if(r.dead){addDex(r.s,r.size,false);S.stock[r.s.id]=Math.max(0,S.stock[r.s.id]-2);return;}
       const under=r.s.Lm&&r.size<r.s.Lm;if(choice[i])keep(r.s,r.size,priceOf(r.s,r.size),under,!!r.s.prot);else release(r.s,r.size,96);});
     S.mode="idle";refresh();say("Bubu diangkat. Pasang lagi?","good");};
+}
+
+// ---------------------------------------------------------------- tutorials (Pak Haji Sabar teaches each gear once)
+const IC={
+ bobber:'<svg viewBox="0 0 88 64"><rect width="88" height="64" rx="14" fill="#1FB6FF"/><ellipse cx="44" cy="40" rx="30" ry="6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><ellipse cx="44" cy="40" rx="18" ry="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="44" cy="36" r="8" fill="#fff"/><path d="M36 36a8 8 0 0 1 16 0z" fill="#FF4D4F"/><rect x="43" y="20" width="2" height="9" fill="#FFC83D"/></svg>',
+ space:'<svg viewBox="0 0 88 64"><rect width="88" height="64" rx="14" fill="#EDE4FF"/><rect x="10" y="20" width="68" height="26" rx="9" fill="#fff" stroke="#8B5CF6" stroke-width="3"/><text x="44" y="38" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="13" fill="#5B33C7">SPASI</text></svg>',
+ bar:'<svg viewBox="0 0 88 64"><rect width="88" height="64" rx="14" fill="#D6F4FF"/><rect x="30" y="6" width="22" height="52" rx="10" fill="#0E5AA7"/><rect x="33" y="22" width="16" height="18" rx="6" fill="#22D3B6"/><path d="M34 31c3-4 8-4 11-1l3-2v7l-3-2c-3 3-8 3-11-2z" fill="#FFC83D"/><rect x="57" y="10" width="6" height="44" rx="3" fill="#fff"/><rect x="57" y="30" width="6" height="24" rx="3" fill="#22D3B6"/></svg>',
+ flash:'<svg viewBox="0 0 88 64"><rect width="88" height="64" rx="14" fill="#FFE3E7"/><path d="M30 32c6-9 17-10 24-3l6-5v16l-6-5c-7 7-18 6-24-3z" fill="#FFC83D" stroke="#FF4D4F" stroke-width="3"/><path d="M18 18l6 6M70 18l-6 6M18 46l6-6M70 46l-6-6" stroke="#FF4D4F" stroke-width="3" stroke-linecap="round"/></svg>',
+ ad:'<svg viewBox="0 0 88 64"><rect width="88" height="64" rx="14" fill="#D9FFF4"/><rect x="10" y="18" width="28" height="28" rx="8" fill="#fff" stroke="#16B597" stroke-width="3"/><rect x="50" y="18" width="28" height="28" rx="8" fill="#fff" stroke="#16B597" stroke-width="3"/><text x="24" y="38" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="16" fill="#0C7A64">A</text><text x="64" y="38" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="16" fill="#0C7A64">D</text></svg>',
+ meter:'<svg viewBox="0 0 88 64"><rect width="88" height="64" rx="14" fill="#FFF4DC"/><rect x="34" y="6" width="20" height="52" rx="9" fill="#0E5AA7"/><rect x="37" y="30" width="14" height="25" rx="6" fill="#22D3B6"/><rect x="28" y="16" width="32" height="4" rx="2" fill="#FF4D4F"/></svg>',
+ keyS:'<svg viewBox="0 0 88 64"><rect width="88" height="64" rx="14" fill="#EDE4FF"/><rect x="14" y="18" width="28" height="28" rx="8" fill="#fff" stroke="#8B5CF6" stroke-width="3"/><text x="28" y="38" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="16" fill="#5B33C7">S</text><path d="M50 26c4-5 8 5 12 0s8 5 12 0M50 38c4-5 8 5 12 0s8 5 12 0" fill="none" stroke="#FF4D4F" stroke-width="3" stroke-linecap="round"/></svg>',
+ signs:'<svg viewBox="0 0 88 64"><rect width="88" height="64" rx="14" fill="#1572C9"/><rect x="8" y="8" width="72" height="48" rx="10" fill="#FFE3A8"/><circle cx="56" cy="22" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="62" cy="14" r="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M38 38c5-6 12-6 16-2l4-3v10l-4-3c-4 4-11 4-16-2z" fill="#13305C" fill-opacity=".55"/></svg>',
+ current:'<svg viewBox="0 0 88 64"><rect width="88" height="64" rx="14" fill="#7FE3FF"/><path d="M10 22h20m-6-5 6 5-6 5M10 44h20m-6-5 6 5-6 5" stroke="#0B3C7A" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="33" rx="9" ry="6" fill="#22D3B6" stroke="#16B597" stroke-width="2"/><path d="M53 33h26" stroke="#FF9F43" stroke-width="6" stroke-opacity=".5" stroke-linecap="round"/><path d="M70 28c3-3 7-3 9 0l2-2v6l-2-2c-2 3-6 3-9 0z" fill="#13305C"/></svg>',
+ trap:'<svg viewBox="0 0 88 64"><rect width="88" height="64" rx="14" fill="#D9FFF4"/><ellipse cx="40" cy="38" rx="22" ry="13" fill="#22D3B6" fill-opacity=".4" stroke="#16B597" stroke-width="3"/><path d="M28 27v22M36 25v26M44 25v26M52 27v22" stroke="#16B597" stroke-width="2"/><circle cx="68" cy="16" r="7" fill="#FF9F43"/><path d="M68 23 56 30" stroke="#C98100" stroke-width="2"/><path d="M14 42c3-3 6-3 8 0" stroke="#13305C" stroke-width="2" fill="none"/></svg>'
+};
+const TUT={
+ joran:{t:"Joran + reel",steps:[["bobber","Lempar, lalu <b>perhatikan pelampung</b>. Pola gigitan memberi tahu jenis ikan: getar cepat, tarik lalu diam, atau langsung lari."],
+   ["space","Tekan <b>Spasi</b> saat ikan benar-benar makan umpan. Terlalu cepat atau terlambat, ikan lepas."],
+   ["bar","<b>Tahan Spasi</b> agar kotak hijau naik, lepas agar turun. Tutupi ikan sampai bar di kanan penuh."],
+   ["flash","Saat ikan <b>berkedip</b>, ia akan lari atau menukik. Lepaskan Spasi sebentar supaya tali tidak putus. Joran bambu paling mudah, carbon paling responsif."]],practice:true},
+ ulur:{t:"Pancing ulur",steps:[["ad","Tarik tali <b>bergantian A lalu D</b>. Setiap tarikan menggulung tali dan menambah tensi."],
+   ["meter","Jaga tensi <b>di bawah garis merah</b>. Kalau lewat, tali menyayat tangan. Beri jeda di antara tarikan."],
+   ["keyS","Saat tali <b>bergetar</b>, ikan akan menyentak. <b>Tahan S</b> (Ulur) sampai sentakan lewat, lalu tarik lagi."]],practice:true},
+ bubu:{t:"Bubu lipat",steps:[["signs","Cari <b>tanda ikan</b> di peta: gelembung dan bayangan. Gerombolan ikan ada di sekitarnya, tidak persis di atasnya."],
+   ["current","<b>Arus</b> membawa bau umpan ke hilir. Ikan berenang melawan arus ke bubu, jadi pasang bubu di <b>hulu</b> dari tanda ikan."],
+   ["trap","Pasang di <b>pasir atau lamun</b>, bukan di atas karang. Rendam sekitar 8 jam. Celah pelolosan melepas ikan kecil, dan pelampung wajib bertanda nama pemilik."]],practice:false}
+};
+function openTutorial(g){
+  S.tutSeen[g]=true;const T=TUT[g];const sheet=$("sheet");
+  sheet.innerHTML=`<div class="hero"><h3>Cara main: ${T.t}</h3><em>Pak Haji Sabar mengajari sebelum kamu melaut</em></div>
+   <div class="sbody"><div class="tut">${T.steps.map(([ic,tx])=>`<div class="tstep">${IC[ic]}<p>${tx}</p></div>`).join("")}</div>
+   <div class="row">${T.practice?'<button class="big grape" id="tPrac">Latihan dulu</button>':""}<button class="big mint" id="tGo">${T.practice?"Langsung main":"Mengerti"}</button></div></div>`;
+  $("modal").hidden=false;
+  if($("tPrac"))$("tPrac").onclick=()=>{closeModal();startPractice(g);};
+  $("tGo").onclick=()=>{closeModal();grabFocus();};
+  ($("tPrac")||$("tGo")).focus();
+}
+function startPractice(g){
+  if(busy())return;S.gear=g;S.practice=true;lastTip="";refresh();grabFocus();
+  say("Latihan dengan ikan kembung yang jinak. Tidak ada yang bisa gagal di sini. Tekan <kbd>Spasi</kbd> atau tombol <b>Lempar</b>.","good");
+}
+function finishPractice(g){
+  S.practice=false;fight=null;lastTip="";
+  log(`Latihan ${TUT[g].t} selesai.`);endTrip();
+  say(`Latihan selesai! Sekarang coba sungguhan. Ikan lain lebih kuat dan punya pola sendiri. Buka <b>Cara main</b> kapan saja.`,"good");
 }
 
 // ---------------------------------------------------------------- dex & stock
@@ -807,10 +995,11 @@ document.addEventListener("pointerup",e=>{if(!$("modal").hidden)return;if(e.targ
 function kbHint(){const h=$("kbhint");if(h)h.hidden=document.hasFocus();}
 $("kbhint").onclick=()=>{grabFocus();kbHint();};
 window.addEventListener("focus",kbHint);window.addEventListener("blur",kbHint);setInterval(kbHint,800);
-window.addEventListener("keyup",e=>{if(isSpace(e)){holding=false;$("mainBtn")&&$("mainBtn").classList.remove("pressed");if($("modal").hidden)e.preventDefault();}},true);
+window.addEventListener("keyup",e=>{if(e.code==="KeyS")setUlurHold(false);if(isSpace(e)){holding=false;$("mainBtn")&&$("mainBtn").classList.remove("pressed");if($("modal").hidden)e.preventDefault();}},true);
 window.addEventListener("keydown",e=>{
   if(!$("modal").hidden)return;
   if(isSpace(e)){e.preventDefault();e.stopPropagation();if(e.repeat){return;}if(S.mode==="fight"){holding=true;$("mainBtn")&&$("mainBtn").classList.add("pressed");}else mainPress();return;}
+  if(e.code==="KeyS"&&S.mode==="ulur"){e.preventDefault();setUlurHold(true);}
   if(e.code==="KeyA"&&S.mode==="ulur")pull("L");
   if(e.code==="KeyD"&&S.mode==="ulur")pull("R");
   if(e.code==="KeyQ"){S.drag=Math.max(1,S.drag-1);$("drag").value=S.drag;$("dragv").textContent=S.drag;}
@@ -820,7 +1009,9 @@ cv.addEventListener("pointerdown",e=>{if(S.mode==="fight"){holding=true;}else if
 window.addEventListener("pointerup",()=>{holding=false;});
 $("drag").oninput=e=>{S.drag=+e.target.value;$("dragv").textContent=S.drag;};
 $("vent").onclick=()=>{S.vent=!S.vent;refresh();};
-$("modal").addEventListener("keydown",e=>{if(e.key==="Escape"&&$("bDone"))$("bDone").click();});
+$("mark").onclick=()=>{S.mark=!S.mark;refresh();};
+$("howto").onclick=()=>{if(!busy())openTutorial(S.gear);};
+$("modal").addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("bDone"))$("bDone").click();else if($("tGo"))$("tGo").click();});
 
 let last=performance.now();
 function loop(now){
@@ -834,9 +1025,10 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 // init
-chips("cGear",OPT.gear,"gear","gear");chips("cZone",OPT.zone,"zone");chips("cDepth",OPT.depth,"depth");chips("cTime",OPT.time,"time");
+chips("cGear",OPT.gear,"gear","gear");chips("cRod",OPT.rod,"rod");chips("cZone",OPT.zone,"zone");chips("cDepth",OPT.depth,"depth");chips("cTime",OPT.time,"time");
 chips("cBait",OPT.bait,"bait");chips("cHook",OPT.hook,"hook");chips("cLine",OPT.line,"line");chips("cSoak",OPT.soak,"soak");
 resize();bindMain();refresh();grabFocus();kbHint();log("Selamat datang, Raka. Coba: karang, dasar, udang hidup, pagi. Lalu coba malam + jig untuk cumi.");
+openTutorial("joran");
 requestAnimationFrame(loop);
 })();
 </script>
