@@ -28,6 +28,7 @@ namespace DermagaLestari
         GameObject mainMenuPanel, pausePanel, controlsPanel;
         RectTransform btnContinueRt, btnNewRt;
         TextMeshProUGUI continueTitleTxt, volTxt;
+        Slider volSlider;
         Image muteBtnIcon;
         bool _paused;
         bool _muted;
@@ -137,82 +138,65 @@ namespace DermagaLestari
             cr.rectTransform.offsetMin = new Vector2(90f, 24f); cr.rectTransform.offsetMax = new Vector2(-78f, -20f);
 
             // ================================================================== Pause & Demo Panel
-            var pBg = UIStyleHelper.CreatePanel(canvas.transform, "PausePanel", new Color(0.03f, 0.02f, 0.01f, 0.72f),
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            pausePanel = pBg.gameObject;
+            // (tester 2026-11-30: X instead of "Lanjutkan Main", click outside to close, a real volume slider, scroll
+            //  when the content is longer than the card, margins clear of the frame)
+            var pmc = UIStyleHelper.CreateModalCard(canvas.transform, "PausePanel", new Vector2(560f, 486f), "JEDA & PENGATURAN",
+                () => TogglePause(false), true, 64f);
+            pausePanel = pmc.backdrop.gameObject;
+            var pList = UIStyleHelper.CreatePanel(pmc.body, "Scroll", Color.clear, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            pList.GetComponent<Image>().raycastTarget = false;
+            var col = UIStyleHelper.MakeScrollList(pList, 12, 4);
+            col.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.UpperCenter;
 
-            var pCard = UIStyleHelper.CreatePanel(pBg, "Card", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(540f, 500f)); // fits its content
-            UIStyleHelper.StyleCard(pCard);
-            UIStyleHelper.AddHeaderStrip(pCard, 66f);
-
-            var pt = UIStyleHelper.CreateText(pCard, "Title", "JEDA & PENGATURAN", 22, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            pt.rectTransform.offsetMin = new Vector2(24f, 434f);
-            pt.rectTransform.offsetMax = new Vector2(-24f, 0f);
-            UIStyleHelper.Outline(pt, 0.22f, UIStyleHelper.InkDark);
-
-            var col = UIStyleHelper.CreatePanel(pCard, "Body", Color.clear,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -26f), new Vector2(460f, 380f));
-            UIStyleHelper.AddVerticalLayout(col.gameObject, 10, 8);
-
-            // Volume row
-            var volRow = UIStyleHelper.CreatePanel(col, "VolRow", UIStyleHelper.NavyInset, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(440f, 50f));
-            UIStyleHelper.StyleCard(volRow, false, UIStyleHelper.NavyInset);
-            var vlg = UIStyleHelper.AddHorizontalLayout(volRow.gameObject, 10, 6);
-            UIStyleHelper.CreateIcon(volRow, "SndIco", "ico_sound_on", 24f, UIStyleHelper.GoldBrass);
-            UIStyleHelper.CreateCircleButton(volRow, "VolDown", "ico_arrow_left", Tone.Slate, () => SetVolume(-0.15f), 36f, true, "-");
-            volTxt = UIStyleHelper.CreateText(volRow, "VolTxt", "100%", 16, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            volTxt.gameObject.AddComponent<LayoutElement>().minWidth = 90f;
-            volTxt.rectTransform.sizeDelta = new Vector2(90f, 40f); // had zero width: "100%" stacked one letter per line
+            // Volume: label, draggable slider, percentage
+            var volRow = UIStyleHelper.CreatePanel(col, "VolRow", Color.clear, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(440f, 52f));
+            volRow.GetComponent<Image>().raycastTarget = false;
+            var volIco = UIStyleHelper.CreateIcon(volRow, "SndIco", "ico_sound_on", 28f, UIStyleHelper.GoldBrass);
+            volIco.rectTransform.anchorMin = volIco.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            volIco.rectTransform.pivot = new Vector2(0f, 0.5f);
+            volIco.rectTransform.anchoredPosition = new Vector2(4f, 0f);
+            volSlider = BuildSlider(volRow, new Vector2(46f, 0f), 300f);
+            volSlider.onValueChanged.AddListener(v => { AudioListener.volume = v; _muted = v <= 0.01f; RefreshVolLabel(); });
+            volTxt = UIStyleHelper.CreateText(volRow, "VolTxt", "100%", 16, Color.white, TextAnchor.MiddleRight, FontStyle.Bold);
+            volTxt.rectTransform.anchorMin = volTxt.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            volTxt.rectTransform.pivot = new Vector2(1f, 0.5f);
+            volTxt.rectTransform.sizeDelta = new Vector2(74f, 40f);
+            volTxt.rectTransform.anchoredPosition = Vector2.zero;
             volTxt.textWrappingMode = TextWrappingModes.NoWrap;
-            UIStyleHelper.CreateCircleButton(volRow, "VolUp", "ico_arrow_right", Tone.Slate, () => SetVolume(+0.15f), 36f, true, "+");
 
-            UIStyleHelper.CreateButton(col, "BtnResume", "LANJUTKAN MAIN", Tone.Emerald, () => TogglePause(false), new Vector2(440f, 48f), Color.white, "ico_play");
-            UIStyleHelper.CreateButton(col, "BtnHelp", "KONTROL & SIMBOL", Tone.Ocean, () => controlsPanel.SetActive(true), new Vector2(440f, 46f), Color.white, "ico_help");
-            UIStyleHelper.CreateButton(col, "BtnMM", "MENU UTAMA", Tone.Amber, () => { TogglePause(false); OpenMainMenu(); }, new Vector2(440f, 46f), Color.white, "ico_anchor");
+            UIStyleHelper.CreateButton(col, "BtnHelp", "KONTROL & SIMBOL", Tone.Ocean, () => controlsPanel.SetActive(true), new Vector2(440f, 48f), Color.white, "ico_help");
+            UIStyleHelper.CreateButton(col, "BtnMM", "MENU UTAMA", Tone.Amber, () => { TogglePause(false); OpenMainMenu(); }, new Vector2(440f, 48f), Color.white, "ico_anchor");
 
-            // Compact Demo Shortcuts row for live showcase/QA
-            var demoHead = UIStyleHelper.CreateText(col, "DemoHead", "LOMPAT DEMO", 12, UIStyleHelper.GoldBrass, TextAnchor.MiddleCenter, FontStyle.Bold);
-            demoHead.gameObject.AddComponent<LayoutElement>().minHeight = 20f;
-            var demoRow = UIStyleHelper.CreatePanel(col, "DemoRow", Color.clear, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(440f, 44f));
-            UIStyleHelper.AddHorizontalLayout(demoRow.gameObject, 8, 0);
-            UIStyleHelper.CreateButton(demoRow, "DemoH3", "HARI 3", Tone.Slate, () => JumpDemoDay(3), new Vector2(138f, 40f));
-            UIStyleHelper.CreateButton(demoRow, "DemoH5", "HARI 5", Tone.Slate, () => JumpDemoDay(5), new Vector2(138f, 40f));
-            UIStyleHelper.CreateButton(demoRow, "DemoH6", "ENDING", Tone.Amber, () => JumpDemoDay(6), new Vector2(138f, 40f));
-
-            var demoRow2 = UIStyleHelper.CreatePanel(col, "DemoRow2", Color.clear, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(440f, 44f));
+            // Demo shortcuts for the live showcase / QA
+            var demoHead = UIStyleHelper.CreateCaptionText(col, "DemoHead", "LOMPAT DEMO", TextAnchor.MiddleCenter, UIStyleHelper.GoldBrass);
+            demoHead.rectTransform.sizeDelta = new Vector2(440f, 26f);
+            var demoRow = UIStyleHelper.CreatePanel(col, "DemoRow", Color.clear, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(440f, 46f));
+            demoRow.GetComponent<Image>().raycastTarget = false;
+            UIStyleHelper.AddHorizontalLayout(demoRow.gameObject, 9, 0);
+            UIStyleHelper.CreateButton(demoRow, "DemoH3", "HARI 3", Tone.Slate, () => JumpDemoDay(3), new Vector2(140f, 44f));
+            UIStyleHelper.CreateButton(demoRow, "DemoH5", "HARI 5", Tone.Slate, () => JumpDemoDay(5), new Vector2(140f, 44f));
+            UIStyleHelper.CreateButton(demoRow, "DemoH6", "ENDING", Tone.Amber, () => JumpDemoDay(6), new Vector2(140f, 44f));
+            var demoRow2 = UIStyleHelper.CreatePanel(col, "DemoRow2", Color.clear, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(440f, 46f));
+            demoRow2.GetComponent<Image>().raycastTarget = false;
             UIStyleHelper.AddHorizontalLayout(demoRow2.gameObject, 10, 0);
-            UIStyleHelper.CreateButton(demoRow2, "DemoEcoLow", "ECO 30%", Tone.Crimson, () => SetDemoEco(6), new Vector2(210f, 40f));
-            UIStyleHelper.CreateButton(demoRow2, "DemoEcoHigh", "ECO 100%", Tone.Emerald, () => SetDemoEco(20), new Vector2(210f, 40f));
+            UIStyleHelper.CreateButton(demoRow2, "DemoEcoLow", "ECO 30%", Tone.Crimson, () => SetDemoEco(6), new Vector2(215f, 44f));
+            UIStyleHelper.CreateButton(demoRow2, "DemoEcoHigh", "ECO 100%", Tone.Emerald, () => SetDemoEco(20), new Vector2(215f, 44f));
 
             // ================================================================== Visual Controls & Icon Guide Panel
-            var cBg = UIStyleHelper.CreatePanel(canvas.transform, "ControlsPanel", new Color(0.03f, 0.02f, 0.01f, 0.78f),
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            controlsPanel = cBg.gameObject;
-            var cCard = UIStyleHelper.CreatePanel(cBg, "Card", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 580f)); // all 5 rows fit, no cut-off
-            UIStyleHelper.StyleCard(cCard);
-            UIStyleHelper.AddHeaderStrip(cCard, 64f);
-
-            var ct = UIStyleHelper.CreateText(cCard, "Title", "KONTROL & PANDUAN CEPAT", 22, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            ct.rectTransform.offsetMin = new Vector2(24f, 516f);
-            ct.rectTransform.offsetMax = new Vector2(-24f, 0f);
-            UIStyleHelper.Outline(ct, 0.22f, UIStyleHelper.InkDark);
-
-            var cList = UIStyleHelper.CreatePanel(cCard, "List", UIStyleHelper.NavyInset,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(620f, 392f));
+            var cmc = UIStyleHelper.CreateModalCard(canvas.transform, "ControlsPanel", new Vector2(720f, 600f), "KONTROL & PANDUAN CEPAT",
+                () => controlsPanel.SetActive(false), true, 64f);
+            controlsPanel = cmc.backdrop.gameObject;
+            var cList = UIStyleHelper.CreatePanel(cmc.body, "List", UIStyleHelper.NavyInset, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             UIStyleHelper.StyleCard(cList, false, UIStyleHelper.NavyInset);
-            var cScroll = UIStyleHelper.MakeScrollList(cList, 10, 10);
+            var cScroll = UIStyleHelper.MakeScrollList(cList, 10, 14);
 
-            AddGuideRow(cScroll, "ico_sail", "W A S D / Panah", "Kemudi perahu & gerakkan karakter di dermaga", Tone.Ocean);
-            AddGuideRow(cScroll, "ico_rod", "SPASI / Klik", "Mulai memancing & tarik di zona hijau/emas", Tone.Emerald);
-            AddGuideRow(cScroll, "ico_ruler", "Sortir Tangkap", "Lepas ikan di bawah Lm & satwa dilindungi (CITES)", Tone.Amber);
-            AddGuideRow(cScroll, "ico_siren", "Patroli PSDKP", "Hindari alat ilegal; lengkapi pelampung di Hari 3", Tone.Crimson);
-            AddGuideRow(cScroll, "ico_settings", "ESC", "Buka Jeda, Audio, & Pintasan Demo", Tone.Slate);
-
-            var okC = UIStyleHelper.CreateButton(cCard, "BtnCloseControls", "MENGERTI", Tone.Emerald,
-                () => controlsPanel.SetActive(false), new Vector2(210f, 46f), Color.white, "ico_check");
-            okC.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -240f);
+            AddGuideRow(cScroll, "ico_sail", "W A S D / Panah", "Kemudikan perahu", Tone.Ocean);
+            AddGuideRow(cScroll, "ico_rod", "SPASI", "Lempar pancing, tahan atau hentak saat menarik", Tone.Emerald);
+            AddGuideRow(cScroll, "ico_ruler", "Ukur & Sortir", "Ukur ikan, cek Buku Saku, lepas yang kecil/dilindungi", Tone.Amber);
+            AddGuideRow(cScroll, "ico_bait", "Umpan", "Ikan lebih cepat menyambar dan zona tarik lebih lebar", Tone.Ocean);
+            AddGuideRow(cScroll, "ico_clock", "Tunggu", "Waktu berjalan tanpa energi (bubu, malam)", Tone.Slate);
+            AddGuideRow(cScroll, "ico_siren", "Patroli PSDKP", "Hindari alat ilegal; pelampung wajib mulai Hari 3", Tone.Crimson);
+            AddGuideRow(cScroll, "ico_settings", "ESC", "Buka Jeda dan Pengaturan", Tone.Slate);
 
             pausePanel.SetActive(false);
             controlsPanel.SetActive(false);
@@ -331,8 +315,44 @@ namespace DermagaLestari
             RefreshVolLabel();
         }
 
+        /// <summary>Horizontal slider that looks like one: dark groove, gold fill, round brass knob.</summary>
+        static Slider BuildSlider(RectTransform parent, Vector2 leftPos, float width)
+        {
+            var root = new GameObject("VolSlider").AddComponent<RectTransform>();
+            root.SetParent(parent, false);
+            root.anchorMin = root.anchorMax = new Vector2(0f, 0.5f);
+            root.pivot = new Vector2(0f, 0.5f);
+            root.anchoredPosition = leftPos;
+            root.sizeDelta = new Vector2(width, 34f);
+            var groove = UIStyleHelper.CreatePanel(root, "Groove", new Color(0.06f, 0.08f, 0.10f, 1f), new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(0f, 12f));
+            UIStyleHelper.ApplySprite(groove.GetComponent<Image>(), UIStyleHelper.PillSprite);
+            var fillArea = new GameObject("FillArea").AddComponent<RectTransform>();
+            fillArea.SetParent(root, false);
+            fillArea.anchorMin = new Vector2(0f, 0.5f); fillArea.anchorMax = new Vector2(1f, 0.5f);
+            fillArea.sizeDelta = new Vector2(0f, 12f);
+            var fill = UIStyleHelper.CreatePanel(fillArea, "Fill", UIStyleHelper.GoldBrass, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            UIStyleHelper.ApplySprite(fill.GetComponent<Image>(), UIStyleHelper.PillSprite);
+            var handleArea = new GameObject("HandleArea").AddComponent<RectTransform>();
+            handleArea.SetParent(root, false);
+            handleArea.anchorMin = Vector2.zero; handleArea.anchorMax = Vector2.one;
+            handleArea.offsetMin = new Vector2(12f, 0f); handleArea.offsetMax = new Vector2(-12f, 0f);
+            var handle = UIStyleHelper.CreatePanel(handleArea, "Knob", Color.white, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(30f, 30f));
+            var hImg = handle.GetComponent<Image>();
+            UIStyleHelper.ApplySprite(hImg, UIStyleHelper.CircleWoodSprite, Image.Type.Simple);
+            hImg.color = UIStyleHelper.GoldBrass;
+            var sl = root.gameObject.AddComponent<Slider>();
+            sl.fillRect = fill;
+            sl.handleRect = handle;
+            sl.targetGraphic = hImg;
+            sl.direction = Slider.Direction.LeftToRight;
+            sl.minValue = 0f; sl.maxValue = 1f;
+            sl.value = AudioListener.volume;
+            return sl;
+        }
+
         void RefreshVolLabel()
         {
+            if (volSlider != null && Mathf.Abs(volSlider.value - AudioListener.volume) > 0.001f) volSlider.SetValueWithoutNotify(AudioListener.volume);
             if (volTxt != null) volTxt.text = UIStyleHelper.Num($"{Mathf.RoundToInt(AudioListener.volume * 100)}%");
         }
 
