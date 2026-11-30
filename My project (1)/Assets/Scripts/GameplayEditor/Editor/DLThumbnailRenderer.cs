@@ -40,13 +40,14 @@ namespace DermagaLestari.EditorTools
             foreach (var sp in GameDatabase.Species)
             {
                 bool topThreeQuarter = sp.modelId == "Fish_Penyu" || sp.modelId == "Fauna_PariManta";
+                // straight side view, snout right (tester 2026-11-30: tilted thumbnails made some fish look thin)
                 Vector3 rot = topThreeQuarter
                     ? new Vector3(32f, 54f, -8f)
-                    : new Vector3(6f, 82f, -4f);
+                    : new Vector3(0f, 90f, 0f);
                 // flat crustaceans read best from above (field-guide view); the 3/4 view made them thin diagonal slivers
                 if (sp.modelId == "Fish_Rajungan")
                     rot = Quaternion.Euler(-62f, 0f, 0f).eulerAngles;                                    // claws up
-                else if (sp.modelId == "Fish_LobsterPasir")
+                else if (sp.modelId == "Fish_LobsterPasir" || sp.modelId == "Fish_Cumi" || topThreeQuarter) // flat animals: from above, head right
                     rot = (Quaternion.Euler(0f, 0f, -90f) * Quaternion.Euler(-62f, 0f, 0f)).eulerAngles; // head right
                 targets.Add((sp.modelId, sp.modelId, rot, 0.86f));
             }
