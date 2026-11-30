@@ -46,7 +46,7 @@ namespace DermagaLestari.World
             // morning keys moved earlier (QA 2026-11-29): play starts 06:00 and must already look like bright morning
             new Key(4.6f, new Color(0.55f,0.65f,0.95f), 0.2f,  new Color(0.1f,0.12f,0.22f),  new Color(0.08f,0.09f,0.15f), new Color(0.04f,0.04f,0.06f), new Color(0.08f,0.1f,0.16f),  0.005f,  new Color(0.3f,0.35f,0.6f),  0.2f),
             new Key(5.4f, new Color(1f,0.55f,0.35f),    0.75f, new Color(0.45f,0.5f,0.65f),  new Color(0.75f,0.55f,0.45f), new Color(0.25f,0.2f,0.18f),  new Color(0.9f,0.68f,0.55f),  0.0035f, new Color(0.6f,0.45f,0.45f), 0.9f),
-            new Key(6.5f, new Color(1f,0.86f,0.68f),    1.35f, new Color(0.55f,0.7f,0.92f),  new Color(0.65f,0.68f,0.66f), new Color(0.36f,0.31f,0.26f), new Color(0.74f,0.85f,0.93f), 0.0024f, new Color(0.5f,0.55f,0.6f), 1.25f),
+            new Key(6.5f, new Color(1f,0.86f,0.68f),    1.5f,  new Color(0.55f,0.7f,0.92f),  new Color(0.65f,0.68f,0.66f), new Color(0.36f,0.31f,0.26f), new Color(0.74f,0.85f,0.93f), 0.0024f, new Color(0.5f,0.55f,0.6f), 1.25f),
             new Key(12f,  new Color(1f,0.97f,0.9f),     1.7f,  new Color(0.6f,0.78f,1f),     new Color(0.66f,0.76f,0.82f), new Color(0.42f,0.37f,0.3f),  new Color(0.72f,0.86f,0.96f), 0.0016f, new Color(0.45f,0.55f,0.65f), 1.35f),
             new Key(16f,  new Color(1f,0.9f,0.75f),     1.45f, new Color(0.58f,0.72f,0.95f), new Color(0.7f,0.72f,0.72f),  new Color(0.4f,0.34f,0.28f),  new Color(0.78f,0.84f,0.9f),  0.002f,  new Color(0.5f,0.52f,0.6f), 1.3f),
             new Key(17.8f,new Color(1f,0.58f,0.3f),     1.05f, new Color(0.55f,0.5f,0.62f),  new Color(0.8f,0.55f,0.4f),   new Color(0.3f,0.22f,0.18f),  new Color(0.96f,0.66f,0.45f), 0.003f,  new Color(0.7f,0.4f,0.35f), 1.0f),
@@ -105,7 +105,8 @@ namespace DermagaLestari.World
 
         void OnValidate() { if (isActiveAndEnabled && !Application.isPlaying) { _weatherBlend = WeatherTarget(weather); Apply(); } }
 
-        static float WeatherTarget(Weather w) => w == Weather.Storm ? 1f : w == Weather.Windy ? 0.35f : 0f;
+        // windy days stay sunny enough for the background to read (tester 2026-11-30: background too dull on Day 4)
+        static float WeatherTarget(Weather w) => w == Weather.Storm ? 1f : w == Weather.Windy ? 0.18f : 0f;
 
         // ---------------------------------------------------------------- public API
 
