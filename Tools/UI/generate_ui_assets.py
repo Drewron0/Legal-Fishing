@@ -342,23 +342,20 @@ def build_ring_progress():
 
 
 def build_circle_button(path: Path, sz=128, wood_ring=False):
+    """Flat round button: no drop shadow and no glossy arc (tester 2026-11-30: the white arc looked like a glitch
+    and thin rings vanished when scaled down, so the outer ring is thick)."""
     S = 4
     W = sz * S
     cx = cy = W // 2
     img = Image.new("RGBA", (W, W), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    r = int(W * 0.45)
-    # Drop shadow
-    d.ellipse([cx - r, cy - r + 14, cx + r, cy + r + 14], fill=(12, 8, 4, 150))
+    r = int(W * 0.47)
     if wood_ring:
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(104, 66, 34, 255), outline=(42, 24, 10, 255), width=8)
-        r2 = int(r * 0.86)
-        d.ellipse([cx - r2, cy - r2, cx + r2, cy + r2], fill=(232, 232, 232, 255), outline=(245, 208, 128, 255), width=10)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(104, 66, 34, 255), outline=(42, 24, 10, 255), width=14)
+        r2 = int(r * 0.80)
+        d.ellipse([cx - r2, cy - r2, cx + r2, cy + r2], fill=(232, 232, 232, 255), outline=(245, 208, 128, 255), width=12)
     else:
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(238, 238, 238, 255), outline=(65, 50, 35, 240), width=10)
-        d.ellipse([cx - int(r * 0.90), cy - int(r * 0.90), cx + int(r * 0.90), cy + int(r * 0.90)], outline=(255, 255, 255, 190), width=8)
-    d.arc([cx - int(r * 0.72), cy - int(r * 0.74), cx + int(r * 0.72), cy + int(r * 0.35)],
-          start=205, end=335, fill=(255, 255, 255, 130), width=16)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(238, 238, 238, 255), outline=(65, 50, 35, 255), width=16)
     img.resize((sz, sz), Image.Resampling.LANCZOS).save(path)
 
 
@@ -373,12 +370,10 @@ def build_cast_wheel():
     r0 = int(W * 0.46)
     r1 = int(W * 0.41)
     r2 = int(W * 0.36)
-    d.ellipse([cx - r0, cy - r0 + 16, cx + r0, cy + r0 + 16], fill=(12, 8, 4, 180))
-    d.ellipse([cx - r0, cy - r0, cx + r0, cy + r0], fill=(86, 52, 26, 255), outline=(34, 18, 8, 255), width=8)
+    # no drop shadow and no glossy arc (tester 2026-11-30)
+    d.ellipse([cx - r0, cy - r0, cx + r0, cy + r0], fill=(86, 52, 26, 255), outline=(34, 18, 8, 255), width=10)
     d.ellipse([cx - r1, cy - r1, cx + r1, cy + r1], fill=(212, 168, 74, 255), outline=(255, 232, 158, 220), width=6)
     d.ellipse([cx - r2, cy - r2, cx + r2, cy + r2], fill=(242, 108, 36, 255), outline=(255, 188, 128, 255), width=8)
-    d.arc([cx - int(r2 * 0.78), cy - int(r2 * 0.80), cx + int(r2 * 0.78), cy + int(r2 * 0.35)],
-          start=205, end=335, fill=(255, 230, 195, 145), width=22)
     img.resize((SZ, SZ), Image.Resampling.LANCZOS).save(OUT_DIR / "ui_cast_circle.png")
 
     # Curved top arc badge
@@ -414,9 +409,9 @@ def draw_icon(name: str, drawer_fn, color_mode=False):
 
     # Crisp dark drop shadow underneath
     shadow = Image.new("RGBA", (W, W), (18, 12, 6, 0))
-    s_alpha = mask.filter(ImageFilter.GaussianBlur(radius=5))
-    shadow.putalpha(s_alpha.point(lambda v: min(180, int(v * 0.78))))
-    offset_shadow = ImageChops.offset(shadow, 0, 7)
+    s_alpha = mask.filter(ImageFilter.GaussianBlur(radius=3))
+    shadow.putalpha(s_alpha.point(lambda v: min(120, int(v * 0.5))))
+    offset_shadow = ImageChops.offset(shadow, 0, 3)
     img = Image.alpha_composite(offset_shadow, img)
     img.resize((SZ, SZ), Image.Resampling.LANCZOS).save(ICON_DIR / f"{name}.png")
 
@@ -544,11 +539,52 @@ def ico_bomb(d, W):
         d.line([sx, sy, sx + 34 * math.cos(r), sy + 34 * math.sin(r)], fill=WH, width=10)
 
 
+def draw_shrimp(d, ox, oy, size, body, edge=None, eye=0, legs=None):
+    """C-curled shrimp in a size x size box: head at the upper right, body curling round to a fan tail
+    at the bottom, legs inside the curl, two long feelers. Used by the HUD icon and the shop art."""
+    cx, cy, R = ox + size * 0.46, oy + size * 0.52, size * 0.26
+    legs = legs if legs is not None else body
+    def pt(deg, rr=R):
+        a = math.radians(deg)
+        return cx + rr * math.cos(a), cy - rr * math.sin(a)
+    # feelers first (behind the head)
+    hx, hy = pt(28)
+    d.line([hx, hy, ox + size * 0.97, oy + size * 0.04], fill=body, width=max(3, int(size * 0.018)))
+    d.line([hx, hy, ox + size * 0.99, oy + size * 0.22], fill=body, width=max(3, int(size * 0.018)))
+    # legs point into the curl
+    for deg in (60, 95, 130, 165):
+        x0, y0 = pt(deg, R * 0.80)
+        x1, y1 = pt(deg + 8, R * 0.30)
+        d.line([x0, y0, x1, y1], fill=legs, width=max(3, int(size * 0.022)))
+    # tail fan at the end of the curl
+    tx, ty = pt(262)
+    t = size * 0.13
+    d.polygon([(tx + t * 0.2, ty - t * 0.4), (tx + t * 1.25, ty + t * 0.55), (tx + t * 0.1, ty + t * 1.0),
+               (tx - t * 1.0, ty + t * 0.75)], fill=body, outline=edge)
+    # body segments from tail to head, getting thicker toward the head
+    steps = 9
+    for i in range(steps + 1):
+        deg = 255 - i * (230 / steps)
+        x, y = pt(deg)
+        r = size * (0.075 + 0.055 * i / steps)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=body, outline=edge, width=max(2, int(size * 0.012)) if edge else 0)
+    # head with eye
+    r = size * 0.15
+    d.ellipse([hx - r, hy - r * 0.8, hx + r, hy + r * 0.8], fill=body, outline=edge, width=max(2, int(size * 0.012)) if edge else 0)
+    e = size * 0.035
+    d.ellipse([hx + r * 0.25 - e, hy - r * 0.35 - e, hx + r * 0.25 + e, hy - r * 0.35 + e], fill=eye)
+
+
 def ico_bait(d, W):
-    # Curved shrimp/lure silhouette
-    d.arc([W * 0.20, W * 0.22, W * 0.82, W * 0.82], start=210, end=70, fill=WH, width=42)
-    d.line([W * 0.70, W * 0.26, W * 0.86, W * 0.14], fill=WH, width=12)
-    d.line([W * 0.66, W * 0.32, W * 0.86, W * 0.28], fill=WH, width=10)
+    draw_shrimp(d, W * 0.04, W * 0.06, W * 0.92, WH, None, 0, WH)
+
+
+def ico_clock(d, W):
+    cx, cy, r = W // 2, W // 2, int(W * 0.38)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=WH, width=30)
+    d.line([cx, cy, cx, cy - r * 0.62], fill=WH, width=24)
+    d.line([cx, cy, cx + r * 0.48, cy + r * 0.20], fill=WH, width=24)
+    d.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=WH)
 
 
 def ico_meal(d, W):
@@ -860,11 +896,7 @@ def build_colored_shop_art():
             d.line([252, 62, 252 + 28 * math.cos(r), 62 + 28 * math.sin(r)], fill=(255, 192, 48, 255), width=7)
 
     def art_bait_shrimp(d, W):
-        d.arc([60, 70, 254, 258], start=205, end=65, fill=(238, 118, 86, 255), width=42)
-        d.arc([78, 88, 236, 240], start=210, end=55, fill=(255, 176, 148, 220), width=16)
-        d.ellipse([198, 76, 218, 96], fill=(20, 20, 24, 255))
-        d.line([226, 78, 276, 44], fill=(238, 118, 86, 255), width=6)
-        d.line([232, 92, 282, 82], fill=(238, 118, 86, 255), width=6)
+        draw_shrimp(d, 20, 24, 280, (242, 126, 88, 255), OL, (20, 20, 24, 255), (214, 96, 64, 255))
 
     def art_bait_squid(d, W):
         d.polygon([(160, 44), (214, 158), (106, 158)], fill=(228, 210, 236, 255), outline=OL)
@@ -971,6 +1003,9 @@ def main():
     build_wood_panel(OUT_DIR / "ui_wood_slot.png", 160, wood_dark,
                      frame_tint=(1.05, 0.90, 0.74), interior_color=(16, 24, 34, 232),
                      brass_border=False, rivets=False, corner_r=18, border_w=12)
+    build_wood_panel(OUT_DIR / "ui_wood_board.png", 256, wood_warm,
+                     frame_tint=(1.10, 0.90, 0.70), interior_color=(0, 0, 0, 0),
+                     brass_border=True, rivets=True, corner_r=26, border_w=24, inner_shade=False)
     build_parchment_card(OUT_DIR / "ui_parchment_card.png", 192)
     build_wood_banner(OUT_DIR / "ui_wood_header.png", 512, 96, wood_warm, tint=(1.14, 0.88, 0.62))
     build_wood_banner(OUT_DIR / "ui_wood_bar.png", 512, 96, wood_dark, tint=(1.08, 0.92, 0.76))
@@ -1005,6 +1040,7 @@ def main():
         "ico_net": ico_net,
         "ico_bomb": ico_bomb,
         "ico_bait": ico_bait,
+        "ico_clock": ico_clock,
         "ico_meal": ico_meal,
         "ico_ice": ico_ice,
         "ico_book": ico_book,

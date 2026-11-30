@@ -17,9 +17,14 @@ namespace DermagaLestari.EditorTools
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Sprite;
             ti.spriteImportMode = SpriteImportMode.Single;
-            ti.mipmapEnabled = false;
+            // Round sprites, icons and thumbnails are drawn much smaller than their source: without mipmaps thin rings
+            // shimmer and partly vanish (tester 2026-11-30: "lingkaran merah kadang menipis dan hilang").
+            string file = System.IO.Path.GetFileName(norm);
+            bool shrinks = norm.Contains("/Icons/") || norm.Contains("/Thumbnails/") || file.StartsWith("ui_circle")
+                           || file.StartsWith("ui_cast") || file.StartsWith("ui_orb") || file.StartsWith("ui_ring") || file.StartsWith("ui_medallion");
+            ti.mipmapEnabled = shrinks;
             ti.alphaIsTransparency = true;
-            ti.filterMode = FilterMode.Bilinear;
+            ti.filterMode = shrinks ? FilterMode.Trilinear : FilterMode.Bilinear;
             ti.wrapMode = norm.EndsWith("ui_wood_planks_bg.png") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             ti.textureCompression = TextureImporterCompression.Uncompressed;
 
@@ -27,7 +32,7 @@ namespace DermagaLestari.EditorTools
             ti.ReadTextureSettings(settings);
             settings.spriteMeshType = SpriteMeshType.FullRect;
 
-            if (norm.EndsWith("ui_wood_panel.png")) settings.spriteBorder = new Vector4(36, 36, 36, 36);
+            if (norm.EndsWith("ui_wood_panel.png") || norm.EndsWith("ui_wood_board.png")) settings.spriteBorder = new Vector4(36, 36, 36, 36);
             else if (norm.EndsWith("ui_wood_panel_tackle.png")) settings.spriteBorder = new Vector4(30, 30, 30, 30);
             else if (norm.EndsWith("ui_wood_slot.png")) settings.spriteBorder = new Vector4(20, 20, 20, 20);
             else if (norm.EndsWith("ui_parchment_card.png")) settings.spriteBorder = new Vector4(26, 26, 26, 26);
