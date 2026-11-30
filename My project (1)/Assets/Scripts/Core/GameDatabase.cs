@@ -194,7 +194,7 @@ namespace DermagaLestari
                 mapId = "coral_reef", modelId = "Fish_Penyu", priceTPI = 0, blackMarketPrice = 65000,
                 minLegalSizeCm = 0, sizeMinCm = 45, sizeMaxCm = 75, rarity = Rarity.Protected,
                 isProtected = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
-                educationalFact = "Dilindungi Penuh (PP 7/1999 & CITES Appendix I). Tarikannya berat konstan—kenali polanya & segera lepaskan!"
+                educationalFact = "Dilindungi Penuh (PP 7/1999 & CITES Appendix I). Tarikannya berat konstan, kenali polanya & segera lepaskan!"
             },
 
             // Coral Reef - spesies nyata tambahan (Docs/09 prioritas A). Lm = perkiraan dari 09, perlu dicek sumbernya.
@@ -280,7 +280,7 @@ namespace DermagaLestari
                 mapId = "open_sea", modelId = "Fauna_PariManta", priceTPI = 0, blackMarketPrice = 75000,
                 minLegalSizeCm = 0, sizeMinCm = 140, sizeMaxCm = 220, rarity = Rarity.Protected,
                 isProtected = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
-                educationalFact = "Dilindungi Penuh (Kepmen KP No. 4/2014). Pari Manta adalah ikon ekowisata laut—wajib dilepas!"
+                educationalFact = "Dilindungi Penuh (Kepmen KP No. 4/2014). Pari Manta adalah ikon ekowisata laut, wajib dilepas!"
             },
             new SpeciesDef
             {
@@ -342,34 +342,34 @@ namespace DermagaLestari
         public static readonly List<ShopItemDef> ShopItems = new List<ShopItemDef>
         {
             // Consumables
-            new ShopItemDef { id = "cons_bait_udang", name = "Umpan Udang Segar (1)", price = 3000, category = ShopItemCategory.Consumable, isPermanent = false,
-                description = "+25% peluang ikan karang bernilai tinggi (Kakap/Kerapu). Terurai alami, 0 sampah." },
-            new ShopItemDef { id = "cons_bait_cumi", name = "Umpan Potongan Cumi (1)", price = 4500, category = ShopItemCategory.Consumable, isPermanent = false,
-                description = "+30% peluang Tuna/Tenggiri di Laut Lepas. Terurai alami, 0 sampah." },
-            new ShopItemDef { id = "cons_meal_nasi", name = "Nasi Bungkus Plastik (1)", price = 3000, category = ShopItemCategory.Consumable, isPermanent = false,
-                description = "+2 Energi (maks 12). Menghasilkan 1 bungkus plastik—jangan buang ke laut!" },
-            new ShopItemDef { id = "cons_meal_kotak_kertas", name = "Bekal Kertas Zero-Waste (1)", price = 4500, category = ShopItemCategory.Consumable, isPermanent = false,
-                description = "+3 Energi (maks 12) dan 0 sampah plastik." },
-            new ShopItemDef { id = "cons_ice_block", name = "Es Batu Balok Palka (1)", price = 4000, category = ShopItemCategory.Consumable, isPermanent = false,
+            new ShopItemDef { id = "cons_bait_udang", name = "Umpan Udang Segar", price = 3000, category = ShopItemCategory.Consumable, isPermanent = false,
+                description = "Ikan lebih cepat menyambar, +25% peluang kakap dan kerapu, zona tarik lebih lebar. Terurai alami." },
+            new ShopItemDef { id = "cons_bait_cumi", name = "Umpan Potongan Cumi", price = 4500, category = ShopItemCategory.Consumable, isPermanent = false,
+                description = "Ikan lebih cepat menyambar, +30% peluang tuna dan tenggiri di Laut Lepas. Terurai alami." },
+            new ShopItemDef { id = "cons_meal_nasi", name = "Nasi Bungkus Plastik", price = 3000, category = ShopItemCategory.Consumable, isPermanent = false,
+                description = "+2 Energi. Menyisakan 1 bungkus plastik: simpan dan buang di tong dermaga, jangan ke laut." },
+            new ShopItemDef { id = "cons_meal_kotak_kertas", name = "Bekal Kertas Zero-Waste", price = 4500, category = ShopItemCategory.Consumable, isPermanent = false,
+                description = "+3 Energi tanpa sampah plastik." },
+            new ShopItemDef { id = "cons_ice_block", name = "Es Batu Balok Palka", price = 4000, category = ShopItemCategory.Consumable, isPermanent = false,
                 description = "Menjaga seluruh tangkapan trip ini tetap segar Grade-A (+15% harga TPI)." },
             new ShopItemDef { id = "cons_guide_kkp", name = "Buku Saku & Penggaris KKP", price = 10000, category = ShopItemCategory.Consumable, isPermanent = true,
                 description = "Menampilkan garis batas ukuran legal langsung di penggaris kayu Meja Sortir 3D." },
 
             // Upgrades
             new ShopItemDef { id = "upg_cooler_large", name = "Large Cooler (15 Slot)", price = 30000, category = ShopItemCategory.Upgrade, isPermanent = true,
-                description = "Meningkatkan kapasitas palka ikan dari 10 menjadi 15 ekor." },
+                description = "Palka 10 -> 15 ekor. Kotak pendingin biru besar terlihat di dek kapal." },
             new ShopItemDef { id = "upg_engine_efficient", name = "Mesin Hemat (Efficient Engine)", price = 80000, category = ShopItemCategory.Upgrade, isPermanent = true,
-                description = "Membuka Zona Open Sea (Jalur II-III) & hemat BBM pulang-pergi (12 -> 10)." },
+                description = "Membuka Laut Lepas, BBM pulang-pergi 12 -> 10, dan kapal melaju 20% lebih cepat." },
             new ShopItemDef { id = "upg_vms_transponder", name = "Pemancar VMS/AIS & Logbook", price = 45000, category = ShopItemCategory.Upgrade, isPermanent = true,
-                description = "Bukti pelacakan legal PSDKP (-15% kecurigaan) & syarat Sertifikat Ekolabel." },
+                description = "Kecurigaan -15 dan naik lebih lambat. Syarat Sertifikat Ekolabel. Antena tampak di atap kabin." },
 
             // Functional Decorations / Safety Props
             new ShopItemDef { id = "dec_lifejacket_kit", name = "Pelampung & Kotak P3K", price = 15000, category = ShopItemCategory.Decoration, isPermanent = true,
-                description = "Wajib terpasang mulai Hari 3 agar lolos inspeksi keselamatan kapal PSDKP." },
+                description = "Wajib mulai Hari 3 agar lolos inspeksi keselamatan PSDKP. Pelampung oranye tampak di kapal." },
             new ShopItemDef { id = "dec_nav_lights", name = "Lampu Navigasi Kapal", price = 18000, category = ShopItemCategory.Decoration, isPermanent = true,
-                description = "Standar keselamatan pelayaran sore/malam hari di perairan teluk." },
+                description = "Wajib untuk memancing setelah pukul 18:00. Lampu merah dan hijau menyala di kapal." },
             new ShopItemDef { id = "dec_paint_stealth", name = "Cat Lambung Abu Malam", price = 30000, category = ShopItemCategory.Decoration, isPermanent = true,
-                description = "Mengurangi radius deteksi visual Kapal Patroli PSDKP sebesar -20%." }
+                description = "Radius deteksi patroli PSDKP -20%. Lambung kapal dicat abu gelap." }
         };
 
         public static MapDef GetMap(string id) => Maps.TryGetValue(id, out var m) ? m : null;

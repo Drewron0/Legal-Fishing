@@ -54,7 +54,7 @@ namespace DermagaLestari
         static readonly Vector2 AreaMin = new Vector2(-30f, -12f), AreaMax = new Vector2(30f, 44f);
 
         /// <summary>In-game clock hour (same formula as the HUD clock).</summary>
-        public static float ClockHour(GameState s) => GameConfig.DayStartHour + s.energyUsedToday * GameConfig.HoursPerEnergy;
+        public static float ClockHour(GameState s) => s.ClockHour;
 
         public static float SoakHours(GameState s, TrapState t) =>
             Mathf.Max(0f, (s.day - t.placedDay) * 24f + ClockHour(s) - t.placedHour);
@@ -153,7 +153,7 @@ namespace DermagaLestari
         }
 
         public static float BaitFactor(string baitId) =>
-            baitId == "cons_bait_udang" ? 1f : baitId == "cons_bait_cumi" ? 0.85f : 0.35f;
+            baitId == "cons_bait_udang" ? 1f : baitId == "cons_bait_cumi" ? 0.85f : 0.5f;
 
         static float BaitWeight(string baitId, string speciesId)
         {
@@ -207,13 +207,13 @@ namespace DermagaLestari
             {
                 float str = ScentStrength(trapPos, sc.pos, dir);
                 if (str <= 0f) continue;
-                expected += 1.6f * str;
+                expected += 2.4f * str;
                 foreach (var sid in sc.speciesIds) pool.Add(new KeyValuePair<string, float>(sid, str * BaitWeight(t.baitId, sid)));
             }
             if (pool.Count == 0)
             {
                 // scent missed every group: only a stray small fish now and then
-                expected = 0.25f;
+                expected = 0.55f;
                 pool.Add(new KeyValuePair<string, float>("fish_kembung", 1f));
                 pool.Add(new KeyValuePair<string, float>("fish_baronang", 1f));
             }

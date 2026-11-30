@@ -144,6 +144,8 @@ namespace DermagaLestari
         public int openSeaCastsToday;
         public string bonusDemandSpeciesId = "";
         public float bonusDemandMultiplier = 1f;
+        public float hoursWaitedToday; // "Tunggu" / "Tidur siang": time passes without spending energy
+        public int dryCastStreak;      // casts in a row without a bite; the pity rule guarantees a bite after 2
         public int dolphinGuideDay;   // EVT_DOLPHIN_GUIDE accepted on this day → +40% adult-size rolls
 
         // Collections
@@ -172,6 +174,9 @@ namespace DermagaLestari
 
         public MapState GetMap(string mapId) => maps.Find(m => m.id == mapId);
         public bool IsAtSea => currentLocation != "dock";
+        /// <summary>In-game clock hour: 06:00 + energy spent today + hours waited (HUD, lighting, bubu soak time).</summary>
+        public float ClockHour => GameConfig.DayStartHour + energyUsedToday * GameConfig.HoursPerEnergy + hoursWaitedToday;
+        public int ActiveBaitCount => activeBaitId == "cons_bait_udang" ? baitUdangPacks : activeBaitId == "cons_bait_cumi" ? baitCumiPacks : 0;
         public bool HasGear(string id) => ownedGearIds.Contains(id);
         public bool HasUpgrade(string id) => ownedUpgradeIds.Contains(id);
         public bool HasDecoration(string id) => ownedDecorationIds.Contains(id);

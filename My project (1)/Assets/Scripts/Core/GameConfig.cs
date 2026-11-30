@@ -10,6 +10,8 @@ namespace DermagaLestari
         public const int CrisisEndDay = 6;
         public const float DayStartHour = 6f;
         public const float HoursPerEnergy = 1.1f;
+        public const float NightStartHour = 18f;   // casting after this needs the nav lights (dec_nav_lights)
+        public const float LatestHour = 23f;       // waiting cannot pass this hour; sleep to start a new day
 
         // Player Starting & Caps
         public const int StartingMoney = 50000;

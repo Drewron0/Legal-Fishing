@@ -114,7 +114,9 @@ namespace DermagaLestari
 
             float dt = Time.deltaTime;
             transform.Rotate(0f, h * turnSpeed * dt, 0f);
-            Vector3 next = transform.position + transform.forward * (v * moveSpeed * dt);
+            var gmS = GameManager.Instance;
+            float speed = moveSpeed * (gmS != null && gmS.State != null && gmS.State.HasUpgrade("upg_engine_efficient") ? 1.2f : 1f); // Mesin Hemat: +20%
+            Vector3 next = transform.position + transform.forward * (v * speed * dt);
 
             Vector2 flat = new Vector2(next.x, next.z);
             if (flat.magnitude > seaBoundsRadius)

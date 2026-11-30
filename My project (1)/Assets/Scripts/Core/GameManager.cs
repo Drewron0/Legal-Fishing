@@ -156,6 +156,12 @@ namespace DermagaLestari
                 return false;
             }
 
+            if (State.ClockHour >= GameConfig.NightStartHour && !State.HasDecoration("dec_nav_lights"))
+            {
+                GameEvents.RaiseToast("Sudah malam. Memancing malam butuh Lampu Navigasi Kapal (Toko, Upgrade Kapal).", ToastType.Warn);
+                return false;
+            }
+
             if (mapState.population <= 0)
             {
                 GameEvents.RaiseToast("Populasi ikan di zona ini habis (0)! Tunggu pemulihan besok.", ToastType.Danger);
@@ -242,13 +248,20 @@ namespace DermagaLestari
             // Encounter chance scales with current population ratio
             float popRatio = (float)mapState.population / mapDef.maxPopulation;
             float encounterChance = Mathf.Max(0.30f, popRatio);
+            if (!string.IsNullOrEmpty(usedBait)) encounterChance += 0.25f;   // bait brings fish in faster
+            encounterChance += 0.25f * State.dryCastStreak;                  // pity: every empty cast raises the next one
+            if (State.dryCastStreak >= 2) encounterChance = 1f;              // never three empty casts in a row
             if ((float)rng.NextDouble() > encounterChance)
             {
-                GameEvents.RaiseToast("Belum ada ikan menyambar... Populasi rendah membuat ikan sulit dicari.", ToastType.Warn);
+                State.dryCastStreak++;
+                GameEvents.RaiseToast(string.IsNullOrEmpty(usedBait)
+                    ? "Belum ada yang menyambar. Pasang Umpan (tombol Umpan) agar ikan lebih cepat datang."
+                    : "Belum ada yang menyambar. Ikan mulai mendekat, coba lempar lagi.", ToastType.Warn);
                 SaveManager.Save(State);
                 GameEvents.RaiseStateChanged();
                 return false;
             }
+            State.dryCastStreak = 0;
 
             // Pre-roll species + pull personality (habitat-aware if near a visible FishSchool)
             var previewFish = ActiveFishing.PreparePreRolledCatch(State, mapDef, gear, usedBait, rng, preferredSpeciesId);
@@ -478,33 +491,77 @@ namespace DermagaLestari
         }
 
         // ------------------------------------------------------------------ Meals & Ocean Pollution
+        /// <summary>Eats one meal pack, at sea or at the dock. Energy stays within 10 (the orb showed 12/10 before, tester
+        /// 2026-11-30). Returns true only when a plastic wrapper is left at sea and the UI must ask what to do with it.</summary>
         public bool UseMealPack(bool useZeroWasteKertas)
         {
-            if (State.energy >= GameConfig.MaxEnergyWithMeal)
+            if (State.energy >= GameConfig.MaxEnergy)
             {
-                GameEvents.RaiseToast("Energi sudah maksimal (12/12).", ToastType.Info);
+                GameEvents.RaiseToast($"Energi sudah penuh ({GameConfig.MaxEnergy}/{GameConfig.MaxEnergy}).", ToastType.Info);
                 return false;
             }
 
             if (useZeroWasteKertas)
             {
-                if (State.bekalKertasPacks <= 0) return false;
+                if (State.bekalKertasPacks <= 0) { GameEvents.RaiseToast("Bekal Kertas habis. Beli di Toko (Makanan).", ToastType.Warn); return false; }
                 State.bekalKertasPacks--;
-                State.energy = Mathf.Min(GameConfig.MaxEnergyWithMeal, State.energy + 3);
-                GameEvents.RaiseToast("Makan Bekal Kertas Zero-Waste: +3 Energi (0 sampah plastik!).", ToastType.Success);
+                State.energy = Mathf.Min(GameConfig.MaxEnergy, State.energy + 3);
+                GameEvents.RaiseToast("Makan Bekal Kertas: +3 Energi, tanpa sampah plastik.", ToastType.Success);
                 SaveManager.Save(State);
                 GameEvents.RaiseStateChanged();
-                return true;
+                return false;
+            }
+
+            if (State.nasiBungkusPacks <= 0) { GameEvents.RaiseToast("Nasi Bungkus habis. Beli di Toko (Makanan).", ToastType.Warn); return false; }
+            State.nasiBungkusPacks--;
+            State.energy = Mathf.Min(GameConfig.MaxEnergy, State.energy + 2);
+            if (!State.IsAtSea)
+                GameEvents.RaiseToast("Makan Nasi Bungkus: +2 Energi. Bungkusnya dibuang ke tong sampah dermaga.", ToastType.Success);
+            SaveManager.Save(State);
+            GameEvents.RaiseStateChanged();
+            return State.IsAtSea; // at sea the UI asks: keep the wrapper on board or throw it into the sea
+        }
+
+        /// <summary>Passes time without spending energy (wait for the trap to soak, for night...). A nap at the dock
+        /// also gives +1 energy. Cannot go past <see cref="GameConfig.LatestHour"/>.</summary>
+        public bool WaitHours(float hours, bool nap)
+        {
+            float room = GameConfig.LatestHour - State.ClockHour;
+            if (room < 0.5f)
+            {
+                GameEvents.RaiseToast("Sudah larut malam. Pulang dan tidur di Penginapan.", ToastType.Warn);
+                return false;
+            }
+            hours = Mathf.Min(hours, room);
+            State.hoursWaitedToday += hours;
+            int hourNow = Mathf.FloorToInt(State.ClockHour);
+            if (nap && !State.IsAtSea)
+            {
+                State.energy = Mathf.Min(GameConfig.MaxEnergy, State.energy + 1);
+                GameEvents.RaiseToast($"Tidur siang {hours:0} jam: +1 Energi. Sekarang pukul {hourNow:00}:00.", ToastType.Success);
+                GameEvents.RaiseSfx(SfxType.Sleep);
             }
             else
+                GameEvents.RaiseToast($"Menunggu {hours:0} jam. Sekarang pukul {hourNow:00}:00.", ToastType.Info);
+            SaveManager.Save(State);
+            GameEvents.RaiseStateChanged();
+            return true;
+        }
+
+        /// <summary>Chooses the bait used by the next casts and bubu ("" = no bait).</summary>
+        public bool SetActiveBait(string baitId)
+        {
+            if (!string.IsNullOrEmpty(baitId))
             {
-                if (State.nasiBungkusPacks <= 0) return false;
-                State.nasiBungkusPacks--;
-                State.energy = Mathf.Min(GameConfig.MaxEnergyWithMeal, State.energy + 2);
-                SaveManager.Save(State);
-                GameEvents.RaiseStateChanged();
-                return true; // Caller prompts UI choice: Store Wrapper vs Throw into Ocean
+                int packs = baitId == "cons_bait_udang" ? State.baitUdangPacks : baitId == "cons_bait_cumi" ? State.baitCumiPacks : 0;
+                if (packs <= 0) { GameEvents.RaiseToast("Umpan itu habis. Beli di Toko (Umpan).", ToastType.Warn); return false; }
             }
+            State.activeBaitId = baitId ?? "";
+            GameEvents.RaiseToast(string.IsNullOrEmpty(State.activeBaitId) ? "Memancing tanpa umpan."
+                : $"Umpan aktif: {GameDatabase.GetShopItem(State.activeBaitId)?.name}.", ToastType.Info);
+            SaveManager.Save(State);
+            GameEvents.RaiseStateChanged();
+            return true;
         }
 
         public void ResolveWrapperChoice(bool storeOnBoat, bool isPatrolNearby)

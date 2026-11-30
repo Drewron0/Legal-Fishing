@@ -274,17 +274,27 @@ namespace DermagaLestari
         }
 
         public static bool CompleteHarborHelper(GameState state, string taskName)
+            => CompleteHarborHelper(state, taskName, GameConfig.HarborHelperReward, 3, 0f, 0, 0);
+
+        /// <summary>One dock job per day. Each job pays differently: money, reputation, hours it takes, bait packs
+        /// or cleaned-up trash at the reef.</summary>
+        public static bool CompleteHarborHelper(GameState state, string taskName, int pay, int rep, float hours, int baitPacks, int reefTrashRemoved)
         {
             if (state == null || state.money >= GameConfig.HarborHelperThreshold || state.harborHelperUsedToday)
                 return false;
 
-            state.money += GameConfig.HarborHelperReward;
+            state.money += pay;
             state.harborHelperUsedToday = true;
-            state.dailyLedger.docksideIncome += GameConfig.HarborHelperReward;
-            state.reputation = Mathf.Clamp(state.reputation + 3, GameConfig.MinReputation, GameConfig.MaxReputation);
+            state.dailyLedger.docksideIncome += pay;
+            state.reputation = Mathf.Clamp(state.reputation + rep, GameConfig.MinReputation, GameConfig.MaxReputation);
+            state.hoursWaitedToday += hours;
+            state.baitUdangPacks += baitPacks;
+            var reef = state.GetMap("coral_reef");
+            if (reef != null && reefTrashRemoved > 0) reef.trashCount = Mathf.Max(0, reef.trashCount - reefTrashRemoved);
 
             GameEvents.RaiseSfx(SfxType.Coin);
-            GameEvents.RaiseToast($"Harbor Helper ({taskName}): +Rp{GameConfig.HarborHelperReward:N0}!", ToastType.Success);
+            string extra = (rep > 0 ? $", +{rep} Reputasi" : "") + (baitPacks > 0 ? $", +{baitPacks} umpan udang" : "") + (hours > 0f ? $", {hours:0} jam" : "");
+            GameEvents.RaiseToast($"{taskName}: +Rp{pay:N0}{extra}.", ToastType.Success);
             SaveManager.Save(state);
             GameEvents.RaiseStateChanged();
             return true;
@@ -318,6 +328,8 @@ namespace DermagaLestari
 
             state.day += 1;
             state.energyUsedToday = 0;
+            state.hoursWaitedToday = 0f;
+            state.dryCastStreak = 0;
             state.reefCastsToday = 0;
             state.openSeaCastsToday = 0;
             state.harborHelperUsedToday = false;

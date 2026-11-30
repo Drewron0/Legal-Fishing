@@ -125,7 +125,7 @@ namespace DermagaLestari
             if (SfxLibrary.Active != null)
                 SfxLibrary.Active.masterVolume = s.masterVolume;
             PatrolBoatMover.SetPressure01(s.suspicion / 100f);   // more suspicion = patrol visits more often
-            FishermenTraffic.SetHour(GameConfig.DayStartHour + s.energyUsedToday * GameConfig.HoursPerEnergy);
+            FishermenTraffic.SetHour(s.ClockHour);
 
             // 1. Eco health -> ReefHealthVisual (bleaching, murk, fish schools, dolphins > 75%)
             if (ReefHealthVisual.Active != null)
@@ -137,7 +137,7 @@ namespace DermagaLestari
             // 2. Time of day & weather -> DayNightLighting
             if (DayNightLighting.Active != null)
             {
-                float hour = GameConfig.DayStartHour + s.energyUsedToday * GameConfig.HoursPerEnergy;
+                float hour = s.ClockHour;
                 DayNightLighting.Active.SetTime(hour);
                 Weather w = Weather.Calm;
                 if (s.day == 6) w = Weather.Storm;
