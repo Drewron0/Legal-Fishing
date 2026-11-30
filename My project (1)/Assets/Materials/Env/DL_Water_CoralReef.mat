@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _Clarity: 14
     - _FoamCrest: 0.55
-    - _FoamDepth: 0.5
+    - _FoamDepth: 0.28
     - _FoamScale: 1.6
     - _Gloss: 600
     - _ReflectionStrength: 0.6

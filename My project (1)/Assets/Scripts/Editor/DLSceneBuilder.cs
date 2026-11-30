@@ -269,7 +269,7 @@ namespace DermagaLestari.EditorTools
             var c = NewScene("DockScene", new SceneLook
             {
                 shallow = new Color(0.32f, 0.93f, 0.86f), deep = new Color(0.02f, 0.26f, 0.42f), clarity = 3.2f, amp = 0.38f,
-                fadeStart = 90f, foamDepth = 0.55f, refraction = 0.02f,
+                fadeStart = 90f, foamDepth = 0.35f, refraction = 0.02f,
                 hour = 7.8f, weather = Weather.Calm, fogMul = 1f,
                 saturation = 14f, contrast = 8f, exposure = 0.25f, bloom = 0.45f, colorFilter = new Color(1f, 0.98f, 0.94f)
             });
@@ -367,7 +367,7 @@ namespace DermagaLestari.EditorTools
             var c = NewScene("CoralReefScene", new SceneLook
             {
                 shallow = new Color(0.3f, 0.95f, 0.9f), deep = new Color(0.0f, 0.36f, 0.52f), clarity = 14f, amp = 0.5f, tint = 0.4f, shallowFade = 4f,
-                fadeStart = 110f, foamDepth = 0.5f, refraction = 0.03f,
+                fadeStart = 110f, foamDepth = 0.28f, refraction = 0.03f,
                 hour = 11f, weather = Weather.Calm, fogMul = 0.9f,
                 saturation = 18f, contrast = 8f, exposure = 0.2f, bloom = 0.45f, colorFilter = new Color(0.97f, 1f, 1f)
             });
@@ -474,7 +474,7 @@ namespace DermagaLestari.EditorTools
             var c = NewScene("OpenSeaScene", new SceneLook
             {
                 shallow = new Color(0.12f, 0.55f, 0.78f), deep = new Color(0.01f, 0.13f, 0.32f), clarity = 2.2f, amp = 1.15f,
-                fadeStart = 160f, foamDepth = 0.3f, refraction = 0.03f,
+                fadeStart = 160f, foamDepth = 0.22f, refraction = 0.03f,
                 hour = 14.5f, weather = Weather.Windy, fogMul = 0.45f,
                 saturation = 12f, contrast = 10f, exposure = 0.2f, bloom = 0.4f, colorFilter = new Color(0.97f, 0.99f, 1f)
             });
