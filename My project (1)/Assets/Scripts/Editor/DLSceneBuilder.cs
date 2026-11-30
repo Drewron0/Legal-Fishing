@@ -278,7 +278,7 @@ namespace DermagaLestari.EditorTools
             Seabed(c, "Seabed_Dock", new Vector3(0, -4.4f, 210f), 420f, 400f, 0.3f, 21);
             Place("Dock_Pier", c.env, Vector3.zero);
             var hillRng = new System.Random(3);
-            Island(c, "Hinterland_Dock", new Vector3(0, 0, -112), 80f, 15f, 9, hillRng);
+            Island(c, "Hinterland_Dock", new Vector3(0, 0, -112), 80f, 15f, 9, hillRng, true);
             Island(c, "Island_Dock_East", new Vector3(260, 0, 260), 45f, 8f, 3, hillRng);
             Island(c, "Island_Dock_West", new Vector3(-320, 0, 180), 60f, 11f, 3, hillRng);
 
@@ -780,7 +780,7 @@ namespace DermagaLestari.EditorTools
             return -3f;
         }
 
-        static void Island(Ctx c, string name, Vector3 center, float radius, float height, int palms, System.Random rng)
+        static void Island(Ctx c, string name, Vector3 center, float radius, float height, int palms, System.Random rng, bool beachSkirt = false)
         {
             int rings = 20, segs = 40;
             var path = $"{GenRoot}/{name}.asset";
@@ -798,6 +798,9 @@ namespace DermagaLestari.EditorTools
                     float rr = t * radius * wobble;
                     float h = height * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(t * Mathf.PI * 0.5f)), 1.6f) - t * t * 4f
                               + (Mathf.PerlinNoise(Mathf.Cos(a) * rr * 0.1f + seed, Mathf.Sin(a) * rr * 0.1f) - 0.5f) * height * 0.2f * (1 - t);
+                    // beach skirt: the foot of the hill stays dry sand (y 0.9) and only the outer 10% slopes into the sea.
+                    // Without it the sea ran in a channel between the village beach and the hill (tester 2026-11-30).
+                    if (beachSkirt) h = Mathf.Max(h, Mathf.Lerp(0.9f, -1.5f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.96f, 1f, t))));
                     verts.Add(new Vector3(Mathf.Cos(a) * rr, h, Mathf.Sin(a) * rr));
                     uvs.Add(new Vector2(Mathf.Cos(a) * rr / 6f, Mathf.Sin(a) * rr / 6f));
                 }
