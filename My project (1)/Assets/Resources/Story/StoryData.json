@@ -124,7 +124,7 @@
         {
           "npcId": "darma",
           "speaker": "Juragan Darma",
-          "text": "Pilihan cerdas. Ini Rp50.000 tunai—catatannya cukup Rp60.000 nanti. Ingat, kalau kepepet, dermaga belakang selalu terbuka."
+          "text": "Pilihan cerdas. Ini Rp50.000 tunai, catatannya cukup Rp60.000 nanti. Ingat, kalau kepepet, dermaga belakang selalu terbuka."
         }
       ],
       "choices": [],
@@ -164,7 +164,7 @@
         {
           "npcId": "sabar",
           "speaker": "Pak Haji Sabar",
-          "text": "Saya dengar kamu menolak Darma kemarin. Ini 1 paket Umpan Udang gratis dari koperasi. Semalam ada kapal pukat gelap masuk karang timur—banyak sampah hanyut di sana."
+          "text": "Saya dengar kamu menolak Darma kemarin. Ini 1 paket Umpan Udang gratis dari koperasi. Semalam ada kapal pukat gelap masuk karang timur, banyak sampah hanyut di sana."
         },
         {
           "npcId": "sari",
@@ -203,7 +203,7 @@
         {
           "npcId": "darma",
           "speaker": "Juragan Darma",
-          "text": "Mau panen cepat? Toko gelapku menyediakan Jaring Mata Rapat (Rp20.000)—sekali tebar dapat banyak ikan tanpa susah payah. Asal jangan sampai terlihat Kapal Patroli PSDKP!"
+          "text": "Mau panen cepat? Toko gelapku menyediakan Jaring Mata Rapat (Rp20.000), sekali tebar dapat banyak ikan tanpa susah payah. Asal jangan sampai terlihat Kapal Patroli PSDKP!"
         },
         {
           "npcId": "larasati",
@@ -253,7 +253,7 @@
         {
           "npcId": "darma",
           "speaker": "Radio Gelap (Juragan Darma)",
-          "text": "Ssst, Raka! Itu anak buahku. Lepas atau bawa penyunya diam-diam—kalau kamu tutup mulut, kupindah Rp25.000 sekarang. Kalau kamu bawa penyunya ke Kapal Penadah malam ini, kubayar Rp65.000!"
+          "text": "Ssst, Raka! Itu anak buahku. Lepas atau bawa penyunya diam-diam, kalau kamu tutup mulut, kupindah Rp25.000 sekarang. Kalau kamu bawa penyunya ke Kapal Penadah malam ini, kubayar Rp65.000!"
         }
       ],
       "choices": [
@@ -487,7 +487,7 @@
         {
           "npcId": "darma",
           "speaker": "Juragan Darma (Radio Gelap)",
-          "text": "Jangan dilepas, Raka! Itu Hiu Martil—eksportir gelapku bayar Rp90.000 tunai untuk siripnya! Patroli lagi menjauh ke selatan, ini kesempatan emas!"
+          "text": "Jangan dilepas, Raka! Itu Hiu Martil, eksportir gelapku bayar Rp90.000 tunai untuk siripnya! Patroli lagi menjauh ke selatan, ini kesempatan emas!"
         },
         {
           "npcId": "sabar",
@@ -544,7 +544,7 @@
         {
           "npcId": "darma",
           "speaker": "Juragan Darma (Panggilan Terakhir)",
-          "text": "Raka! Pura-pura tidak lihat saja malam ini. Biarkan kapalku masuk karang 2 jam—semua utangmu kuhapus dan kutambah Rp100.000 tunai!"
+          "text": "Raka! Pura-pura tidak lihat saja malam ini. Biarkan kapalku masuk karang 2 jam, semua utangmu kuhapus dan kutambah Rp100.000 tunai!"
         }
       ],
       "choices": [
@@ -851,23 +851,23 @@
     {
       "id": "ENDING_A",
       "title": "Nakhoda Teluk Lestari",
-      "subtitle": "Golden Ending — Ekosistem Pulih & Ekolabel Resmi",
+      "subtitle": "Golden Ending - Ekosistem Pulih & Ekolabel Resmi",
       "isGood": true,
-      "body": "Matahari keemasan menyinari Teluk Lestari. Terumbu karang 3D kembali berwarna cerah penuh ikan, dan di kejauhan kawanan lumba-lumba melintas tenang. Inspektur Larasati menyerahkan Sertifikat Ekolabel (+25% harga ekspor) dan kuota PIT resmi kepada Koperasi Nelayan. KM HARAPAN II berdiri megah tanpa utang—membuktikan bahwa legal fishing menjaga laut sekaligus menyejahterakan nelayan.",
+      "body": "Matahari keemasan menyinari Teluk Lestari. Terumbu karang 3D kembali berwarna cerah penuh ikan, dan di kejauhan kawanan lumba-lumba melintas tenang. Inspektur Larasati menyerahkan Sertifikat Ekolabel (+25% harga ekspor) dan kuota PIT resmi kepada Koperasi Nelayan. KM HARAPAN II berdiri megah tanpa utang, membuktikan bahwa legal fishing menjaga laut sekaligus menyejahterakan nelayan.",
       "callToAction": "SDG 14.4 & 14.b: Patuhi ukuran layak tangkap, kuota PIT, alat selektif, dan nol sampah plastik agar laut tetap menjadi sumber kehidupan."
     },
     {
       "id": "ENDING_B",
       "title": "Bangkit dari Garis Batas",
-      "subtitle": "Redemption Ending — Bertahan & Memperbaiki Kesalahan",
+      "subtitle": "Redemption Ending - Bertahan & Memperbaiki Kesalahan",
       "isGood": true,
-      "body": "Perjalanan 7 hari tidak selalu mulus—tekanan biaya harian sempat membuatmu goyah. Namun kamu memilih berhenti dari jerat tengkulak sebelum teluk hancur permanen. Bersama Pak Haji Sabar, kamu melunasi kewajiban, membersihkan sisa sampah, dan mulai membangun kembali stok ikan secara perlahan.",
+      "body": "Perjalanan 7 hari tidak selalu mulus, tekanan biaya harian sempat membuatmu goyah. Namun kamu memilih berhenti dari jerat tengkulak sebelum teluk hancur permanen. Bersama Pak Haji Sabar, kamu melunasi kewajiban, membersihkan sisa sampah, dan mulai membangun kembali stok ikan secara perlahan.",
       "callToAction": "Solusi Nyata: Koperasi nelayan, subsidi tepat sasaran, dan keberanian meninggalkan praktik ilegal selalu membuka jalan pemulihan."
     },
     {
       "id": "ENDING_C",
       "title": "Laut yang Bisu",
-      "subtitle": "Eco-Collapse Ending — Tragedy of the Commons",
+      "subtitle": "Eco-Collapse Ending - Tragedy of the Commons",
       "isGood": false,
       "body": "Dompetmu mungkin terisi, tetapi saat kamera menyorot Terumbu Karang dan Laut Lepas, pemandangan yang tersisa sangat pilu: karang memutih mati (coral bleaching), air keruh penuh sampah, dan nyaris tidak ada ikan yang tersisa. Mbak Sari menutup lapak TPI karena pasokan habis. Uang tidak bisa membeli kembali ekosistem yang sudah runtuh.",
       "callToAction": "Peringatan SDG 14.1 & 14.4: Overfishing, penangkapan ikan muda, dan sampah laut memutus siklus reproduksi hingga seluruh ekonomi pesisir ikut mati."
@@ -875,7 +875,7 @@
     {
       "id": "ENDING_D",
       "title": "Besi Berkarat di Dermaga",
-      "subtitle": "Law Enforcement Ending — Sanksi UU Perikanan",
+      "subtitle": "Law Enforcement Ending - Sanksi UU Perikanan",
       "isGood": false,
       "body": "Sirene kapal patroli PSDKP mengakhiri pelayaranmu. Berdasarkan UU No. 45/2009 (Pasal 84 & 85) serta aturan perlindungan satwa CITES II / PP 7/1999, KM HARAPAN II disita sebagai barang bukti pelanggaran berat dan izin melaut dicabut. Sementara itu, Juragan Darma menghilang dan memutus semua kontak.",
       "callToAction": "Taati Hukum Perikanan Indonesia: Jangan pertaruhkan masa depanmu dengan alat merusak, pasar gelap, atau memperdagangkan satwa dilindungi."
