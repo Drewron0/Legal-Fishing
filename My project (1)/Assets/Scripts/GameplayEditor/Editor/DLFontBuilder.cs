@@ -22,6 +22,7 @@ namespace DermagaLestari.EditorTools
             BuildFont("Barlow-SemiBold.ttf", "Barlow-SemiBold SDF");
             BuildFont("BarlowCondensed-SemiBold.ttf", "BarlowCondensed-SemiBold SDF");
             BuildFont("CinzelDecorative-Bold.ttf", "CinzelDecorative-Bold SDF");
+            BuildFont("Barlow-Bold.ttf", "Barlow-Bold SDF"); // titles (Cinzel read oddly in Indonesian, tester 2026-11-30)
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[DLFontBuilder] Maritime TMP font assets built cleanly.");
@@ -52,7 +53,7 @@ namespace DermagaLestari.EditorTools
             tmp.name = assetName;
 
             // Pre-populate ASCII + common maritime punctuation so first frame has zero hitch
-            string preload = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,;:!?+-*/=()[]{}<>%&'\"·—–×•";
+            string preload = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,;:!?+-*/=()[]{}<>%&'\"|_#@$";
             tmp.TryAddCharacters(preload, out _);
 
             AssetDatabase.CreateAsset(tmp, dstPath);
