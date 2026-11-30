@@ -100,7 +100,7 @@ namespace DermagaLestari
             outlineMats.Clear();
             _spriteCache.Clear();
             _font = _condensedFont = _titleFont = null;
-            _fallbackPanel = _fallbackButton = _fallbackPill = _fallbackRing = _fallbackSmall = null;
+            _fallbackPanel = _fallbackButton = _fallbackPill = _fallbackRing = _fallbackSmall = _fallbackRounded = null;
         }
 
         static TMP_FontAsset _font, _condensedFont, _titleFont;
@@ -111,16 +111,21 @@ namespace DermagaLestari
         public static TMP_FontAsset CondensedFont =>
             _condensedFont != null ? _condensedFont : (_condensedFont = Resources.Load<TMP_FontAsset>("Fonts/BarlowCondensed-SemiBold SDF") ?? DefaultFont);
 
+        // Titles use Barlow Bold (tester 2026-11-30: the decorative Cinzel capitals read oddly in Indonesian).
         public static TMP_FontAsset TitleFont =>
-            _titleFont != null ? _titleFont : (_titleFont = Resources.Load<TMP_FontAsset>("Fonts/CinzelDecorative-Bold SDF") ?? DefaultFont);
+            _titleFont != null ? _titleFont : (_titleFont = Resources.Load<TMP_FontAsset>("Fonts/Barlow-Bold SDF") ?? DefaultFont);
 
         static readonly Dictionary<string, Sprite> _spriteCache = new Dictionary<string, Sprite>();
-        static Sprite _fallbackPanel, _fallbackButton, _fallbackPill, _fallbackRing, _fallbackSmall;
+        static Sprite _fallbackPanel, _fallbackButton, _fallbackPill, _fallbackRing, _fallbackSmall, _fallbackRounded;
 
         public static Sprite PanelSprite    => LoadUI("UI/ui_wood_panel", ref _fallbackPanel, () => MakeRounded(40, 12, 0f, 12, 1f, 0.35f));
         public static Sprite TackleSprite   => LoadUI("UI/ui_wood_panel_tackle", ref _fallbackPanel, () => PanelSprite);
         public static Sprite SlotSprite     => LoadUI("UI/ui_wood_slot", ref _fallbackPanel, () => PanelSprite);
         public static Sprite ParchmentSprite=> LoadUI("UI/ui_parchment_card", ref _fallbackPanel, () => PanelSprite);
+        /// <summary>Solid wooden board without the dark hollow centre, for small boards such as the tutorial ribbon.</summary>
+        public static Sprite BoardSprite    => LoadUI("UI/ui_wood_board", ref _fallbackPanel, () => PanelSprite);
+        /// <summary>Plain white rounded rectangle (9-sliced) for tinted frames such as thumbnail frames.</summary>
+        public static Sprite RoundedSprite  => _fallbackRounded ?? (_fallbackRounded = MakeRounded(48, 14, 0f, 16, 1f, 0f));
         public static Sprite HeaderSprite   => LoadUI("UI/ui_wood_header", ref _fallbackButton, () => ButtonSprite);
         public static Sprite BarSprite      => LoadUI("UI/ui_wood_bar", ref _fallbackButton, () => PanelSprite);
         public static Sprite PlanksBgSprite => LoadUI("UI/ui_wood_planks_bg", ref _fallbackSmall, () => SmallSprite);
@@ -202,7 +207,7 @@ namespace DermagaLestari
             "upg_engine_efficient" => "item_engine",
             "upg_vms_transponder" => "item_vms",
             "dec_lifejacket_kit" => "item_lifejacket",
-            "dec_nav_lights" => "item_navlights",
+            "dec_nav_lights" => "item_lights",
             "dec_paint_stealth" => "item_paint",
             _ => "ico_crate"
         };
@@ -328,6 +333,9 @@ namespace DermagaLestari
             return rt;
         }
 
+        /// <summary>Drop shadows under 2D UI are off (tester 2026-11-30: not needed, and they read as too far).</summary>
+        static readonly bool DrawShadows = false;
+
         public static void StyleCard(RectTransform rt, bool shadow = true, Color? fill = null)
         {
             var img = rt.GetComponent<Image>();
@@ -353,7 +361,7 @@ namespace DermagaLestari
                 img.color = fill ?? NavyCard;
             }
 
-            if (shadow && rt.parent != null && rt.parent.Find(rt.name + "_Shadow") == null)
+            if (DrawShadows && shadow && rt.parent != null && rt.parent.Find(rt.name + "_Shadow") == null) // no drop shadows on 2D UI (tester 2026-11-30)
             {
                 var sh = new GameObject(rt.name + "_Shadow").AddComponent<RectTransform>();
                 sh.SetParent(rt.parent, false);
@@ -374,7 +382,7 @@ namespace DermagaLestari
             var img = rt.GetComponent<Image>();
             ApplySprite(img, TackleSprite);
             img.color = Color.white;
-            if (shadow && rt.parent != null && rt.parent.Find(rt.name + "_Shadow") == null)
+            if (DrawShadows && shadow && rt.parent != null && rt.parent.Find(rt.name + "_Shadow") == null) // no drop shadows on 2D UI (tester 2026-11-30)
             {
                 var sh = new GameObject(rt.name + "_Shadow").AddComponent<RectTransform>();
                 sh.SetParent(rt.parent, false);
@@ -388,6 +396,103 @@ namespace DermagaLestari
                 sh.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
                 rt.gameObject.AddComponent<ShadowLink>().shadow = sh.gameObject;
             }
+        }
+
+        /// <summary>Solid wooden board (no hollow centre, no shadow). Keep text <see cref="BoardPad"/> away from the edges:
+        /// the corner bolts sit inside that margin.</summary>
+        public static void StyleBoard(RectTransform rt)
+        {
+            var img = rt.GetComponent<Image>();
+            ApplySprite(img, BoardSprite);
+            img.color = Color.white;
+        }
+
+        // ------------------------------------------------------------------ Spacing & text roles (tester 2026-11-30)
+        /// <summary>Inner margin of a framed card: clears the 36 px wooden frame and its corner bolts.</summary>
+        public const float CardPad = 52f;
+        /// <summary>Inner margin of a solid board (bolts sit about 13 px in from each corner).</summary>
+        public const float BoardPad = 30f;
+        /// <summary>Side margin inside a header strip / plaque: its bolts sit about 20 px in from each end.</summary>
+        public const float StripPad = 44f;
+        /// <summary>Only three text roles on screen: header, body and (when needed) caption.</summary>
+        public const int HeaderSize = 22, BodySize = 16, CaptionSize = 14;
+
+        public static TextMeshProUGUI CreateHeaderText(Transform parent, string name, string content, TextAnchor align = TextAnchor.MiddleCenter, Color? color = null)
+        {
+            var t = CreateText(parent, name, content, HeaderSize, color ?? Color.white, align, FontStyle.Bold);
+            ApplyTitleFont(t);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = HeaderSize;
+            Outline(t, 0.10f, InkDark);
+            return t;
+        }
+
+        public static TextMeshProUGUI CreateBodyText(Transform parent, string name, string content, TextAnchor align = TextAnchor.UpperLeft, Color? color = null)
+        {
+            var t = CreateText(parent, name, content, BodySize, color ?? TextBody, align);
+            t.lineSpacing = 4f;
+            return t;
+        }
+
+        public static TextMeshProUGUI CreateCaptionText(Transform parent, string name, string content, TextAnchor align = TextAnchor.MiddleCenter, Color? color = null)
+            => CreateText(parent, name, content, CaptionSize, color ?? TextMuted, align);
+
+        public sealed class ModalCard
+        {
+            public RectTransform backdrop, card, strip, body;
+            public TextMeshProUGUI title;
+            public Button close;
+        }
+
+        /// <summary>Standard modal: dark backdrop (a click outside the card closes it when allowed), framed card, header strip
+        /// with the title centred both ways and the round X centred in the strip, and a padded body rect clear of the frame.</summary>
+        public static ModalCard CreateModalCard(Transform parent, string name, Vector2 size, string title,
+            UnityAction onClose, bool closeOnBackdrop, float stripH = 64f)
+        {
+            var bg = CreatePanel(parent, name, new Color(0.02f, 0.03f, 0.05f, 0.72f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var mc = new ModalCard { backdrop = bg };
+            if (closeOnBackdrop && onClose != null) AddBackdropClose(bg.gameObject, onClose);
+
+            var card = CreatePanel(bg, "Card", NavyCard, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
+            StyleCard(card);
+            card.gameObject.AddComponent<ClickBlocker>(); // clicks on the card never reach the backdrop
+            mc.card = card;
+
+            var strip = AddHeaderStrip(card, stripH);
+            mc.strip = strip;
+            mc.title = CreateHeaderText(strip, "Title", title);
+            mc.title.rectTransform.offsetMin = new Vector2(88f, 4f);
+            mc.title.rectTransform.offsetMax = new Vector2(-88f, -2f);
+
+            if (onClose != null) mc.close = AddStripClose(strip, onClose);
+
+            var body = new GameObject("Body").AddComponent<RectTransform>();
+            body.SetParent(card, false);
+            body.anchorMin = Vector2.zero; body.anchorMax = Vector2.one;
+            body.offsetMin = new Vector2(CardPad - 4f, CardPad - 12f);
+            body.offsetMax = new Vector2(-(CardPad - 4f), -(stripH + 22f));
+            mc.body = body;
+            return mc;
+        }
+
+        /// <summary>Round red X centred vertically inside a header strip, clear of the strip's right bolt.</summary>
+        public static Button AddStripClose(RectTransform strip, UnityAction onClose)
+        {
+            var b = CreateCircleButton(strip, "CloseBtn", "ico_close", Tone.Crimson, onClose, 42f, true, "X");
+            var c = (RectTransform)b.transform;
+            c.anchorMin = c.anchorMax = new Vector2(1f, 0.5f);
+            c.pivot = new Vector2(0.5f, 0.5f);
+            c.anchoredPosition = new Vector2(-StripPad - 21f, 0f);
+            return b;
+        }
+
+        /// <summary>Clicking the dark area behind a card runs onClose (the card itself needs a <see cref="ClickBlocker"/>).</summary>
+        public static void AddBackdropClose(GameObject backdrop, UnityAction onClose)
+        {
+            var b = backdrop.GetComponent<Button>() ?? backdrop.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            b.navigation = new Navigation { mode = Navigation.Mode.None };
+            b.onClick.AddListener(onClose);
         }
 
         public static RectTransform AddHeaderStrip(RectTransform card, float height)
@@ -466,6 +571,7 @@ namespace DermagaLestari
             txt.textWrappingMode = TextWrappingModes.Normal;
             txt.raycastTarget = false;
             if (DefaultFont != null) txt.font = DefaultFont;
+            txt.textPreprocessor = KeyboardText.Instance; // no em dash, middle dot or arrows on screen
             return txt;
         }
 
@@ -762,6 +868,15 @@ namespace DermagaLestari
             return new HudBadge { root = rt, bg = bg, icon = ic, value = val };
         }
 
+        /// <summary>Shows a small label under the element while the mouse is over it (what a HUD badge means).</summary>
+        public static void AddTooltip(GameObject go, string text)
+        {
+            var g = go.GetComponent<Graphic>();
+            if (g != null) g.raycastTarget = true;
+            var tip = go.GetComponent<HoverTip>() ?? go.AddComponent<HoverTip>();
+            tip.text = text;
+        }
+
         public static void SetBadgeTone(HudBadge badge, Tone tone)
         {
             if (badge == null || badge.bg == null) return;
@@ -909,12 +1024,6 @@ namespace DermagaLestari
             thumb.rectTransform.anchorMin = thumb.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             if (!discovered) thumb.color = new Color(0.15f, 0.15f, 0.15f, 0.75f);
 
-            // Accent bar on left edge
-            var strip = AddDecor(rt, "Accent", SmallSprite, ToneTop[(int)accent]);
-            strip.anchorMin = new Vector2(0, 0); strip.anchorMax = new Vector2(0, 1);
-            strip.pivot = new Vector2(0, 0.5f);
-            strip.sizeDelta = new Vector2(5f, -14f);
-            strip.anchoredPosition = new Vector2(5f, 0f);
 
             float textLeft = height + 10f;
             float badgeW = string.IsNullOrEmpty(rightBadge) ? 10f : 124f;
@@ -1113,11 +1222,7 @@ namespace DermagaLestari
             ApplySprite(img, SlotSprite);
             img.color = Color.white;
 
-            var strip = AddDecor(rt, "Accent", SmallSprite, ToneTop[(int)accent]);
-            strip.anchorMin = new Vector2(0, 0); strip.anchorMax = new Vector2(0, 1);
-            strip.pivot = new Vector2(0, 0.5f);
-            strip.sizeDelta = new Vector2(5f, -14f);
-            strip.anchoredPosition = new Vector2(8f, 0);
+            // (no coloured accent strip: tester 2026-11-30, the vertical line read as a glitch; the badge carries the state)
 
             float badgeW = string.IsNullOrEmpty(badge) ? 0f : Mathf.Clamp(badge.Length * 9.5f + 30f, 84f, 230f);
             bool hasSub = !string.IsNullOrEmpty(subtitle);
@@ -1172,7 +1277,10 @@ namespace DermagaLestari
             content.sizeDelta = Vector2.zero;
             var lg = AddVerticalLayout(content.gameObject, spacing, padding);
             lg.childControlHeight = false;
+            lg.childAlignment = TextAnchor.MiddleCenter; // a few rows sit in the middle of the well, not in its corner
             content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            content.gameObject.AddComponent<LayoutElement>();
+            content.gameObject.AddComponent<FillViewportHeight>().viewport = viewport;
 
             var sbRt = AddDecor(panel, "Scrollbar", PillSprite, new Color(GoldBrass.r, GoldBrass.g, GoldBrass.b, 0.14f));
             sbRt.anchorMin = new Vector2(1, 0);
@@ -1349,6 +1457,86 @@ namespace DermagaLestari
             }
             lr.anchoredPosition = new Vector2(x, 1f);
         }
+    }
+
+    /// <summary>Replaces characters that are not on a keyboard (em dash, middle dot, arrows, bullets) in every text
+    /// built by <see cref="UIStyleHelper.CreateText"/> (tester 2026-11-30: no symbols that are not on a keyboard).</summary>
+    public sealed class KeyboardText : ITextPreprocessor
+    {
+        public static readonly KeyboardText Instance = new KeyboardText();
+        public string PreprocessText(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            bool any = false;
+            foreach (char ch in text) if (ch > 126) { any = true; break; }
+            if (!any) return text;
+            return text.Replace("\u2014", " - ").Replace("\u2013", "-").Replace("\u00B7", "|").Replace("\u2022", "-")
+                       .Replace("\u2192", "->").Replace("\u2190", "<-").Replace("\u2265", ">=").Replace("\u2264", "<=")
+                       .Replace("\u00D7", "x").Replace("\u2248", "~").Replace("\u2026", "...");
+        }
+    }
+
+    /// <summary>Consumes pointer clicks so a click on a modal card does not bubble up to the backdrop's close button.</summary>
+    public class ClickBlocker : MonoBehaviour, IPointerClickHandler
+    {
+        public void OnPointerClick(PointerEventData e) { }
+    }
+
+    /// <summary>Gives a scroll list content at least the viewport height, so a few rows are centred in the well.</summary>
+    public class FillViewportHeight : MonoBehaviour
+    {
+        public RectTransform viewport;
+        LayoutElement _le; float _last = -1f;
+        void LateUpdate()
+        {
+            if (viewport == null) return;
+            if (_le == null) _le = GetComponent<LayoutElement>();
+            float h = viewport.rect.height;
+            if (Mathf.Abs(h - _last) < 0.5f) return;
+            _last = h; _le.minHeight = h;
+        }
+    }
+
+    /// <summary>Small dark label shown below an element while hovered.</summary>
+    public class HoverTip : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        public string text;
+        static GameObject _box; static TMPro.TextMeshProUGUI _label;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { _box = null; _label = null; }
+
+        public void OnPointerEnter(PointerEventData e)
+        {
+            var canvas = GetComponentInParent<Canvas>();
+            if (canvas == null || string.IsNullOrEmpty(text)) return;
+            canvas = canvas.rootCanvas;
+            if (_box == null || _box.transform.parent != canvas.transform)
+            {
+                if (_box != null) Destroy(_box);
+                var rt = UIStyleHelper.CreatePanel(canvas.transform, "HoverTip", UIStyleHelper.Opaque(UIStyleHelper.InkDark),
+                    Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(240f, 38f));
+                UIStyleHelper.ApplySprite(rt.GetComponent<Image>(), UIStyleHelper.PillSprite);
+                rt.GetComponent<Image>().raycastTarget = false;
+                _label = UIStyleHelper.CreateCaptionText(rt, "Txt", "", TextAnchor.MiddleCenter, Color.white);
+                _label.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+                _box = rt.gameObject;
+            }
+            _label.text = text;
+            var box = (RectTransform)_box.transform;
+            box.sizeDelta = new Vector2(_label.GetPreferredValues(text, 9999f, 0f).x + 36f, 38f);
+            var me = (RectTransform)transform;
+            box.position = me.TransformPoint(new Vector3(me.rect.center.x, me.rect.yMin - 26f, 0f));
+            var p = box.anchoredPosition; // keep it on screen
+            float half = box.sizeDelta.x * 0.5f, w = ((RectTransform)canvas.transform).rect.width;
+            p.x = Mathf.Clamp(p.x, half + 8f, w - half - 8f);
+            box.anchoredPosition = p;
+            _box.transform.SetAsLastSibling();
+            _box.SetActive(true);
+        }
+
+        public void OnPointerExit(PointerEventData e) { if (_box != null) _box.SetActive(false); }
+        void OnDisable() { if (_box != null) _box.SetActive(false); }
     }
 
     public class ShadowLink : MonoBehaviour
