@@ -390,6 +390,17 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 
 ## 5. Hasil QA terakhir (catat di sini, terbaru di atas)
 
+### 2026-11-30 siang - Claude (17 screenshot kritik user, Game View 1280x720 di Play Mode)
+| Kasus | Hasil | Catatan |
+|---|---|---|
+| Modal standar | [x] | Toko, Buku Saku, Jeda, Kejadian Laut, Kerja, Peta, Picker, Ending: judul dan X di tengah strip |
+| Minigame | [x] | Hentak 3x (kerapu) dan Tahan (ekor kuning) tampil; simulasi bot menang 100% (reaksi 180 ms: 87%) |
+| Ukur ikan | [x] | Pita di ujung ekor = ukuran asli (71 cm = 71 cm); kartu tanpa label legal |
+| Air di kapal | [x] | KM HARAPAN II dan perahu pancing: dek bersih dari air (tutup `BoatWaterMask`) |
+| Pantai dermaga | [x] | Selat air di kaki bukit hilang setelah Build Scene/Dock |
+| Tes | [x] | EditMode 21/21 |
+| Build | [ ] | Belum build ulang `.exe` dan `-uiclicktest` setelah perubahan ini |
+
 ### 2026-11-30 - Claude (kritik tester "Jermy's Professional Critics")
 | Kritik | Status |
 |---|---|

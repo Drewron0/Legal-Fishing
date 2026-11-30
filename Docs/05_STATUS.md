@@ -1,5 +1,27 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-11-30 siang (17 screenshot kritik user + tab Maverick - Claude)
+- UI global: kartu modal standar `UIStyleHelper.CreateModalCard` (judul di tengah strip, X di tengah strip, klik di luar
+  menutup, padding aman dari baut), tanpa bayangan 2D, 3 jenis teks (header/body/caption), font judul Barlow Bold,
+  filter `KeyboardText` (em dash, titik tengah, panah diganti tanda keyboard), daftar di kotak biru selalu di tengah,
+  papan kayu polos `ui_wood_board` untuk papan kecil (tutorial, kartu ikan sekitar), lingkaran tanpa garis putih + mipmap.
+- Toko 4 tab (Alat & BBM, Umpan, Makanan, Upgrade Kapal), ikon lampu navigasi, nama barang tanpa "(1)", deskripsi
+  memuat efek. Upgrade terlihat di kapal (cat abu, kubah VMS, cooler besar) dan punya efek: mesin +20% laju, lampu
+  navigasi wajib untuk memancing setelah 18:00.
+- Picker Umpan / Makan / Tunggu (dermaga dan laut). Jam = 06:00 + energi + jam tunggu (`GameState.ClockHour`),
+  tidur siang +1 energi, energi makan maksimal 10. Pity: setelah 2 lemparan kosong pasti menyambar, umpan menaikkan
+  peluang. Bubu lebih sering berisi. Kerja dermaga: 3 pilihan dengan hasil berbeda.
+- Memancing: 2 minigame (`FishingSession.Kind`): Tahan (ala Stardew, ikan pelagis/dilindungi) dan Hentak 3x
+  (kuning/hijau, minimal 1 hijau, ikan dasar karang). Zona dari spesies + laut + joran + umpan. SPASI juga melempar.
+- Ukur ikan 3D (`UI/MeasureStage.cs`): model ikan di papan kayu dirender ke tekstur, pemain menarik pita sampai ujung
+  ekor (ikan sesekali menggelepar). Kartu tangkapan tidak lagi menyebut LEGAL/Lm/harga: cek Buku Saku (tombol).
+- HUD: urutan laut [Tunggu][Bekal][Umpan] CAST [Pulang][Bubu][Sampah], toast lebih turun, badge punya tooltip, slot
+  dermaga tetap (Kerja/Sampah redup), penanda melayang di atas bangunan yang bisa diklik. Jeda: X, slider volume, scroll.
+  Peta pakai ikon. Ending buram total, statistik 2x2. Thumbnail ikan lurus dari samping.
+- Dunia: `BoatWaterMask` (tutup depth-only di lambung semua perahu) -> air tidak tampak di dalam kapal; busa kontak
+  air lebih tipis; kaki bukit dermaga jadi pasir kering (air tidak masuk pantai); pagi/berangin lebih terang.
+- EditMode 21/21 (tes baru `FishingMinigameTests`). Belum: build .exe baru + uji klik di build.
+
 ## 2026-11-30 (kritik tester Jermy - Claude)
 - Oval: sprite `ui_wood_pill` dibuat ulang lewat `Tools/UI/generate_ui_assets.py` (kapsul polos, tanpa garis krem dan pita
   kilap) dan warna oval dipaksa buram (`UIStyleHelper.Opaque`): hilang garis putih di lencana Fishdex, pita terang di HUD,

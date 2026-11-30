@@ -1,12 +1,17 @@
 # NEXT - mulai sesi baru di sini (baca ini dulu, ~3 menit)
 
-Diperbarui 2026-11-29. Ringkasan keadaan + apa yang dikerjakan berikutnya + cara kerja yang terbukti di proyek ini.
+Diperbarui 2026-11-30. Ringkasan keadaan + apa yang dikerjakan berikutnya + cara kerja yang terbukti di proyek ini.
 Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STATUS.md` (log), `06_CHECKLIST_DAN_QA.md` (checklist).
 
 ## 1. Keadaan sekarang (main, siap di-push ke GitHub)
 - Game jalan end-to-end: 3 scene (`DockScene`, `CoralReefScene`, `OpenSeaScene`), gameplay + cerita 7 hari + 4 ending, compile **0/0**, **12/12 EditMode tests Passed**, dan build Release `Build/Windows/DermagaLestari3D.exe` lulus `-perflog -perfscenes` 1080p (Dock 94 fps, Reef 80-83 fps, Open Sea 125-138 fps, 0 Exceptions di `Player.log`).
 - UI & Audio: font maritim `CinzelDecorative-Bold` + `Barlow-SemiBold`/`BarlowCondensed-SemiBold` (`UIStyleHelper.cs`), tekstur kayu/perkamen + ikon warna + thumbnail 3D 18 spesies & 5 NPC (`Assets/Resources/UI/`), HUD orb cair + CAST wheel + bar tensi `ULUR (SHIFT)`, serta musik latar crossfade `BgmController` (`bgm_dock_calm.wav`, `bgm_sea_adventure.wav`).
 - Dunia & 3D memancing: `Prop_NoticeBoard_KKP` interaktif di dermaga (`DockInteractionController`), `FishingRig` terhubung penuh ke `BitePattern` + `RigGear.Handline` + `Tension01`, serta seluruh **18/18 spesies** aktif berenang di habitat `CoralReefScene` & `OpenSeaScene` + collision pushback kapal (`BoatMovementAndScouting.cs`).
+
+- Kritik 2026-11-30 sudah dikerjakan (detail di `05_STATUS.md`): modal standar `UIStyleHelper.CreateModalCard`,
+  2 minigame (`FishingSession.Kind` Tahan / Hentak 3x), ukur ikan 3D (`UI/MeasureStage.cs`) lalu cek Buku Saku sendiri,
+  picker Umpan/Makan/Tunggu, jam `GameState.ClockHour`, pity, `World/BoatWaterMask.cs` (air tidak masuk kapal).
+  Aturan UI baru: teks hanya header/body/caption, jarak dari tepi pakai `CardPad`/`BoardPad`/`StripPad`, tanpa bayangan.
 
 ## 2. Sisa pekerjaan (khusus tim/manual sebelum presentasi)
 1. **Isi nama anggota tim** di `DockModalsController.CreditsTeam` (`My project (1)/Assets/Scripts/UI/DockModalsController.cs`) agar kredit layar ending menampilkan nama tim lengkap.
@@ -16,7 +21,8 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 5. Angka ukuran sudah dicek (2026-11-29): Lm FishBase dibulatkan dan Permen KP 7/2024 jo. 5/2026 (sumber di `09`).
    Sisa: Lm ekor kuning dan kakatua tidak ada di FishBase (masih perkiraan); status napoleon belum dicek.
    Lobster/rajungan hanya keluar dari Bubu Lipat (`SpeciesDef.trapOnly`).
-6. Bubu v2 sudah di game (tombol Bubu di Terumbu Karang). Belum: tutorial/latihan alat lain (08 bagian 12), bubu NPC
+6. Build ulang `.exe` + `-uiclicktest` setelah perubahan 2026-11-30 (belum dijalankan).
+7. Bubu v2 sudah di game (tombol Bubu di Terumbu Karang). Belum: tutorial/latihan alat lain (08 bagian 12), bubu NPC
    pesaing, gerombolan bergeser per jam, pencuri bubu malam, minigame derek untuk bubu berat, thumbnail rajungan.
 
 ## 3. Tim dan aturan
