@@ -97,9 +97,6 @@ def badge_wood():
     grain = fbm(160, 6) * 1.2 + 0.25 * np.sin(y * 0.9 + fbm(60, 20) * 6)
     base = np.stack([128 + grain * 40, 80 + grain * 26, 44 + grain * 14], -1)
     h = h + grain * 0.06
-    brass = np.array([214, 168, 80], np.float32)
-    for xr in (22, W - 23):
-        rivet(h, base, xr, cy, 7.5, brass)
     nx, ny, nz = normals(h, 3.0)
     rgb = shade(nx, ny, nz, base, spec=0.25)
     rgb *= (0.55 + 0.45 * np.clip(-d / 4, 0, 1))[..., None]  # dark outline groove
@@ -115,11 +112,6 @@ def badge_brass():
     base = np.stack([196 + brushed * 30, 146 + brushed * 24, 70 + brushed * 14], -1)
     inner = d < -12
     base[inner] *= 0.86  # recessed field a little darker
-    steel = np.array([150, 140, 120], np.float32)
-    for xr in (20, W - 21):
-        rivet(h, base, xr, cy, 6.5, steel)
-        m = (np.abs(x - xr) < 1.2) & (np.abs(y - cy) < 5)  # screw slot
-        h[m] -= 0.6
     nx, ny, nz = normals(h, 4.0)
     rgb = shade(nx, ny, nz, base, spec=0.65, power=36)
     save(rgb, edge_alpha(d), "badge_brass")
@@ -135,8 +127,6 @@ def badge_steel():
     metal = np.full((H, W, 3), 150.0)
     base = paint * (1 - edge[..., None]) + metal * edge[..., None]
     base += (fbm(80, 80) * 18)[..., None]
-    for xr in (18, W - 19):
-        rivet(h, base, xr, cy, 5.5, np.array([170, 170, 170], np.float32))
     nx, ny, nz = normals(h, 3.0)
     rgb = shade(nx, ny, nz, base, spec=0.35)
     save(rgb, edge_alpha(d), "badge_steel")
@@ -161,5 +151,30 @@ def badge_rope():
     save(rgb, edge_alpha(d), "badge_rope")
 
 
+# ---------------------------------------------------------------- rivets and screws (own sprites: never stretched)
+def fastener(name, rgb, slot):
+    S = 48
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    c = (S - 1) / 2
+    d = np.sqrt((xx - c) ** 2 + (yy - c) ** 2)
+    r = S / 2 - 3
+    h = np.sqrt(np.clip(1 - (d / r) ** 2, 0, 1))
+    if slot:
+        h = h - 0.5 * ((np.abs((xx - c) * 0.7 + (yy - c) * 0.7) < 2.2) & (d < r * 0.8))
+    gy, gx = np.gradient(h * 6.0)
+    n = np.sqrt(gx * gx + gy * gy + 1)
+    nx, ny, nz = -gx / n, -gy / n, 1 / n
+    ndl = np.clip(nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2], 0, 1)
+    ndh = np.clip(nx * HALF[0] + ny * HALF[1] + nz * HALF[2], 0, 1)
+    k = (0.35 + 0.75 * ndl)[..., None]
+    out = np.clip(np.array(rgb, np.float32) * k + 255 * (0.6 * ndh ** 30)[..., None], 0, 255)
+    a = np.clip(r - d + 0.5, 0, 1)
+    OUT.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.dstack([out, a * 255]).astype(np.uint8), "RGBA").save(OUT / f"{name}.png")
+    print("wrote", name)
+
+
 if __name__ == "__main__":
     badge_wood(); badge_brass(); badge_steel(); badge_rope()
+    fastener("rivet_brass", (214, 168, 80), False)   # wood plates
+    fastener("screw_steel", (165, 160, 150), True)   # brass and steel plates
