@@ -8,7 +8,7 @@ namespace DermagaLestari.EditorTools
 {
     /// <summary>
     /// Builds URP Lit materials in Assets/Materials from Assets/Models/materials_manifest.json
-    /// (written by Tools/Blender/dl_lib.py) and remaps every FBX's embedded materials to them by name.
+    /// (written by AssetGenerator/Blender/dl_lib.py) and remaps every FBX's embedded materials to them by name.
     /// Menu: Dermaga Lestari/1 Build Materials + Remap FBX.
     /// </summary>
     public static class DLMaterialBuilder

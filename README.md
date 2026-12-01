@@ -46,9 +46,12 @@ Legal_Fishing/
     Referensi/               rubrik PDF, prototipe web awal, audit desain awal
     Bukti_Proses/            gambar alur Blender -> FBX -> Unity untuk presentasi
     Prototype/               prototipe HTML mekanik memancing (untuk dicoba dan diberi masukan)
-  Blender/                   file .blend (hasil generator + model buatan tangan teammate)
+  Blender/                   file .blend aset yang bisa DIEDIT MANUAL di Blender (panduan: Blender/README.md)
+  AssetGenerator/            kode pembuat aset; hanya dijalankan bila diminta, tidak pernah oleh Unity
+    Blender/                 generator aset 3D (dl_lib.py, dl_assets*.py) + ekspor_ke_unity.py
+    UI/                      generator gambar UI (ikon, panel, minigame)
+    Audio/                   generator musik latar
   Tools/
-    Blender/                 skrip generator aset (dl_lib.py, dl_assets*.py)
     BlenderMCP/              add-on Blender MCP (salinan pihak ketiga)
     Export_Clean_Share_Zip.ps1   paket zip ringan untuk dibagikan tanpa Git
   Arsip/                     kode lama sebelum integrasi (tidak dipakai Unity, hanya referensi)
@@ -66,7 +69,7 @@ Legal_Fishing/
 
 | Orang | Fokus | Folder yang dipegang |
 |---|---|---|
-| Orang 1 (dibantu Claude Code) | Aset 3D, scene, visual, VFX/SFX, build, performa, dokumen teknis | `Tools/Blender`, `Blender/`, `Assets/{Models,Prefabs,Scenes,Shaders,Scripts/World,Scripts/Editor}`, `Docs/` |
+| Orang 1 (dibantu Claude Code) | Aset 3D, scene, visual, VFX/SFX, build, performa, dokumen teknis | `AssetGenerator/Blender`, `Blender/`, `Assets/{Models,Prefabs,Scenes,Shaders,Scripts/World,Scripts/Editor}`, `Docs/` |
 | Orang 2 (dibantu Antigravity) | Kode gameplay, UI, mekanik memancing, ekonomi | `Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}` |
 | Orang 3 | Cerita, hukum, playtest rute ending, presentasi, model buatan tangan | `Assets/Resources/*.json`, `DOCS_*.md` |
 

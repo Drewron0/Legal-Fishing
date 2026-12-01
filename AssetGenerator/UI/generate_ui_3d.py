@@ -4,7 +4,7 @@ Bevelled, lit UI sprites so the minigames, round buttons and icons read as objec
 (user feedback 2026-12-01: "terlalu 2D"). Every shape is shaded per pixel with a normal (torus rims, domes) and one
 top-left light, plus a soft specular highlight. Writes into My project (1)/Assets/Resources/UI/.
 
-Run after generate_ui_assets.py:  python Tools/UI/generate_ui_3d.py
+Run after generate_ui_assets.py:  python AssetGenerator/UI/generate_ui_3d.py
 """
 from pathlib import Path
 import math

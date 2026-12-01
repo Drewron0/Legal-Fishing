@@ -123,7 +123,7 @@ Permen KP 18/2021 tentang penempatan alat penangkapan ikan. **Cek ulang pasal da
 ## 4. Prioritas model 3D (Orang 1)
 
 Gaya mengikuti model yang ada: low-poly bergaya, panjang nominal 1 m untuk ikan (Unity menskalakan dengan
-`sizeCm/100`), menghadap +Z, dibuat lewat generator `Tools/Blender/dl_assets_docs.py` atau model buatan tangan teammate
+`sizeCm/100`), menghadap +Z, dibuat lewat generator `AssetGenerator/Blender/dl_assets_docs.py` atau model buatan tangan teammate
 yang dimasukkan lewat pipeline (contoh: bubu).
 
 | Prioritas | Model | Alasan |

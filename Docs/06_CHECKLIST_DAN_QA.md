@@ -37,7 +37,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] `Gear_Bobber` (pelampung pancing, pivot di garis air) - dipakai gameplay di ujung tali
 - [x] `Prop_SignalFlare` (suar PSDKP, ada di dermaga dekat Larasati: `Prop_SignalFlare_Larasati`)
 - [x] Model prioritas A dari Docs/09 (2026-11-29): `Fish_Cakalang`, `Fish_Kuwe`, `Fish_Baronang`, `Fish_Kakatua`, `Fish_LobsterPasir`, `Fish_Rajungan`, `Gear_PancingUlur`, `Gear_JigCumi`, `Gear_Serok`, `Gear_Ganco` -> seluruh **18/18 spesies** aktif di `GameDatabase`, `SpeciesPrefabRegistry`, `CoralReefScene`, & `OpenSeaScene` (`DLSceneBuilder.cs`, `BoatMovementAndScouting.cs`)
-- [x] `Prop_NoticeBoard` (`Tools/Blender/dl_assets_gear.py` -> `Assets/Models/Prop_NoticeBoard.fbx`): papan informasi KKP beratap sirap dengan lentera & flyer perkamen, ditempatkan di dermaga (`Prop_NoticeBoard_KKP`, klik membuka Fishdex & Hukum KKP)
+- [x] `Prop_NoticeBoard` (`AssetGenerator/Blender/dl_assets_gear.py` -> `Assets/Models/Prop_NoticeBoard.fbx`): papan informasi KKP beratap sirap dengan lentera & flyer perkamen, ditempatkan di dermaga (`Prop_NoticeBoard_KKP`, klik membuka Fishdex & Hukum KKP)
 - [~] Optimasi: atlas mata/sirip ikan ke tekstur badan (-2 draw call per bagian ikan; performa saat ini sudah 80-138 fps)
 
 ### B. Scene Unity & dunia visual (Pemilik: C)
@@ -113,7 +113,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 ### I. Audio & feedback (Pemilik: C)
 - [x] 8 SFX prosedural (ombak loop, splash, reel, koin, sirene, alarm, ledakan, klik) + 6 VFX berpool
 - [x] Pemicu dari gameplay: reel berdetak selama minigame, koin saat jual/beli, sirene saat masuk radius patroli, ledakan + flash Hari 3/bom, klik UI
-- [x] Musik latar: `bgm_dock_calm.wav` & `bgm_sea_adventure.wav` (`Tools/Audio/generate_bgm.py`) + `BgmController.cs` crossfade otomatis antara dermaga dan laut
+- [x] Musik latar: `bgm_dock_calm.wav` & `bgm_sea_adventure.wav` (`AssetGenerator/Audio/generate_bgm.py`) + `BgmController.cs` crossfade otomatis antara dermaga dan laut
 - [x] Camera shake via `CameraShake` (tidak lagi menggeser kamera langsung, jadi tidak bentrok dengan kamera follow): bom/dentuman, Grade-A, ikan >= 60 cm
 
 ### J. Save / load & alur aplikasi (Pemilik: C)
@@ -441,8 +441,8 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 ### 2026-11-29 sore - Antigravity (BGM, Prop_NoticeBoard, 18 Spesies Aktif, Mekanik Tensi, 12/12 Tests, & Build Release)
 | Kasus | Hasil | Catatan |
 |---|---|---|
-| AUDIO-BGM | [x] | `bgm_dock_calm.wav` & `bgm_sea_adventure.wav` digenerate via `Tools/Audio/generate_bgm.py`, dimainkan & crossfade per lokasi lewat `BgmController.cs` (terverifikasi Play Mode: `bgm_dock_calm:True` -> `bgm_sea_adventure:0.22`) |
-| PROP-BLENDER | [x] | `Prop_NoticeBoard.fbx` (papan pengumuman KKP beratap sirap, 3 flyer perkamen, lentera) dibangun di `Tools/Blender/dl_assets_gear.py`, terpasang sebagai `Prop_NoticeBoard_KKP` (`Interactable`) di `DockScene`, klik membuka modal Fishdex & Hukum KKP |
+| AUDIO-BGM | [x] | `bgm_dock_calm.wav` & `bgm_sea_adventure.wav` digenerate via `AssetGenerator/Audio/generate_bgm.py`, dimainkan & crossfade per lokasi lewat `BgmController.cs` (terverifikasi Play Mode: `bgm_dock_calm:True` -> `bgm_sea_adventure:0.22`) |
+| PROP-BLENDER | [x] | `Prop_NoticeBoard.fbx` (papan pengumuman KKP beratap sirap, 3 flyer perkamen, lentera) dibangun di `AssetGenerator/Blender/dl_assets_gear.py`, terpasang sebagai `Prop_NoticeBoard_KKP` (`Interactable`) di `DockScene`, klik membuka modal Fishdex & Hukum KKP |
 | HABITAT-18 | [x] | Keenam spesies baru (`Fish_Baronang`, `Fish_Kakatua`, `Fish_Kuwe`, `Fish_Rajungan`, `Fish_LobsterPasir` di `CoralReefScene`; `Fish_Cakalang` di `OpenSeaScene`) aktif berenang (40 swimmers Reef / 31 swimmers Open Sea), kartu habitat & Fishdex `0/18 Spesies` terverifikasi |
 | FSH-TENSION | [x] | Minigame terhubung penuh ke `FishingRig` (`BitePattern`, `RigGear.Handline`), bar `TENSI` real-time + tombol/hotkey `ULUR (SHIFT)` (`EaseTension`) + collision pushback kapal (`NAV-03`) terverifikasi di Play Mode |
 | T1 / T3-AUTO | [x] | **12/12 EditMode tests Passed** (`DermagaLestariLogicTests` 6/6 + `DermagaLestariRouteAndQATests` 6/6: matriks hukum 18 spesies, kuota PIT + tutup zona, Harbor Helper + Emergency Rest + eskalasi utang, 4 ending + prioritas `D->C->A->B`, tensi pancing, aset audio/data) |

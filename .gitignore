@@ -55,6 +55,7 @@ mono_crash.*
 *.blend1
 *.blend2
 *.blend@
+Blender/_cadangan/
 *.blend1.meta
 My project (1)/Blender_Assets/
 My project (1)/Blender_Assets.meta
@@ -62,7 +63,7 @@ My project (1)/Blender_Assets.meta
 # --- Local Exported Share Zips ---
 *_CleanShare_*.zip
 
-# --- Python Cache (Tools/Blender) ---
+# --- Python Cache (AssetGenerator) ---
 __pycache__/
 *.py[cod]
 *$py.class

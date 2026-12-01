@@ -43,8 +43,8 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
   `GameManager.Instance.TryDepartToMap("coral_reef", n => SceneManager.LoadScene(n))`, `TryStartCast(false)`, set `PointerPos`
   ke tengah zona hijau lewat reflection, `FinishReelIn(out _)`. Screenshot `manage_camera` dengan `screenshot_super_size=3`.
 - **Blender headless** (tanpa GUI): `"/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b Blender/DermagaLestari_Assets.blend --python <skrip>`;
-  skrip: `sys.path.insert(0, Tools/Blender)`, `import dl_assets`, `dl_assets.run([...keys..., "blends"])`. Setelah itu
-  `git checkout` file `Blender/*.blend` grup lain yang ikut tertulis tanpa perubahan. Aset baru: `Tools/Blender/dl_assets_species.py`.
+  skrip: `sys.path.insert(0, AssetGenerator/Blender)`, `import dl_assets`, `dl_assets.run([...keys..., "blends"])`. Setelah itu
+  `git checkout` file `Blender/*.blend` grup lain yang ikut tertulis tanpa perubahan. Aset baru: `AssetGenerator/Blender/dl_assets_species.py`.
 - **Build + uji performa**: `manage_build(action=build, target=windows64, output_path=Build/Windows/LegalFishing.exe)`, lalu
   `LegalFishing.exe -perflog -perfscenes -screen-width 1920 -screen-height 1080 -screen-fullscreen 0`, baca baris `[PERF]`
   dan hitung `Exception` di `%USERPROFILE%/AppData/LocalLow/LegalFishing/Legal Fishing/Player.log` (pakai `rtk proxy grep -a`).

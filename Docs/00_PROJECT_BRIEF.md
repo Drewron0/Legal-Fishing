@@ -25,7 +25,7 @@ Last verified against the repo: 2026-11-28.
 | `COLLABORATION_GUIDE.md`, `README.md`, `Tools/Export_Clean_Share_Zip.ps1` | Team sharing (Git LFS / clean zip), anti-conflict rules | Team |
 | `Docs/01-06` | Tech docs (MCP setup, asset pipeline, asset contract + hooks, scenes/perf, status log, checklist + QA) | Claude |
 | `Blender/*.blend` | Per-group source files (generated, evidence for rubric) | Claude |
-| `Tools/Blender/dl_lib.py, dl_assets.py, dl_assets_docs.py, dl_assets_gear.py` | Procedural asset generator | Claude |
+| `AssetGenerator/Blender/dl_lib.py, dl_assets.py, dl_assets_docs.py, dl_assets_gear.py` | Procedural asset generator | Claude |
 | `My project (1)/` | **The Unity project** (folder name kept on purpose - renaming breaks Unity Hub) | both |
 | `.../Assets/Models, Materials, Prefabs, Shaders, Scenes, Scripts/World, Scripts/Editor` | Generated assets, water shader, world services, editor tooling | Claude |
 | `.../Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge,GameplayEditor}`, `.../Assets/Resources/` | Gameplay, UI, story data, tests | Antigravity |
@@ -36,7 +36,7 @@ Last verified against the repo: 2026-11-28.
 - **Claude Code** (since 2026-11-28, set by the user) owns all code: Blender assets, scenes/lighting/water/VFX/SFX, editor tooling,
   tech docs, UI (`07_UI_STYLE_GUIDE.md`) and gameplay/story/law C#. **Antigravity** only on explicit request, coordinating via 06.
   World hooks stay documented in `03_ASSET_CONTRACT.md`. Root `MASTER_*`/`DOCS_*` files: read & link, don't edit.
-- Assets are code: edit `Tools/Blender/*.py` and re-run; **never hand-edit FBX**. Scenes are code: `DLSceneBuilder.cs`
+- Assets are code: edit `AssetGenerator/Blender/*.py` and re-run; **never hand-edit FBX**. Scenes are code: `DLSceneBuilder.cs`
   rebuilds all three scenes from scratch - **hand edits to the 3 scenes are lost**. Gameplay therefore spawns at runtime
   (`GameBootstrap` -> `RuntimeInitializeOnLoadMethod`) and finds scene objects by stable names/markers.
 - Git: commit `.meta` with every asset, one person per scene/prefab at a time, save in Unity (Ctrl+S) before committing,

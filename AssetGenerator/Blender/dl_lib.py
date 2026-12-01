@@ -4,14 +4,15 @@ Dermaga Lestari - Blender procedural asset library.
   * Mesh Builder: accumulates many parts (box, cylinder, loft, lathe, extruded polygons, text)
     into ONE bmesh with multiple material slots (= few draw calls in Unity).
   * Material registry + manifest JSON consumed by Unity (DLAssetImporter.cs).
-Docs: Docs/05_ASSET_PIPELINE.md
+Docs: Docs/02_ASSET_PIPELINE.md
 """
 import bpy, bmesh, json, math, os
 import numpy as np
 from mathutils import Matrix, Vector, Euler
 
 # ---------------------------------------------------------------- paths
-ROOT = r"C:\Users\ASUS\Documents\Coding\Game\Legal_Fishing"
+# repo root, worked out from this file (AssetGenerator/Blender/dl_lib.py) so it runs on every machine
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 UNITY_MODELS = os.path.join(ROOT, "My project (1)", "Assets", "Models")
 UNITY_TEX = os.path.join(UNITY_MODELS, "Textures")
 BLEND_PATH = os.path.join(ROOT, "Blender", "DermagaLestari_Assets.blend")

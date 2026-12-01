@@ -11,7 +11,7 @@ namespace DermagaLestari.World
 {
     public class BoatWaterMask : MonoBehaviour
     {
-        // outer hull paint of each boat built by Tools/Blender (build_hull mat_outer)
+        // outer hull paint of each boat built by AssetGenerator/Blender (build_hull mat_outer)
         static readonly string[] HullMaterials = { "M_Hull", "M_PaintBlue", "M_PaintGreen", "M_PenadahHull", "M_TrawlerHull", "M_PatrolHull" };
         const string LidName = "__WaterMaskLid";
 

@@ -44,7 +44,7 @@ Names below are child GameObject names inside each FBX - **stable; find them by 
 Tail pivots are at the tail joint; rotate around local up (Unity Y) +/-15-25 derajat. Not modelled yet (coastal zone, stretch): bandeng, belanak, kepiting, rajungan, lobster, dugong.
 
 
-### Priority-A species (added 2026-11-29, `Tools/Blender/dl_assets_species.py`)
+### Priority-A species (added 2026-11-29, `AssetGenerator/Blender/dl_assets_species.py`)
 | FBX | Animated parts | Notes |
 |---|---|---|
 | `Fish_Cakalang.fbx` | `Cakalang_Tail` (yaw) | Skipjack, 4 belly stripes, finlets. 1 m nominal. |
@@ -61,7 +61,7 @@ Not yet in `SpeciesPrefabRegistry` / `GameDatabase` (gameplay data): add them th
 Coral materials: `M_CoralPink`, `M_CoralOrange`, `M_CoralPurple`, `M_CoralYellow` - bleaching is done by the world-visual
 service (planned `ReefHealthVisual.SetHealth01(float)`), **don't edit these shared materials at runtime**.
 
-## Fishing gear & small props (added 2026-11-28, `Tools/Blender/dl_assets_gear.py`)
+## Fishing gear & small props (added 2026-11-28, `AssetGenerator/Blender/dl_assets_gear.py`)
 | FBX / prefab | Size | Use |
 |---|---|---|
 | `Gear_BubuLipat` | 0.67 long x 0.37 diameter  m cylinder (+ float on a rope, Blender +X / Unity -X side; total 1.04 m) | Legal folding trap, **teammate's model** (`Blender/Bubu_Lipat.blend`, parts `Cylinder`, `Cylinder.001`, `.002` - keep those names or update `BUBU_PARTS` in `dl_assets_gear.py`). One mesh, mats `M_PlasticGreen`/`M_Rope`/`M_PlasticOrange`, 13.5k tris. Two on display in DockScene (`Display_BubuLipat`, `_2`) in front of the shop. |
