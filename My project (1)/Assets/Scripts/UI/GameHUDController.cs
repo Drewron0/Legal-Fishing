@@ -26,7 +26,6 @@ namespace DermagaLestari
 
         GameObject dockBar, seaBar, toastBox, tutorialBox;
         TextMeshProUGUI tutorialTxt;
-        int tutorialStep = -1;
         bool patrolWasNear;
         float reelSfxTimer;
         int fightEndFrame = -10;
@@ -37,28 +36,10 @@ namespace DermagaLestari
         TextMeshProUGUI previewNameTxt;
         string lastPreviewSpeciesId = "__init__";
 
-        static readonly string[] TutorialSteps =
-        {
-            "<b>1/6</b>  Tekan <b>MELAUT</b> (atau klik kapal), lalu tombol <b>BERLAYAR</b> di kartu Terumbu Karang.",
-            "<b>2/6</b>  Kemudikan <b>W A S D</b> ke gerombolan ikan, lalu tekan <b>CAST</b> atau <b>SPASI</b>. Pasang <b>Umpan</b> agar cepat menyambar.",
-            "<b>3/6</b>  Ikuti petunjuk di panel: <b>tahan SPASI</b> agar ikan tetap di zona hijau, atau <b>tekan SPASI 3x</b> di zona kuning/hijau.",
-            "<b>4/6</b>  Ukur ikan: tarik pita sampai <b>ujung ekor</b> saat ikan diam, lalu <b>CATAT</b>.",
-            "<b>5/6</b>  Buka <b>Buku Saku</b>: bandingkan ukuranmu dengan Lm. Lepas yang kecil atau dilindungi.",
-            "<b>6/6</b>  Pulang, jual di <b>TPI</b>, beli umpan dan makanan di <b>Toko</b>, lalu <b>Tidur</b>."
-        };
+        TutorialGuide guide;
 
-        int CurrentTutorialStep(GameState s)
-        {
-            if (s.day != 1 || s.story.endingShown) return -1;
-            if (catchPanel.activeSelf) return 4;
-            if (measurePanel.activeSelf) return 3;
-            if (minigamePanel.activeSelf) return 2;
-            bool caughtSome = s.storage.Count > 0 || s.dailyLedger.fishReleasedCount > 0;
-            if (s.IsAtSea) return caughtSome ? 5 : 1;
-            return caughtSome ? 5 : 0;
-        }
-
-        Button btnHarborHelper, btnDisposeTrash, btnBlackMarket, btnCollectTrash, btnCast, btnBubu;
+        Button btnHarborHelper, btnDisposeTrash, btnCollectTrash, btnCast, btnBubu;
+        RectTransform dockWoodRt;
         GameObject seaControls;
         TextMeshProUGUI bubuLblTxt, trapInfoTxt, baitCountTxt;
         float trapInfoTimer;
@@ -67,10 +48,38 @@ namespace DermagaLestari
         // Minigame UI
         GameObject minigamePanel, mgTrackRoot, mgTimingRoot;
         TextMeshProUGUI mgTitleTxt, mgHintTxt;
-        RectTransform mgFish, mgBar, mgProgressFill, mgTimingTrack, mgYellow, mgGreen, mgNeedle;
+        RectTransform mgFish, mgNeedle;
+        Image mgArc, mgProgress, mgYellowArc, mgGreenArc, mgCenterFish;
         Image[] mgPips = new Image[FishingSession.TimingRounds];
         bool reelHeld;
-        const float TrackH = 214f, TimingW = 370f;
+        const float RingD = 236f, RingSpan = 300f, DialD = 320f;
+
+        /// <summary>A round sprite of diameter d centred in parent; filled images fill clockwise from 12 o'clock.</summary>
+        static Image RingImage(RectTransform parent, string name, Sprite sp, Color col, float d, bool filled)
+        {
+            var img = new GameObject(name).AddComponent<Image>();
+            img.transform.SetParent(parent, false);
+            img.sprite = sp;
+            img.color = col;
+            img.raycastTarget = false;
+            img.rectTransform.anchorMin = img.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            img.rectTransform.sizeDelta = new Vector2(d, d);
+            if (filled)
+            {
+                img.type = Image.Type.Filled;
+                img.fillMethod = Image.FillMethod.Radial360;
+                img.fillOrigin = (int)Image.Origin360.Top;
+                img.fillClockwise = true;
+            }
+            return img;
+        }
+
+        /// <summary>Arc from clockwise angle a0 (degrees from 12 o'clock) spanning span degrees.</summary>
+        static void SetArc(Image img, float a0, float span)
+        {
+            img.fillAmount = Mathf.Clamp01(span / 360f);
+            img.rectTransform.localEulerAngles = new Vector3(0f, 0f, -a0);
+        }
 
         // Measuring step
         GameObject measurePanel;
@@ -97,6 +106,7 @@ namespace DermagaLestari
             DontDestroyOnLoad(gameObject);
 
             BuildUI();
+            guide = gameObject.AddComponent<TutorialGuide>();
             if (modals == null) modals = gameObject.AddComponent<DockModalsController>();
             if (sortingTable == null) sortingTable = gameObject.AddComponent<SortingTable3DController>();
         }
@@ -185,15 +195,25 @@ namespace DermagaLestari
             toastBox.SetActive(false);
 
             var hRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "TutorialHint", Color.white,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -110f), new Vector2(400f, 96f));
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -110f), new Vector2(400f, 118f));
             hRt.pivot = new Vector2(0f, 1f);
             UIStyleHelper.StyleBoard(hRt); // solid board, no hollow centre (tester 2026-11-30)
             hRt.GetComponent<Image>().raycastTarget = false;
             tutorialTxt = UIStyleHelper.CreateText(hRt, "Hint", "", 14, Color.white, TextAnchor.MiddleCenter);
-            tutorialTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.BoardPad, 12f);
+            tutorialTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.BoardPad, 40f);
             tutorialTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.BoardPad, -12f);
             tutorialTxt.enableAutoSizing = true; tutorialTxt.fontSizeMin = UIStyleHelper.MinFontFit; tutorialTxt.fontSizeMax = 15;
             UIStyleHelper.Outline(tutorialTxt, 0.16f, UIStyleHelper.InkDark);
+            var skip = UIStyleHelper.CreateButton(hRt, "BtnSkipTutorial", "Lewati", Tone.Slate, () =>
+            {
+                var st = GameManager.Instance.State;
+                if (!st.story.storyFlags.Contains(TutorialGuide.DoneFlag)) st.story.storyFlags.Add(TutorialGuide.DoneFlag);
+                SaveManager.Save(st);
+            }, new Vector2(104f, 32f), Color.white);
+            var sk = (RectTransform)skip.transform;
+            sk.anchorMin = sk.anchorMax = new Vector2(1f, 0f);
+            sk.pivot = new Vector2(1f, 0f);
+            sk.anchoredPosition = new Vector2(-UIStyleHelper.BoardPad, 12f);
             tutorialBox = hRt.gameObject;
             tutorialBox.SetActive(false);
 
@@ -214,32 +234,28 @@ namespace DermagaLestari
             dockBar = dockRoot.gameObject;
 
             var dockWood = UIStyleHelper.CreatePanel(dockRoot, "WoodFrame", Color.white,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(930f, 78f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 80f));
             UIStyleHelper.ApplySprite(dockWood.GetComponent<Image>(), UIStyleHelper.BarSprite);
             var dockHl = UIStyleHelper.AddHorizontalLayout(dockWood.gameObject, 7, 10);
             dockHl.padding = new RectOffset(40, 40, 8, 8); // clear of the bar's end bolts
             dockHl.childAlignment = TextAnchor.MiddleCenter;
+            dockHl.childForceExpandWidth = false;
 
-            var tile = new Vector2(72f, 60f);
-            UIStyleHelper.CreateIconTileButton(dockWood, "BtnTPI", "ico_anchor", "TPI", Tone.Emerald, () => modals.OpenMarket(false), tile);
-            btnBlackMarket = UIStyleHelper.CreateIconTileButton(dockWood, "BtnTikus", "ico_siren", "Tikus", Tone.Crimson, () => modals.OpenMarket(true), tile);
+            // fewer, merged buttons (tester 2026-12-01: the dock bar was too busy). Kerja / Sampah only show when usable
+            // and sit at the right end, so the core buttons never move.
+            var tile = new Vector2(88f, 62f);
+            UIStyleHelper.CreateIconTileButton(dockWood, "BtnSell", "ico_coin", "Jual", Tone.Emerald, OpenSellPicker, tile);
             UIStyleHelper.CreateIconTileButton(dockWood, "BtnShop", "ico_shop", "Toko", Tone.Ocean, () => modals.OpenShop(), tile);
-            UIStyleHelper.CreateIconTileButton(dockWood, "BtnEat", "ico_meal", "Makan", Tone.Amber, OpenMealPicker, tile);
-            UIStyleHelper.CreateIconTileButton(dockWood, "BtnWait", "ico_clock", "Tunggu", Tone.Slate, OpenWaitPicker, tile);
-            UIStyleHelper.CreateIconTileButton(dockWood, "BtnSleep", "ico_inn", "Tidur", Tone.Amber, () => modals.OpenSleep(), tile);
+            UIStyleHelper.CreateIconTileButton(dockWood, "BtnRest", "ico_inn", "Istirahat", Tone.Amber, OpenRestPicker, tile);
             btnHarborHelper = UIStyleHelper.CreateIconTileButton(dockWood, "BtnHelper", "ico_work", "Kerja", Tone.Amber, () => modals.OpenHarborHelper(), tile);
             btnDisposeTrash = UIStyleHelper.CreateIconTileButton(dockWood, "BtnTrash", "ico_trash", "Sampah", Tone.Emerald, () => EcoPopulationManager.DisposeWrappersAtDock(GameManager.Instance.State), tile);
-            UIStyleHelper.CreateIconTileButton(dockWood, "BtnGuide", "ico_book", "Buku", Tone.Slate, () => modals.OpenReference(), tile);
-            UIStyleHelper.CreateButton(dockWood, "BtnDepart", "MELAUT", Tone.Emerald, () => modals.OpenMapSelect(), new Vector2(132f, 58f), Color.white, "ico_sail");
-            btnHarborHelper.gameObject.AddComponent<CanvasGroup>();
-            btnDisposeTrash.gameObject.AddComponent<CanvasGroup>();
+            UIStyleHelper.CreateButton(dockWood, "BtnDepart", "MELAUT", Tone.Emerald, () => modals.OpenMapSelect(), new Vector2(150f, 60f), Color.white, "ico_sail");
+            dockWoodRt = dockWood;
 
             orbEnergyDock = UIStyleHelper.CreateOrbGauge(dockRoot, "OrbEnergy", "ico_energy", new Color(0.95f, 0.65f, 0.14f), 90f, "ENERGI");
-            orbEnergyDock.root.anchorMin = orbEnergyDock.root.anchorMax = new Vector2(0f, 0.5f);
-            orbEnergyDock.root.anchoredPosition = new Vector2(46f, 4f);
+            orbEnergyDock.root.anchorMin = orbEnergyDock.root.anchorMax = new Vector2(0.5f, 0.5f);
             orbFuelDock = UIStyleHelper.CreateOrbGauge(dockRoot, "OrbFuel", "ico_fuel", new Color(0.14f, 0.70f, 0.94f), 90f, "BBM");
-            orbFuelDock.root.anchorMin = orbFuelDock.root.anchorMax = new Vector2(1f, 0.5f);
-            orbFuelDock.root.anchoredPosition = new Vector2(-46f, 4f);
+            orbFuelDock.root.anchorMin = orbFuelDock.root.anchorMax = new Vector2(0.5f, 0.5f);
         }
 
         // ================================================================== Sea bar: [Tunggu][Bekal][Umpan] (CAST) [Pulang][Bubu][Sampah]
@@ -370,7 +386,7 @@ namespace DermagaLestari
         {
             // Left-docked so the 3D boat, bending rod and the fish stay visible in the centre
             var rt = UIStyleHelper.CreatePanel(hudCanvas.transform, "MinigamePanel", UIStyleHelper.NavyCard,
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(270f, -20f), new Vector2(470f, 470f));
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(270f, -30f), new Vector2(470f, 510f));
             UIStyleHelper.StyleCard(rt);
             var strip = UIStyleHelper.AddHeaderStrip(rt, 56f);
             minigamePanel = rt.gameObject;
@@ -386,58 +402,61 @@ namespace DermagaLestari
             mgHintTxt.rectTransform.offsetMax = new Vector2(-(UIStyleHelper.CardPad - 8f), -72f);
             mgHintTxt.enableAutoSizing = true; mgHintTxt.fontSizeMin = UIStyleHelper.MinFontFit; mgHintTxt.fontSizeMax = 15;
 
-            // ---- Tracking: vertical track with the catch bar and the fish, progress gauge on the right
-            mgTrackRoot = new GameObject("Tracking").AddComponent<RectTransform>().gameObject;
+            // ---- Tahan: a reel ring (not a Stardew bar; user 2026-12-01). The fish swims round the ring, holding turns the
+            //      green catch arc clockwise, letting go lets it slip back. Inner gold ring = progress, centre = the fish.
+            mgTrackRoot = new GameObject("ReelRing").AddComponent<RectTransform>().gameObject;
             var trRoot = (RectTransform)mgTrackRoot.transform;
             trRoot.SetParent(rt, false);
             trRoot.anchorMin = trRoot.anchorMax = new Vector2(0.5f, 0.5f);
             trRoot.anchoredPosition = new Vector2(0f, -22f);
-            trRoot.sizeDelta = new Vector2(200f, TrackH);
+            trRoot.sizeDelta = new Vector2(RingD, RingD);
+            RingImage(trRoot, "Ring", UIStyleHelper.LoadUISprite("UI/ui_reel_ring"), Color.white, RingD, false);
+            var track = RingImage(trRoot, "Track", UIStyleHelper.LoadUISprite("UI/ui_ring_band"), new Color(0.20f, 0.30f, 0.42f, 1f), RingD, true);
+            track.fillAmount = RingSpan / 360f;
+            track.rectTransform.localEulerAngles = new Vector3(0f, 0f, RingSpan * 0.5f);
+            mgArc = RingImage(trRoot, "CatchArc", UIStyleHelper.LoadUISprite("UI/ui_ring_band"), new Color(0.30f, 0.86f, 0.50f, 1f), RingD, true);
+            mgProgress = RingImage(trRoot, "Progress", UIStyleHelper.LoadUISprite("UI/ui_ring_band"), UIStyleHelper.GoldBrass, RingD * 0.62f, true);
+            mgCenterFish = UIStyleHelper.CreateThumbnailImage(trRoot, "CenterFish", "Fish_Kembung", "ico_fish", RingD * 0.30f);
+            mgCenterFish.rectTransform.anchorMin = mgCenterFish.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            var fishDot = UIStyleHelper.CreatePanel(trRoot, "FishMarker", Color.white, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(44f, 44f));
+            UIStyleHelper.ApplySprite(fishDot.GetComponent<Image>(), UIStyleHelper.CircleWoodSprite, Image.Type.Simple);
+            fishDot.GetComponent<Image>().raycastTarget = false;
+            var fishIco = UIStyleHelper.CreateIcon(fishDot, "Ico", "ico_fish", 26f, UIStyleHelper.InkDark);
+            fishIco.rectTransform.anchorMin = fishIco.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            mgFish = fishDot;
 
-            var track = UIStyleHelper.CreatePanel(trRoot, "Track", new Color(0.05f, 0.14f, 0.24f, 1f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-22f, 0f), new Vector2(64f, TrackH));
-            UIStyleHelper.ApplySprite(track.GetComponent<Image>(), UIStyleHelper.RoundedSprite);
-            mgBar = UIStyleHelper.CreatePanel(track, "CatchBar", new Color(0.24f, 0.82f, 0.48f, 0.85f),
-                new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(-10f, 60f));
-            mgBar.pivot = new Vector2(0.5f, 0f);
-            UIStyleHelper.ApplySprite(mgBar.GetComponent<Image>(), UIStyleHelper.RoundedSprite);
-            var fishIco = UIStyleHelper.CreateIcon(track, "Fish", "ico_fish", 38f, Color.white);
-            mgFish = fishIco.rectTransform;
-            mgFish.anchorMin = mgFish.anchorMax = new Vector2(0.5f, 0f);
-
-            var prog = UIStyleHelper.CreatePanel(trRoot, "Progress", new Color(0.06f, 0.08f, 0.10f, 1f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(46f, 0f), new Vector2(22f, TrackH));
-            UIStyleHelper.ApplySprite(prog.GetComponent<Image>(), UIStyleHelper.RoundedSprite);
-            mgProgressFill = UIStyleHelper.CreatePanel(prog, "Fill", UIStyleHelper.GoldBrass,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(-6f, 0f));
-            mgProgressFill.pivot = new Vector2(0.5f, 0f);
-            mgProgressFill.anchoredPosition = new Vector2(0f, 3f);
-            UIStyleHelper.ApplySprite(mgProgressFill.GetComponent<Image>(), UIStyleHelper.RoundedSprite);
-
-            // ---- Timing: horizontal bar, yellow edges and green centre, three result pips
-            mgTimingRoot = new GameObject("Timing").AddComponent<RectTransform>().gameObject;
+            // ---- Hentak: a half-round gauge with a swinging needle, yellow edges and a green centre, three result lamps
+            mgTimingRoot = new GameObject("Dial").AddComponent<RectTransform>().gameObject;
             var tmRoot = (RectTransform)mgTimingRoot.transform;
             tmRoot.SetParent(rt, false);
             tmRoot.anchorMin = tmRoot.anchorMax = new Vector2(0.5f, 0.5f);
-            tmRoot.anchoredPosition = new Vector2(0f, -10f);
-            tmRoot.sizeDelta = new Vector2(TimingW, 160f);
-
-            mgTimingTrack = UIStyleHelper.CreatePanel(tmRoot, "Track", new Color(0.05f, 0.14f, 0.24f, 1f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(TimingW, 52f));
-            UIStyleHelper.ApplySprite(mgTimingTrack.GetComponent<Image>(), UIStyleHelper.RoundedSprite);
-            mgYellow = UIStyleHelper.CreatePanel(mgTimingTrack, "Yellow", new Color(0.98f, 0.80f, 0.18f, 1f),
-                new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
-            mgYellow.pivot = new Vector2(0f, 0.5f); mgYellow.offsetMin = new Vector2(0, 7); mgYellow.offsetMax = new Vector2(0, -7);
-            mgGreen = UIStyleHelper.CreatePanel(mgTimingTrack, "Green", new Color(0.20f, 0.80f, 0.45f, 1f),
-                new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
-            mgGreen.pivot = new Vector2(0f, 0.5f); mgGreen.offsetMin = new Vector2(0, 7); mgGreen.offsetMax = new Vector2(0, -7);
-            mgNeedle = UIStyleHelper.CreatePanel(mgTimingTrack, "Needle", Color.white,
-                new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(6f, 10f));
+            tmRoot.anchoredPosition = new Vector2(0f, -62f); // the dial centre (needle pivot)
+            tmRoot.sizeDelta = Vector2.zero;
+            var face = new GameObject("Face").AddComponent<Image>();
+            face.transform.SetParent(tmRoot, false);
+            face.sprite = UIStyleHelper.LoadUISprite("UI/ui_dial_half");
+            face.raycastTarget = false;
+            face.rectTransform.sizeDelta = new Vector2(DialD, DialD * 0.56f);
+            face.rectTransform.pivot = new Vector2(0.5f, 1f - 0.5f / 0.56f);
+            face.rectTransform.anchoredPosition = Vector2.zero;
+            var dTrack = RingImage(tmRoot, "Track", UIStyleHelper.LoadUISprite("UI/ui_ring_band"), new Color(0.20f, 0.30f, 0.42f, 1f), DialD, true);
+            dTrack.fillAmount = 0.5f;
+            dTrack.rectTransform.localEulerAngles = new Vector3(0f, 0f, 90f);
+            mgYellowArc = RingImage(tmRoot, "Yellow", UIStyleHelper.LoadUISprite("UI/ui_ring_band"), new Color(0.98f, 0.80f, 0.18f, 1f), DialD, true);
+            mgGreenArc = RingImage(tmRoot, "Green", UIStyleHelper.LoadUISprite("UI/ui_ring_band"), new Color(0.24f, 0.82f, 0.46f, 1f), DialD, true);
+            var nd = new GameObject("Needle").AddComponent<Image>();
+            nd.transform.SetParent(tmRoot, false);
+            nd.sprite = UIStyleHelper.LoadUISprite("UI/ui_needle");
+            nd.raycastTarget = false;
+            nd.rectTransform.sizeDelta = new Vector2(26f, DialD * 0.47f);
+            nd.rectTransform.pivot = new Vector2(0.5f, 0.14f);
+            nd.rectTransform.anchoredPosition = Vector2.zero;
+            mgNeedle = nd.rectTransform;
 
             var pips = new GameObject("Pips").AddComponent<RectTransform>();
             pips.SetParent(tmRoot, false);
             pips.anchorMin = pips.anchorMax = new Vector2(0.5f, 0.5f);
-            pips.anchoredPosition = new Vector2(0f, -46f);
+            pips.anchoredPosition = new Vector2(0f, -48f);
             pips.sizeDelta = new Vector2(200f, 40f);
             UIStyleHelper.AddHorizontalLayout(pips.gameObject, 18, 0);
             for (int i = 0; i < mgPips.Length; i++)
@@ -476,7 +495,7 @@ namespace DermagaLestari
             measurePanel = mc.backdrop.gameObject;
             measureTitleTxt = mc.title;
 
-            var hint = UIStyleHelper.CreateBodyText(mc.body, "Hint", "Tarik pita kuning sampai ujung ekor. Tunggu ikan diam, lalu tekan CATAT (SPASI). Panah kiri/kanan = geser 1 cm.", TextAnchor.MiddleCenter);
+            var hint = UIStyleHelper.CreateBodyText(mc.body, "Hint", "Klik atau seret pita kuning sampai ujung ekor. Tunggu ikan diam, lalu klik CATAT UKURAN.", TextAnchor.MiddleCenter);
             hint.rectTransform.anchorMin = new Vector2(0f, 1f); hint.rectTransform.anchorMax = new Vector2(1f, 1f);
             hint.rectTransform.pivot = new Vector2(0.5f, 1f);
             hint.rectTransform.sizeDelta = new Vector2(0f, 44f);
@@ -564,7 +583,7 @@ namespace DermagaLestari
             catchSizeTxt.rectTransform.offsetMax = new Vector2(0f, -4f);
 
             var bBook = UIStyleHelper.CreateButton(mc.body, "BtnBook", "CEK BUKU SAKU", Tone.Ocean,
-                () => { if (pendingSortFish != null) modals.OpenReferenceAt(pendingSortFish.speciesId); }, new Vector2(240f, 46f), Color.white, "ico_book");
+                () => { if (pendingSortFish != null) { TutorialGuide.BookChecked = true; modals.OpenReferenceAt(pendingSortFish.speciesId); } }, new Vector2(240f, 46f), Color.white, "ico_book");
             var bb = (RectTransform)bBook.transform;
             bb.anchorMin = bb.anchorMax = new Vector2(0f, 1f);
             bb.pivot = new Vector2(0f, 1f);
@@ -640,10 +659,15 @@ namespace DermagaLestari
 
             if (atDock)
             {
-                btnBlackMarket.gameObject.SetActive(s.story.blackMarketUnlocked);
-                SetSlotEnabled(btnHarborHelper, s.money < GameConfig.HarborHelperThreshold && !s.harborHelperUsedToday,
-                    s.harborHelperUsedToday ? "Kerja dermaga sudah dipakai hari ini" : "Kerja dermaga terbuka bila uang di bawah Rp10.000");
-                SetSlotEnabled(btnDisposeTrash, s.wrappersOnBoat > 0, "Tidak ada bungkus plastik di kapal");
+                bool work = s.money < GameConfig.HarborHelperThreshold && !s.harborHelperUsedToday, trash = s.wrappersOnBoat > 0;
+                btnHarborHelper.gameObject.SetActive(work);
+                btnDisposeTrash.gameObject.SetActive(trash);
+                // the wooden bar grows with the number of buttons so it never has empty gaps
+                int n = 3 + (work ? 1 : 0) + (trash ? 1 : 0);
+                float barW = 80f + n * 88f + n * 7f + 150f;
+                dockWoodRt.sizeDelta = new Vector2(barW, 80f);
+                orbEnergyDock.root.anchoredPosition = new Vector2(-(barW * 0.5f + 58f), 4f); // orbs hug the bar
+                orbFuelDock.root.anchoredPosition = new Vector2(barW * 0.5f + 58f, 4f);
             }
             else
             {
@@ -706,13 +730,13 @@ namespace DermagaLestari
             if (gm == null || gm.State == null) return;
             var kb = Keyboard.current;
 
-            int step = CurrentTutorialStep(gm.State);
-            if (step != tutorialStep)
-            {
-                tutorialStep = step;
-                tutorialBox.SetActive(step >= 0);
-                if (step >= 0) tutorialTxt.text = TutorialSteps[step];
-            }
+            // action-based tutorial: the board says what to do, the guide points at the real button
+            bool tutOn = TutorialGuide.Current(gm.State, out string tutText, out string tutTarget);
+            bool paused = MainMenuAndPauseUI.Instance != null && MainMenuAndPauseUI.Instance.IsOverlayOpen;
+            if (tutorialBox.activeSelf != (tutOn && !paused)) tutorialBox.SetActive(tutOn && !paused);
+            if (tutOn && tutorialTxt.text != tutText) tutorialTxt.text = tutText;
+            bool panelCovers = modals != null && (modals.IsPanelOpen || modals.IsDialogueOpen);
+            if (guide != null) guide.PointAt(tutOn && !paused ? tutTarget : "", tutText, panelCovers);
 
             BoatMovementAndScouting boatMover = null;
             if (gm.State.IsAtSea && seaBar.activeSelf)
@@ -794,9 +818,11 @@ namespace DermagaLestari
                 bool tracking = f.Kind == MinigameKind.Tracking;
                 mgTrackRoot.SetActive(tracking);
                 mgTimingRoot.SetActive(!tracking);
-                mgTitleTxt.text = tracking ? "TAHAN DI ZONA HIJAU" : "HENTAK 3 KALI";
+                mgTitleTxt.text = tracking ? "PUTAR GULUNGAN" : "HENTAK 3 KALI";
+                var spc = f.PendingFish != null ? GameDatabase.GetSpecies(f.PendingFish.speciesId) : null;
+                mgCenterFish.sprite = UIStyleHelper.GetThumbnail(spc != null ? spc.modelId : "", "ico_fish");
                 mgHintTxt.text = (tracking
-                    ? "Tahan SPASI atau TARIK: zona hijau naik. Jaga ikan di dalamnya."
+                    ? "Tahan SPASI atau TARIK: busur hijau berputar. Jaga ikan di dalam busur."
                     : "Tekan SPASI saat jarum di kuning/hijau. 3 kali, minimal 1 hijau.")
                     + "\n" + DescribePullStyle(f.CurrentPullStyle);
                 minigamePanel.SetActive(true);
@@ -808,20 +834,19 @@ namespace DermagaLestari
         {
             if (f.Kind == MinigameKind.Tracking)
             {
-                mgBar.sizeDelta = new Vector2(-10f, f.BarSize * TrackH);
-                mgBar.anchoredPosition = new Vector2(0f, f.BarPos * TrackH);
-                mgFish.anchoredPosition = new Vector2(0f, f.FishPos * TrackH);
-                mgBar.GetComponent<Image>().color = f.InZone ? new Color(0.24f, 0.86f, 0.50f, 0.90f) : new Color(0.24f, 0.62f, 0.44f, 0.70f);
-                mgProgressFill.sizeDelta = new Vector2(-6f, Mathf.Max(0f, f.Progress01 * (TrackH - 6f)));
-                mgProgressFill.GetComponent<Image>().color = f.Progress01 < 0.25f ? UIStyleHelper.ToneColor(Tone.Crimson) : UIStyleHelper.GoldBrass;
+                float start = -RingSpan * 0.5f;
+                SetArc(mgArc, start + f.BarPos * RingSpan, f.BarSize * RingSpan);
+                mgArc.color = f.InZone ? new Color(0.32f, 0.92f, 0.52f, 1f) : new Color(0.24f, 0.62f, 0.44f, 1f);
+                float th = (start + f.FishPos * RingSpan) * Mathf.Deg2Rad, r = RingD * 0.37f;
+                mgFish.anchoredPosition = new Vector2(Mathf.Sin(th) * r, Mathf.Cos(th) * r);
+                SetArc(mgProgress, 0f, f.Progress01 * 360f);
+                mgProgress.color = f.Progress01 < 0.25f ? UIStyleHelper.ToneColor(Tone.Crimson) : UIStyleHelper.GoldBrass;
             }
             else
             {
-                mgYellow.anchoredPosition = new Vector2(f.YellowStart * TimingW, 0f);
-                mgYellow.sizeDelta = new Vector2(f.YellowWidth * TimingW, 0f);
-                mgGreen.anchoredPosition = new Vector2(f.GreenZoneStart * TimingW, 0f);
-                mgGreen.sizeDelta = new Vector2(f.GreenZoneWidth * TimingW, 0f);
-                mgNeedle.anchoredPosition = new Vector2(f.PointerPos * TimingW, 0f);
+                SetArc(mgYellowArc, -90f + f.YellowStart * 180f, f.YellowWidth * 180f);
+                SetArc(mgGreenArc, -90f + f.GreenZoneStart * 180f, f.GreenZoneWidth * 180f);
+                mgNeedle.localEulerAngles = new Vector3(0f, 0f, -(-90f + f.PointerPos * 180f));
                 for (int i = 0; i < mgPips.Length; i++)
                 {
                     int r = f.Results[i];
@@ -910,7 +935,7 @@ namespace DermagaLestari
             if (kb == null || Time.frameCount <= measureOpenFrame + 1) return;
             if (kb.leftArrowKey.wasPressedThisFrame) SetHandleLocalX(snoutX + (measuredCm - 1) * pxPerCm);
             if (kb.rightArrowKey.wasPressedThisFrame) SetHandleLocalX(snoutX + (measuredCm + 1) * pxPerCm);
-            if (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame) RecordMeasurement();
+            // recording is a mouse click on CATAT UKURAN only (tester 2026-12-01: SPASI is for fishing, not for agreeing)
         }
 
         void RecordMeasurement()
@@ -1076,6 +1101,36 @@ namespace DermagaLestari
                     false, s.nasiBungkusPacks > 0, () => EatMeal(false))
             };
             modals.OpenPicker("MAKAN", $"Energi {s.energy}/{GameConfig.MaxEnergy}. Makan agar bisa terus melaut sampai malam.", rows);
+        }
+
+        void OpenSellPicker()
+        {
+            var s = GameManager.Instance.State;
+            if (!s.story.blackMarketUnlocked) { modals.OpenMarket(false); return; }
+            var rows = new List<DockModalsController.PickRow>
+            {
+                new DockModalsController.PickRow("TPI Resmi", "Lelang ikan legal, harga resmi", "", "ico_anchor", false, true, () => modals.OpenMarket(false)),
+                new DockModalsController.PickRow("Dermaga Tikus", "Pasar gelap Juragan Darma: berisiko", "", "ico_siren", false, true, () => modals.OpenMarket(true))
+            };
+            modals.OpenPicker("JUAL TANGKAPAN", $"Palka: {s.storage.Count} ekor.", rows);
+        }
+
+        /// <summary>Makan, menunggu, tidur siang dan tidur malam in one place (was three separate dock buttons).</summary>
+        void OpenRestPicker()
+        {
+            var gm = GameManager.Instance;
+            var s = gm.State;
+            var rows = new List<DockModalsController.PickRow>
+            {
+                new DockModalsController.PickRow("Makan Bekal Kertas", "+3 Energi, tanpa sampah", $"Punya {s.bekalKertasPacks}", "item_meal_paper",
+                    false, s.bekalKertasPacks > 0, () => EatMeal(true)),
+                new DockModalsController.PickRow("Makan Nasi Bungkus", "+2 Energi, bungkus ke tong dermaga", $"Punya {s.nasiBungkusPacks}", "item_meal_nasi",
+                    false, s.nasiBungkusPacks > 0, () => EatMeal(false)),
+                new DockModalsController.PickRow("Tunggu 1 jam", "Waktu berjalan tanpa energi", "", "ico_clock", false, true, () => gm.WaitHours(1f, false)),
+                new DockModalsController.PickRow("Tidur siang 2 jam", "+1 Energi", "", "ico_clock", false, true, () => gm.WaitHours(2f, true)),
+                new DockModalsController.PickRow("Tidur malam di Penginapan", "Akhiri hari, energi pulih", "", "ico_inn", false, true, () => modals.OpenSleep())
+            };
+            modals.OpenPicker("ISTIRAHAT", $"Pukul {Mathf.FloorToInt(s.ClockHour):00}:00  |  Energi {s.energy}/{GameConfig.MaxEnergy}", rows);
         }
 
         void OpenWaitPicker()
