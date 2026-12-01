@@ -186,7 +186,7 @@ namespace DermagaLestari
                 mapId = "coral_reef", modelId = "Fish_Napoleon", priceTPI = 0, blackMarketPrice = 55000,
                 minLegalSizeCm = 0, sizeMinCm = 40, sizeMaxCm = 95, rarity = Rarity.Protected,
                 isCitesRestricted = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
-                educationalFact = "Dilindungi Terbatas (Kepmen KP 37/2013 & CITES II). Nelayan tanpa izin kuota khusus wajib melepasnya!"
+                educationalFact = "Dilindungi Terbatas (Kepmen KP 37/2013): ukuran 100 g-1 kg dan di atas 3 kg dilindungi; 1-3 kg hanya lewat kuota resmi. CITES II. Nelayan tanpa izin kuota wajib melepasnya!"
             },
             new SpeciesDef
             {
@@ -320,7 +320,7 @@ namespace DermagaLestari
                 id = "gear_bubu_fold", name = "Bubu Lipat Ramah Karang", price = 40000,
                 category = GearCategory.Trap, legalClass = GearLegalClass.LegalAllZones,
                 juvenileAvoidance = 0.25f, protectedBycatchMod = 0.20f, minYield = 1, maxYield = 2,
-                description = "2 perangkap untuk dasar pasir Terumbu Karang (tombol Bubu di laut). Pasang di hulu arus dari tanda ikan, rendam sekitar 8 jam. Satu-satunya cara menangkap lobster & rajungan. Jangan di atas karang."
+                description = "2 perangkap untuk dasar pasir Terumbu Karang. Pasang di hulu arus tanda ikan, rendam 8 jam. Satu-satunya cara menangkap lobster & rajungan; jangan di atas karang."
             },
             new GearDef
             {
