@@ -10,7 +10,7 @@ Talk to the user in Indonesian. Before work: `git fetch` + check `git branch -r`
 
 ## Work split (updated by the user, 2026-11-28)
 - **Claude Code owns all code now**: Blender assets, Unity scenes/world visuals/VFX/SFX, editor tooling, tech docs (`Docs/`),
-  **UI** (`Assets/Scripts/UI/`, style `Docs/10_PANDUAN_GAYA_UI.md` + main-menu reference = cinematic text list) and **gameplay/story/law C#**
+  **UI** (`Assets/Scripts/UI/`, style `Docs/13_PRINSIP_DESAIN_UI.md` (2 fonts, 5 sizes, no ALL CAPS) + main-menu reference = cinematic text list) and **gameplay/story/law C#**
   (`Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,WorldBridge,GameplayEditor}`, `Assets/Resources/`).
 - **Antigravity** works only when the user asks; if it does, coordinate through `Docs/06_CHECKLIST_DAN_QA.md` and commit first.
 - Gameplay numbers stay as in `GameConfig.cs` / MASTER bagian 3 unless the user asks; keep public APIs stable (UI and WorldBridge call them).

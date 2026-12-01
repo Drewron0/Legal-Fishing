@@ -1,5 +1,24 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-01 malam 4 (sistem desain UI, minigame per alat, tabrakan - Claude)
+- Prinsip desain baru: `Docs/13_PRINSIP_DESAIN_UI.md` (acuan utama UI). Dua font: Barlow Condensed SemiBold untuk judul,
+  Barlow SemiBold untuk isi; 5 ukuran (36/24/18/16/14) dipaksakan di `UIStyleHelper.CreateText`; tanpa bold palsu, tag
+  `<b>` dibuang, huruf kapital penuh diubah otomatis kecuali singkatan (`KeyboardText.SentenceCaps`). Fredoka ditolak user
+  (terlalu lucu); pilihan font judul A/B/C di `Docs/Desain/pilihan_font_A_B_C.png`, menunggu pilihan user.
+- Badge/latar statistik: persegi bulat radius 8 (dulu ujungnya lancip karena 9-slice 28 px di badge 22-26 px); ikon 55%
+  tinggi badge, 14 px dari tepi. Semua judul kartu punya ikon (`CreateModalCard(..., icon)`, `SetTitleIcon`).
+- Menu utama tanpa slogan dan teks kaki. Tooltip tidak lagi terpotong di tepi bawah. Papan tutorial padding 24, teks
+  pendek. Foto ukur menampilkan 4 papan utuh. Ending rata tengah.
+- Tutorial hanya hari pertama; kartu tangkapan menunjuk Simpan untuk ikan legal; setelah menangkap, tutorial tidak lagi
+  menunjuk Pulang (pemain bebas memancing).
+- Minigame menurut alat (`GearDef.method`): joran bambu / Carbon Pro = Putar Gulungan, Pancing Ulur (gratis, dimiliki
+  sejak awal) / Pancing Ulur Kail Lingkar = Hentak. Ikan (gaya tarik, ukuran = `FightStrength`) dan umpan (`BaitCalm`)
+  mengatur kecepatan dan zona. Hentak sekarang memakai kolom air + pelampung, bukan jarum setengah lingkaran.
+- Tabrakan: lambung rusak (`GameState.hullDamage`) memperlambat kapal, perbaikan di Toko tab Upgrade Kapal
+  (Rp300 per %), di atas 80% tidak boleh melaut. Perahu nelayan lain: ganti rugi Rp8.000. Bubu nelayan lain
+  (`RivalTraps`, 4-5 pelampung oranye di Terumbu Karang): ganti rugi Rp12.000, -3 reputasi.
+- Uji: EditMode 24/24, `DLTextAudit` 0 temuan di 31 layar 1080p.
+
 ## 2026-12-01 malam 3 (latar dermaga dan cek hukum - Claude)
 - Dermaga: pohon kelapa, bakau, rumput dan batu sekarang ditaruh di tinggi tanah asli (`GroundProbe` di
   `DLSceneBuilder`); sebelumnya beberapa berdiri di laut (pantai desa hanya |x| <= 28 m) dan batu melayang 1 m di atas air.
