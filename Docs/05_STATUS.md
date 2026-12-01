@@ -1,5 +1,9 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-01 (panel dan uji QA)
+- Build Windows `Build/QA/LegalFishing.exe` berhasil. Uji EditMode 24/24 dan uji klik 720p 6/6.
+- `-qa` membuka preset di menu jeda dan memakai slot QA terpisah. Lihat `07_ALUR_UJI_MANUAL.md` untuk alur pancing, bubu, laut lepas, dan pemeriksaan save.
+
 ## 2026-12-01 malam 4 (sistem desain UI, minigame per alat, tabrakan - Claude)
 - Prinsip desain baru: `Docs/13_PRINSIP_DESAIN_UI.md` (acuan utama UI). Dua font: Barlow Condensed SemiBold untuk judul,
   Barlow SemiBold untuk isi; 5 ukuran (36/24/18/16/14) dipaksakan di `UIStyleHelper.CreateText`; tanpa bold palsu, tag

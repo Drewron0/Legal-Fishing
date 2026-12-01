@@ -7,7 +7,11 @@ namespace DermagaLestari
 {
     public static class SaveManager
     {
-        static string SavePath => Path.Combine(Application.persistentDataPath, "dermaga_lestari_save_v4.json");
+        static readonly string[] LaunchArgs = System.Environment.GetCommandLineArgs();
+        public static readonly bool IsQaSession = System.Array.IndexOf(LaunchArgs, "-qa") >= 0
+            || System.Array.IndexOf(LaunchArgs, "-uiclicktest") >= 0;
+        static string SavePath => Path.Combine(Application.persistentDataPath,
+            IsQaSession ? "dermaga_lestari_qa_v4.json" : "dermaga_lestari_save_v4.json");
 
         public static bool HasSave => File.Exists(SavePath);
 

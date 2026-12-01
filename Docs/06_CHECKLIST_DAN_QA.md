@@ -489,3 +489,9 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - **G-3 (P2, VIS-10):** `WorldVisualBridge` menggoyang kamera sendiri lewat `localPosition` (bisa bentrok dengan `BoatCameraFollow`). Pakai hook `CameraShake.Shake(strength01, seconds)` yang aman untuk follow.
 - **G-4 (P3):** Bom Hari 3 belum memakai `ScreenFx.Flash` (kilatan) - tinggal tambah 1 baris di `GameManager.cs:173`.
 - **G-5 (P3, UI):** Saat Main Menu terbuka, tombol bawah dermaga (TPI/Toko/...) tetap terlihat di belakang panel.
+
+### Hasil uji build QA 2026-12-01
+
+- [x] Build Windows QA berhasil.
+- [x] EditMode 24 lulus, 0 gagal. Uji klik 1280x720 6 lulus, 0 gagal.
+- [ ] Preset QA dan alur pancing/bubu lewat kontrol pemain. Ikuti [alur uji manual](07_ALUR_UJI_MANUAL.md).

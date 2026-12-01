@@ -30,3 +30,5 @@
 
 Tip: the big design docs are 15-40 KB. Grep for the ID you need (e.g. `fish_kerapu_macan`, `DAY3_`) instead of reading them whole.
 When docs and code disagree on a number, the code (`GameConfig.cs`) is what the game does - flag the mismatch in `05_STATUS.md`.
+
+Untuk uji build dengan preset status, buka [Alur uji manual](07_ALUR_UJI_MANUAL.md).
