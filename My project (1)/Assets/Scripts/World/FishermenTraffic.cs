@@ -71,6 +71,19 @@ namespace DermagaLestari.World
 
         int TargetCount() => Mathf.Clamp(Mathf.RoundToInt(maxBoats * crowd * HourFactor(_hour)), spots.Length > 0 ? 1 : 0, Mathf.Min(maxBoats, spots.Length));
 
+        /// <summary>The nearest fishermen boat within radius of a point (collisions), or null.</summary>
+        public Transform NearestBoat(Vector3 p, float radius)
+        {
+            Transform best = null; float b2 = radius * radius;
+            foreach (var b in _boats)
+            {
+                if (b.t == null) continue;
+                Vector3 d = b.t.position - p; d.y = 0f;
+                if (d.sqrMagnitude < b2) { b2 = d.sqrMagnitude; best = b.t; }
+            }
+            return best;
+        }
+
         /// <summary>How many fishermen boats are within radius of a point (witnesses for gameplay).</summary>
         public int BoatsNear(Vector3 p, float radius)
         {

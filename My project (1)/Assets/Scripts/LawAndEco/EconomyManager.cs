@@ -111,6 +111,28 @@ namespace DermagaLestari
             return total;
         }
 
+        public static int RepairCost(GameState state) => state.hullDamage * GameConfig.RepairCostPerPercent;
+
+        /// <summary>Repairs the whole hull at the dock workshop (shop, Upgrade Kapal tab).</summary>
+        public static bool RepairBoat(GameState state)
+        {
+            int cost = RepairCost(state);
+            if (cost <= 0) return false;
+            if (state.money < cost)
+            {
+                GameEvents.RaiseToast($"Uang kurang untuk memperbaiki kapal (Rp{cost:N0}).", ToastType.Warn);
+                return false;
+            }
+            state.money -= cost;
+            state.dailyLedger.itemExpenses += cost;
+            state.hullDamage = 0;
+            GameEvents.RaiseSfx(SfxType.Purchase);
+            GameEvents.RaiseToast($"Kapal diperbaiki di bengkel dermaga (Rp{cost:N0}). Lambung kembali utuh.", ToastType.Success);
+            SaveManager.Save(state);
+            GameEvents.RaiseStateChanged();
+            return true;
+        }
+
         public static bool BuyFuel(GameState state, int units)
         {
             if (state == null || units <= 0) return false;

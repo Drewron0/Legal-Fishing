@@ -65,6 +65,7 @@ namespace DermagaLestari
         public int itemExpenses;
         public int upkeepCost;
         public int fines;
+        public int compensation;   // paid to other fishermen after a collision
         public int debtPaid;
         public int fishKeptCount;
         public int fishReleasedCount;
@@ -121,7 +122,7 @@ namespace DermagaLestari
 
         // Inventory & Gear
         public string equippedGearId = "gear_rod_bamboo";
-        public List<string> ownedGearIds = new List<string> { "gear_rod_bamboo" };
+        public List<string> ownedGearIds = new List<string> { "gear_rod_bamboo", "gear_handline" }; // a rod and a handline from day 1
         public List<string> ownedUpgradeIds = new List<string> { "upg_engine_15pk", "upg_cooler_std" };
         public List<string> ownedDecorationIds = new List<string>();
         public List<FishItem> storage = new List<FishItem>();
@@ -154,6 +155,8 @@ namespace DermagaLestari
         public List<FishdexEntry> fishdex = new List<FishdexEntry>();
         public StoryState story = new StoryState();
         public List<TrapState> traps = new List<TrapState>();
+        public int hullDamage;                                              // 0..100 %, slows the boat, repaired at the shop
+        public List<string> damagedRivalTraps = new List<string>();         // "day:index" of other fishermen's bubu we wrecked
         public bool trapTutorialSeen;
         public int trapsLost; // bubu lost as ghost traps or seized; reduces how many can be set until bought again
 

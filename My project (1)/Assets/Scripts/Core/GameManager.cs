@@ -38,6 +38,7 @@ namespace DermagaLestari
             // Older saves could equip the bubu like a rod; it is now a separate tool (Bubu button at sea).
             if (GameDatabase.GetGear(State.equippedGearId)?.category == GearCategory.Trap) State.equippedGearId = "gear_rod_bamboo";
             if (State.traps == null) State.traps = new List<TrapState>();
+            if (!State.HasGear("gear_handline")) State.ownedGearIds.Add("gear_handline"); // older saves: every fisher has a handline
             Story = new StoryManager();
             ActiveFishing = new FishingSession();
             EconomyManager.RollDailyMarketDemand(State);
@@ -62,6 +63,50 @@ namespace DermagaLestari
             return State.HasUpgrade("upg_engine_efficient") ? def.fuelCostUpgraded : def.fuelCostBase;
         }
 
+        public enum BoatHit { Obstacle, Boat, RivalTrap }
+
+        /// <summary>The boat hit something at sea (BoatMovementAndScouting). impact01 = speed at the moment of the hit
+        /// (0 crawling .. 1 full throttle). Rocks and boats damage the hull; other people's boats and bubu are compensated.</summary>
+        public void RegisterBoatCollision(BoatHit kind, float impact01, string what)
+        {
+            if (State == null) return;
+            impact01 = Mathf.Clamp01(impact01);
+            int dmg = 0, pay = 0, rep = 0;
+            string msg;
+            switch (kind)
+            {
+                case BoatHit.Boat:
+                    dmg = Mathf.RoundToInt(Mathf.Lerp(3f, 10f, impact01));
+                    pay = GameConfig.BoatBumpCompensation; rep = 2;
+                    msg = $"Menyerempet perahu nelayan lain! Ganti rugi Rp{pay:N0}, lambung rusak {{0}}%.";
+                    break;
+                case BoatHit.RivalTrap:
+                    pay = GameConfig.RivalTrapCompensation; rep = 3;
+                    msg = $"Baling-baling merobek bubu milik {what}! Ganti rugi Rp{pay:N0} dan -3 Reputasi.";
+                    break;
+                default:
+                    dmg = Mathf.RoundToInt(Mathf.Lerp(4f, 18f, impact01));
+                    msg = impact01 > 0.8f
+                        ? "Kecelakaan! Kapal menghantam " + what + " dengan kencang. Lambung rusak {0}%, energi -1."
+                        : "Kapal menabrak " + what + ". Lambung rusak {0}%. Perbaiki di Toko dermaga.";
+                    if (impact01 > 0.8f) State.energy = Mathf.Max(0, State.energy - 1);
+                    break;
+            }
+            State.hullDamage = Mathf.Clamp(State.hullDamage + dmg, 0, 100);
+            if (pay > 0)
+            {
+                int paid = Mathf.Min(pay, State.money);
+                State.money -= paid;
+                State.dailyLedger.compensation += paid;
+            }
+            if (rep > 0) State.reputation = Mathf.Clamp(State.reputation - rep, 0, 100);
+            GameEvents.RaiseSfx(SfxType.LineSnap);
+            DermagaLestari.World.CameraShake.Shake(0.35f + impact01 * 0.45f, 0.5f);
+            GameEvents.RaiseToast(string.Format(msg, State.hullDamage), ToastType.Warn);
+            SaveManager.Save(State);
+            GameEvents.RaiseStateChanged();
+        }
+
         public bool TryDepartToMap(string mapId, Action<string> sceneLoader = null)
         {
             var mapDef = GameDatabase.GetMap(mapId);
@@ -72,6 +117,12 @@ namespace DermagaLestari
             if (mapId == "open_sea" && !State.HasUpgrade("upg_engine_efficient") && !canOpenSeaByCoop)
             {
                 GameEvents.RaiseToast("Laut Lepas terkunci! Beli Mesin Hemat (Rp80.000) atau capai Reputasi >= 50 di Hari 5.", ToastType.Warn);
+                return false;
+            }
+
+            if (State.hullDamage >= GameConfig.HullBlocksDepartAt)
+            {
+                GameEvents.RaiseToast($"Lambung kapal rusak {State.hullDamage}%. Perbaiki dulu di Toko (tab Upgrade Kapal).", ToastType.Warn);
                 return false;
             }
 

@@ -57,6 +57,11 @@ namespace DermagaLestari
         public const int UndersizedFine = 3000;
         public const int ProtectedOrCitesFine = 15000;
         public const int TrashLitterFine = 2000;
+        // Collisions at sea (user 2026-12-01): hull damage costs money to repair, other people's gear is compensated.
+        public const int RepairCostPerPercent = 300;    // full repair of a wrecked hull (100%) = Rp30.000
+        public const int HullBlocksDepartAt = 80;       // above this the harbour master will not let the boat out
+        public const int RivalTrapCompensation = 12000; // a torn bubu: net, frame and the day's catch
+        public const int BoatBumpCompensation = 8000;   // scraping another fisherman's boat
         public const int FineNetAdminFine = 15000;      // Pasal 85 UU 45/2009, diperingan bagi nelayan kecil (Pasal 100B UU 6/2023)
         public const int BombIllegalFine = 60000;       // Pasal 84 jo. Pasal 8 UU 31/2004
         public const int SafetyMissingFine = 5000;      // Missing Lifejacket on inspection >= Day 3

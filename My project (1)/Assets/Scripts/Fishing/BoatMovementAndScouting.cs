@@ -15,6 +15,22 @@ namespace DermagaLestari
         public float spotRadius = 9.0f;
 
         readonly List<Vector3> scoutingSpots = new List<Vector3>();
+        float _hitCooldown;
+
+        /// <summary>A short Indonesian name for what the boat hit, and whether it is a boat.</summary>
+        static string DescribeObstacle(Transform t, out bool boat)
+        {
+            boat = false;
+            for (var x = t; x != null; x = x.parent)
+            {
+                string n = x.name;
+                if (n.StartsWith("Boat_") || n.StartsWith("Nelayan_") || n.StartsWith("Patrol") || n.StartsWith("Trawler")) { boat = true; return "perahu lain"; }
+                if (n.Contains("Pier") || n.Contains("Dock")) return "tiang dermaga";
+                if (n.Contains("Island") || n.Contains("Hinterland") || n.Contains("Shore")) return "pantai";
+                if (n.Contains("Coral")) return "karang";
+            }
+            return "batu karang";
+        }
         readonly List<(Vector3 pos, string speciesId)> habitatZones = new List<(Vector3, string)>();
 
         void Start()
@@ -116,6 +132,8 @@ namespace DermagaLestari
             transform.Rotate(0f, h * turnSpeed * dt, 0f);
             var gmS = GameManager.Instance;
             float speed = moveSpeed * (gmS != null && gmS.State != null && gmS.State.HasUpgrade("upg_engine_efficient") ? 1.2f : 1f); // Mesin Hemat: +20%
+            if (gmS != null && gmS.State != null) speed *= Mathf.Lerp(1f, 0.6f, gmS.State.hullDamage / 100f); // a damaged hull is slow
+            float impact01 = Mathf.Abs(v);
             Vector3 next = transform.position + transform.forward * (v * speed * dt);
 
             Vector2 flat = new Vector2(next.x, next.z);
@@ -127,6 +145,7 @@ namespace DermagaLestari
             }
 
             // QA NAV-03: Push cleanly away from reef boulders, islands, or dock piers so boat never clips
+            string hitWhat = null; bool hitBoat = false;
             int hitCount = Physics.OverlapSphereNonAlloc(next + Vector3.up * 0.6f, 1.55f, _overlapHits);
             for (int i = 0; i < hitCount; i++)
             {
@@ -140,7 +159,29 @@ namespace DermagaLestari
                     next += push.normalized * (1.65f - dist);
                 else if (dist <= 0.0001f)
                     next = transform.position;
+                if (dist < 1.5f && hitWhat == null && !c.name.StartsWith("Seabed")) { hitWhat = DescribeObstacle(c.transform, out hitBoat); }
             }
+
+            // other fishermen's boats have no colliders: keep a 3 m gap and count a scrape (user 2026-12-01)
+            var traffic = FishermenTraffic.Active;
+            var other = traffic != null ? traffic.NearestBoat(next, 3.0f) : null;
+            if (other != null)
+            {
+                Vector3 away = next - other.position; away.y = 0f;
+                if (away.sqrMagnitude > 0.0001f) next = other.position + away.normalized * 3.0f;
+                if (hitWhat == null) { hitWhat = "perahu nelayan"; hitBoat = true; }
+            }
+
+            _hitCooldown -= dt;
+            if (hitWhat != null && _hitCooldown <= 0f && impact01 > 0.5f && gmS != null)
+            {
+                _hitCooldown = 1.6f;
+                gmS.RegisterBoatCollision(hitBoat ? GameManager.BoatHit.Boat : GameManager.BoatHit.Obstacle, impact01, hitWhat);
+            }
+            // running over someone else's bubu buoy
+            var rivals = RivalTraps.Active;
+            string owner = rivals != null && impact01 > 0.3f ? rivals.TryHit(next, 1.6f) : null;
+            if (owner != null && gmS != null) gmS.RegisterBoatCollision(GameManager.BoatHit.RivalTrap, impact01, owner);
 
             if (WaterSurface.Active != null)
                 next.y = WaterSurface.Active.WaterLevel;
