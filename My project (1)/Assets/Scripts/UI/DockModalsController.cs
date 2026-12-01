@@ -149,7 +149,7 @@ namespace DermagaLestari
             wl.childAlignment = TextAnchor.MiddleRight;
             wl.childForceExpandWidth = false;
             hdrMoneyBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrMoney", "badge_coin_stack", Tone.Emerald, new Vector2(160f, 40f), 15);
-            hdrFuelBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrFuel", "ico_fuel", Tone.Ocean, new Vector2(104f, 40f), 15);
+            hdrFuelBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrFuel", "ico_fuel", Tone.Ocean, new Vector2(128f, 40f), 15);
 
             // ---------------------------------------------------------------- Mode 0: text + centred action list
             stdModeRoot = Box(modalBody, "StdMode", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
@@ -506,10 +506,10 @@ namespace DermagaLestari
             Header("Peta Pelayaran", "ico_compass");
 
             // icons instead of words (tester 2026-11-30: "kenapa tidak pakai logo")
-            var e = UIStyleHelper.CreateIconBadge(chartStatusRow, "Energy", "ico_energy", Tone.Amber, new Vector2(120f, 40f), 16);
+            var e = UIStyleHelper.CreateIconBadge(chartStatusRow, "Energy", "ico_energy", Tone.Amber, new Vector2(136f, 40f), 16);
             e.value.text = $"{s.energy}/{GameConfig.MaxEnergy}";
             UIStyleHelper.AddTooltip(e.root.gameObject, "Energi");
-            var f = UIStyleHelper.CreateIconBadge(chartStatusRow, "Fuel", "ico_fuel", Tone.Ocean, new Vector2(120f, 40f), 16);
+            var f = UIStyleHelper.CreateIconBadge(chartStatusRow, "Fuel", "ico_fuel", Tone.Ocean, new Vector2(136f, 40f), 16);
             f.value.text = $"{s.fuel}/{GameConfig.MaxFuel}";
             UIStyleHelper.AddTooltip(f.root.gameObject, "BBM");
             var g = UIStyleHelper.CreateIconBadge(chartStatusRow, "Gear", "ico_rod", Tone.Emerald, new Vector2(300f, 40f), 15);
@@ -540,12 +540,12 @@ namespace DermagaLestari
                 thumb.rectTransform.anchorMin = thumb.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
                 thumb.rectTransform.sizeDelta = new Vector2(220f, 116f);
 
-                var fuelBadge = UIStyleHelper.CreateIconBadge(card, "FuelCost", "ico_fuel", Tone.Ocean, new Vector2(96f, 34f), 15);
+                var fuelBadge = UIStyleHelper.CreateIconBadge(card, "FuelCost", "ico_fuel", Tone.Ocean, new Vector2(110f, 34f), 15);
                 fuelBadge.root.anchorMin = fuelBadge.root.anchorMax = new Vector2(0.5f, 1f);
                 fuelBadge.root.anchoredPosition = new Vector2(-62f, -226f);
                 fuelBadge.value.text = $"-{fuel}";
                 UIStyleHelper.AddTooltip(fuelBadge.root.gameObject, "BBM pulang-pergi");
-                var popBadge = UIStyleHelper.CreateIconBadge(card, "Pop", "ico_fish", Tone.Emerald, new Vector2(110f, 34f), 15);
+                var popBadge = UIStyleHelper.CreateIconBadge(card, "Pop", "ico_fish", Tone.Emerald, new Vector2(126f, 34f), 15);
                 popBadge.root.anchorMin = popBadge.root.anchorMax = new Vector2(0.5f, 1f);
                 popBadge.root.anchoredPosition = new Vector2(58f, -226f);
                 popBadge.value.text = $"{mState.population}/{def.maxPopulation}";

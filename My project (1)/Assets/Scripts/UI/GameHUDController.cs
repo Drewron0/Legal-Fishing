@@ -87,9 +87,9 @@ namespace DermagaLestari
         // Measuring step
         GameObject measurePanel;
         RawImage measureImg;
-        RectTransform tapeRoot, tapeBar, tapeHandle, tapeTicks;
+        RectTransform tapeHandle;
         TextMeshProUGUI measureReadTxt, measureTitleTxt;
-        float handleX, snoutX, pxPerCm;
+        float handleX;
         int measuredCm, measureOpenFrame;
         FishItem measuringFish;
 
@@ -152,9 +152,9 @@ namespace DermagaLestari
 
             // text keeps clear of the plaque's bolts (tester 2026-11-30)
             dayClockTxt = UIStyleHelper.CreateText(dayPlaque, "DayClock", "HARI 1/7  -  06:00", 16, Color.white, TextAnchor.LowerLeft, FontStyle.Bold);
-            dayClockTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 32f);
-            dayClockTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -8f);
-            dayClockTxt.textWrappingMode = TextWrappingModes.NoWrap;
+            dayClockTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 28f);
+            dayClockTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -6f);
+            dayClockTxt.textWrappingMode = TextWrappingModes.NoWrap; dayClockTxt.enableAutoSizing = true; dayClockTxt.fontSizeMin = UIStyleHelper.CaptionSize; dayClockTxt.fontSizeMax = UIStyleHelper.H3Size;
             UIStyleHelper.Outline(dayClockTxt, 0.20f, UIStyleHelper.InkDark);
 
             locTxt = UIStyleHelper.CreateText(dayPlaque, "Loc", "Dermaga", 14, UIStyleHelper.GoldBrass, TextAnchor.UpperLeft, FontStyle.Bold);
@@ -165,16 +165,16 @@ namespace DermagaLestari
 
             // ================================================================== Top-Right: badges (hover = what they mean) + book/pause
             var topRight = UIStyleHelper.CreatePanel(hudCanvas.transform, "TopRightBadges", Color.clear,
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-18f, -18f), new Vector2(650f, 52f));
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-18f, -18f), new Vector2(760f, 52f));
             topRight.pivot = new Vector2(1f, 1f);
             topRight.GetComponent<Image>().raycastTarget = false;
             var trl = UIStyleHelper.AddHorizontalLayout(topRight.gameObject, 8, 0);
             trl.childAlignment = TextAnchor.MiddleRight;
 
-            badgeMoney = UIStyleHelper.CreateIconBadge(topRight, "BadgeMoney", "badge_coin_stack", Tone.Emerald, new Vector2(154f, 44f), 16);
-            badgeHold  = UIStyleHelper.CreateIconBadge(topRight, "BadgeHold",  "ico_crate",        Tone.Slate,   new Vector2(104f, 44f), 16);
-            badgeRep   = UIStyleHelper.CreateIconBadge(topRight, "BadgeRep",   "ico_star",         Tone.Amber,   new Vector2(96f, 44f), 16);
-            badgeSus   = UIStyleHelper.CreateIconBadge(topRight, "BadgeSus",   "ico_siren",        Tone.Slate,   new Vector2(96f, 44f), 16);
+            badgeMoney = UIStyleHelper.CreateIconBadge(topRight, "BadgeMoney", "badge_coin_stack", Tone.Emerald, new Vector2(184f, 44f), 16);
+            badgeHold  = UIStyleHelper.CreateIconBadge(topRight, "BadgeHold",  "ico_crate",        Tone.Slate,   new Vector2(136f, 44f), 16);
+            badgeRep   = UIStyleHelper.CreateIconBadge(topRight, "BadgeRep",   "ico_star",         Tone.Amber,   new Vector2(120f, 44f), 16);
+            badgeSus   = UIStyleHelper.CreateIconBadge(topRight, "BadgeSus",   "ico_siren",        Tone.Slate,   new Vector2(120f, 44f), 16);
             UIStyleHelper.AddTooltip(badgeMoney.root.gameObject, "Uang");
             UIStyleHelper.AddTooltip(badgeHold.root.gameObject, "Isi palka: ikan disimpan / kapasitas");
             UIStyleHelper.AddTooltip(badgeRep.root.gameObject, "Reputasi nelayan (0-100)");
@@ -201,7 +201,7 @@ namespace DermagaLestari
             toastBox.SetActive(false);
 
             var hRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "TutorialHint", Color.white,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -110f), new Vector2(440f, 112f));
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -110f), new Vector2(460f, 140f));
             hRt.pivot = new Vector2(0f, 1f);
             UIStyleHelper.StyleBoard(hRt); // solid board, no hollow centre (tester 2026-11-30)
             hRt.GetComponent<Image>().raycastTarget = false;
@@ -209,23 +209,24 @@ namespace DermagaLestari
             var tutCap = UIStyleHelper.CreateCaptionText(hRt, "Cap", "Panduan hari pertama", TextAnchor.UpperLeft, UIStyleHelper.GoldBrass);
             tutCap.rectTransform.anchorMin = new Vector2(0f, 1f); tutCap.rectTransform.anchorMax = new Vector2(1f, 1f);
             tutCap.rectTransform.pivot = new Vector2(0.5f, 1f);
-            tutCap.rectTransform.offsetMin = new Vector2(24f, -48f);
-            tutCap.rectTransform.offsetMax = new Vector2(-150f, -22f);
+            // (user 2026-12-01: "marginnya tolong", the old board put Lewati against the top edge) 32 px from the frame
+            tutCap.rectTransform.offsetMin = new Vector2(32f, -62f);
+            tutCap.rectTransform.offsetMax = new Vector2(-160f, -30f);
             tutCap.alignment = TextAlignmentOptions.MidlineLeft;
             tutorialTxt = UIStyleHelper.CreateBodyText(hRt, "Hint", "", TextAnchor.UpperLeft, UIStyleHelper.TextBody);
-            tutorialTxt.rectTransform.offsetMin = new Vector2(24f, 18f);
-            tutorialTxt.rectTransform.offsetMax = new Vector2(-24f, -54f);
+            tutorialTxt.rectTransform.offsetMin = new Vector2(32f, 26f);
+            tutorialTxt.rectTransform.offsetMax = new Vector2(-32f, -70f);
             tutorialTxt.enableAutoSizing = true; tutorialTxt.fontSizeMin = UIStyleHelper.CaptionSize; tutorialTxt.fontSizeMax = UIStyleHelper.BodySize;
             var skip = UIStyleHelper.CreateButton(hRt, "BtnSkipTutorial", "Lewati", Tone.Slate, () =>
             {
                 var st = GameManager.Instance.State;
                 if (!st.story.storyFlags.Contains(TutorialGuide.DoneFlag)) st.story.storyFlags.Add(TutorialGuide.DoneFlag);
                 SaveManager.Save(st);
-            }, new Vector2(112f, 34f), Color.white);
+            }, new Vector2(112f, 36f), Color.white);
             var sk = (RectTransform)skip.transform;
             sk.anchorMin = sk.anchorMax = new Vector2(1f, 1f); // top row, beside the caption: the body gets the full width
             sk.pivot = new Vector2(1f, 1f);
-            sk.anchoredPosition = new Vector2(-24f, -20f);
+            sk.anchoredPosition = new Vector2(-32f, -28f);
             tutorialBox = hRt.gameObject;
             tutorialBox.SetActive(false);
 
@@ -495,18 +496,18 @@ namespace DermagaLestari
         // ================================================================== Measuring step (3D fish + tape measure)
         void BuildMeasurePanel()
         {
-            var mc = UIStyleHelper.CreateModalCard(hudCanvas.transform, "MeasurePanel", new Vector2(960f, 590f), "Ukur Ikan", null, false, 64f, "ico_ruler");
+            var mc = UIStyleHelper.CreateModalCard(hudCanvas.transform, "MeasurePanel", new Vector2(960f, 640f), "Ukur Ikan", null, false, 64f, "ico_ruler");
             mc.backdrop.GetComponent<Image>().color = new Color(0.02f, 0.03f, 0.05f, 0.45f);
             measurePanel = mc.backdrop.gameObject;
             measureTitleTxt = mc.title;
 
-            var hint = UIStyleHelper.CreateBodyText(mc.body, "Hint", "Klik atau seret pita kuning sampai ujung ekor. Tunggu ikan diam, lalu klik CATAT UKURAN.", TextAnchor.MiddleCenter);
+            var hint = UIStyleHelper.CreateBodyText(mc.body, "Hint", "Seret ujung meteran sampai ujung ekor. Tunggu ikan diam, lalu klik Catat Ukuran.", TextAnchor.MiddleCenter);
             hint.rectTransform.anchorMin = new Vector2(0f, 1f); hint.rectTransform.anchorMax = new Vector2(1f, 1f);
             hint.rectTransform.pivot = new Vector2(0.5f, 1f);
             hint.rectTransform.sizeDelta = new Vector2(0f, 44f);
             hint.rectTransform.anchoredPosition = Vector2.zero;
 
-            float w = 860f, h = w * MeasureStage.TexH / MeasureStage.TexW;
+            float w = 840f, h = w * MeasureStage.TexH / MeasureStage.TexW;
             var imgGo = new GameObject("Board");
             imgGo.transform.SetParent(mc.body, false);
             measureImg = imgGo.AddComponent<RawImage>();
@@ -515,40 +516,16 @@ namespace DermagaLestari
             irt.sizeDelta = new Vector2(w, h);
             irt.anchoredPosition = new Vector2(0f, 18f); // clear of the hint above and the button below
             var drag = imgGo.AddComponent<MeasureDrag>();
-            drag.onMove = SetHandleLocalX;
+            drag.onMoveUV = uv => { var st = MeasureStage.Instance; if (st != null) st.SetTapeFromViewport(uv); };
 
-            tapeRoot = new GameObject("Tape").AddComponent<RectTransform>();
-            tapeRoot.SetParent(irt, false);
-            tapeRoot.anchorMin = new Vector2(0f, 0f); tapeRoot.anchorMax = new Vector2(1f, 0f);
-            tapeRoot.pivot = new Vector2(0f, 0f);
-            tapeRoot.sizeDelta = new Vector2(0f, 44f);
-            tapeRoot.anchoredPosition = new Vector2(0f, 10f);
-
-            tapeBar = UIStyleHelper.CreatePanel(tapeRoot, "Bar", new Color(0.98f, 0.84f, 0.22f, 1f),
-                Vector2.zero, new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
-            tapeBar.pivot = new Vector2(0f, 0.5f);
-            tapeBar.GetComponent<Image>().raycastTarget = false;
-            tapeTicks = new GameObject("Ticks").AddComponent<RectTransform>();
-            tapeTicks.SetParent(tapeBar, false);
-            tapeTicks.anchorMin = Vector2.zero; tapeTicks.anchorMax = Vector2.one;
-            tapeTicks.offsetMin = tapeTicks.offsetMax = Vector2.zero;
-            tapeTicks.gameObject.AddComponent<RectMask2D>();
-
+            // the 3D tape lives in MeasureStage; the HUD only shows the reading next to its hook
             tapeHandle = new GameObject("Handle").AddComponent<RectTransform>();
             tapeHandle.SetParent(irt, false);
-            tapeHandle.anchorMin = new Vector2(0f, 0f); tapeHandle.anchorMax = new Vector2(0f, 1f);
-            tapeHandle.pivot = new Vector2(0.5f, 0.5f);
-            tapeHandle.sizeDelta = new Vector2(40f, 0f);
-            var line = UIStyleHelper.CreatePanel(tapeHandle, "Line", new Color(0.92f, 0.20f, 0.16f, 1f),
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(3f, 0f));
-            line.GetComponent<Image>().raycastTarget = false;
-            var knob = UIStyleHelper.CreatePanel(tapeHandle, "Knob", UIStyleHelper.GoldBrass,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 32f), new Vector2(34f, 34f));
-            UIStyleHelper.ApplySprite(knob.GetComponent<Image>(), UIStyleHelper.CircleSprite, Image.Type.Simple);
-            knob.GetComponent<Image>().raycastTarget = false;
-
+            tapeHandle.anchorMin = tapeHandle.anchorMax = Vector2.zero;
+            tapeHandle.pivot = new Vector2(0.5f, 0f);
+            tapeHandle.sizeDelta = new Vector2(100f, 40f);
             var readBox = UIStyleHelper.CreatePanel(tapeHandle, "Read", UIStyleHelper.Opaque(UIStyleHelper.InkDark),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(96f, 34f));
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(96f, 34f)); // under the hook, clear of the tail
             UIStyleHelper.ApplySprite(readBox.GetComponent<Image>(), UIStyleHelper.PillSprite);
             readBox.GetComponent<Image>().raycastTarget = false;
             measureReadTxt = UIStyleHelper.CreateText(readBox, "Txt", "0 cm", 16, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -835,7 +812,7 @@ namespace DermagaLestari
                 mgCenterFish.sprite = UIStyleHelper.GetThumbnail(spc != null ? spc.modelId : "", "ico_fish");
                 mgHintTxt.text = (tracking
                     ? "Tahan Spasi: jaga ikan di dalam busur hijau."
-                    : "Hentak (Spasi) saat pelampung masuk zona kuning atau hijau, 3 kali.")
+                    : "Hentak (Spasi) saat pelampung di kuning atau hijau, 3 kali. Meleset -1.")
                     + "\n" + DescribePullStyle(f.CurrentPullStyle)
                     + (f.BaitCalm < 0.9f ? "  |  umpan favorit" : f.BaitCalm > 1f ? "  |  tanpa umpan: liar" : "")
                     + (f.FightStrength > 1.07f ? "  |  ikan besar" : "");
@@ -899,58 +876,26 @@ namespace DermagaLestari
             var stage = MeasureStage.Ensure();
             if (!stage.Show(fish)) { measuringFish = null; ShowCatchCard(fish, fish.sizeCm); return; }
             measureImg.texture = stage.Texture;
-            measureTitleTxt.text = $"UKUR: {fish.speciesName.ToUpperInvariant()}";
-            Canvas.ForceUpdateCanvases();
-            float w = measureImg.rectTransform.rect.width;
-            pxPerCm = w / (stage.ViewWidthM * 100f);
-            snoutX = stage.SnoutU * w;
-            BuildTicks(w);
-            tapeBar.anchoredPosition = new Vector2(snoutX, 0f);
-            SetHandleLocalX(snoutX + pxPerCm * 5f);
+            measureTitleTxt.text = $"Ukur: {fish.speciesName}";
             measureOpenFrame = Time.frameCount; // the SPACE press that ended the fight must not also record
             measurePanel.SetActive(true);
         }
 
-        void BuildTicks(float width)
-        {
-            for (int i = tapeTicks.childCount - 1; i >= 0; i--) Destroy(tapeTicks.GetChild(i).gameObject);
-            int maxCm = Mathf.CeilToInt((width - snoutX) / pxPerCm);
-            int step = pxPerCm < 3f ? 2 : 1;
-            for (int cm = 0; cm <= maxCm; cm += step)
-            {
-                bool ten = cm % 10 == 0, five = cm % 5 == 0;
-                var t = UIStyleHelper.CreatePanel(tapeTicks, "T", UIStyleHelper.Opaque(UIStyleHelper.InkDark),
-                    new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(cm * pxPerCm, 0f), new Vector2(ten ? 2f : 1f, ten ? 22f : five ? 15f : 9f));
-                t.pivot = new Vector2(0.5f, 1f);
-                t.GetComponent<Image>().raycastTarget = false;
-                if (ten && cm > 0)
-                {
-                    var l = UIStyleHelper.CreateText(tapeTicks, "L", cm.ToString(), 14, UIStyleHelper.InkDark, TextAnchor.LowerCenter, FontStyle.Bold);
-                    l.rectTransform.anchorMin = l.rectTransform.anchorMax = new Vector2(0f, 0f);
-                    l.rectTransform.pivot = new Vector2(0.5f, 0f);
-                    l.rectTransform.sizeDelta = new Vector2(40f, 20f);
-                    l.rectTransform.anchoredPosition = new Vector2(cm * pxPerCm, 1f);
-                    l.textWrappingMode = TextWrappingModes.NoWrap;
-                }
-            }
-        }
-
-        void SetHandleLocalX(float x)
-        {
-            float w = measureImg.rectTransform.rect.width;
-            handleX = Mathf.Clamp(x, snoutX + pxPerCm, w - 4f);
-            tapeHandle.anchoredPosition = new Vector2(handleX, 0f);
-            tapeBar.sizeDelta = new Vector2(handleX - snoutX, 0f);
-            measuredCm = Mathf.Max(1, Mathf.RoundToInt((handleX - snoutX) / pxPerCm));
-            measureReadTxt.text = $"{measuredCm} cm";
-        }
-
         void UpdateMeasure(Keyboard kb)
         {
-            if (kb == null || Time.frameCount <= measureOpenFrame + 1) return;
-            if (kb.leftArrowKey.wasPressedThisFrame) SetHandleLocalX(snoutX + (measuredCm - 1) * pxPerCm);
-            if (kb.rightArrowKey.wasPressedThisFrame) SetHandleLocalX(snoutX + (measuredCm + 1) * pxPerCm);
-            // recording is a mouse click on CATAT UKURAN only (tester 2026-12-01: SPASI is for fishing, not for agreeing)
+            var st = MeasureStage.Instance;
+            if (st == null) return;
+            if (kb != null && Time.frameCount > measureOpenFrame + 1)
+            {
+                if (kb.leftArrowKey.wasPressedThisFrame) st.NudgeTape(-1);
+                if (kb.rightArrowKey.wasPressedThisFrame) st.NudgeTape(1);
+            }
+            // recording is a mouse click on Catat Ukuran only (tester 2026-12-01: SPASI is for fishing, not for agreeing)
+            measuredCm = st.TapeCm;
+            measureReadTxt.text = $"{measuredCm} cm";
+            var r = measureImg.rectTransform.rect;
+            var uv = st.HookViewport;
+            tapeHandle.anchoredPosition = new Vector2(Mathf.Clamp(uv.x, 0.06f, 0.94f) * r.width, Mathf.Clamp(uv.y, 0.22f, 1f) * r.height - 40f);
         }
 
         void RecordMeasurement()
@@ -1208,13 +1153,17 @@ namespace DermagaLestari
     public class MeasureDrag : MonoBehaviour, IPointerDownHandler, IDragHandler
     {
         public System.Action<float> onMove;
+        public System.Action<Vector2> onMoveUV;   // 0..1 inside the picture (the 3D tape)
         public void OnPointerDown(PointerEventData e) => Move(e);
         public void OnDrag(PointerEventData e) => Move(e);
         void Move(PointerEventData e)
         {
             var rt = (RectTransform)transform;
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, e.position, e.pressEventCamera, out var lp))
+            {
                 onMove?.Invoke(lp.x - rt.rect.xMin);
+                onMoveUV?.Invoke(new Vector2((lp.x - rt.rect.xMin) / rt.rect.width, (lp.y - rt.rect.yMin) / rt.rect.height));
+            }
         }
     }
 }

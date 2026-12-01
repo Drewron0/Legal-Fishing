@@ -155,20 +155,7 @@ namespace DermagaLestari
             UIStyleHelper.CreateButton(col, "BtnHelp", "KONTROL & SIMBOL", Tone.Ocean, () => controlsPanel.SetActive(true), new Vector2(440f, 48f), Color.white, "ico_help");
             btnMainMenuGo = UIStyleHelper.CreateButton(col, "BtnMM", "MENU UTAMA", Tone.Amber, () => { TogglePause(false); OpenMainMenu(); }, new Vector2(440f, 48f), Color.white, "ico_anchor").gameObject;
 
-            // Demo shortcuts for the live showcase / QA
-            var demoHead = UIStyleHelper.CreateCaptionText(col, "DemoHead", "LOMPAT DEMO", TextAnchor.MiddleCenter, UIStyleHelper.GoldBrass);
-            demoHead.rectTransform.sizeDelta = new Vector2(440f, 26f);
-            var demoRow = UIStyleHelper.CreatePanel(col, "DemoRow", Color.clear, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(440f, 46f));
-            demoRow.GetComponent<Image>().raycastTarget = false;
-            UIStyleHelper.AddHorizontalLayout(demoRow.gameObject, 9, 0);
-            UIStyleHelper.CreateButton(demoRow, "DemoH3", "HARI 3", Tone.Slate, () => JumpDemoDay(3), new Vector2(140f, 44f));
-            UIStyleHelper.CreateButton(demoRow, "DemoH5", "HARI 5", Tone.Slate, () => JumpDemoDay(5), new Vector2(140f, 44f));
-            UIStyleHelper.CreateButton(demoRow, "DemoH6", "ENDING", Tone.Amber, () => JumpDemoDay(6), new Vector2(140f, 44f));
-            var demoRow2 = UIStyleHelper.CreatePanel(col, "DemoRow2", Color.clear, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(440f, 46f));
-            demoRow2.GetComponent<Image>().raycastTarget = false;
-            UIStyleHelper.AddHorizontalLayout(demoRow2.gameObject, 10, 0);
-            UIStyleHelper.CreateButton(demoRow2, "DemoEcoLow", "ECO 30%", Tone.Crimson, () => SetDemoEco(6), new Vector2(215f, 44f));
-            UIStyleHelper.CreateButton(demoRow2, "DemoEcoHigh", "ECO 100%", Tone.Emerald, () => SetDemoEco(20), new Vector2(215f, 44f));
+            if (SaveManager.IsQaSession) BuildQaControls(col);
 
             // ================================================================== Visual Controls & Icon Guide Panel
             var cmc = UIStyleHelper.CreateModalCard(canvas.transform, "ControlsPanel", new Vector2(760f, 668f), "Kontrol & Panduan Cepat",
@@ -357,29 +344,58 @@ namespace DermagaLestari
             if (volTxt != null) volTxt.text = UIStyleHelper.Num($"{Mathf.RoundToInt(AudioListener.volume * 100)}%");
         }
 
-        void JumpDemoDay(int day)
+        void BuildQaControls(RectTransform column)
         {
-            var gm = GameManager.Instance;
-            var s = gm.State;
-            s.day = day;
-            s.energy = 10;
-            s.fuel = 20;
-            if (day >= 3) s.story.blackMarketUnlocked = true;
-            if (day >= 5) { s.reputation = 75; s.story.blackMarketUnlocked = true; }
-            if (day >= 6) s.money = Mathf.Max(s.money, 120000);
-            GameEvents.RaiseStateChanged();
-            GameEvents.RaiseToast($"[Demo] Hari diset ke {day}", ToastType.Info);
-            TogglePause(false);
+            var heading = UIStyleHelper.CreateCaptionText(column, "QaHeading", "PANEL QA | SAVE TERPISAH",
+                TextAnchor.MiddleCenter, UIStyleHelper.GoldBrass);
+            heading.rectTransform.sizeDelta = new Vector2(440f, 28f);
+            AddQaButton("QaSupplies", "BEKAL UJI", Tone.Emerald, s =>
+            {
+                s.money = Mathf.Max(s.money, 150000);
+                s.energy = GameConfig.MaxEnergy;
+                s.fuel = GameConfig.MaxFuel;
+                s.baitUdangPacks = Mathf.Max(s.baitUdangPacks, 5);
+            });
+            AddQaButton("QaDay3", "HARI 3 | TERUMBU", Tone.Slate, s => SetQaDay(s, 3));
+            AddQaButton("QaDay5", "HARI 5 | LAUT LEPAS", Tone.Slate, s =>
+            {
+                SetQaDay(s, 5);
+                if (!s.HasUpgrade("upg_engine_efficient")) s.ownedUpgradeIds.Add("upg_engine_efficient");
+            });
+            AddQaButton("QaDay6", "HARI 6 | MALAM", Tone.Amber, s =>
+            {
+                SetQaDay(s, 6);
+                s.hoursWaitedToday = 14f;
+            });
+            AddQaButton("QaReefLow", "POPULASI KARANG 6", Tone.Crimson, s => SetQaReef(s, 6));
+            AddQaButton("QaReefHigh", "POPULASI KARANG 20", Tone.Emerald, s => SetQaReef(s, 20));
+
+            void AddQaButton(string id, string label, Tone tone, System.Action<GameState> change)
+            {
+                UIStyleHelper.CreateButton(column, id, label, tone, () =>
+                {
+                    var state = GameManager.Instance.State;
+                    change(state);
+                    GameEvents.RaiseStateChanged();
+                    TogglePause(false);
+                    GameEvents.RaiseToast($"[QA] {label}", ToastType.Info);
+                }, new Vector2(440f, 44f));
+            }
         }
 
-        void SetDemoEco(int reefPop)
+        static void SetQaDay(GameState state, int day)
         {
-            var gm = GameManager.Instance;
-            var m = gm.State.GetMap("coral_reef");
-            if (m != null) m.population = reefPop;
-            GameEvents.RaiseStateChanged();
-            GameEvents.RaiseToast($"[Demo] Eco Terumbu Karang -> {EcoPopulationManager.CalculateEcoPercent(gm.State)}%", ToastType.Info);
-            TogglePause(false);
+            state.day = day;
+            state.energy = GameConfig.MaxEnergy;
+            state.fuel = GameConfig.MaxFuel;
+            state.energyUsedToday = 0;
+            state.hoursWaitedToday = 0f;
+        }
+
+        static void SetQaReef(GameState state, int population)
+        {
+            var reef = state.GetMap("coral_reef");
+            if (reef != null) reef.population = population;
         }
 
         static void QuitGame()

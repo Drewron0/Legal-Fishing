@@ -21,6 +21,7 @@ namespace DermagaLestari
             public Image icon;
             public TextMeshProUGUI value;
             public TextMeshProUGUI sub;
+            public PlateKind kind;
         }
 
         public sealed class OrbGauge
@@ -113,9 +114,9 @@ namespace DermagaLestari
         /// <summary>Kept for old callers: numbers now use the body font too.</summary>
         public static TMP_FontAsset CondensedFont => DefaultFont;
 
-        /// <summary>Heading font (Barlow Condensed SemiBold: hull-paint lettering, sturdy not cute; user 2026-12-01).</summary>
+        /// <summary>Heading font: Saira Stencil One, stencilled like crates and hull numbers (user's pick 2026-12-01).</summary>
         public static TMP_FontAsset TitleFont =>
-            _titleFont != null ? _titleFont : (_titleFont = Resources.Load<TMP_FontAsset>("Fonts/BarlowCondensed-SemiBold SDF") ?? DefaultFont);
+            _titleFont != null ? _titleFont : (_titleFont = Resources.Load<TMP_FontAsset>("Fonts/SairaStencilOne-Regular SDF") ?? DefaultFont);
 
         static readonly Dictionary<string, Sprite> _spriteCache = new Dictionary<string, Sprite>();
         static Sprite _fallbackPanel, _fallbackButton, _fallbackPill, _fallbackRing, _fallbackSmall, _fallbackRounded;
@@ -921,6 +922,57 @@ namespace DermagaLestari
             return new RadialGauge { root = root, ringFill = ring, icon = ic, percentTxt = pct, captionTxt = cap };
         }
 
+        // ------------------------------------------------------------------ Stat plates (Docs/13 bagian 4)
+        /// <summary>Which 3D plate a stat or chip sits on (user 2026-12-01): painted steel for the HUD outside any window,
+        /// a wooden plank inside windows and dialogues, brass for value chips (prices, Lm limits, status tags).</summary>
+        public enum PlateKind { Hud, Modal, Chip }
+
+        public static Sprite PlateSprite(PlateKind k) => LoadUISprite(k == PlateKind.Hud ? "UI/Badges/badge_steel"
+            : k == PlateKind.Modal ? "UI/Badges/badge_wood" : "UI/Badges/badge_brass") ?? PillSprite;
+
+        /// <summary>Hud when the element lives on the HUD canvas, Modal otherwise.</summary>
+        public static PlateKind PlateFor(Transform parent)
+        {
+            var c = parent != null ? parent.GetComponentInParent<Canvas>() : null;
+            var root = c != null ? c.rootCanvas : null;
+            return root != null && root.name.Contains("HUD") ? PlateKind.Hud : PlateKind.Modal;
+        }
+
+        public static Color PlateTint(PlateKind k, Tone tone) =>
+            k == PlateKind.Hud ? Opaque(Color.Lerp(ToneTop[(int)tone], Color.black, 0.12f))
+            : k == PlateKind.Chip ? Color.Lerp(Color.white, ToneTop[(int)tone], tone == Tone.Amber || tone == Tone.Slate ? 0.15f : 0.55f)
+            : Color.white;
+
+        /// <summary>Fastener size and distance from the plate end for a plate of height h.</summary>
+        public static float FastenerSize(float h) => Mathf.Clamp(h * 0.22f, 7f, 12f);
+        public static float FastenerInset(float h) => Mathf.Max(6f, h * 0.20f);
+
+        /// <summary>Puts the 3D plate on an image and adds two round fasteners at its ends. The fasteners are their own
+        /// images, so they stay round however the plate is stretched (user 2026-12-01: "sekrupnya ke stretch").</summary>
+        public static void StylePlate(Image img, PlateKind k, Tone tone, float h)
+        {
+            ApplySprite(img, PlateSprite(k));
+            img.pixelsPerUnitMultiplier = 96f / Mathf.Max(16f, h); // the bevel scales with the plate height
+            img.color = PlateTint(k, tone);
+            var rt = img.rectTransform;
+            for (int i = rt.childCount - 1; i >= 0; i--)
+                if (rt.GetChild(i).name.StartsWith("Fastener")) Object.Destroy(rt.GetChild(i).gameObject);
+            var sp = LoadUISprite(k == PlateKind.Modal ? "UI/Badges/rivet_brass" : "UI/Badges/screw_steel");
+            float f = FastenerSize(h), inset = FastenerInset(h);
+            for (int side = 0; side < 2; side++)
+            {
+                var g = new GameObject(side == 0 ? "FastenerL" : "FastenerR").AddComponent<Image>();
+                g.transform.SetParent(rt, false);
+                g.sprite = sp; g.preserveAspect = true; g.raycastTarget = false;
+                var r = g.rectTransform;
+                r.anchorMin = r.anchorMax = new Vector2(side, 0.5f);
+                r.pivot = new Vector2(0.5f, 0.5f);
+                r.sizeDelta = new Vector2(f, f);
+                r.anchoredPosition = new Vector2(side == 0 ? inset + f * 0.5f : -(inset + f * 0.5f), 0f);
+                g.transform.SetAsFirstSibling(); // under the icon and the text
+            }
+        }
+
         /// <summary>Reference #1 & #2 icon-first status badge (crisp icon left + concise number right).</summary>
         public static HudBadge CreateIconBadge(Transform parent, string name, string iconName, Tone tone, Vector2 size, int fontSize = 16)
         {
@@ -929,13 +981,13 @@ namespace DermagaLestari
             var rt = go.AddComponent<RectTransform>();
             rt.sizeDelta = size;
             var bg = go.AddComponent<Image>();
-            ApplySprite(bg, PillSprite);
             bg.raycastTarget = false;
-            bg.color = Opaque(Color.Lerp(ToneDark(tone), Navy, 0.45f)); // opaque: wood grain must not show through ovals
+            var kind = PlateFor(parent);
+            StylePlate(bg, kind, tone, size.y);
 
-            // icon 55% of the badge height, 14 px in from the edge, 10 px to the number (user 2026-12-01: "jangan mepet")
+            // icon 55% of the badge height, after the fastener and 10 px clear of it (user 2026-12-01: "jangan mepet")
             float icSz = Mathf.Clamp(size.y * 0.55f, 18f, 28f);
-            float inset = Mathf.Max(IconInset + 2f, (size.y - icSz) * 0.5f + 2f);
+            float inset = FastenerInset(size.y) + FastenerSize(size.y) + 8f;
             var ic = CreateIcon(rt, "Icon", iconName, icSz, Color.white);
             ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0f, 0.5f);
             ic.rectTransform.pivot = new Vector2(0f, 0.5f);
@@ -947,8 +999,9 @@ namespace DermagaLestari
             val.rectTransform.offsetMax = new Vector2(-(inset + 2f), -2f);
             val.textWrappingMode = TextWrappingModes.NoWrap;
             val.enableAutoSizing = true; val.fontSizeMin = MinFontFit; val.fontSizeMax = BodySize;
+            Outline(val, 0.12f, InkDark);
 
-            return new HudBadge { root = rt, bg = bg, icon = ic, value = val };
+            return new HudBadge { root = rt, bg = bg, icon = ic, value = val, kind = kind };
         }
 
         /// <summary>Shows a small label under the element while the mouse is over it (what a HUD badge means).</summary>
@@ -963,7 +1016,7 @@ namespace DermagaLestari
         public static void SetBadgeTone(HudBadge badge, Tone tone)
         {
             if (badge == null || badge.bg == null) return;
-            badge.bg.color = Opaque(Color.Lerp(ToneDark(tone), Navy, 0.40f));
+            badge.bg.color = PlateTint(badge.kind, tone);
         }
 
         /// <summary>Reference #5 circular ornate wooden helm medallion for Main Menu modes.</summary>
@@ -1183,19 +1236,19 @@ namespace DermagaLestari
 
             // one size for every name (audit 2026-12-01: auto-size made each row's name a different size)
             var t = CreateText(rt, "Title", sp != null ? sp.localName : "", 15, InkDark, TextAnchor.LowerLeft, FontStyle.Bold);
-            SetRole(t, TextRole.H3); t.enableAutoSizing = true; t.fontSizeMin = BodySize; t.fontSizeMax = H3Size; // row title = H3
-            CentreLine(t.rectTransform, 74f, 128f, true);
+            SetRole(t, TextRole.H3); t.enableAutoSizing = true; t.fontSizeMin = CaptionSize; t.fontSizeMax = H3Size; // row title = H3
+            CentreLine(t.rectTransform, 74f, 140f, true);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             t.overflowMode = TextOverflowModes.Ellipsis;
 
             var sub = CreateText(rt, "Sub", subInfo, 14, new Color(0.36f, 0.27f, 0.18f), TextAnchor.UpperLeft);
-            CentreLine(sub.rectTransform, 74f, 128f, false);
+            CentreLine(sub.rectTransform, 74f, 140f, false);
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Truncate;
 
             if (!string.IsNullOrEmpty(rightBadge))
             {
-                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(112f, 28f), true, 13);
+                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(124f, 28f), true, 13);
                 var prt = (RectTransform)p.transform.parent;
                 prt.anchorMin = prt.anchorMax = new Vector2(1f, 0.5f);
                 prt.pivot = new Vector2(1f, 0.5f);
@@ -1285,12 +1338,13 @@ namespace DermagaLestari
             var rt = go.AddComponent<RectTransform>();
             rt.sizeDelta = size;
             var img = go.AddComponent<Image>();
-            ApplySprite(img, PillSprite);
             img.raycastTarget = false;
-            // a chip is caption text in the body font with 14 px side padding (Docs/13 bagian 3)
+            StylePlate(img, PlateKind.Chip, tone, size.y);
+            // a chip is caption text on a brass plate, clear of its two screws (Docs/13 bagian 3, 4)
+            float pad = FastenerInset(size.y) + FastenerSize(size.y) + 3f;
             var txt = CreateText(rt, "Text", label, CaptionSize, Color.white, TextAnchor.MiddleCenter);
-            txt.rectTransform.offsetMin = new Vector2(14, 0);
-            txt.rectTransform.offsetMax = new Vector2(-14, 0);
+            txt.rectTransform.offsetMin = new Vector2(pad, 0);
+            txt.rectTransform.offsetMax = new Vector2(-pad, 0);
             txt.textWrappingMode = TextWrappingModes.NoWrap;
             txt.enableAutoSizing = true;
             txt.fontSizeMin = MinFontFit;
@@ -1304,7 +1358,8 @@ namespace DermagaLestari
             var pill = pillText.transform.parent;
             Color c = ToneTop[(int)tone];
             Color d = ToneBottom[(int)tone];
-            pill.GetComponent<Image>().color = Opaque(solid ? c : Color.Lerp(d, Navy, 0.35f));
+            pill.GetComponent<Image>().color = PlateTint(PlateKind.Chip, tone);
+            Outline(pillText, 0.12f, InkDark);
         }
 
         public static string CaptionHex(Tone tone) => ColorUtility.ToHtmlStringRGB(Color.Lerp(ToneTop[(int)tone], GoldBrass, 0.45f));
