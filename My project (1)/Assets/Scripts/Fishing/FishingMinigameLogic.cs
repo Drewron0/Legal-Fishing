@@ -40,6 +40,8 @@ namespace DermagaLestari
         public int Round { get; private set; }               // presses done (0..3)
         public readonly int[] Results = new int[3];          // 0 = not yet, 1 = miss, 2 = yellow, 3 = green
         public const int TimingRounds = 3;
+        public const int MaxMisses = 3;
+        public int Misses { get; private set; }
 
         // Tracking
         public float FishPos { get; private set; }
@@ -140,6 +142,7 @@ namespace DermagaLestari
             dashTimer = 0f;
             Round = 0;
             for (int i = 0; i < Results.Length; i++) Results[i] = 0;
+            Misses = 0;
             slipped = false;
 
             if (Kind == MinigameKind.Timing)
@@ -294,16 +297,32 @@ namespace DermagaLestari
             if (!IsActive || Kind != MinigameKind.Timing || Round >= TimingRounds) return 0;
             int r = PointerPos >= GreenZoneStart && PointerPos <= GreenZoneStart + GreenZoneWidth ? 3
                   : PointerPos >= YellowStart && PointerPos <= YellowStart + YellowWidth ? 2 : 1;
-            Results[Round++] = r;
             GameEvents.RaiseSfx(r == 3 ? SfxType.Success : r == 2 ? SfxType.Splash : SfxType.LineSnap);
 
-            if (r == 1) { Complete(false, false, "Hentakan meleset! Ikan lepas. Hentak saat pelampung di zona kuning atau hijau."); return r; }
+            // A miss costs one landed strike instead of the whole fish (user 2026-12-01: "kalau kliknya salah dibikin -1
+            // aja progressnya daripada langsung gagal"). The fish only escapes after MaxMisses misses.
+            if (r == 1)
+            {
+                Misses++;
+                if (Round > 0) Results[--Round] = 0;
+                if (Misses >= MaxMisses) { Complete(false, false, "Tiga kali meleset, ikan lepas. Hentak saat pelampung di zona kuning atau hijau."); return r; }
+                GameEvents.RaiseToast($"Meleset! Satu hentakan hilang ({MaxMisses - Misses} kesempatan lagi).", ToastType.Warn);
+                PlaceTimingZone();
+                return r;
+            }
+            Results[Round++] = r;
             if (Round >= TimingRounds)
             {
                 int greens = 0;
                 foreach (var x in Results) if (x == 3) greens++;
-                if (greens == 0) Complete(false, false, "Tiga hentakan kuning saja, ikan lepas. Butuh minimal satu hijau.");
-                else Complete(true, greens == TimingRounds);
+                if (greens == 0)
+                {
+                    // three yellows: the hook is not set yet, the last strike does not count; keep going
+                    Results[--Round] = 0;
+                    GameEvents.RaiseToast("Kail belum tertancap. Butuh minimal satu hentakan hijau.", ToastType.Info);
+                    PlaceTimingZone();
+                }
+                else Complete(true, greens == TimingRounds && Misses == 0);
             }
             else PlaceTimingZone();
             return r;

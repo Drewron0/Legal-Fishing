@@ -33,23 +33,22 @@ namespace DermagaLestari.Tests
             Assert.AreEqual(MinigameKind.Timing, f.Kind);
             Assert.Greater(f.YellowWidth, f.GreenZoneWidth);
 
-            // three yellows: no green -> the fish escapes
+            // three yellows: no green yet -> the last strike is dropped and the fight goes on
             for (int i = 0; i < 3; i++) { SetPointer(f, f.YellowStart + 0.005f); Assert.AreEqual(2, f.PressTiming()); }
-            Assert.IsFalse(f.IsActive);
-            Assert.IsFalse(f.LastCaught);
+            Assert.IsTrue(f.IsActive);
+            Assert.AreEqual(2, f.Round);
+            SetPointer(f, f.GreenZoneStart + f.GreenZoneWidth * 0.5f); Assert.AreEqual(3, f.PressTiming());
+            Assert.IsTrue(f.LastCaught, "two yellows and a green land the fish");
 
-            // green, yellow, yellow -> caught
+            // a miss costs one landed strike, not the fish; three misses lose it
             f = Start("fish_kerapu_macan", 7, "gear_handline");
             SetPointer(f, f.GreenZoneStart + f.GreenZoneWidth * 0.5f); Assert.AreEqual(3, f.PressTiming());
-            SetPointer(f, f.YellowStart + 0.005f); Assert.AreEqual(2, f.PressTiming());
-            SetPointer(f, f.YellowStart + 0.005f); Assert.AreEqual(2, f.PressTiming());
-            Assert.IsTrue(f.LastCaught);
-
-            // any miss ends the fight
-            f = Start("fish_kerapu_macan", 7, "gear_handline");
-            SetPointer(f, f.YellowStart > 0.1f ? 0.02f : 0.98f);
-            Assert.AreEqual(1, f.PressTiming());
+            SetPointer(f, f.YellowStart > 0.1f ? 0.02f : 0.98f); Assert.AreEqual(1, f.PressTiming());
+            Assert.IsTrue(f.IsActive);
+            Assert.AreEqual(0, f.Round);
+            for (int i = 0; i < 2; i++) { SetPointer(f, f.YellowStart > 0.1f ? 0.02f : 0.98f); f.PressTiming(); }
             Assert.IsFalse(f.IsActive);
+            Assert.IsFalse(f.LastCaught);
         }
 
         [Test]
