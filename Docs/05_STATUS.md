@@ -7,7 +7,7 @@
   tangkapan. `DLTextAudit` 0 temuan setelah deskripsi Bubu Lipat dipersingkat (sebelumnya meluap 3 baris).
 - Napoleon dicek di teks resmi Kepmen KP 37/2013: dilindungi 100 g-1 kg dan > 3 kg, 1-3 kg lewat kuota. Teks Buku Saku
   diperbarui; aturan game tetap (selalu wajib dilepas). Manta, hiu paus, hiu martil sesuai peraturan (`09` bagian 5).
-- Lm ekor kuning: studi Kep. Kei 2016 sekitar 21,6-22,3 cm; game tetap 18 cm (angka gameplay tidak diubah).
+- Lm ekor kuning: studi Kep. Kei 2016 sekitar 21,6-22,3 cm; batas game dinaikkan 18 -> 22 cm atas persetujuan user.
 
 ## 2026-12-01 malam (aset Blender bisa diedit manual - Claude)
 - Generator pindah ke `AssetGenerator/` (Blender, UI, Audio), jalan hanya bila diminta; jalur repo tidak lagi ditulis mati.
