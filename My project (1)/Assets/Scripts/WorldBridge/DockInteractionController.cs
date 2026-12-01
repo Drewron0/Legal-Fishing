@@ -62,15 +62,20 @@ namespace DermagaLestari
                 Transform target = null;
                 foreach (var t in all) if (t.name.StartsWith(d.key) && t.gameObject.activeInHierarchy) { target = t; break; }
                 if (target == null) continue;
-                var rends = target.GetComponentsInChildren<Renderer>();
+                var rends = target.GetComponentsInChildren<Renderer>(true);
                 if (rends.Length == 0) continue;
                 Bounds b = rends[0].bounds;
                 foreach (var r in rends) b.Encapsulate(r.bounds);
+                FitHitbox(target, b);
 
                 var pill = UIStyleHelper.CreatePanel(markerRoot, "Marker_" + d.key, UIStyleHelper.Opaque(UIStyleHelper.InkDark),
                     Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(132f, 36f));
                 UIStyleHelper.ApplySprite(pill.GetComponent<Image>(), UIStyleHelper.PillSprite);
-                pill.GetComponent<Image>().raycastTarget = false;
+                var key = d.key; // the floating marker is a button too
+                var mb = pill.gameObject.AddComponent<Button>();
+                mb.targetGraphic = pill.GetComponent<Image>();
+                mb.transition = Selectable.Transition.None;
+                mb.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); Activate(key, default); });
                 var ic = UIStyleHelper.CreateIcon(pill, "Ico", d.icon, 22f, UIStyleHelper.GoldBrass);
                 ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0f, 0.5f);
                 ic.rectTransform.pivot = new Vector2(0f, 0.5f);
@@ -98,12 +103,19 @@ namespace DermagaLestari
                    || (MainMenuAndPauseUI.Instance != null && MainMenuAndPauseUI.Instance.IsOverlayOpen);
         }
 
-        string MatchUnderMouse(Camera cam, Vector2 screen, out RaycastHit hit)
+        /// <summary>Replaces whatever colliders a clickable place had with one box that fits its visible body (tester
+        /// 2026-12-01: the click area of the houses did not match where the house is drawn).</summary>
+        static void FitHitbox(Transform target, Bounds world)
         {
-            hit = default;
-            Ray ray = cam.ScreenPointToRay(screen);
-            if (!Physics.Raycast(ray, out hit, 250f)) return "";
-            Transform t = hit.collider.transform;
+            foreach (var c in target.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            var bc = target.gameObject.AddComponent<BoxCollider>();
+            bc.center = target.InverseTransformPoint(world.center);
+            Vector3 size = target.InverseTransformVector(world.size);
+            bc.size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
+        }
+
+        static string Clickable(Transform t)
+        {
             while (t != null)
             {
                 if (t.name.StartsWith("Bldg_") || t.name == "KM_HARAPAN_II" || t.name == "Boat_Penadah_Darma"
@@ -112,7 +124,26 @@ namespace DermagaLestari
                     return t.name;
                 t = t.parent;
             }
-            return hit.collider.gameObject.name;
+            return "";
+        }
+
+        static readonly RaycastHit[] _hits = new RaycastHit[16];
+
+        /// <summary>Nearest clickable thing along the mouse ray; the walkable beach and pier never block it.</summary>
+        string MatchUnderMouse(Camera cam, Vector2 screen, out RaycastHit hit)
+        {
+            hit = default;
+            Ray ray = cam.ScreenPointToRay(screen);
+            int n = Physics.RaycastNonAlloc(ray, _hits, 250f);
+            float best = float.MaxValue;
+            string match = "";
+            for (int i = 0; i < n; i++)
+            {
+                string m = Clickable(_hits[i].collider.transform);
+                if (m.Length == 0 || _hits[i].distance >= best) continue;
+                best = _hits[i].distance; match = m; hit = _hits[i];
+            }
+            return match;
         }
 
         void LateUpdate()
@@ -157,6 +188,14 @@ namespace DermagaLestari
             string matched = MatchUnderMouse(cam, mouse.position.ReadValue(), out RaycastHit hit);
             if (string.IsNullOrEmpty(matched)) return;
 
+            Activate(matched, hit);
+        }
+
+        void Activate(string matched, RaycastHit hit)
+        {
+            var hud = GameHUDController.Instance;
+            var gm = GameManager.Instance;
+            if (hud == null || gm == null) return;
             if (!gm.State.IsAtSea)
             {
                 if (matched.Contains("Bldg_TPI")) hud.modals.OpenMarket(false);
