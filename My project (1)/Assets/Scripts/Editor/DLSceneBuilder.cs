@@ -291,33 +291,56 @@ namespace DermagaLestari.EditorTools
             Place("Bldg_FuelStation", c.env, new Vector3(24f, 1.02f, -12.5f), -15f);
 
             var rng = new System.Random(7);
-            Vector3[] palms = { new Vector3(-27, 1, -12), new Vector3(-31, 1, -24), new Vector3(-12, 1, -27), new Vector3(3.5f, 1, -24),
-                                new Vector3(20, 1, -24), new Vector3(31, 1, -20), new Vector3(-24, 1, -6), new Vector3(16, 1, -8),
-                                new Vector3(36, 1, -12), new Vector3(-38, 1, -16) };
-            foreach (var p in palms) Place("Palm", c.env, p, (float)rng.NextDouble() * 360f, 0.85f + (float)rng.NextDouble() * 0.35f);
-            Vector3[] mangroves = { new Vector3(-40, 0.3f, -2), new Vector3(-35, 0.4f, -4), new Vector3(-43, 0.2f, 1),
-                                    new Vector3(38, 0.3f, -2), new Vector3(42, 0.2f, 1), new Vector3(34, 0.4f, -5) };
-            foreach (var p in mangroves) Place("Prop_Mangrove", c.env, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.4f);
+            // Everything below is set on the real ground (tester 2026-12-01: palms, mangroves and rocks stood in the sea).
+            // The village beach is only about 56 m wide (|x| <= 28); the hill starts behind it at z -42.
+            var probe = new GroundProbe(c.env, "Dock_Shore", "Hinterland_Dock");
+            Vector3 Dry(Vector3 p, float minY = 0.6f)
+            {
+                while (probe.Y(p.x, p.z) < minY && Mathf.Abs(p.x) > 1f) p.x -= Mathf.Sign(p.x); // walk inland
+                return new Vector3(p.x, probe.Y(p.x, p.z), p.z);
+            }
+            Vector3[] palms = { new Vector3(-27, 1, -12), new Vector3(-26, 1, -25), new Vector3(-12, 1, -27), new Vector3(3.5f, 1, -24),
+                                new Vector3(20, 1, -24), new Vector3(26, 1, -20), new Vector3(-24, 1, -6), new Vector3(16, 1, -8),
+                                new Vector3(27, 1, -12), new Vector3(-27, 1, -17), new Vector3(-21, 1, -34), new Vector3(25, 1, -33),
+                                new Vector3(-4, 1, -37), new Vector3(13, 1, -38) };
+            foreach (var p in palms) Place("Palm", c.env, Dry(p) - new Vector3(0f, 0.05f, 0f), (float)rng.NextDouble() * 360f, 0.85f + (float)rng.NextDouble() * 0.35f);
 
-            // beach detail (tester 2026-12-01: "kurang detail"): rock clusters, beach grass at the foot of the hill and
-            // between the houses, a few rocks along the waterline
+            // mangroves belong in the shallow water at the edge of the beach, roots wet, not out in the open sea
+            for (int side = -1; side <= 1; side += 2)
+                for (float z = -38f; z <= -4f; z += 4.2f + (float)rng.NextDouble() * 1.6f)
+                {
+                    float x = 22f * side;
+                    while (probe.Y(x, z) > -0.15f && Mathf.Abs(x) < 50f) x += side * 0.5f;   // first wet spot
+                    x += side * (0.6f + (float)rng.NextDouble() * 1.2f);
+                    if (probe.Y(x, z) < -1.6f) continue;   // too deep here
+                    Place("Prop_Mangrove", c.env, new Vector3(x, 0.05f, z + (float)rng.NextDouble() - 0.5f), (float)rng.NextDouble() * 360f, 0.75f + (float)rng.NextDouble() * 0.4f);
+                }
+
+            // beach detail (tester 2026-12-01: "kurang detail"): rock clusters at the waterline and at the foot of the hill,
+            // beach grass between the houses
             var detail = new System.Random(19);
-            Vector3[] rockSpots = { new Vector3(-36, 1.0f, -30), new Vector3(-28, 1.0f, -36), new Vector3(30, 1.0f, -33), new Vector3(40, 1.0f, -26),
-                                    new Vector3(-14, 1.0f, -36), new Vector3(8, 1.0f, -37), new Vector3(19, 1.0f, -36), new Vector3(-44, 0.4f, -8) };
+            Vector3[] rockSpots = { new Vector3(-30, 0, -31), new Vector3(-24, 0, -39), new Vector3(29, 0, -33), new Vector3(31, 0, -24),
+                                    new Vector3(-14, 0, -39), new Vector3(8, 0, -40), new Vector3(19, 0, -39), new Vector3(-31, 0, -8),
+                                    new Vector3(30, 0, -5), new Vector3(-29, 0, -2) };
             foreach (var p in rockSpots)
                 for (int k = 0; k < 3; k++)
                 {
-                    var off = new Vector3((float)detail.NextDouble() * 2.4f - 1.2f, 0f, (float)detail.NextDouble() * 2.4f - 1.2f);
-                    Place("Reef_Rock", c.env, p + off, (float)detail.NextDouble() * 360f, 0.35f + (float)detail.NextDouble() * 0.45f);
+                    var q = p + new Vector3((float)detail.NextDouble() * 2.4f - 1.2f, 0f, (float)detail.NextDouble() * 2.4f - 1.2f);
+                    q.y = Mathf.Max(probe.Y(q.x, q.z), -0.8f) - 0.12f;   // sits on the sand or just breaks the surface
+                    Place("Reef_Rock", c.env, q, (float)detail.NextDouble() * 360f, 0.35f + (float)detail.NextDouble() * 0.45f);
                 }
-            for (int k = 0; k < 26; k++)
+            for (int k = 0; k < 34; k++)
             {
-                float x = -42f + (float)detail.NextDouble() * 84f;
-                float z = k < 16 ? -30f - (float)detail.NextDouble() * 8f : -4f - (float)detail.NextDouble() * 22f;
+                float x = -27f + (float)detail.NextDouble() * 54f;
+                float z = k < 20 ? -30f - (float)detail.NextDouble() * 10f : -4f - (float)detail.NextDouble() * 22f;
                 if (Mathf.Abs(x - 11f) < 6f && z > -24f || Mathf.Abs(x + 7.5f) < 5f && z > -22f || Mathf.Abs(x + 18.5f) < 5f && z > -25f || Mathf.Abs(x) < 3f)
                     continue; // keep the house fronts and the pier path clear
-                Place("Seaweed", c.env, new Vector3(x, 1.05f, z), (float)detail.NextDouble() * 360f, 0.5f + (float)detail.NextDouble() * 0.4f);
+                if (probe.Y(x, z) < 0.6f) continue;
+                Place("Seaweed", c.env, new Vector3(x, probe.Y(x, z) + 0.03f, z), (float)detail.NextDouble() * 360f, 0.5f + (float)detail.NextDouble() * 0.4f);
             }
+
+            DockVillageLife(c, probe, detail);
+            probe.Dispose();
 
             // NPCs (Raka is the player avatar -> Antigravity's controller; not placed here)
             Place("NPC_PakSabar", c.npcs, new Vector3(8.5f, 1.05f, -10.5f), 200f);
@@ -853,7 +876,14 @@ namespace DermagaLestari.EditorTools
             // green cap + palms so the islands read as tropical at distance
             var cap = Object.Instantiate(mesh); cap.name = name + "_Cap";
             var cv = cap.vertices;
-            for (int i = 0; i < cv.Length; i++) { cv[i].y += 0.25f; cv[i].x *= 0.72f; cv[i].z *= 0.72f; }
+            // Same footprint as the sand; the inner part sits 0.25 m above it and the rim sinks under the sand, so the green
+            // patch ends in a ragged natural line. (It used to be shrunk to 72%, which buried it: bare hills, 2026-12-01.)
+            for (int i = 0; i < cv.Length; i++)
+            {
+                float tt = i == 0 ? 0f : ((i - 1) / segs + 1) / (float)rings;
+                float edge = tt + 0.08f * (Mathf.PerlinNoise(cv[i].x * 0.08f + seed, cv[i].z * 0.08f) - 0.5f);
+                cv[i].y += Mathf.Lerp(0.25f, -1.2f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.56f, 0.66f, edge)));
+            }
             cap.vertices = cv; cap.RecalculateNormals(); cap.RecalculateBounds();
             cap = SaveMesh(cap, $"{GenRoot}/{name}_Cap.asset");
             var capGo = new GameObject(name + "_Vegetation");
@@ -868,6 +898,163 @@ namespace DermagaLestari.EditorTools
                 float h = height * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(t * Mathf.PI * 0.5f)), 1.6f) - t * t * 4f;
                 Place("Palm", go.transform, center + new Vector3(Mathf.Cos(a) * rr, h - 0.3f, Mathf.Sin(a) * rr), (float)rng.NextDouble() * 360f, 2.2f);
             }
+        }
+
+        /// <summary>Height of the generated ground at (x, z), through temporary mesh colliders removed again by Dispose.</summary>
+        sealed class GroundProbe : System.IDisposable
+        {
+            readonly List<MeshCollider> cols = new List<MeshCollider>();
+            readonly RaycastHit[] hits = new RaycastHit[16];
+            public GroundProbe(Transform root, params string[] prefixes)
+            {
+                foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
+                {
+                    if (mf.sharedMesh == null || mf.name.EndsWith("_Vegetation")) continue;
+                    bool match = false;
+                    for (var t = mf.transform; t != null && t != root; t = t.parent)
+                        foreach (var pre in prefixes) if (t.name.StartsWith(pre)) match = true;
+                    if (!match) continue;
+                    var mc = mf.gameObject.AddComponent<MeshCollider>();
+                    mc.sharedMesh = mf.sharedMesh;
+                    cols.Add(mc);
+                }
+                Physics.SyncTransforms();
+            }
+            public float Y(float x, float z)
+            {
+                float best = -50f;
+                int n = Physics.RaycastNonAlloc(new Vector3(x, 60f, z), Vector3.down, hits, 120f);
+                for (int i = 0; i < n; i++)
+                    if (hits[i].collider is MeshCollider mc && cols.Contains(mc) && hits[i].point.y > best) best = hits[i].point.y;
+                return best;
+            }
+            public void Dispose() { foreach (var mc in cols) if (mc != null) Object.DestroyImmediate(mc); cols.Clear(); }
+        }
+
+        /// <summary>Fishing-village life on the dock beach (tester 2026-12-01: "background dermaga agak kosong"): boats pulled
+        /// up on the sand, salted-fish drying racks, gear piles, bushes along the foot of the hill, palms up the green slope.</summary>
+        static void DockVillageLife(Ctx c, GroundProbe probe, System.Random rng)
+        {
+            var root = Child(c.env, "VillageLife");
+            Vector3 On(float x, float z, float sink = 0f) => new Vector3(x, probe.Y(x, z) - sink, z);
+
+            // boats pulled up on the beach, bow toward land, resting a little tilted
+            void Beached(string prefab, float x, float z, float yaw, float roll)
+            {
+                // rest on the highest sand under the hull (bow, middle, stern), sunk a hand's width
+                var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 1.8f;
+                float y = Mathf.Max(probe.Y(x, z), Mathf.Max(probe.Y(x + fwd.x, z + fwd.z), probe.Y(x - fwd.x, z - fwd.z)));
+                var b = Place(prefab, root, new Vector3(x, y - 0.12f, z), yaw);
+                b.transform.rotation = Quaternion.Euler(0f, yaw, roll);
+                b.name = prefab + "_Beached";
+            }
+            Beached("Boat_PerahuPancing", 20.5f, -6.5f, 128f, 5f);
+            Beached("Boat_PerahuJaring", -22.5f, -3.0f, 58f, -6f);
+            Beached("Boat_PerahuPancing", -26f, -10f, 82f, 4f);
+
+            // salted-fish drying racks (jemuran ikan asin), a common sight in Indonesian fishing villages
+            DryingRack(root, On(19.5f, -21f), 8f, rng);
+            DryingRack(root, On(-13f, -8.5f), 4f, rng);
+            DryingRack(root, On(5.5f, -28f), -6f, rng);
+            DryingRack(root, On(-26f, -27f), 80f, rng);
+
+            // gear piles next to the TPI and by the beached boats
+            for (int i = 0; i < 3; i++)
+                Place("Gear_BubuLipat", root, On(15.8f, -12.4f) + new Vector3(0f, i * 0.42f, 0f), 15f + i * 25f, 0.9f).name = "Pile_BubuLipat_" + i;
+            Place("Gear_BubuLipat", root, On(-24.5f, -6.5f), 70f, 0.85f).name = "Pile_BubuLipat_3";
+            Place("Buoy_Marker", root, On(17.2f, -5.2f, 0.25f), 0f, 0.8f).transform.rotation = Quaternion.Euler(80f, 30f, 0f);
+            Place("Buoy_Marker", root, On(18.1f, -5.9f, 0.25f), 0f, 0.8f).transform.rotation = Quaternion.Euler(85f, 140f, 0f);
+            Place("Buoy_Marker", root, On(-21.3f, -6.4f, 0.25f), 0f, 0.8f).transform.rotation = Quaternion.Euler(80f, 260f, 0f);
+            Place("Prop_SortingTable", root, On(16.2f, -16.5f), 90f).name = "Village_SortingTable";
+
+            // bushes: a band along the foot of the hill and small clumps beside the houses
+            var bush = BushMesh();
+            var bushMat = AssetDatabase.LoadAssetAtPath<Material>($"{DLMaterialBuilder.MaterialsRoot}/M_Bush.mat");
+            void Bush(float x, float z, float size)
+            {
+                float y = probe.Y(x, z);
+                if (y < 0.6f) return;
+                var go = new GameObject("Bush");
+                go.transform.SetParent(root, false);
+                go.transform.SetPositionAndRotation(new Vector3(x, y - 0.1f * size, z), Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
+                go.transform.localScale = new Vector3(size * (0.9f + (float)rng.NextDouble() * 0.4f), size * (0.55f + (float)rng.NextDouble() * 0.3f), size);
+                go.AddComponent<MeshFilter>().sharedMesh = bush;
+                go.AddComponent<MeshRenderer>().sharedMaterial = bushMat;
+                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+            }
+            for (int i = 0; i < 46; i++) Bush(-30f + (float)rng.NextDouble() * 60f, -38f - (float)rng.NextDouble() * 9f, 1.2f + (float)rng.NextDouble() * 1.4f);
+            float[,] clumps = { { 4.5f, -20f }, { 19f, -21f }, { -1.5f, -19.5f }, { -13.5f, -21f }, { -25f, -21f }, { 27f, -27f },
+                                { -24f, -30f }, { 7f, -27.5f }, { -9f, -33f } };
+            for (int i = 0; i < clumps.GetLength(0); i++)
+                for (int k = 0; k < 3; k++)
+                    Bush(clumps[i, 0] + (float)rng.NextDouble() * 2f - 1f, clumps[i, 1] + (float)rng.NextDouble() * 2f - 1f, 0.6f + (float)rng.NextDouble() * 0.6f);
+
+            // palms up the hill in the part the dock camera sees (the hill showed only a few)
+            for (int i = 0, placed = 0; i < 200 && placed < 26; i++)
+            {
+                float x = -58f + (float)rng.NextDouble() * 116f, z = -44f - (float)rng.NextDouble() * 50f;
+                float y = probe.Y(x, z);
+                if (y < 1.6f) continue;
+                Place("Palm", root, new Vector3(x, y - 0.1f, z), (float)rng.NextDouble() * 360f, 1.0f + (float)rng.NextDouble() * 0.5f);
+                placed++;
+            }
+        }
+
+        /// <summary>Bamboo rack on four legs with rows of split fish drying in the sun.</summary>
+        static void DryingRack(Transform parent, Vector3 pos, float yaw, System.Random rng)
+        {
+            var rack = new GameObject("DryingRack");
+            rack.transform.SetParent(parent, false);
+            rack.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            var bamboo = AssetDatabase.LoadAssetAtPath<Material>($"{DLMaterialBuilder.MaterialsRoot}/M_Bamboo.mat");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>($"{DLMaterialBuilder.MaterialsRoot}/M_Straw.mat");
+            var fish = AssetDatabase.LoadAssetAtPath<Material>($"{DLMaterialBuilder.MaterialsRoot}/M_FishKembung.mat");
+            void Box(string n, Vector3 lp, Vector3 size, Material m, float rotY = 0f)
+            {
+                var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(b.GetComponent<Collider>());
+                b.name = n;
+                b.transform.SetParent(rack.transform, false);
+                b.transform.localPosition = lp; b.transform.localRotation = Quaternion.Euler(0f, rotY, 0f); b.transform.localScale = size;
+                b.GetComponent<MeshRenderer>().sharedMaterial = m;
+                GameObjectUtility.SetStaticEditorFlags(b, StaticEditorFlags.BatchingStatic);
+            }
+            const float w = 2.6f, d = 1.1f, h = 0.85f;
+            for (int i = 0; i < 4; i++)
+                Box("Leg", new Vector3((i % 2 == 0 ? -1 : 1) * w * 0.46f, h * 0.5f, (i < 2 ? -1 : 1) * d * 0.42f), new Vector3(0.07f, h, 0.07f), bamboo);
+            Box("Rail_A", new Vector3(0f, h, -d * 0.42f), new Vector3(w, 0.06f, 0.06f), bamboo);
+            Box("Rail_B", new Vector3(0f, h, d * 0.42f), new Vector3(w, 0.06f, 0.06f), bamboo);
+            Box("Mat", new Vector3(0f, h + 0.035f, 0f), new Vector3(w * 0.96f, 0.02f, d * 0.9f), mat);
+            for (int r = 0; r < 3; r++)
+                for (int k = 0; k < 7; k++)
+                {
+                    if (rng.NextDouble() < 0.15) continue;
+                    Box("Fish", new Vector3(-w * 0.4f + k * w * 0.8f / 6f, h + 0.06f, -d * 0.3f + r * d * 0.3f),
+                        new Vector3(0.14f, 0.02f, 0.26f), fish, (float)rng.NextDouble() * 30f - 15f);
+                }
+        }
+
+        /// <summary>Low-poly bush blob (one shared mesh asset for every bush).</summary>
+        static Mesh BushMesh()
+        {
+            var path = $"{GenRoot}/Bush_Blob.asset";
+            var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (old != null) return old;
+            var src = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+            var v = src.vertices;
+            var r = new System.Random(5);
+            var cache = new Dictionary<Vector3Int, float>();
+            for (int i = 0; i < v.Length; i++)
+            {
+                var key = new Vector3Int(Mathf.RoundToInt(v[i].x * 1000f), Mathf.RoundToInt(v[i].y * 1000f), Mathf.RoundToInt(v[i].z * 1000f));
+                if (!cache.TryGetValue(key, out float k)) cache[key] = k = 0.85f + (float)r.NextDouble() * 0.3f;   // seams stay closed
+                v[i] *= k;
+                if (v[i].y < -0.1f) v[i].y = -0.1f;   // flat bottom
+            }
+            var mesh = new Mesh { name = "Bush_Blob" };
+            mesh.SetVertices(v); mesh.SetTriangles(src.triangles, 0); mesh.uv = src.uv;
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            return SaveMesh(mesh, path);
         }
 
         static Mesh SaveMesh(Mesh mesh, string path)
