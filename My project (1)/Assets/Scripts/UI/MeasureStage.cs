@@ -124,7 +124,13 @@ namespace DermagaLestari
 
             float viewW = lengthM * 1.35f + 0.12f;
             float aspect = TexW / (float)TexH;
-            cam.orthographicSize = viewW / aspect * 0.5f;
+            // tall fish (kakap, kerapu) must fit with their fins, and the tape along the bottom must not cover them
+            // (audit 2026-12-01: fins were cut off at the bottom of the board)
+            float bodyH = TopView ? b.size.z : b.size.y;
+            float viewH = Mathf.Max(viewW / aspect, bodyH * 1.45f + 0.04f);
+            viewW = viewH * aspect;
+            cam.orthographicSize = viewH * 0.5f;
+            float lift = TopView ? 0f : viewH * 0.08f; // fish a little above the middle, clear of the tape
             if (TopView)
             {
                 cam.transform.localPosition = new Vector3(0f, 3f, 0f);
@@ -135,7 +141,7 @@ namespace DermagaLestari
             }
             else
             {
-                cam.transform.localPosition = new Vector3(0f, 0f, -3f);
+                cam.transform.localPosition = new Vector3(0f, -lift, -3f);
                 cam.transform.localRotation = Quaternion.identity;
                 boardT.localPosition = new Vector3(0f, 0f, 0.8f);
                 boardT.localRotation = Quaternion.identity;

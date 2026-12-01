@@ -311,8 +311,8 @@ namespace DermagaLestari
             var castIco = UIStyleHelper.CreateIcon(castRt, "Ico", "ico_rod", 40f, Color.white);
             castIco.rectTransform.anchorMin = castIco.rectTransform.anchorMax = new Vector2(0.5f, 0.58f);
             var castLbl = UIStyleHelper.CreateText(castRt, "Lbl", "CAST", 18, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            castLbl.rectTransform.anchorMin = new Vector2(0.15f, 0.20f);
-            castLbl.rectTransform.anchorMax = new Vector2(0.85f, 0.38f);
+            castLbl.rectTransform.anchorMin = new Vector2(0.15f, 0.18f);
+            castLbl.rectTransform.anchorMax = new Vector2(0.85f, 0.40f);
             castLbl.rectTransform.offsetMin = castLbl.rectTransform.offsetMax = Vector2.zero;
             UIStyleHelper.Outline(castLbl, 0.24f, UIStyleHelper.InkDark);
             UIStyleHelper.AddTooltip(castGo, "Lempar pancing (SPASI)");
@@ -350,8 +350,8 @@ namespace DermagaLestari
             previewNameTxt.rectTransform.anchorMin = new Vector2(0f, 0f);
             previewNameTxt.rectTransform.anchorMax = new Vector2(1f, 0f);
             previewNameTxt.rectTransform.pivot = new Vector2(0.5f, 0f);
-            previewNameTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.BoardPad, 22f);
-            previewNameTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.BoardPad, 50f);
+            previewNameTxt.rectTransform.offsetMin = new Vector2(18f, 22f); // "Cari gerombolan ikan" fits at full size
+            previewNameTxt.rectTransform.offsetMax = new Vector2(-18f, 50f);
             previewNameTxt.textWrappingMode = TextWrappingModes.NoWrap;
             previewNameTxt.enableAutoSizing = true; previewNameTxt.fontSizeMin = UIStyleHelper.MinFontFit; previewNameTxt.fontSizeMax = 15;
             UIStyleHelper.Outline(previewNameTxt, 0.16f, UIStyleHelper.InkDark);
@@ -471,7 +471,7 @@ namespace DermagaLestari
             var btnReel = UIStyleHelper.CreateButton(rt, "BtnReel", "TARIK (SPASI)", Tone.Emerald, OnReelPressed, new Vector2(196, 48), Color.white, "ico_rod");
             var rr = (RectTransform)btnReel.transform;
             rr.anchorMin = rr.anchorMax = new Vector2(0.5f, 0f);
-            rr.anchoredPosition = new Vector2(-82f, 58f);
+            rr.anchoredPosition = new Vector2(-94f, 58f);
             var et = btnReel.gameObject.AddComponent<EventTrigger>();
             var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
             down.callback.AddListener(_ => reelHeld = true);
@@ -482,7 +482,7 @@ namespace DermagaLestari
             var btnCut = UIStyleHelper.CreateButton(rt, "BtnCut", "POTONG TALI", Tone.Crimson, CutLineEarly, new Vector2(160, 48), Color.white, "ico_close");
             var cr = (RectTransform)btnCut.transform;
             cr.anchorMin = cr.anchorMax = new Vector2(0.5f, 0f);
-            cr.anchoredPosition = new Vector2(104f, 58f);
+            cr.anchoredPosition = new Vector2(112f, 58f);
 
             minigamePanel.SetActive(false);
         }
@@ -490,7 +490,7 @@ namespace DermagaLestari
         // ================================================================== Measuring step (3D fish + tape measure)
         void BuildMeasurePanel()
         {
-            var mc = UIStyleHelper.CreateModalCard(hudCanvas.transform, "MeasurePanel", new Vector2(960f, 540f), "UKUR IKAN", null, false);
+            var mc = UIStyleHelper.CreateModalCard(hudCanvas.transform, "MeasurePanel", new Vector2(960f, 590f), "UKUR IKAN", null, false);
             mc.backdrop.GetComponent<Image>().color = new Color(0.02f, 0.03f, 0.05f, 0.45f);
             measurePanel = mc.backdrop.gameObject;
             measureTitleTxt = mc.title;
@@ -508,7 +508,7 @@ namespace DermagaLestari
             var irt = measureImg.rectTransform;
             irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f);
             irt.sizeDelta = new Vector2(w, h);
-            irt.anchoredPosition = new Vector2(0f, 6f);
+            irt.anchoredPosition = new Vector2(0f, 18f); // clear of the hint above and the button below
             var drag = imgGo.AddComponent<MeasureDrag>();
             drag.onMove = SetHandleLocalX;
 
@@ -552,7 +552,7 @@ namespace DermagaLestari
             var btn = UIStyleHelper.CreateButton(mc.body, "BtnRecord", "CATAT UKURAN", Tone.Emerald, RecordMeasurement, new Vector2(260f, 50f), Color.white, "ico_ruler");
             var brt = (RectTransform)btn.transform;
             brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0f);
-            brt.anchoredPosition = new Vector2(0f, 26f);
+            brt.anchoredPosition = new Vector2(0f, 22f);
 
             measurePanel.SetActive(false);
         }
@@ -733,9 +733,13 @@ namespace DermagaLestari
             // action-based tutorial: the board says what to do, the guide points at the real button
             bool tutOn = TutorialGuide.Current(gm.State, out string tutText, out string tutTarget);
             bool paused = MainMenuAndPauseUI.Instance != null && MainMenuAndPauseUI.Instance.IsOverlayOpen;
-            if (tutorialBox.activeSelf != (tutOn && !paused)) tutorialBox.SetActive(tutOn && !paused);
+            // any window or fishing panel on screen: the board steps aside (it used to peek out behind cards) and the
+            // step text moves to a bubble at the bottom edge of the screen (audit 2026-12-01)
+            bool panelCovers = modals != null && (modals.IsPanelOpen || modals.IsDialogueOpen)
+                               || minigamePanel.activeSelf || measurePanel.activeSelf || catchPanel.activeSelf;
+            bool boardOn = tutOn && !paused && !panelCovers;
+            if (tutorialBox.activeSelf != boardOn) tutorialBox.SetActive(boardOn);
             if (tutOn && tutorialTxt.text != tutText) tutorialTxt.text = tutText;
-            bool panelCovers = modals != null && (modals.IsPanelOpen || modals.IsDialogueOpen);
             if (guide != null) guide.PointAt(tutOn && !paused ? tutTarget : "", tutText, panelCovers);
 
             BoatMovementAndScouting boatMover = null;
@@ -952,7 +956,7 @@ namespace DermagaLestari
         {
             pendingSortFish = fish;
             var spec = GameDatabase.GetSpecies(fish.speciesId);
-            catchTitleTxt.text = fish.speciesName;
+            catchTitleTxt.text = fish.speciesName.ToUpperInvariant();
             catchThumbImg.sprite = UIStyleHelper.GetThumbnail(spec != null ? spec.modelId : "", "ico_fish");
             catchGradeStar.gameObject.SetActive(fish.isGradeA);
             catchSizeTxt.text = $"<b>Panjang terukur: {measured} cm</b>\nCek batas ukuran dan status perlindungan di Buku Saku, lalu putuskan.";
@@ -1127,7 +1131,7 @@ namespace DermagaLestari
                 new DockModalsController.PickRow("Makan Nasi Bungkus", "+2 Energi, bungkus ke tong dermaga", $"Punya {s.nasiBungkusPacks}", "item_meal_nasi",
                     false, s.nasiBungkusPacks > 0, () => EatMeal(false)),
                 new DockModalsController.PickRow("Tunggu 1 jam", "Waktu berjalan tanpa energi", "", "ico_clock", false, true, () => gm.WaitHours(1f, false)),
-                new DockModalsController.PickRow("Tidur siang 2 jam", "+1 Energi", "", "ico_clock", false, true, () => gm.WaitHours(2f, true)),
+                new DockModalsController.PickRow("Tidur siang 2 jam", "+1 Energi", "", "ico_energy", false, true, () => gm.WaitHours(2f, true)),
                 new DockModalsController.PickRow("Tidur malam di Penginapan", "Akhiri hari, energi pulih", "", "ico_inn", false, true, () => modals.OpenSleep())
             };
             modals.OpenPicker("ISTIRAHAT", $"Pukul {Mathf.FloorToInt(s.ClockHour):00}:00  |  Energi {s.energy}/{GameConfig.MaxEnergy}", rows);
@@ -1143,7 +1147,7 @@ namespace DermagaLestari
                 new DockModalsController.PickRow("Tunggu 3 jam", "Cocok untuk merendam bubu", "", "ico_clock", false, true, () => gm.WaitHours(3f, false))
             };
             if (!s.IsAtSea)
-                rows.Add(new DockModalsController.PickRow("Tidur siang 2 jam", "+1 Energi", "", "ico_inn", false, true, () => gm.WaitHours(2f, true)));
+                rows.Add(new DockModalsController.PickRow("Tidur siang 2 jam", "+1 Energi", "", "ico_energy", false, true, () => gm.WaitHours(2f, true)));
             modals.OpenPicker("TUNGGU", $"Sekarang pukul {Mathf.FloorToInt(s.ClockHour):00}:00. Memancing setelah 18:00 butuh Lampu Navigasi.", rows);
         }
 

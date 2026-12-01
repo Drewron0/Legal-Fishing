@@ -75,7 +75,12 @@ namespace DermagaLestari
                 text = "Lebih kecil dari batas atau dilindungi? <b>LEPAS</b>. Kalau cukup besar, <b>SIMPAN</b>."; target = "BtnRelease"; return true;
             }
 
-            if (Active("MinigamePanel")) { text = "Ikuti panel: <b>tahan SPASI</b> (gulungan) atau <b>tekan SPASI</b> di kuning/hijau (dial)."; target = "BtnReel"; return true; }
+            if (Active("MinigamePanel"))
+            {
+                text = Active("ReelRing") ? "<b>Tahan SPASI</b> supaya busur hijau terus menutupi ikan."
+                                          : "<b>Tekan SPASI</b> saat jarum di hijau (terbaik) atau kuning.";
+                target = "BtnReel"; return true;
+            }
 
             if (!s.IsAtSea)
             {
@@ -142,15 +147,15 @@ namespace DermagaLestari
             if (bubbleTxt.text != plain)
             {
                 bubbleTxt.text = plain;
-                float w = Mathf.Min(bubbleTxt.GetPreferredValues(plain, 9999f, 0f).x + 52f, 520f);
-                bubble.sizeDelta = new Vector2(w, w >= 520f ? 66f : 44f);
+                float w = Mathf.Min(bubbleTxt.GetPreferredValues(plain, 9999f, 0f).x + 52f, 760f);
+                bubble.sizeDelta = new Vector2(w, w >= 760f ? 66f : 44f);
             }
-            Vector2 bp = centre + new Vector2(0f, dir * (Mathf.Abs(size.y) * 0.5f + 96f));
-            float halfW = ((RectTransform)canvas.transform).rect.width * 0.5f, bw = bubble.sizeDelta.x * 0.5f;
-            bp.x = Mathf.Clamp(bp.x, -halfW + bw + 12f, halfW - bw - 12f);
-            bubble.anchoredPosition = bp;
+            // Inside a window the ring alone marks the button and the step text sits in a fixed bubble on the bottom
+            // edge, under every card: an arrow or bubble next to the button covered the card's own text (audit 2026-12-01).
+            bubble.anchoredPosition = new Vector2(0f, -halfH + 16f + bubble.sizeDelta.y * 0.5f);
             Show(true);
             if (!bubbleOn) bubble.gameObject.SetActive(false); // only when a panel hides the tutorial board
+            else arrow.gameObject.SetActive(false);
         }
     }
 }
