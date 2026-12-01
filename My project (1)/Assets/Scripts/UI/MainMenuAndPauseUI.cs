@@ -27,7 +27,9 @@ namespace DermagaLestari
         Canvas canvas;
         GameObject mainMenuPanel, pausePanel, controlsPanel;
         RectTransform btnContinueRt, btnNewRt;
-        TextMeshProUGUI continueTitleTxt, volTxt;
+        TextMeshProUGUI continueTitleTxt, volTxt, pauseTitleTxt;
+        GameObject btnMainMenuGo;
+        RectTransform pauseCardRt;
         Slider volSlider;
         Image muteBtnIcon;
         bool _paused;
@@ -143,6 +145,8 @@ namespace DermagaLestari
             var pmc = UIStyleHelper.CreateModalCard(canvas.transform, "PausePanel", new Vector2(560f, 486f), "JEDA & PENGATURAN",
                 () => TogglePause(false), true, 64f);
             pausePanel = pmc.backdrop.gameObject;
+            pauseTitleTxt = pmc.title;
+            pauseCardRt = pmc.card;
             var pList = UIStyleHelper.CreatePanel(pmc.body, "Scroll", Color.clear, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             pList.GetComponent<Image>().raycastTarget = false;
             var col = UIStyleHelper.MakeScrollList(pList, 12, 4);
@@ -165,7 +169,7 @@ namespace DermagaLestari
             volTxt.textWrappingMode = TextWrappingModes.NoWrap;
 
             UIStyleHelper.CreateButton(col, "BtnHelp", "KONTROL & SIMBOL", Tone.Ocean, () => controlsPanel.SetActive(true), new Vector2(440f, 48f), Color.white, "ico_help");
-            UIStyleHelper.CreateButton(col, "BtnMM", "MENU UTAMA", Tone.Amber, () => { TogglePause(false); OpenMainMenu(); }, new Vector2(440f, 48f), Color.white, "ico_anchor");
+            btnMainMenuGo = UIStyleHelper.CreateButton(col, "BtnMM", "MENU UTAMA", Tone.Amber, () => { TogglePause(false); OpenMainMenu(); }, new Vector2(440f, 48f), Color.white, "ico_anchor").gameObject;
 
             // Demo shortcuts for the live showcase / QA
             var demoHead = UIStyleHelper.CreateCaptionText(col, "DemoHead", "LOMPAT DEMO", TextAnchor.MiddleCenter, UIStyleHelper.GoldBrass);
@@ -183,12 +187,11 @@ namespace DermagaLestari
             UIStyleHelper.CreateButton(demoRow2, "DemoEcoHigh", "ECO 100%", Tone.Emerald, () => SetDemoEco(20), new Vector2(215f, 44f));
 
             // ================================================================== Visual Controls & Icon Guide Panel
-            var cmc = UIStyleHelper.CreateModalCard(canvas.transform, "ControlsPanel", new Vector2(720f, 600f), "KONTROL & PANDUAN CEPAT",
+            var cmc = UIStyleHelper.CreateModalCard(canvas.transform, "ControlsPanel", new Vector2(760f, 668f), "KONTROL & PANDUAN CEPAT",
                 () => controlsPanel.SetActive(false), true, 64f);
             controlsPanel = cmc.backdrop.gameObject;
-            var cList = UIStyleHelper.CreatePanel(cmc.body, "List", UIStyleHelper.NavyInset, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            UIStyleHelper.StyleCard(cList, false, UIStyleHelper.NavyInset);
-            var cScroll = UIStyleHelper.MakeScrollList(cList, 10, 14);
+            var cList = UIStyleHelper.CreatePanel(cmc.body, "List", Color.clear, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var cScroll = UIStyleHelper.MakeScrollList(cList, 8, 2);
 
             AddGuideRow(cScroll, "ico_sail", "W A S D / Panah", "Kemudikan perahu", Tone.Ocean);
             AddGuideRow(cScroll, "ico_rod", "SPASI", "Lempar pancing, tahan atau hentak saat menarik", Tone.Emerald);
@@ -205,15 +208,16 @@ namespace DermagaLestari
 
         static void AddGuideRow(RectTransform parent, string iconName, string keyTitle, string desc, Tone tone)
         {
-            var row = UIStyleHelper.CreateRowCard(parent, keyTitle, desc, "", tone, tone, null, 58f);
-            var ic = UIStyleHelper.CreateIcon(row, "Ico", iconName, 30f, Color.white);
+            var row = UIStyleHelper.CreateRowCard(parent, keyTitle, desc, "", tone, tone, null, 62f);
+            row.sizeDelta = new Vector2(620f, 62f);
+            var ic = UIStyleHelper.CreateIcon(row, "Ico", iconName, 32f, Color.white);
             ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0f, 0.5f);
             ic.rectTransform.pivot = new Vector2(0f, 0.5f);
-            ic.rectTransform.anchoredPosition = new Vector2(18f, 0f);
+            ic.rectTransform.anchoredPosition = new Vector2(20f, 0f);
             var titleRt = row.Find("Title")?.GetComponent<RectTransform>();
             var subRt = row.Find("Sub")?.GetComponent<RectTransform>();
-            if (titleRt != null) titleRt.offsetMin = new Vector2(60f, titleRt.offsetMin.y);
-            if (subRt != null) subRt.offsetMin = new Vector2(60f, subRt.offsetMin.y);
+            if (titleRt != null) titleRt.offsetMin = new Vector2(68f, titleRt.offsetMin.y);
+            if (subRt != null) subRt.offsetMin = new Vector2(68f, subRt.offsetMin.y);
         }
 
         public void OpenMainMenu()
@@ -250,7 +254,17 @@ namespace DermagaLestari
         void OpenSettingsFromMenu()
         {
             RefreshVolLabel();
+            SetPauseMode(false);
             pausePanel.SetActive(true);
+        }
+
+        /// <summary>The same card serves as in-game pause and as settings from the main menu (audit 2026-12-01:
+        /// "JEDA" and a "MENU UTAMA" button made no sense when already in the main menu).</summary>
+        void SetPauseMode(bool inGame)
+        {
+            if (pauseTitleTxt != null) pauseTitleTxt.text = inGame ? "JEDA & PENGATURAN" : "PENGATURAN";
+            if (btnMainMenuGo != null) btnMainMenuGo.SetActive(inGame);
+            if (pauseCardRt != null) pauseCardRt.sizeDelta = new Vector2(560f, inGame ? 486f : 426f); // no empty band
         }
 
         void ToggleMute()
@@ -284,6 +298,8 @@ namespace DermagaLestari
 
         void LateUpdate()
         {
+            var hud = GameHUDController.Instance;
+            if (hud != null && hud.modals != null) hud.modals.SetAboveMainMenu(mainMenuPanel != null && mainMenuPanel.activeSelf);
             if (mainMenuPanel != null && mainMenuPanel.activeSelf)
             {
                 var m = GameObject.Find("Camera_MainMenu");
@@ -305,6 +321,7 @@ namespace DermagaLestari
             _paused = pause;
             Time.timeScale = pause ? 0f : 1f;
             RefreshVolLabel();
+            if (pause) SetPauseMode(true);
             pausePanel.SetActive(pause);
         }
 

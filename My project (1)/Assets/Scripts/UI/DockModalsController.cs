@@ -157,7 +157,9 @@ namespace DermagaLestari
             bodyTxt.rectTransform.offsetMin = new Vector2(10f, -96f);
             bodyTxt.rectTransform.offsetMax = new Vector2(-10f, 0f);
             bodyTxt.enableAutoSizing = true; bodyTxt.fontSizeMin = UIStyleHelper.MinFont; bodyTxt.fontSizeMax = UIStyleHelper.BodySize;
-            var listPanel = Inset(stdModeRoot.transform, "ActionList", Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0f, -108f));
+            // (audit 2026-12-01: a framed box inside the framed card around one or two buttons looked like a box in a box)
+            var listPanel = UIStyleHelper.CreatePanel(stdModeRoot.transform, "ActionList", Color.clear, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            listPanel.offsetMin = Vector2.zero; listPanel.offsetMax = new Vector2(0f, -100f);
             contentList = UIStyleHelper.MakeScrollList(listPanel, 10, 16);
             listScroll = listPanel.GetComponent<ScrollRect>();
 
@@ -171,7 +173,7 @@ namespace DermagaLestari
             UIStyleHelper.StyleTackleBox(tackleBox, false);
             var gridVp = UIStyleHelper.AddDecor(tackleBox, "Viewport", null, Color.clear);
             gridVp.offsetMin = new Vector2(26, 24); gridVp.offsetMax = new Vector2(-26, -24);
-            gridVp.gameObject.AddComponent<RectMask2D>();
+            gridVp.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 36); // a cut-off last row fades: more below
             gridVp.GetComponent<Image>().raycastTarget = true;
             shopGridContent = new GameObject("GridContent").AddComponent<RectTransform>();
             shopGridContent.SetParent(gridVp, false);
@@ -329,8 +331,15 @@ namespace DermagaLestari
             var portraitFrame = UIStyleHelper.CreatePanel(bg, "PortraitCard", UIStyleHelper.NavyCard,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-345f, 160f), new Vector2(190f, 210f));
             UIStyleHelper.StyleCard(portraitFrame);
-            dlgPortraitImg = UIStyleHelper.CreateThumbnailImage(portraitFrame, "NpcThumb", "NPC_PakSabar", "ico_anchor", 150f);
+            // head-and-shoulders crop of the full-body render (audit 2026-12-01: a tiny whole figure in a big frame)
+            var pMask = UIStyleHelper.CreatePanel(portraitFrame, "PortraitMask", new Color(0.10f, 0.15f, 0.21f, 1f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            pMask.offsetMin = new Vector2(16f, 16f); pMask.offsetMax = new Vector2(-16f, -16f);
+            pMask.GetComponent<Image>().raycastTarget = false;
+            pMask.gameObject.AddComponent<RectMask2D>();
+            dlgPortraitImg = UIStyleHelper.CreateThumbnailImage(pMask, "NpcThumb", "NPC_PakSabar", "ico_anchor", 330f);
             dlgPortraitImg.rectTransform.anchorMin = dlgPortraitImg.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            dlgPortraitImg.rectTransform.anchoredPosition = new Vector2(0f, -78f);
 
             var speechCard = UIStyleHelper.CreatePanel(bg, "SpeechBox", UIStyleHelper.NavyCard,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 132f), new Vector2(940f, 214f));
@@ -420,6 +429,14 @@ namespace DermagaLestari
 
         void AddActionBtn(string label, Color col, UnityEngine.Events.UnityAction onClick, string iconName = "")
             => UIStyleHelper.CreateButton(contentList, "Btn", label, UIStyleHelper.ToneOf(col), onClick, new Vector2(760, 50), Color.white, iconName);
+
+        /// <summary>Lifts the windows above the main menu canvas (sort 30) while the main menu is open, so the book opened
+        /// from the main menu is not drawn under the logo and the menu list (audit 2026-12-01).</summary>
+        public void SetAboveMainMenu(bool above)
+        {
+            int order = above ? 35 : 20;
+            if (modalCanvas != null && modalCanvas.sortingOrder != order) modalCanvas.sortingOrder = order;
+        }
 
         public bool IsPanelOpen => (panelRoot != null && panelRoot.activeSelf) || (pickerRoot != null && pickerRoot.activeSelf);
         public bool IsDialogueOpen => dialogueRoot != null && dialogueRoot.activeSelf;
@@ -757,7 +774,7 @@ namespace DermagaLestari
             int upkeep = EconomyManager.GetCurrentDailyUpkeep(s);
             SwitchMode(0);
             ClearChildren(contentList, listScroll);
-            SwitchMode(0, false, true, 400f);
+            SwitchMode(0, false, true, 360f);
             headerTxt.text = $"PENGINAPAN, AKHIR HARI {s.day}";
             bodyTxt.text = s.money >= upkeep
                 ? $"Biaya hidup, tambat dan perawatan hari ini: Rp{upkeep:N0}. Energi pulih penuh."
@@ -806,7 +823,7 @@ namespace DermagaLestari
             var s = GameManager.Instance.State;
             SwitchMode(0);
             ClearChildren(contentList, listScroll);
-            SwitchMode(0, false, true, 520f);
+            SwitchMode(0, false, true, 540f);
             headerTxt.text = "KERJA TAMBAHAN DERMAGA";
             bodyTxt.text = "Satu pekerjaan per hari, tanpa energi. Pilih yang paling kamu butuhkan.";
             UnityEngine.Events.UnityAction a1 = () => { EconomyManager.CompleteHarborHelper(s, "Sortir peti ikan TPI", 12000, 1, 2f, 0, 0); Close(); };
@@ -885,7 +902,9 @@ namespace DermagaLestari
                 var sp = spec;
                 var fx = s.fishdex.Find(e => e.speciesId == sp.id);
                 bool banned = sp.isProtected || sp.isCitesRestricted;
-                string badge = sp.isProtected ? "DILINDUNGI" : sp.isCitesRestricted ? "CITES II" : $"{sp.SizeRuleShort} >= {sp.minLegalSizeCm} cm";
+                // short badge for the narrow list column; the left page spells the rule out in full
+                string badge = sp.isProtected ? "DILINDUNGI" : sp.isCitesRestricted ? "CITES II"
+                             : sp.sizeIsLegalMinimum ? $"Min. {sp.minLegalSizeCm} cm" : $"Lm >= {sp.minLegalSizeCm} cm";
                 string rec = fx != null ? $"{fx.caughtCount}x, rekor {fx.bestSizeCm} cm" : "Belum tercatat";
                 Tone t = banned ? Tone.Crimson : Tone.Emerald;
                 UIStyleHelper.CreateBookSpeciesRow(bookListContent, sp, badge, rec, t, t, () =>
@@ -969,9 +988,9 @@ namespace DermagaLestari
         void OpenRandomEvent(RandomEventData evt)
         {
             if (evt == null) return;
-            SwitchMode(0, false, false, 460f); // a choice is required: no X, no click-outside
+            SwitchMode(0, false, false, 400f); // a choice is required: no X, no click-outside
             ClearChildren(contentList, listScroll);
-            headerTxt.text = $"KEJADIAN LAUT: {evt.title}";
+            headerTxt.text = evt.title.ToUpperInvariant(); // one title style everywhere (audit 2026-12-01)
             bodyTxt.text = evt.description;
             AddActionBtn(evt.acceptLabel, UIStyleHelper.ToneColor(Tone.Emerald), () => { Close(); GameManager.Instance.ResolveRandomEvent(evt, true); }, "ico_check");
             AddActionBtn(evt.declineLabel, UIStyleHelper.ToneColor(Tone.Slate), () => { Close(); GameManager.Instance.ResolveRandomEvent(evt, false); }, "ico_close");
@@ -986,7 +1005,7 @@ namespace DermagaLestari
             SetHudVisible(false); // nothing of the HUD shows through the ending (tester 2026-11-30)
 
             Tone tone = res.isGood ? Tone.Emerald : Tone.Crimson;
-            endTitle.text = res.title;
+            endTitle.text = res.title.ToUpperInvariant();
             endTag.text = res.isGood ? "AKHIR BAIK" : "AKHIR BURUK";
             UIStyleHelper.SetPillTone(endTag, tone, true);
             string subHex = ColorUtility.ToHtmlStringRGB(Color.Lerp(UIStyleHelper.ToneColor(tone), Color.white, 0.35f));
@@ -1016,6 +1035,7 @@ namespace DermagaLestari
         void BuildEndingScreen()
         {
             var bg = UIStyleHelper.CreatePlankBackdrop(modalCanvas.transform, "EndingScreen", 1f); // opaque
+            bg.GetComponent<Image>().color = new Color(0.42f, 0.36f, 0.31f, 1f); // darker planks: the card is the focus
             endingRoot = bg.gameObject;
 
             var card = UIStyleHelper.CreatePanel(bg, "EndingCard", UIStyleHelper.NavyCard,
@@ -1032,7 +1052,7 @@ namespace DermagaLestari
             tagRt.anchoredPosition = new Vector2(-UIStyleHelper.StripPad, 0f);
 
             var body = Box(card, "Body", Vector2.zero, Vector2.one, new Vector2(70f, 46f), new Vector2(-70f, -96f));
-            endBody = UIStyleHelper.CreateBodyText(body, "Story", "", TextAnchor.UpperLeft);
+            endBody = UIStyleHelper.CreateBodyText(body, "Story", "", TextAnchor.MiddleLeft); // no empty band under short stories
             endBody.rectTransform.offsetMin = new Vector2(0f, 290f);
             endBody.rectTransform.offsetMax = Vector2.zero;
             endBody.lineSpacing = 8f;
@@ -1078,10 +1098,14 @@ namespace DermagaLestari
         void BuildCredits()
         {
             var bg = UIStyleHelper.CreatePlankBackdrop(modalCanvas.transform, "CreditsScreen", 1f);
+            bg.GetComponent<Image>().color = new Color(0.42f, 0.36f, 0.31f, 1f);
             creditsRoot = bg.gameObject;
+            // (audit 2026-12-01: white lines on bright planks were hard to read and were cut off hard at the edges)
+            var sheet = UIStyleHelper.CreatePanel(bg, "Sheet", UIStyleHelper.NavyCard, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1000f, -60f));
+            UIStyleHelper.StyleCard(sheet);
 
-            var view = UIStyleHelper.CreatePanel(bg, "View", Color.clear, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(900f, -160f));
-            view.gameObject.AddComponent<RectMask2D>();
+            var view = UIStyleHelper.CreatePanel(bg, "View", Color.clear, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(900f, -230f));
+            view.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 90);
             view.anchoredPosition = new Vector2(0f, 40f);
 
             string team = string.Join("\n", CreditsTeam);
@@ -1109,7 +1133,7 @@ namespace DermagaLestari
             }, new Vector2(200, 48), Color.white, "ico_close");
             var cRt = close.GetComponent<RectTransform>();
             cRt.anchorMin = cRt.anchorMax = new Vector2(0.5f, 0f);
-            cRt.anchoredPosition = new Vector2(0f, 60f);
+            cRt.anchoredPosition = new Vector2(0f, 66f);
             creditsRoot.SetActive(false);
         }
 
