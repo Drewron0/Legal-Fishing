@@ -133,7 +133,15 @@ namespace DermagaLestari
         public static Sprite BarSprite      => LoadUI("UI/ui_wood_bar", ref _fallbackButton, () => PanelSprite);
         public static Sprite PlanksBgSprite => LoadUI("UI/ui_wood_planks_bg", ref _fallbackSmall, () => SmallSprite);
         public static Sprite TabSprite      => LoadUI("UI/ui_tab_wood", ref _fallbackButton, () => ButtonSprite);
-        public static Sprite ButtonSprite   => LoadUI("UI/ui_btn_wood", ref _fallbackButton, () => MakeRounded(32, 10, 0f, 10, 1f, 0.3f));
+        // rounded 3D button (user 2026-12-01: "buttonnya jangan kotak tapi agak melingkar"); radius ~45% of the height
+        public static Sprite ButtonSprite   => LoadUI("UI/Badges/btn_round", ref _fallbackButton, () => MakeRounded(32, 14, 0f, 14, 1f, 0.3f));
+
+        /// <summary>Keeps the button ends round at any height (the 9-slice border scales with the button).</summary>
+        public static void RoundButtonImage(Image img, float h)
+        {
+            ApplySprite(img, ButtonSprite);
+            img.pixelsPerUnitMultiplier = 96f / Mathf.Max(20f, h);
+        }
         // Badges, chips and stat backgrounds: flat rounded rectangle, radius 8 (Docs/13 bagian 4). The old wood pill had a
         // 28 px 9-slice end on a 22-26 px tall badge, which squeezed its ends into points (user 2026-12-01).
         public static Sprite PillSprite     => _fallbackPill ?? (_fallbackPill = MakeRounded(32, 8, 0f, 10, 1f, 0f));
@@ -415,6 +423,14 @@ namespace DermagaLestari
 
         /// <summary>Solid wooden board (no hollow centre, no shadow). Keep text <see cref="BoardPad"/> away from the edges:
         /// the corner bolts sit inside that margin.</summary>
+        /// <summary>Window style (user 2026-12-01): the hollow wooden frame is only for important moments (sea events, the
+        /// day report, story dialogue, the ending); every other window is a solid plank board.</summary>
+        public static void SetCardImportant(RectTransform card, bool important)
+        {
+            if (important) StyleCard(card);
+            else StyleBoard(card);
+        }
+
         public static void StyleBoard(RectTransform rt)
         {
             var img = rt.GetComponent<Image>();
@@ -511,14 +527,14 @@ namespace DermagaLestari
         /// <summary>Standard modal: dark backdrop (a click outside the card closes it when allowed), framed card, header strip
         /// with the title centred both ways and the round X centred in the strip, and a padded body rect clear of the frame.</summary>
         public static ModalCard CreateModalCard(Transform parent, string name, Vector2 size, string title,
-            UnityAction onClose, bool closeOnBackdrop, float stripH = 64f, string icon = null)
+            UnityAction onClose, bool closeOnBackdrop, float stripH = 64f, string icon = null, bool important = false)
         {
             var bg = CreatePanel(parent, name, new Color(0.02f, 0.03f, 0.05f, 0.72f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             var mc = new ModalCard { backdrop = bg };
             if (closeOnBackdrop && onClose != null) AddBackdropClose(bg.gameObject, onClose);
 
             var card = CreatePanel(bg, "Card", NavyCard, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
-            StyleCard(card);
+            SetCardImportant(card, important);
             card.gameObject.AddComponent<ClickBlocker>(); // clicks on the card never reach the backdrop
             mc.card = card;
 
@@ -706,12 +722,13 @@ namespace DermagaLestari
             rt.sizeDelta = sizeDelta;
 
             var bevel = go.AddComponent<Image>();
-            ApplySprite(bevel, ButtonSprite);
+            RoundButtonImage(bevel, sizeDelta.y);
             bevel.color = ToneBevel[(int)tone];
 
             var faceRt = AddDecor(go.transform, "Face", ButtonSprite, Color.white);
             faceRt.offsetMin = new Vector2(0, 5);
             var face = faceRt.GetComponent<Image>();
+            RoundButtonImage(face, sizeDelta.y - 5f);
             var grad = faceRt.gameObject.AddComponent<VerticalGradient>();
             grad.top = ToneTop[(int)tone]; grad.bottom = ToneBottom[(int)tone];
 
@@ -731,7 +748,7 @@ namespace DermagaLestari
                 var irt = ic.rectTransform;
                 irt.anchorMin = irt.anchorMax = new Vector2(0f, 0.5f);
                 irt.pivot = new Vector2(0f, 0.5f);
-                irt.anchoredPosition = new Vector2(14f, 0f);
+                irt.anchoredPosition = new Vector2(Mathf.Max(16f, sizeDelta.y * 0.4f), 0f); // clear of the round end
             }
 
             if (!string.IsNullOrEmpty(label))
@@ -765,12 +782,13 @@ namespace DermagaLestari
             rt.sizeDelta = size;
 
             var bevel = go.AddComponent<Image>();
-            ApplySprite(bevel, ButtonSprite);
+            RoundButtonImage(bevel, Mathf.Min(size.x, size.y));
             bevel.color = ToneBevel[(int)tone];
 
             var faceRt = AddDecor(go.transform, "Face", ButtonSprite, Color.white);
             faceRt.offsetMin = new Vector2(0, 5);
             var face = faceRt.GetComponent<Image>();
+            RoundButtonImage(face, Mathf.Min(size.x, size.y) - 5f);
             var grad = faceRt.gameObject.AddComponent<VerticalGradient>();
             grad.top = ToneTop[(int)tone]; grad.bottom = ToneBottom[(int)tone];
             go.AddComponent<PressBounce>();

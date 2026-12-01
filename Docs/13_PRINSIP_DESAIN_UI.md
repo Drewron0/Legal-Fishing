@@ -29,8 +29,8 @@ Ukuran ditulis dalam satuan kanvas (acuan 1600x900, diskalakan ke layar).
 
 | Font | Dipakai untuk | Aset |
 |---|---|---|
-| **Barlow Condensed SemiBold** | Semua judul (H1, H2, H3), termasuk label tombol | `Resources/Fonts/BarlowCondensed-SemiBold SDF` |
-| **Barlow SemiBold** | Isi (body) dan keterangan (caption), termasuk angka | `Resources/Fonts/Barlow-SemiBold SDF` |
+| **Saira Stencil One** (pilihan user 2026-12-01) | Semua judul (H1, H2, H3), termasuk label tombol | `Resources/Fonts/SairaStencilOne-Regular SDF` (tinggi baris disamakan dengan Barlow lewat `DLFontBuilder.MatchLineMetrics`) |
+| **Barlow SemiBold** (sementara; user belum cocok, pilihan di `Docs/Desain/font_isi_*.png`) | Isi (body) dan keterangan (caption), termasuk angka | `Resources/Fonts/Barlow-SemiBold SDF` |
 
 Karakter: game nelayan, jadi judul memakai huruf sempit dan tegas seperti cat tulisan di lambung kapal atau papan TPI:
 sedikit kasar tapi rapi. **Bukan** font bulat atau lucu (Fredoka ditolak user 2026-12-01) dan bukan font hias/elegan.
@@ -69,7 +69,7 @@ Skala jarak kelipatan 4: **4, 8, 12, 16, 24, 32, 48**.
 | Ikon ke teks di badge, tombol, baris | 10 |
 | Ikon dari tepi badge | 12 (minimal) |
 | Padding dalam kartu berbingkai kayu | `CardPad` 52 (bingkai 36 + baut) |
-| Padding dalam papan tanpa bingkai (papan tutorial, tooltip) | 24 |
+| Padding dalam papan tanpa bingkai (papan tutorial, tooltip) | 32 (papan tutorial), 24 (tooltip) |
 | Jarak antarbaris daftar | 8 |
 | Jarak antarbagian dalam kartu | 24 |
 | Jarak elemen ke tepi layar | 24 (HUD), 16 minimal untuk tooltip |
@@ -81,11 +81,17 @@ Ikon di dalam badge berukuran **55% tinggi badge** (maksimal 28), supaya tidak m
 
 ## 4. Bentuk
 
-- **Badge, chip, dan latar statistik** (uang, palka, bintang, sampah, batas Lm, harga, status): persegi panjang
-  dengan sudut membulat radius 8, isi warna rata, tanpa garis tepi. **Tidak ada ujung lancip** (bentuk heksagon/pita).
-- Kartu dan papan tetap memakai tekstur kayu yang ada (`ui_wood_*`), tanpa bayangan jatuh.
-- Tombol: kayu berwarna sesuai nada (Emerald = aksi utama, Ocean = netral, Crimson = bahaya / tutup, Slate = sekunder).
-  Satu tombol utama per layar.
+- **Pelat statistik dan chip 3D** (`UIStyleHelper.StylePlate`, sprite `Resources/UI/Badges`, generator
+  `AssetGenerator/UI/generate_ui_badges.py`). Konvensi (user 2026-12-01):
+  - **Pelat besi dicat** (warna per statistik): statistik di HUD, di luar jendela.
+  - **Papan kayu berpaku kuningan**: statistik di dalam jendela dan dialog.
+  - **Pelat kuningan bersekrup**: chip nilai (harga, batas Lm, Terpasang, CITES), diberi rona warna status.
+  Paku/sekrup adalah gambar terpisah sehingga tidak pernah melar. Tidak ada ujung lancip.
+- **Jendela**: papan kayu solid (`StyleBoard`) untuk jendela biasa. Bingkai kayu berlubang (`StyleCard`) **hanya untuk
+  momen penting**: kejadian laut, laporan harian, dialog cerita, ending, kredit (`SetCardImportant`).
+- **Tombol**: kapsul 3D membulat (radius sekitar 45% tinggi, `btn_round`), berwarna sesuai nada (Emerald = aksi utama,
+  Ocean = netral, Crimson = bahaya / tutup, Slate = sekunder). Lebar tombol aksi maksimal sekitar 440 px; tombol yang
+  terlalu lebar terlihat seperti lensa. Satu tombol utama per layar.
 - Setiap judul kartu (H2) memiliki **ikon** di kirinya, ukuran 28, jarak 10 ke teks. Contoh: Istirahat = bulan,
   Toko = toko, Buku Saku = buku, TPI = jangkar, Peta = peta.
 

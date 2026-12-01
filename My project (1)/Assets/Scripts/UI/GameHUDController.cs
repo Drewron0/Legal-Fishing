@@ -401,7 +401,7 @@ namespace DermagaLestari
             // Left-docked so the 3D boat, bending rod and the fish stay visible in the centre
             var rt = UIStyleHelper.CreatePanel(hudCanvas.transform, "MinigamePanel", UIStyleHelper.NavyCard,
                 new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(270f, -30f), new Vector2(470f, 510f));
-            UIStyleHelper.StyleCard(rt);
+            UIStyleHelper.StyleBoard(rt); // minigame: solid board, the hollow frame is for important moments
             var strip = UIStyleHelper.AddHeaderStrip(rt, 56f);
             minigamePanel = rt.gameObject;
 

@@ -174,7 +174,18 @@ def fastener(name, rgb, slot):
     print("wrote", name)
 
 
+# ---------------------------------------------------------------- rounded 3D button (user 2026-12-01: "jangan kotak, agak melingkar")
+def button_round():
+    d = sd_round_rect(W / 2 - 3, H / 2 - 3, 42)
+    h = bevel_height(d, 16) * 1.0 + fbm(200, 8) * 0.03
+    base = np.full((H, W, 3), 236.0) + (fbm(160, 6) * 14)[..., None]  # light, tinted by the tone in Unity
+    nx, ny, nz = normals(h, 3.2)
+    rgb = shade(nx, ny, nz, base, amb=0.55, dif=0.55, spec=0.35, power=20)
+    save(rgb, edge_alpha(d), "btn_round")
+
+
 if __name__ == "__main__":
     badge_wood(); badge_brass(); badge_steel(); badge_rope()
     fastener("rivet_brass", (214, 168, 80), False)   # wood plates
     fastener("screw_steel", (165, 160, 150), True)   # brass and steel plates
+    button_round()

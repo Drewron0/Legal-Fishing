@@ -431,7 +431,19 @@ namespace DermagaLestari
             => UIStyleHelper.CreateRowCard(contentList, title, subtitle, badge, accent, badgeTone, onClick, string.IsNullOrEmpty(subtitle) ? 54f : 64f);
 
         void AddActionBtn(string label, Color col, UnityEngine.Events.UnityAction onClick, string iconName = "")
-            => UIStyleHelper.CreateButton(contentList, "Btn", label, UIStyleHelper.ToneOf(col), onClick, new Vector2(760, 50), Color.white, iconName);
+        {
+            // a row the list can stretch, with a capsule button of a sensible width centred in it (a 760 px wide rounded
+            // button read as a lens, 2026-12-01)
+            var row = new GameObject("BtnRow").AddComponent<RectTransform>();
+            row.SetParent(contentList, false);
+            row.sizeDelta = new Vector2(760f, 50f);
+            var le = row.gameObject.AddComponent<LayoutElement>();
+            le.preferredHeight = 50f; le.minHeight = 50f;
+            var b = UIStyleHelper.CreateButton(row, "Btn", label, UIStyleHelper.ToneOf(col), onClick, new Vector2(440, 50), Color.white, iconName);
+            var brt = (RectTransform)b.transform;
+            brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0.5f, 0.5f);
+            brt.anchoredPosition = Vector2.zero;
+        }
 
         /// <summary>Lifts the windows above the main menu canvas (sort 30) while the main menu is open, so the book opened
         /// from the main menu is not drawn under the logo and the menu list (audit 2026-12-01).</summary>
@@ -453,10 +465,11 @@ namespace DermagaLestari
 
         void ClosePicker() => pickerRoot.SetActive(false);
 
-        void Header(string text, string icon)
+        void Header(string text, string icon, bool important = false)
         {
             headerTxt.text = text;
             UIStyleHelper.SetTitleIcon(headerIcon, icon);
+            UIStyleHelper.SetCardImportant(modalCard, important); // hollow frame only for important moments
         }
 
         // ------------------------------------------------------------------ Small picker (bait, meal, wait)
@@ -526,7 +539,7 @@ namespace DermagaLestari
 
                 var card = UIStyleHelper.CreatePanel(chartCardsRow, "Zone_" + def.id, UIStyleHelper.NavyCard,
                     Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(400f, 360f));
-                UIStyleHelper.StyleCard(card, false);
+                UIStyleHelper.StyleBoard(card);
                 var strip = UIStyleHelper.AddHeaderStrip(card, 54f);
                 var title = UIStyleHelper.CreateHeaderText(strip, "Title", def.name.ToUpperInvariant());
                 title.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 2f);
@@ -818,7 +831,7 @@ namespace DermagaLestari
             SwitchMode(0);
             ClearChildren(contentList, listScroll);
             SwitchMode(0, false, true, 560f);
-            Header($"Laporan Ekologi Hari {finishedDay}", "ico_leaf");
+            Header($"Laporan Ekologi Hari {finishedDay}", "ico_leaf", true);
             var s = GameManager.Instance.State;
             bodyTxt.text = $"Eco keseluruhan {EcoPopulationManager.CalculateEcoPercent(s)}%  |  Reputasi {s.reputation}/100";
             if (summary != null)
@@ -1008,7 +1021,7 @@ namespace DermagaLestari
             if (evt == null) return;
             SwitchMode(0, false, false, 400f); // a choice is required: no X, no click-outside
             ClearChildren(contentList, listScroll);
-            Header(evt.title, "ico_warn");
+            Header(evt.title, "ico_warn", true);
             bodyTxt.text = evt.description;
             AddActionBtn(evt.acceptLabel, UIStyleHelper.ToneColor(Tone.Emerald), () => { Close(); GameManager.Instance.ResolveRandomEvent(evt, true); }, "ico_check");
             AddActionBtn(evt.declineLabel, UIStyleHelper.ToneColor(Tone.Slate), () => { Close(); GameManager.Instance.ResolveRandomEvent(evt, false); }, "ico_close");

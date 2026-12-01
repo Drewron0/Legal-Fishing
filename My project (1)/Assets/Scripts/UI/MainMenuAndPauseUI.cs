@@ -235,7 +235,7 @@ namespace DermagaLestari
         {
             if (pauseTitleTxt != null) pauseTitleTxt.text = inGame ? "Jeda & Pengaturan" : "Pengaturan";
             if (btnMainMenuGo != null) btnMainMenuGo.SetActive(inGame);
-            if (pauseCardRt != null) pauseCardRt.sizeDelta = new Vector2(560f, inGame ? 486f : 426f); // no empty band
+            if (pauseCardRt != null) pauseCardRt.sizeDelta = new Vector2(560f, SaveManager.IsQaSession ? 486f : inGame ? 350f : 290f); // no empty band (the QA panel only exists in -qa sessions)
         }
 
         void ToggleMute()
