@@ -9,6 +9,7 @@ Contoh nyata: **bubu lipat buatan teammate** masuk ke game lewat pipeline kode.
 | 3 | `03_bubu_hasil_generator_13k.png` | Generator Python: append bagian, bake modifier, alas z=0, material proyek (jaring hijau), tali + pelampung -> ekspor FBX | `asset_bubu()`, `Assets/Models/Gear_BubuLipat.fbx` |
 | 4 | `04_bubu_di_unity_toko.png` | Unity: material di-remap otomatis, prefab + BoxCollider + tag `Interactable`, scene dibangun ulang dari kode | `DLMaterialBuilder`, `DLPrefabBuilder`, `DLSceneBuilder` |
 | 5 | `05_dockscene_badai_hud.png` | Hasil di game (Play Mode): badai + hujan + vignette radar + HUD gameplay | `WeatherFx`, `ScreenFx`, `WorldVisualBridge` |
+| 6 | `06_audit_ui_sebelum_sesudah.jpg` | Audit UI 2026-12-01: 10 layar sebelum dan sesudah dirapikan | `UIStyleHelper`, `DockModalsController`, `DLTextAudit` |
 
 Cara mengulang (bisa ditunjukkan saat presentasi):
 ```

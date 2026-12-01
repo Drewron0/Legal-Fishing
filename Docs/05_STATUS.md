@@ -1,5 +1,11 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-01 sore (audit ulang semua menu - Claude)
+- 31 layar dipotret di Play Mode, dievaluasi, diperbaiki dan dipotret ulang; `DLTextAudit` 0 temuan di semua layar.
+  Rincian: `12_CHECKLIST_REVISI_2026-12-01.md` bagian K, gambar `Bukti_Proses/06_audit_ui_sebelum_sesudah.jpg`.
+- Bug: Buku Saku dari menu utama tergambar di bawah menu (sekarang `DockModalsController.SetAboveMainMenu`).
+- Baris daftar: `UIStyleHelper.CentreLine` + `RowFrameScale`; tutorial tidak lagi menutupi isi jendela.
+
 ## 2026-12-01 (checklist `12_CHECKLIST_REVISI_2026-12-01.md` - Claude)
 - Minigame: Tahan jadi cincin gulungan (busur hijau berputar mengikuti ikan), Hentak jadi dial setengah lingkaran; aset
   bervolume dari `Tools/UI/generate_ui_3d.py` (jalankan setelah `generate_ui_assets.py`, skrip ini memanggilnya).

@@ -5,7 +5,7 @@ Urutan = prioritas. Centang `[x]` setelah dicek di Play Mode 1280x720 / 1920x108
 ## A. Yang terpotong / rusak (prioritas 1)
 - [x] TPI & Pasar Gelap: teks "Legal: 0/0" jatuh satu huruf per baris (kotak teks lebarnya negatif). Tata ulang baris
       bawah: info kiri, tombol jual, dompet kanan; daftar kosong diberi tulisan "Palka kosong" di tengah.
-- [ ] Audit teks semua layar (`DLTextAudit`): Toko 4 tab, Buku, TPI, Pasar Gelap, Peta, Tidur, Laporan, Kerja, Kejadian,
+- [x] Audit teks semua layar (`DLTextAudit`): Toko 4 tab, Buku, TPI, Pasar Gelap, Peta, Tidur, Laporan, Kerja, Kejadian,
       Picker, Jeda, Kontrol, Dialog, Minigame, Ukur, Kartu tangkapan, Ending, Kredit, Menu utama. Target 0 temuan.
 
 ## B. Dialog
@@ -67,4 +67,28 @@ Urutan = prioritas. Centang `[x]` setelah dicek di Play Mode 1280x720 / 1920x108
 | Tutorial | hanya teks | berbasis aksi, panah + cincin di tombol sebenarnya, tombol Lewati (G) |
 | Bangunan 3D | area klik meleset | kotak klik pas badan bangunan, penanda bisa diklik (D) |
 
-Status 2026-12-01: A-J dicek di Play Mode 1280x720 (TPI, dialog, bar dermaga, tutorial, toko, kedua minigame, pantai), hitbox 5 bangunan/kapal 30/30 ray kena, EditMode 21/21. Sisa: audit teks `DLTextAudit` semua layar.
+Status 2026-12-01: A-J dicek di Play Mode 1280x720 (TPI, dialog, bar dermaga, tutorial, toko, kedua minigame, pantai), hitbox 5 bangunan/kapal 30/30 ray kena, EditMode 21/21. Audit teks semua layar selesai (bagian K).
+
+## K. Audit ulang semua menu (screenshot 1600x900, 2026-12-01 sore)
+31 layar dipotret, dievaluasi, diperbaiki, lalu dipotret ulang. Perbandingan: `Bukti_Proses/06_audit_ui_sebelum_sesudah.jpg`.
+`DLTextAudit` di setiap layar: 0 teks kecil, 0 meluap, 0 tidak center.
+
+| Layar | Masalah yang terlihat | Perbaikan |
+|---|---|---|
+| Buku Saku dari menu utama | tergambar di BAWAH logo dan daftar menu (bug) | kanvas jendela naik di atas menu utama selama menu terbuka |
+| Pengaturan dari menu utama | judul "JEDA", tombol MENU UTAMA padahal sudah di menu | judul "PENGATURAN", tombol disembunyikan, kartu lebih pendek |
+| Semua daftar baris (Kontrol, TPI, Istirahat, Umpan, Kerja, Laporan) | judul menempel bingkai atas, keterangan di garis bawah | bingkai baris lebih tipis, dua baris teks di tengah baris |
+| Kontrol & panduan | kotak di dalam kotak, baris terakhir terpotong | tanpa kotak dalam, 7 baris muat tanpa gulir |
+| Tidur, Kejadian, Kerja | satu-dua tombol dalam kotak berbingkai di dalam kartu | daftar langsung di kartu, tinggi kartu pas isi |
+| Label bangunan | ikon menimpa huruf pertama, "Penginapan" keluar pil | lebar pil dari lebar teks (dengan batas bawah) |
+| Tutorial saat jendela terbuka | papan menyembul di belakang kartu, gelembung/panah menutupi isi | papan disembunyikan, gelembung tetap di tepi bawah layar, cincin saja di tombol |
+| Buku Saku daftar | nama spesies beda-beda ukuran (auto-size), "Kunin" terpotong | satu ukuran nama, label batas lebih ringkas ("Min. 18 cm") |
+| Ukur ikan | sirip bawah kakap terpotong, tombol menempel papan | bidang pandang ikut tinggi ikan, papan dan tombol diberi jarak |
+| Minigame | TARIK dan POTONG TALI berdempetan | jarak antar tombol; gelembung tutorial sesuai jenis minigame |
+| Kartu tangkapan, Ending, Kejadian | judul huruf kecil, beda dari kartu lain | semua judul kartu huruf besar |
+| Ending | subjudul bahasa Inggris, celah kosong besar | subjudul Indonesia ("Akhir Penebusan" dst.), cerita di tengah ruang |
+| Kredit | teks putih di atas papan kayu terang, terpotong keras | lembar gelap, tepi atas/bawah memudar |
+| Dialog | badan NPC utuh kecil di bingkai besar | potret kepala-bahu |
+| Orb ENERGI/BBM, ECO | tulisan 11 px emas hilang di langit/pasir | 13 px di atas label gelap |
+| Toko | nama barang campur Inggris, baris bawah terpotong tanpa tanda | "Cool Box Besar", "Mesin Hemat BBM"; baris bawah memudar (ada lanjutan) |
+| Istirahat | ikon jam dipakai dua kali | tidur siang memakai ikon energi |
