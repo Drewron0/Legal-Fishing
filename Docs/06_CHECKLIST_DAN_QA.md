@@ -399,6 +399,8 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 | Air di kapal | [x] | KM HARAPAN II dan perahu pancing: dek bersih dari air (tutup `BoatWaterMask`) |
 | Pantai dermaga | [x] | Selat air di kaki bukit hilang setelah Build Scene/Dock |
 | Tes | [x] | EditMode 21/21 |
+| Latar dermaga | [x] | Vegetasi di tanah asli, bukit hijau, desa nelayan diberi hiasan (2026-12-01 malam) |
+| Rujukan hukum | [x] | Permen KP 36/2023 menggantikan 18/2021; Pasal 100B = pidana ringan nelayan kecil |
 | Build | [x] | 2026-12-01: build ulang, `-uiclicktest` 6/6 (1080p dan 720p), `-perflog` 1080p p99 >= 89 fps, 0 Exception |
 
 ### 2026-11-30 - Claude (kritik tester "Jermy's Professional Critics")

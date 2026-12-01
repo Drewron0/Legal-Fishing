@@ -1,5 +1,18 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-01 malam 3 (latar dermaga dan cek hukum - Claude)
+- Dermaga: pohon kelapa, bakau, rumput dan batu sekarang ditaruh di tinggi tanah asli (`GroundProbe` di
+  `DLSceneBuilder`); sebelumnya beberapa berdiri di laut (pantai desa hanya |x| <= 28 m) dan batu melayang 1 m di atas air.
+  Bakau dipindah ke tepi air dangkal di sisi pantai.
+- Bug bukit gundul: lapisan hijau pulau (`Island` cap) dikecilkan 72% sehingga terkubur pasir. Sekarang ukurannya sama
+  dengan pasir, tepinya tenggelam alami. Berlaku untuk bukit dermaga dan pulau di Laut Lepas.
+- Desa diberi `DockVillageLife`: 3 perahu ditarik ke pasir, 4 rak jemuran ikan asin, tumpukan bubu dan pelampung, meja
+  sortir, semak (mesh `Bush_Blob`), 26 pohon kelapa di bukit. Semua digabung static (`_StaticCombined`).
+- Hukum: Permen KP 18/2021 sudah dicabut Permen KP 36/2023 -> rujukan di game dan Docs diganti. Pasal 100B UU 6/2023
+  ternyata pidana ringan untuk nelayan kecil (penjara maks. 1 tahun atau denda maks. Rp250 juta), bukan sanksi
+  administratif -> teks `FishingLawValidator`, `LawReferenceData.json`, `StoryData.json` diluruskan. Pasal 84 dari UU 31/2004.
+- Dokumen 08 bagian 10 dicentang ulang sesuai kode.
+
 ## 2026-12-01 malam 2 (build, QA 720p, cek hukum spesies - Claude)
 - Build Release baru: `-uiclicktest` 6/6 di 1920x1080 dan 1280x720, 0 Exception. `-perflog -perfscenes` 1080p:
   Dock 158 fps (p99 116), Terumbu 126 (p99 89-98), Laut Lepas 210 (p99 129-134).
