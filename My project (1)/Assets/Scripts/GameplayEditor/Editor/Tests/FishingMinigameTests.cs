@@ -7,7 +7,7 @@ namespace DermagaLestari.Tests
 {
     public class FishingMinigameTests
     {
-        static FishingSession Start(string speciesId, int seed = 7)
+        static FishingSession Start(string speciesId, int seed = 7, string gearId = "gear_rod_bamboo", string bait = "")
         {
             var s = GameState.CreateNew();
             s.day = 2;
@@ -16,7 +16,7 @@ namespace DermagaLestari.Tests
             var session = new FishingSession();
             for (int i = 0; i < 200; i++)
             {
-                var f = session.PreparePreRolledCatch(s, map, GameDatabase.GetGear("gear_rod_bamboo"), "", new System.Random(seed + i), speciesId);
+                var f = session.PreparePreRolledCatch(s, map, GameDatabase.GetGear(gearId), bait, new System.Random(seed + i), speciesId);
                 if (f != null && f.speciesId == speciesId) return session;
             }
             Assert.Fail("could not roll " + speciesId);
@@ -27,9 +27,9 @@ namespace DermagaLestari.Tests
             typeof(FishingSession).GetProperty("PointerPos").SetValue(f, v);
 
         [Test]
-        public void Reef_Bottom_Fish_Use_Timing_And_Need_One_Green()
+        public void Handline_Uses_Timing_And_Needs_One_Green()
         {
-            var f = Start("fish_kerapu_macan");
+            var f = Start("fish_kerapu_macan", 7, "gear_handline");
             Assert.AreEqual(MinigameKind.Timing, f.Kind);
             Assert.Greater(f.YellowWidth, f.GreenZoneWidth);
 
@@ -39,17 +39,37 @@ namespace DermagaLestari.Tests
             Assert.IsFalse(f.LastCaught);
 
             // green, yellow, yellow -> caught
-            f = Start("fish_kerapu_macan");
+            f = Start("fish_kerapu_macan", 7, "gear_handline");
             SetPointer(f, f.GreenZoneStart + f.GreenZoneWidth * 0.5f); Assert.AreEqual(3, f.PressTiming());
             SetPointer(f, f.YellowStart + 0.005f); Assert.AreEqual(2, f.PressTiming());
             SetPointer(f, f.YellowStart + 0.005f); Assert.AreEqual(2, f.PressTiming());
             Assert.IsTrue(f.LastCaught);
 
             // any miss ends the fight
-            f = Start("fish_kerapu_macan");
+            f = Start("fish_kerapu_macan", 7, "gear_handline");
             SetPointer(f, f.YellowStart > 0.1f ? 0.02f : 0.98f);
             Assert.AreEqual(1, f.PressTiming());
             Assert.IsFalse(f.IsActive);
+        }
+
+        [Test]
+        public void Rods_Use_Tracking_For_Every_Species()
+        {
+            // the gear decides the minigame, not the fish (user 2026-12-01)
+            Assert.AreEqual(MinigameKind.Tracking, Start("fish_kerapu_macan").Kind);
+            Assert.AreEqual(MinigameKind.Tracking, Start("fish_kerapu_macan", 7, "gear_rod_carbon_pro").Kind);
+            Assert.AreEqual(MinigameKind.Timing, Start("fish_tuna_sirip_kuning", 7, "gear_handline").Kind);
+            Assert.AreEqual(MinigameKind.Timing, Start("fish_tuna_sirip_kuning", 7, "gear_circle_hook_rig").Kind);
+        }
+
+        [Test]
+        public void Favourite_Bait_Calms_The_Fish()
+        {
+            var none = Start("fish_kakap_merah");
+            var fav = Start("fish_kakap_merah", 7, "gear_rod_bamboo", GameDatabase.GetSpecies("fish_kakap_merah").favoriteBaitId);
+            Assert.Less(fav.BaitCalm, none.BaitCalm);
+            Assert.GreaterOrEqual(fav.FightStrength, 0.85f);
+            Assert.LessOrEqual(fav.FightStrength, 1.15f);
         }
 
         [Test]
@@ -82,6 +102,22 @@ namespace DermagaLestari.Tests
             b.PreparePreRolledCatch(s, map, GameDatabase.GetGear("gear_rod_carbon_pro"), "cons_bait_cumi", new System.Random(3), "fish_tuna_sirip_kuning");
             if (a.Kind == MinigameKind.Tracking && b.Kind == MinigameKind.Tracking)
                 Assert.Greater(b.BarSize, a.BarSize);
+        }
+
+        [Test]
+        public void Damaged_Hull_Costs_Money_To_Repair()
+        {
+            var s = GameState.CreateNew();
+            s.hullDamage = 40;
+            Assert.AreEqual(40 * GameConfig.RepairCostPerPercent, EconomyManager.RepairCost(s));
+            s.money = 5000;
+            Assert.IsFalse(EconomyManager.RepairBoat(s), "not enough money");
+            Assert.AreEqual(40, s.hullDamage);
+            s.money = 100000;
+            Assert.IsTrue(EconomyManager.RepairBoat(s));
+            Assert.AreEqual(0, s.hullDamage);
+            Assert.AreEqual(100000 - 40 * GameConfig.RepairCostPerPercent, s.money);
+            Assert.IsTrue(s.HasGear("gear_handline"), "every new game owns a handline");
         }
 
         [Test]

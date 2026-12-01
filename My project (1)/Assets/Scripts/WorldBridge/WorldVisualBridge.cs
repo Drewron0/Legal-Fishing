@@ -349,7 +349,7 @@ namespace DermagaLestari
                     var st = GameManager.Instance.State;
                     string gId = f.ActiveGearId ?? (st != null ? st.equippedGearId : "gear_rod_bamboo");
                     bool pro = gId == "gear_rod_carbon_pro";
-                    bool handline = gId == "gear_circle_hook_rig";
+                    bool handline = GameDatabase.GetGear(gId)?.method == FishingMethod.Handline;
                     rig.SetGear(handline ? RigGear.Handline : RigGear.Rod, pro);
 
                     BitePattern bite = f.CurrentPullStyle switch

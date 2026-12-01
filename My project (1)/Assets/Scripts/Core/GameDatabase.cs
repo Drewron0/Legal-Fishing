@@ -10,6 +10,9 @@ namespace DermagaLestari
     public enum Rarity { Common, Medium, High, Protected }
     public enum PullStyle { Steady, Darting, HeavyBottom, ThrashingGiant, SlowSteadyProtected }
     public enum GearCategory { Rod, Trap, NetIllegal, Destructive }
+    /// <summary>How the gear catches fish; it picks the minigame (user 2026-12-01: "minigamenya berganti berdasarkan JENIS
+    /// alat pancing"). Rod = reel (Tracking), Handline = strike (Timing), Trap = bubu, Net / Bomb = no fight.</summary>
+    public enum FishingMethod { Rod, Handline, Trap, Net, Bomb }
     public enum GearLegalClass { LegalAllZones, LegalZoneRestricted, IllegalDestructive }
     public enum ShopItemCategory { Consumable, Upgrade, Decoration }
 
@@ -69,6 +72,7 @@ namespace DermagaLestari
         public string description;
         public int price;
         public GearCategory category;
+        public FishingMethod method = FishingMethod.Rod;
         public GearLegalClass legalClass;
         public float greenZoneBonus;
         public float needleSpeedMultiplier = 1f;
@@ -299,40 +303,46 @@ namespace DermagaLestari
             {
                 id = "gear_rod_bamboo", name = "Joran Bambu Tradisional", price = 0,
                 category = GearCategory.Rod, legalClass = GearLegalClass.LegalAllZones,
-                description = "Alat awal selektif. 0 kerusakan karang, hasil 1 ekor per lemparan."
+                description = "Joran awal yang selektif: tahan Spasi untuk menggulung. 0 kerusakan karang, 1 ekor per lemparan."
+            },
+            new GearDef
+            {
+                id = "gear_handline", name = "Pancing Ulur", price = 0,
+                category = GearCategory.Rod, method = FishingMethod.Handline, legalClass = GearLegalClass.LegalAllZones,
+                description = "Tali dan gulungan tangan nelayan tradisional: hentak tepat waktu saat ikan menarik. Murah dan selektif."
             },
             new GearDef
             {
                 id = "gear_rod_carbon_pro", name = "Joran Carbon Pro", price = 45000,
                 category = GearCategory.Rod, legalClass = GearLegalClass.LegalAllZones,
                 greenZoneBonus = 0.16f, needleSpeedMultiplier = 0.90f,
-                description = "Zona hijau +16%, jarum lebih stabil, & Sweet Spot menghasilkan ikan Grade-A (+15% harga)."
+                description = "Zona hijau +16% dan gulungan lebih stabil; tangkapan sempurna menjadi ikan Grade-A (+15% harga)."
             },
             new GearDef
             {
-                id = "gear_circle_hook_rig", name = "Kail Lingkar (Circle Hook)", price = 50000,
-                category = GearCategory.Rod, legalClass = GearLegalClass.LegalAllZones,
+                id = "gear_circle_hook_rig", name = "Pancing Ulur Kail Lingkar", price = 50000,
+                category = GearCategory.Rod, method = FishingMethod.Handline, legalClass = GearLegalClass.LegalAllZones,
                 greenZoneBonus = 0.10f, juvenileAvoidance = 0.15f, protectedBycatchMod = 0.30f,
                 description = "Kail melengkung mencegah tertelan satwa dilindungi (-70% bycatch Penyu/Hiu) & +15% ukuran dewasa."
             },
             new GearDef
             {
                 id = "gear_bubu_fold", name = "Bubu Lipat Ramah Karang", price = 40000,
-                category = GearCategory.Trap, legalClass = GearLegalClass.LegalAllZones,
+                category = GearCategory.Trap, method = FishingMethod.Trap, legalClass = GearLegalClass.LegalAllZones,
                 juvenileAvoidance = 0.25f, protectedBycatchMod = 0.20f, minYield = 1, maxYield = 2,
                 description = "2 perangkap untuk dasar pasir Terumbu Karang. Pasang di hulu arus tanda ikan, rendam 8 jam. Satu-satunya cara menangkap lobster & rajungan; jangan di atas karang."
             },
             new GearDef
             {
                 id = "gear_net_fine_illegal", name = "Jaring Mata Rapat (Mini Trawl)", price = 20000,
-                category = GearCategory.NetIllegal, legalClass = GearLegalClass.IllegalDestructive,
+                category = GearCategory.NetIllegal, method = FishingMethod.Net, legalClass = GearLegalClass.IllegalDestructive,
                 minYield = 2, maxYield = 4, coralEcoDamagePerUse = 2, requiresBlackMarket = true,
                 description = "[ILEGAL - Pasal 85] Tangkap 2-4 ekor sekaligus, tapi 70% juvenile & merusak karang (-2 Eco/pakai)."
             },
             new GearDef
             {
                 id = "gear_bomb_potas_illegal", name = "Bom Ikan & Potasium (1 Pak)", price = 15000,
-                category = GearCategory.Destructive, legalClass = GearLegalClass.IllegalDestructive,
+                category = GearCategory.Destructive, method = FishingMethod.Bomb, legalClass = GearLegalClass.IllegalDestructive,
                 minYield = 5, maxYield = 7, energyCost = 0, coralEcoDamagePerUse = 12, requiresBlackMarket = true,
                 description = "[PIDANA - Pasal 84] 5-7 ikan instan tanpa minigame, tapi menghancurkan karang (-12 Eco) & radar patroli 3x!"
             }

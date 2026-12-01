@@ -6,7 +6,10 @@
 //  - Timing ("Hentak"): a needle sweeps a bar with a green centre and yellow edges. Three presses in a row; every press
 //    must land in a zone and at least one must be green. Zone sizes depend on the species and the sea, needle speed on
 //    the rod and the bait. Three greens = Grade-A.
-// Reef bottom fish (Steady / HeavyBottom pull) use Timing, fast pelagic and protected animals use Tracking.
+// The GEAR picks the minigame (user 2026-12-01): every rod (bamboo, carbon pro) = Tracking, every handline = Timing.
+// The FISH and the BAIT change the controls inside it: pull style sets the movement (darting dashes, heavy fish sink and
+// drag, giants surge, protected animals are slow and heavy), the size of this fish makes it faster and stronger, and the
+// bait calms it (favourite bait most, no bait = jumpy fish).
 using System;
 using UnityEngine;
 
@@ -47,7 +50,11 @@ namespace DermagaLestari
         public bool LastCaught { get; private set; }         // result of the last finished fight
         public bool InZone => PointerPos >= GreenZoneStart && PointerPos <= GreenZoneStart + GreenZoneWidth;
 
-        float pointerDir = 1f, needleSpeed, dashTimer;
+        float pointerDir = 1f, needleSpeed, dashTimer, burstTimer, burstLeft, barGravity = 2.2f;
+        /// <summary>How hard this fish fights, 0.85 (smallest of its kind) .. 1.15 (largest). Read by the UI and tests.</summary>
+        public float FightStrength { get; private set; } = 1f;
+        /// <summary>Bait effect on the fish's movement: 0.85 favourite bait, 0.95 other bait, 1.10 no bait.</summary>
+        public float BaitCalm { get; private set; } = 1f;
         float barVel, fishTarget, fishSpeed, fishTimer, fishJitter;
         bool slipped;
         System.Random rng = new System.Random();
@@ -120,10 +127,14 @@ namespace DermagaLestari
 
             // 3. Configure the minigame from species, sea, rod and bait
             CurrentPullStyle = species.pullStyle;
-            Kind = species.pullStyle == PullStyle.Steady || species.pullStyle == PullStyle.HeavyBottom ? MinigameKind.Timing : MinigameKind.Tracking;
+            Kind = gear != null && gear.method == FishingMethod.Handline ? MinigameKind.Timing : MinigameKind.Tracking;
             bool openSea = mapDef.id == "open_sea";
             bool favourite = baited && usedBaitId == species.favoriteBaitId;
             float baitBonus = baited ? (favourite ? 0.08f : 0.04f) : 0f;
+            BaitCalm = baited ? (favourite ? 0.85f : 0.95f) : 1.10f;
+            float span = Mathf.Max(1, species.sizeMaxCm - species.sizeMinCm);
+            FightStrength = 0.85f + 0.30f * Mathf.Clamp01((sizeCm - species.sizeMinCm) / span);
+            burstTimer = 0.6f; burstLeft = 0f;
             ActiveGearId = gear != null ? gear.id : "gear_rod_bamboo";
             Tension01 = 0.25f;
             dashTimer = 0f;
@@ -133,8 +144,16 @@ namespace DermagaLestari
 
             if (Kind == MinigameKind.Timing)
             {
-                float green = species.pullStyle == PullStyle.Steady ? 0.12f : 0.09f;
-                float yellow = species.pullStyle == PullStyle.Steady ? 0.34f : 0.30f;
+                // zone sizes by how the species pulls on a handline
+                float green, yellow, styleSpeed;
+                switch (species.pullStyle)
+                {
+                    case PullStyle.Steady:              green = 0.12f; yellow = 0.34f; styleSpeed = 1.00f; break;
+                    case PullStyle.HeavyBottom:         green = 0.09f; yellow = 0.30f; styleSpeed = 0.90f; break;
+                    case PullStyle.Darting:             green = 0.10f; yellow = 0.30f; styleSpeed = 1.10f; break;
+                    case PullStyle.ThrashingGiant:      green = 0.08f; yellow = 0.28f; styleSpeed = 1.25f; break;
+                    default: /* SlowSteadyProtected */  green = 0.07f; yellow = 0.26f; styleSpeed = 0.75f; break;
+                }
                 if (openSea) { green *= 0.85f; yellow *= 0.85f; }
                 green += gear.greenZoneBonus * 0.25f + baitBonus * 0.5f;
                 yellow += gear.greenZoneBonus * 0.40f + baitBonus;
@@ -142,7 +161,8 @@ namespace DermagaLestari
                 GreenZoneWidth = Mathf.Clamp(green, 0.06f, YellowWidth * 0.6f);
                 PlaceTimingZone();
                 // needle speed: rod (needleSpeedMultiplier), sea difficulty, slower with bait (the fish bites calmer)
-                needleSpeed = 0.95f * mapDef.minigameDifficulty * gear.needleSpeedMultiplier * (baited ? (favourite ? 0.80f : 0.90f) : 1f);
+                needleSpeed = 0.95f * styleSpeed * FightStrength * mapDef.minigameDifficulty * gear.needleSpeedMultiplier
+                              * (baited ? (favourite ? 0.80f : 0.90f) : 1.05f);
                 PointerPos = 0.04f;
                 pointerDir = 1f;
             }
@@ -155,8 +175,11 @@ namespace DermagaLestari
                 fishTarget = 0.5f;
                 fishTimer = 0f;
                 fishJitter = 0f;
-                fishSpeed = (species.pullStyle == PullStyle.ThrashingGiant ? 0.56f : species.pullStyle == PullStyle.Darting ? 0.50f : 0.30f)
-                            * (openSea ? 1.1f : 1f) * Mathf.Sqrt(Mathf.Max(0.5f, mapDef.minigameDifficulty));
+                fishSpeed = (species.pullStyle == PullStyle.ThrashingGiant ? 0.56f : species.pullStyle == PullStyle.Darting ? 0.50f
+                             : species.pullStyle == PullStyle.HeavyBottom ? 0.34f : 0.30f)
+                            * (openSea ? 1.1f : 1f) * Mathf.Sqrt(Mathf.Max(0.5f, mapDef.minigameDifficulty)) * FightStrength * BaitCalm;
+                // heavy bottom fish pull the bar down harder; big fish of any kind a little more
+                barGravity = (species.pullStyle == PullStyle.HeavyBottom ? 2.6f : 2.2f) * Mathf.Lerp(1f, FightStrength, 0.5f);
                 Progress01 = 0.35f;
                 SyncTrackingView();
             }
@@ -195,6 +218,16 @@ namespace DermagaLestari
         {
             float speed = needleSpeed * (1f + 0.12f * Round); // a little faster every press
             if (CurrentPullStyle == PullStyle.HeavyBottom) speed *= pointerDir > 0 ? 0.8f : 1.3f; // drags back toward the bottom
+            if (CurrentPullStyle == PullStyle.Darting || CurrentPullStyle == PullStyle.ThrashingGiant)
+            {
+                // the line jerks: short bursts of speed now and then (shorter gaps without bait)
+                if (burstLeft > 0f) { burstLeft -= dt; speed *= 1.8f; }
+                else if ((burstTimer -= dt) <= 0f)
+                {
+                    burstLeft = 0.22f;
+                    burstTimer = (0.7f + (float)rng.NextDouble() * 0.8f) / BaitCalm;
+                }
+            }
             PointerPos += pointerDir * speed * dt;
             if (PointerPos >= 0.98f) { PointerPos = 0.98f; pointerDir = -1f; }
             if (PointerPos <= 0.02f) { PointerPos = 0.02f; pointerDir = 1f; }
@@ -220,6 +253,10 @@ namespace DermagaLestari
                         fishTarget = rng.NextDouble() < 0.5 ? 0.1f + (float)rng.NextDouble() * 0.3f : 0.6f + (float)rng.NextDouble() * 0.35f;
                         fishTimer = 0.35f + (float)rng.NextDouble() * 0.45f;
                         break;
+                    case PullStyle.HeavyBottom:    // dives for the bottom, rarely comes up
+                        fishTarget = 0.05f + (float)rng.NextDouble() * 0.45f;
+                        fishTimer = 0.8f + (float)rng.NextDouble() * 0.8f;
+                        break;
                     case PullStyle.SlowSteadyProtected: // slow and heavy, always sinking back (recognisable: cut the line)
                         fishTarget = 0.1f + (float)rng.NextDouble() * 0.45f;
                         fishTimer = 1.4f + (float)rng.NextDouble() * 1.2f;
@@ -234,7 +271,7 @@ namespace DermagaLestari
             FishPos = Mathf.Clamp(Mathf.MoveTowards(FishPos, fishTarget, fishSpeed * dt) + fishJitter * dt * 10f, 0.02f, 0.98f);
 
             // catch bar: hold to rise, gravity pulls it down, bounces softly at the ends
-            barVel += (Holding ? 2.9f : -2.2f) * dt;
+            barVel += (Holding ? 2.9f : -barGravity) * dt;
             barVel = Mathf.Clamp(barVel, -1.4f, 1.4f);
             BarPos += barVel * dt;
             if (BarPos < 0f) { BarPos = 0f; barVel = Mathf.Abs(barVel) * 0.25f; }
@@ -260,7 +297,7 @@ namespace DermagaLestari
             Results[Round++] = r;
             GameEvents.RaiseSfx(r == 3 ? SfxType.Success : r == 2 ? SfxType.Splash : SfxType.LineSnap);
 
-            if (r == 1) { Complete(false, false, "Hentakan meleset! Ikan lepas. Tekan saat jarum di zona kuning atau hijau."); return r; }
+            if (r == 1) { Complete(false, false, "Hentakan meleset! Ikan lepas. Hentak saat pelampung di zona kuning atau hijau."); return r; }
             if (Round >= TimingRounds)
             {
                 int greens = 0;
