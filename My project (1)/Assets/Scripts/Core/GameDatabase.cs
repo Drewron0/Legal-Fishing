@@ -122,7 +122,7 @@ namespace DermagaLestari
                 name = "Laut Lepas",
                 localName = "Open Sea (Jalur II-III)",
                 sceneName = "OpenSeaScene",
-                description = "Laut dalam berombak (>4 mil). Butuh Efficient Engine. Ikan pelagis bernilai tinggi, kuota PIT ketat 3 ekor/hari.",
+                description = "Laut dalam berombak (>4 mil). Butuh Mesin Hemat. Ikan pelagis bernilai tinggi, kuota PIT ketat 3 ekor/hari.",
                 fuelCostBase = 12,
                 fuelCostUpgraded = 10,
                 maxPopulation = 15,
@@ -356,9 +356,9 @@ namespace DermagaLestari
                 description = "Menampilkan garis batas ukuran legal langsung di penggaris kayu Meja Sortir 3D." },
 
             // Upgrades
-            new ShopItemDef { id = "upg_cooler_large", name = "Large Cooler (15 Slot)", price = 30000, category = ShopItemCategory.Upgrade, isPermanent = true,
+            new ShopItemDef { id = "upg_cooler_large", name = "Cool Box Besar (15 Slot)", price = 30000, category = ShopItemCategory.Upgrade, isPermanent = true,
                 description = "Palka 10 -> 15 ekor. Kotak pendingin biru besar terlihat di dek kapal." },
-            new ShopItemDef { id = "upg_engine_efficient", name = "Mesin Hemat (Efficient Engine)", price = 80000, category = ShopItemCategory.Upgrade, isPermanent = true,
+            new ShopItemDef { id = "upg_engine_efficient", name = "Mesin Hemat BBM", price = 80000, category = ShopItemCategory.Upgrade, isPermanent = true,
                 description = "Membuka Laut Lepas, BBM pulang-pergi 12 -> 10, dan kapal melaju 20% lebih cepat." },
             new ShopItemDef { id = "upg_vms_transponder", name = "Pemancar VMS/AIS & Logbook", price = 45000, category = ShopItemCategory.Upgrade, isPermanent = true,
                 description = "Kecurigaan -15 dan naik lebih lambat. Syarat Sertifikat Ekolabel. Antena tampak di atap kabin." },

@@ -437,7 +437,7 @@
         {
           "npcId": "sari",
           "speaker": "Mbak Sari",
-          "text": "Cuaca berangin dan pasokan solar menipis! Harga BBM naik ke Rp1.500/unit dan biaya harian Rp20.000. Kumpulkan modal untuk membeli Efficient Engine agar besok bisa melaut ke Open Sea!"
+          "text": "Cuaca berangin dan pasokan solar menipis! Harga BBM naik ke Rp1.500/unit dan biaya harian Rp20.000. Kumpulkan modal untuk membeli Mesin Hemat agar besok bisa melaut ke Laut Lepas!"
         },
         {
           "npcId": "sabar",
@@ -851,7 +851,7 @@
     {
       "id": "ENDING_A",
       "title": "Nakhoda Teluk Lestari",
-      "subtitle": "Golden Ending - Ekosistem Pulih & Ekolabel Resmi",
+      "subtitle": "Akhir Emas - Ekosistem Pulih & Ekolabel Resmi",
       "isGood": true,
       "body": "Matahari keemasan menyinari Teluk Lestari. Terumbu karang 3D kembali berwarna cerah penuh ikan, dan di kejauhan kawanan lumba-lumba melintas tenang. Inspektur Larasati menyerahkan Sertifikat Ekolabel (+25% harga ekspor) dan kuota PIT resmi kepada Koperasi Nelayan. KM HARAPAN II berdiri megah tanpa utang, membuktikan bahwa legal fishing menjaga laut sekaligus menyejahterakan nelayan.",
       "callToAction": "SDG 14.4 & 14.b: Patuhi ukuran layak tangkap, kuota PIT, alat selektif, dan nol sampah plastik agar laut tetap menjadi sumber kehidupan."
@@ -859,7 +859,7 @@
     {
       "id": "ENDING_B",
       "title": "Bangkit dari Garis Batas",
-      "subtitle": "Redemption Ending - Bertahan & Memperbaiki Kesalahan",
+      "subtitle": "Akhir Penebusan - Bertahan & Memperbaiki Kesalahan",
       "isGood": true,
       "body": "Perjalanan 7 hari tidak selalu mulus, tekanan biaya harian sempat membuatmu goyah. Namun kamu memilih berhenti dari jerat tengkulak sebelum teluk hancur permanen. Bersama Pak Haji Sabar, kamu melunasi kewajiban, membersihkan sisa sampah, dan mulai membangun kembali stok ikan secara perlahan.",
       "callToAction": "Solusi Nyata: Koperasi nelayan, subsidi tepat sasaran, dan keberanian meninggalkan praktik ilegal selalu membuka jalan pemulihan."
@@ -867,7 +867,7 @@
     {
       "id": "ENDING_C",
       "title": "Laut yang Bisu",
-      "subtitle": "Eco-Collapse Ending - Tragedy of the Commons",
+      "subtitle": "Akhir Runtuhnya Laut - Tragedi Milik Bersama",
       "isGood": false,
       "body": "Dompetmu mungkin terisi, tetapi saat kamera menyorot Terumbu Karang dan Laut Lepas, pemandangan yang tersisa sangat pilu: karang memutih mati (coral bleaching), air keruh penuh sampah, dan nyaris tidak ada ikan yang tersisa. Mbak Sari menutup lapak TPI karena pasokan habis. Uang tidak bisa membeli kembali ekosistem yang sudah runtuh.",
       "callToAction": "Peringatan SDG 14.1 & 14.4: Overfishing, penangkapan ikan muda, dan sampah laut memutus siklus reproduksi hingga seluruh ekonomi pesisir ikut mati."
@@ -875,7 +875,7 @@
     {
       "id": "ENDING_D",
       "title": "Besi Berkarat di Dermaga",
-      "subtitle": "Law Enforcement Ending - Sanksi UU Perikanan",
+      "subtitle": "Akhir Penegakan Hukum - Sanksi UU Perikanan",
       "isGood": false,
       "body": "Sirene kapal patroli PSDKP mengakhiri pelayaranmu. Berdasarkan UU No. 45/2009 (Pasal 84 & 85) serta aturan perlindungan satwa CITES II / PP 7/1999, KM HARAPAN II disita sebagai barang bukti pelanggaran berat dan izin melaut dicabut. Sementara itu, Juragan Darma menghilang dan memutus semua kontak.",
       "callToAction": "Taati Hukum Perikanan Indonesia: Jangan pertaruhkan masa depanmu dengan alat merusak, pasar gelap, atau memperdagangkan satwa dilindungi."
