@@ -9,25 +9,13 @@ namespace DermagaLestari.EditorTools
     /// Renders clean transparent PNG thumbnails for all 3D species, gears, and boat/NPC medallions
     /// into Assets/Resources/UI/Thumbnails/ using dual-background alpha matting (URP-safe).
     /// </summary>
-    [InitializeOnLoad]
+    // Runs only from the menu (user 2026-12-01: generators run when asked, never by themselves on editor start).
     public static class DLThumbnailRenderer
     {
         const string OutFolder = "Assets/Resources/UI/Thumbnails";
         const string MarkerFile = "Assets/Resources/UI/Thumbnails/.thumbnails_v1";
         const int CaptureSize = 512;
         const int OutSize = 256;
-
-        static DLThumbnailRenderer()
-        {
-            EditorApplication.delayCall += () =>
-            {
-                if (EditorApplication.isPlayingOrWillChangePlaymode || Application.isBatchMode) return;
-                if (!File.Exists(MarkerFile))
-                {
-                    RenderAllThumbnails();
-                }
-            };
-        }
 
         [MenuItem("Dermaga Lestari/UI/Render 3D Thumbnails")]
         public static void RenderAllThumbnails()
