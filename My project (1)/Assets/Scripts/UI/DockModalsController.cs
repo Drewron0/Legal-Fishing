@@ -51,7 +51,7 @@ namespace DermagaLestari
         RectTransform splitListContent, splitActionBar;
         ScrollRect splitListScroll;
         Image splitShowImg;
-        TextMeshProUGUI splitShowTitle, splitShowSub, splitShowTag, splitShowMeta, splitShowFact, splitListHeader;
+        TextMeshProUGUI splitShowTitle, splitShowSub, splitShowTag, splitShowMeta, splitShowFact, splitListHeader, splitEmptyTxt;
 
         // Mode 3: open book (Fishdex & law)
         GameObject bookModeRoot;
@@ -76,6 +76,8 @@ namespace DermagaLestari
         Image dlgPortraitImg;
         TextMeshProUGUI dlgSpeakerTxt, dlgLineTxt;
         RectTransform dlgChoicesCol;
+        Button dlgNextBtn;
+        TextMeshProUGUI dlgNextLbl;
 
         // Ending & credits
         GameObject endingRoot, creditsRoot;
@@ -221,14 +223,19 @@ namespace DermagaLestari
             splitShowFact.rectTransform.offsetMin = new Vector2(30f, 26f); splitShowFact.rectTransform.offsetMax = new Vector2(-30f, -342f);
             splitShowFact.enableAutoSizing = true; splitShowFact.fontSizeMin = UIStyleHelper.MinFontFit; splitShowFact.fontSizeMax = UIStyleHelper.CaptionSize + 1;
 
-            var rListPanel = Inset(splitModeRoot.transform, "ListPanel", Vector2.zero, Vector2.one, new Vector2(396f, 60f), Vector2.zero);
+            // right column: summary line on top, list, then the sell button on the left of the wallet (tester 2026-12-01:
+            // the summary used to sit in a box of negative width and fell down one letter per line)
+            splitListHeader = UIStyleHelper.CreateText(splitModeRoot.transform, "ListHdr", "", UIStyleHelper.CaptionSize + 1, UIStyleHelper.GoldBrass, TextAnchor.MiddleLeft, FontStyle.Bold);
+            splitListHeader.rectTransform.anchorMin = new Vector2(0f, 1f); splitListHeader.rectTransform.anchorMax = new Vector2(1f, 1f);
+            splitListHeader.rectTransform.offsetMin = new Vector2(404f, -34f); splitListHeader.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            splitListHeader.textWrappingMode = TextWrappingModes.NoWrap;
+            var rListPanel = Inset(splitModeRoot.transform, "ListPanel", Vector2.zero, Vector2.one, new Vector2(396f, 62f), new Vector2(0f, -40f));
             splitListContent = UIStyleHelper.MakeScrollList(rListPanel, 8, 12);
             splitListScroll = rListPanel.GetComponent<ScrollRect>();
-            splitListHeader = UIStyleHelper.CreateText(splitModeRoot.transform, "ListHdr", "", UIStyleHelper.CaptionSize, UIStyleHelper.GoldBrass, TextAnchor.MiddleLeft, FontStyle.Bold);
-            splitListHeader.rectTransform.anchorMin = new Vector2(0f, 0f); splitListHeader.rectTransform.anchorMax = new Vector2(1f, 0f);
-            splitListHeader.rectTransform.offsetMin = new Vector2(400f, 0f); splitListHeader.rectTransform.offsetMax = new Vector2(-596f, 50f);
-            splitActionBar = Box(splitModeRoot.transform, "ActionBar", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-590f, 0f), new Vector2(-282f, 50f));
-            UIStyleHelper.AddHorizontalLayout(splitActionBar.gameObject, 10, 0).childAlignment = TextAnchor.MiddleRight;
+            splitEmptyTxt = UIStyleHelper.CreateBodyText(rListPanel, "Empty", "Palka kosong. Pergi melaut dulu, lalu jual tangkapan legal di sini.", TextAnchor.MiddleCenter, UIStyleHelper.TextMuted);
+            splitEmptyTxt.rectTransform.offsetMin = new Vector2(40f, 40f); splitEmptyTxt.rectTransform.offsetMax = new Vector2(-40f, -40f);
+            splitActionBar = Box(splitModeRoot.transform, "ActionBar", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(396f, 0f), new Vector2(-284f, 52f));
+            UIStyleHelper.AddHorizontalLayout(splitActionBar.gameObject, 10, 0).childAlignment = TextAnchor.MiddleLeft;
 
             // ---------------------------------------------------------------- Mode 3: open book
             bookModeRoot = Box(modalBody, "BookMode", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
@@ -326,9 +333,13 @@ namespace DermagaLestari
             dlgPortraitImg.rectTransform.anchorMin = dlgPortraitImg.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
 
             var speechCard = UIStyleHelper.CreatePanel(bg, "SpeechBox", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 128f), new Vector2(920f, 186f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 132f), new Vector2(940f, 214f));
             UIStyleHelper.StyleCard(speechCard);
             portraitFrame.SetAsLastSibling();
+            // clicking anywhere on the speech box goes to the next line (tester 2026-12-01: "Lanjut" belongs in the box)
+            var boxBtn = speechCard.gameObject.AddComponent<Button>();
+            boxBtn.transition = Selectable.Transition.None;
+            boxBtn.onClick.AddListener(AdvanceDialogue);
 
             var namePlaque = UIStyleHelper.CreatePanel(speechCard, "SpeakerPlaque", Color.white,
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(232f, 4f), new Vector2(330f, 44f));
@@ -341,14 +352,21 @@ namespace DermagaLestari
             dlgSpeakerTxt.enableAutoSizing = true; dlgSpeakerTxt.fontSizeMin = UIStyleHelper.MinFontFit; dlgSpeakerTxt.fontSizeMax = 17;
             UIStyleHelper.Outline(dlgSpeakerTxt, 0.20f, UIStyleHelper.InkDark);
 
-            dlgLineTxt = UIStyleHelper.CreateBodyText(speechCard, "Line", "", TextAnchor.MiddleLeft);
-            dlgLineTxt.rectTransform.offsetMin = new Vector2(240f, 36f);
-            dlgLineTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.CardPad, -36f);
+            dlgLineTxt = UIStyleHelper.CreateBodyText(speechCard, "Line", "", TextAnchor.UpperLeft);
+            dlgLineTxt.rectTransform.offsetMin = new Vector2(252f, 78f);   // room for the Lanjut button below the text
+            dlgLineTxt.rectTransform.offsetMax = new Vector2(-64f, -46f);  // clear of the frame, the bolts and the name plaque
             dlgLineTxt.fontSize = 17;
             dlgLineTxt.enableAutoSizing = true; dlgLineTxt.fontSizeMin = UIStyleHelper.MinFont; dlgLineTxt.fontSizeMax = 17;
 
+            dlgNextBtn = UIStyleHelper.CreateButton(speechCard, "Next", "Lanjut", Tone.Ocean, AdvanceDialogue, new Vector2(176f, 42f), Color.white, "ico_arrow_right");
+            var nrt = (RectTransform)dlgNextBtn.transform;
+            nrt.anchorMin = nrt.anchorMax = new Vector2(1f, 0f);
+            nrt.pivot = new Vector2(1f, 0f);
+            nrt.anchoredPosition = new Vector2(-58f, 26f);
+            dlgNextLbl = dlgNextBtn.transform.Find("Face/Label")?.GetComponent<TextMeshProUGUI>();
+
             dlgChoicesCol = UIStyleHelper.CreatePanel(bg, "ChoicesCol", Color.clear,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 260f), new Vector2(560f, 220f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 288f), new Vector2(560f, 220f));
             dlgChoicesCol.pivot = new Vector2(0.5f, 0f);
             dlgChoicesCol.GetComponent<Image>().raycastTarget = false;
             var vlg = UIStyleHelper.AddVerticalLayout(dlgChoicesCol.gameObject, 8, 0);
@@ -421,14 +439,17 @@ namespace DermagaLestari
             ClearChildren(pickerList);
             pickerTitle.text = title;
             pickerSub.text = sub;
+            int idx = 0;
             foreach (var r in rows)
             {
                 var row = r;
+                int myIdx = idx++;
                 Tone tone = row.selected ? Tone.Emerald : row.enabled ? Tone.Ocean : Tone.Slate;
                 string badge = row.selected ? "DIPAKAI" : row.enabled ? row.badge : "HABIS";
                 var card = UIStyleHelper.CreateRowCard(pickerList, row.title, row.sub, badge, tone, tone,
                     row.enabled ? () => { ClosePicker(); row.onPick?.Invoke(); } : (UnityEngine.Events.UnityAction)null, 66f);
                 card.sizeDelta = new Vector2(540f, 66f);
+                card.name = "Pick_" + myIdx; // the tutorial points at picker rows by name
                 var ic = UIStyleHelper.CreateIcon(card, "Ico", row.icon, 40f, Color.white);
                 ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0f, 0.5f);
                 ic.rectTransform.pivot = new Vector2(0f, 0.5f);
@@ -540,6 +561,7 @@ namespace DermagaLestari
                 ? $"Palka: {s.storage.Count} ekor"
                 : $"Legal: {legalCount}/{s.storage.Count}" + (EconomyManager.HasEcolabelBonus(s) ? "  |  EKO +25%" : "");
 
+            splitEmptyTxt.gameObject.SetActive(s.storage.Count == 0);
             if (s.storage.Count == 0) ShowMarketPlaceholder(blackMarket);
             else
             {
@@ -564,13 +586,13 @@ namespace DermagaLestari
                 {
                     EconomyManager.SellAllAtBlackMarket(s);
                     OpenMarket(true);
-                }, new Vector2(290, 48), Color.white, "ico_coin");
+                }, new Vector2(262, 48), Color.white, "ico_coin");
             else
                 UIStyleHelper.CreateButton(splitActionBar, "SellAllTPI", $"JUAL LEGAL (+Rp{estTotal:N0})", Tone.Emerald, () =>
                 {
                     EconomyManager.SellAllLegalAtTpi(s);
                     OpenMarket(false);
-                }, new Vector2(290, 48), Color.white, "ico_coin");
+                }, new Vector2(262, 48), Color.white, "ico_coin");
 
             panelRoot.SetActive(true);
         }
@@ -877,6 +899,10 @@ namespace DermagaLestari
             {
                 var target = GameDatabase.GetSpecies(selectedSpeciesId) ?? first;
                 PreviewSpeciesInBook(target);
+                // scroll the list to the open species (opened from the catch card it can be far down the list)
+                int idx = filtered.FindIndex(x => x.id == target.id);
+                Canvas.ForceUpdateCanvases();
+                if (filtered.Count > 1 && idx >= 0) bookListScroll.verticalNormalizedPosition = 1f - idx / (float)(filtered.Count - 1);
             }
         }
 
@@ -914,26 +940,30 @@ namespace DermagaLestari
 
             ClearChildren(dlgChoicesCol);
             bool isLast = dialogueLineIdx >= activeDialogue.lines.Length - 1;
-            if (!isLast)
-                UIStyleHelper.CreateButton(dlgChoicesCol, "Next", "Lanjut", Tone.Ocean,
-                    () => { if (activeDialogue != null && dialogueLineIdx < activeDialogue.lines.Length - 1) { dialogueLineIdx++; RenderDialogueLine(); } },
-                    new Vector2(300, 46), Color.white, "ico_arrow_right");
-            else if (activeDialogue.choices != null && activeDialogue.choices.Length > 0)
+            bool hasChoices = isLast && activeDialogue.choices != null && activeDialogue.choices.Length > 0;
+            // "Lanjut" / "Mengerti" live inside the speech box; only real choices get their own buttons above it
+            dlgNextBtn.gameObject.SetActive(!hasChoices);
+            if (dlgNextLbl != null) dlgNextLbl.text = isLast ? "Mengerti" : "Lanjut";
+            if (hasChoices)
                 foreach (var c in activeDialogue.choices)
                 {
                     var choice = c;
                     UIStyleHelper.CreateButton(dlgChoicesCol, "Choice", choice.label, Tone.Emerald,
-                        () => { Close(); choice.onPick?.Invoke(); }, new Vector2(520, 46), Color.white, "ico_check");
+                        () => { Close(); choice.onPick?.Invoke(); }, new Vector2(540, 46), Color.white, "ico_check");
                 }
-            else
-                UIStyleHelper.CreateButton(dlgChoicesCol, "Done", "Mengerti", Tone.Emerald, () =>
-                {
-                    var cb = activeDialogue.onComplete;
-                    Close();
-                    cb?.Invoke();
-                }, new Vector2(260, 46), Color.white, "ico_check");
 
             dialogueRoot.SetActive(true);
+        }
+
+        void AdvanceDialogue()
+        {
+            if (activeDialogue == null) return;
+            bool isLast = dialogueLineIdx >= activeDialogue.lines.Length - 1;
+            if (!isLast) { dialogueLineIdx++; GameEvents.RaiseSfx(SfxType.Click); RenderDialogueLine(); return; }
+            if (activeDialogue.choices != null && activeDialogue.choices.Length > 0) return; // must pick one
+            var cb = activeDialogue.onComplete;
+            Close();
+            cb?.Invoke();
         }
 
         void OpenRandomEvent(RandomEventData evt)
