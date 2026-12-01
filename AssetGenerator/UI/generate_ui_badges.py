@@ -184,8 +184,64 @@ def button_round():
     save(rgb, edge_alpha(d), "btn_round")
 
 
+# ---------------------------------------------------------------- leather book cover (Buku Saku background)
+def leather_cover():
+    """Brown leather with a pebbled grain, darker worn edges and a stitched seam, for the pocket book window
+    (user 2026-12-01: "backgroundnya kayak kulit leather buku"). 512x512, 9-slice border 64."""
+    S = 512
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    c = (S - 1) / 2
+    qx, qy = np.abs(xx - c) - (S / 2 - 4 - 28), np.abs(yy - c) - (S / 2 - 4 - 28)
+    d = np.sqrt(np.maximum(qx, 0) ** 2 + np.maximum(qy, 0) ** 2) + np.minimum(np.maximum(qx, qy), 0) - 28
+    def noise(scale, oct=4):
+        out = np.zeros((S, S), np.float32); amp = 1.0
+        for o in range(oct):
+            g = rng.random((int(S / scale * 2 ** o) + 2,) * 2).astype(np.float32)
+            out += amp * (np.asarray(Image.fromarray((g * 255).astype(np.uint8)).resize((S, S), Image.BICUBIC), np.float32) / 255 - 0.5)
+            amp *= 0.5
+        return out
+    pebble = noise(6, 3)
+    h = np.clip(-d / 14, 0, 1) ** 0.7 * 0.8 + pebble * 0.10
+    seam = np.abs(-d - 24) < 1.6
+    dash = (((xx + yy) // 9) % 2 == 0)
+    stitch = seam & dash
+    h = np.where(np.abs(-d - 24) < 3.5, h - 0.12, h)  # the seam groove
+    base = np.stack([96 + pebble * 30, 56 + pebble * 18, 34 + pebble * 10], -1)
+    wear = np.clip(1 - (-d) / 70, 0, 1) * 0.35 + (noise(40, 2) * 0.25)
+    base *= (1 - np.clip(wear, 0, 0.45))[..., None]
+    gy, gx = np.gradient(h * 3.0)
+    n = np.sqrt(gx * gx + gy * gy + 1)
+    nx, ny, nz = -gx / n, -gy / n, 1 / n
+    rgb = shade(nx, ny, nz, base, amb=0.45, dif=0.65, spec=0.18, power=14) if base.shape[:2] == (H, W) else None
+    ndl = np.clip(nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2], 0, 1)
+    ndh = np.clip(nx * HALF[0] + ny * HALF[1] + nz * HALF[2], 0, 1)
+    rgb = np.clip(base * (0.45 + 0.65 * ndl)[..., None] + 255 * (0.18 * ndh ** 14)[..., None], 0, 255)
+    rgb[stitch] = [214, 190, 140]
+    a = np.clip(0.5 - d, 0, 1)
+    OUT.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), "RGBA").save(OUT / "leather_cover.png")
+    print("wrote leather_cover")
+
+
+# ---------------------------------------------------------------- header strip without baked bolts
+def debolt_header():
+    """ui_wood_header had its bolts in the stretched middle band of the 9-slice, so they were squashed into dashes on
+    every strip and plaque (user 2026-12-01). Paint the wood over them; Unity adds round rivets as separate images."""
+    src = ROOT / "My project (1)" / "Assets" / "Resources" / "UI" / "ui_wood_header.png"
+    im = np.asarray(Image.open(src).convert("RGBA")).copy()
+    hgt, wid = im.shape[:2]
+    for bx in (20, wid - 21):
+        x0, x1 = bx - 10, bx + 11
+        donor = slice(x0 + 26, x1 + 26) if bx < wid / 2 else slice(x0 - 26, x1 - 26)
+        im[hgt // 2 - 11: hgt // 2 + 12, x0:x1] = im[hgt // 2 - 11: hgt // 2 + 12, donor]
+    Image.fromarray(im, "RGBA").save(src)
+    print("debolted", src.name)
+
+
 if __name__ == "__main__":
     badge_wood(); badge_brass(); badge_steel(); badge_rope()
     fastener("rivet_brass", (214, 168, 80), False)   # wood plates
     fastener("screw_steel", (165, 160, 150), True)   # brass and steel plates
     button_round()
+    leather_cover()
+    if "--debolt" in __import__("sys").argv: debolt_header()  # once: the header png is edited in place

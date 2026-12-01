@@ -30,13 +30,14 @@ Ukuran ditulis dalam satuan kanvas (acuan 1600x900, diskalakan ke layar).
 | Font | Dipakai untuk | Aset |
 |---|---|---|
 | **Saira Stencil One** (pilihan user 2026-12-01) | Semua judul (H1, H2, H3), termasuk label tombol | `Resources/Fonts/SairaStencilOne-Regular SDF` (tinggi baris disamakan dengan Barlow lewat `DLFontBuilder.MatchLineMetrics`) |
-| **Barlow SemiBold** (sementara; user belum cocok, pilihan di `Docs/Desain/font_isi_*.png`) | Isi (body) dan keterangan (caption), termasuk angka | `Resources/Fonts/Barlow-SemiBold SDF` |
+| **Alegreya** (pilihan user 2026-12-01) | Isi (body) dan keterangan (caption) | `Resources/Fonts/Alegreya SDF` (tinggi baris disamakan dengan Barlow) |
+| **Special Elite** (mesin ketik) | Hanya dokumen: laporan harian, kabar kejadian laut | `Resources/Fonts/SpecialElite-Regular SDF` (`ApplyDocumentFont`) |
 
 Karakter: game nelayan, jadi judul memakai huruf sempit dan tegas seperti cat tulisan di lambung kapal atau papan TPI:
 sedikit kasar tapi rapi. **Bukan** font bulat atau lucu (Fredoka ditolak user 2026-12-01) dan bukan font hias/elegan.
 
 Tidak dipakai lagi: Fredoka, Barlow Bold, Cinzel Decorative, font monospace.
-Satu font = satu ketebalan. **Tidak ada bold palsu** (`FontStyles.Bold`, tag `<b>`), tidak ada italic kecuali nama
+Angka di pelat statistik, chip, dan gauge memakai font judul (`SetNumberFace`): angka Alegreya bergaya kuno sehingga "0/10" terbaca "o/1o". Satu font = satu ketebalan. **Tidak ada bold palsu** (`FontStyles.Bold`, tag `<b>`), tidak ada italic kecuali nama
 ilmiah spesies (*Lutjanus malabaricus*), sesuai kebiasaan penulisan biologi.
 
 ### 2.2 Tiga peran, lima ukuran
@@ -85,8 +86,11 @@ Ikon di dalam badge berukuran **55% tinggi badge** (maksimal 28), supaya tidak m
   `AssetGenerator/UI/generate_ui_badges.py`). Konvensi (user 2026-12-01):
   - **Pelat besi dicat** (warna per statistik): statistik di HUD, di luar jendela.
   - **Papan kayu berpaku kuningan**: statistik di dalam jendela dan dialog.
-  - **Pelat kuningan bersekrup**: chip nilai (harga, batas Lm, Terpasang, CITES), diberi rona warna status.
+  - Chip nilai (harga, Terpasang, Habis) juga papan kayu, diberi rona warna status. Pelat kuningan dibatalkan (aneh di game).
+  - **Khusus Buku Saku**: chip batas Lm, CITES, Dilindungi memakai pita kayu lama dengan ujung berbentuk (`StyleBookTag`).
   Paku/sekrup adalah gambar terpisah sehingga tidak pernah melar. Tidak ada ujung lancip.
+- **Buku Saku**: bersampul kulit cokelat berjahit (`SetCardLeather`, `leather_cover`).
+- **Strip judul dan plakat**: bautnya gambar terpisah (`AddFasteners`); sprite `ui_wood_header` tidak lagi berisi baut.
 - **Jendela**: papan kayu solid (`StyleBoard`) untuk jendela biasa. Bingkai kayu berlubang (`StyleCard`) **hanya untuk
   momen penting**: kejadian laut, laporan harian, dialog cerita, ending, kredit (`SetCardImportant`).
 - **Tombol**: kapsul 3D membulat (radius sekitar 45% tinggi, `btn_round`), berwarna sesuai nada (Emerald = aksi utama,
@@ -96,6 +100,14 @@ Ikon di dalam badge berukuran **55% tinggi badge** (maksimal 28), supaya tidak m
   Toko = toko, Buku Saku = buku, TPI = jangkar, Peta = peta.
 
 ---
+
+## 4b. Tumpukan (aturan umum, user 2026-12-01)
+
+- **Jangan menumpuk dua kotak dengan tekstur yang sama.** Kalau terpaksa sama (misalnya strip judul kayu di atas papan
+  kayu), ubah tata letaknya atau bedakan warnanya dengan jelas: papan jendela biasa digelapkan (0.70), kartu di dalamnya
+  lebih gelap lagi (0.50), strip judul tetap terang.
+- Gambar 3D yang mirip latarnya (papan dek di foto ukur) diberi sumur gelap di sekelilingnya.
+- Yang bertumpuk harus kontras warnanya, minimal satu langkah terang/gelap yang jelas.
 
 ## 5. Warna
 

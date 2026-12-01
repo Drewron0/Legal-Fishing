@@ -148,6 +148,7 @@ namespace DermagaLestari
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(102f, -18f), new Vector2(290f, 66f));
             dayPlaque.pivot = new Vector2(0f, 1f);
             UIStyleHelper.ApplySprite(dayPlaque.GetComponent<Image>(), UIStyleHelper.HeaderSprite);
+            UIStyleHelper.AddFasteners(dayPlaque, UIStyleHelper.PlateKind.Modal, 10f, 13f);
             dayPlaque.GetComponent<Image>().raycastTarget = false;
 
             // text keeps clear of the plaque's bolts (tester 2026-11-30)
@@ -508,6 +509,8 @@ namespace DermagaLestari
             hint.rectTransform.anchoredPosition = Vector2.zero;
 
             float w = 840f, h = w * MeasureStage.TexH / MeasureStage.TexW;
+            var well = UIStyleHelper.CreatePanel(mc.body, "Well", UIStyleHelper.NavyInset, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(w + 16f, h + 16f));
+            UIStyleHelper.StyleCard(well, false, UIStyleHelper.NavyInset); // dark well: deck planks on a wooden board would blend
             var imgGo = new GameObject("Board");
             imgGo.transform.SetParent(mc.body, false);
             measureImg = imgGo.AddComponent<RawImage>();

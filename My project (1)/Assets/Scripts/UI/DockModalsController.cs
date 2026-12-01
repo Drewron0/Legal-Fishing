@@ -357,6 +357,7 @@ namespace DermagaLestari
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(232f, 4f), new Vector2(330f, 44f));
             namePlaque.pivot = new Vector2(0f, 0.5f);
             UIStyleHelper.ApplySprite(namePlaque.GetComponent<Image>(), UIStyleHelper.HeaderSprite);
+            UIStyleHelper.AddFasteners((RectTransform)namePlaque.transform, UIStyleHelper.PlateKind.Modal, 9f, 12f);
             dlgSpeakerTxt = UIStyleHelper.CreateText(namePlaque, "Speaker", "PAK HAJI SABAR", 17, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
             dlgSpeakerTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 0f);
             dlgSpeakerTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, 0f);
@@ -470,6 +471,8 @@ namespace DermagaLestari
             headerTxt.text = text;
             UIStyleHelper.SetTitleIcon(headerIcon, icon);
             UIStyleHelper.SetCardImportant(modalCard, important); // hollow frame only for important moments
+            if (bodyTxt != null && UIStyleHelper.DefaultFont != null && bodyTxt.font != UIStyleHelper.DefaultFont)
+            { bodyTxt.font = UIStyleHelper.DefaultFont; bodyTxt.fontSharedMaterial = UIStyleHelper.DefaultFont.material; }
         }
 
         // ------------------------------------------------------------------ Small picker (bait, meal, wait)
@@ -540,6 +543,7 @@ namespace DermagaLestari
                 var card = UIStyleHelper.CreatePanel(chartCardsRow, "Zone_" + def.id, UIStyleHelper.NavyCard,
                     Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(400f, 360f));
                 UIStyleHelper.StyleBoard(card);
+                card.GetComponent<Image>().color = new Color(0.50f, 0.42f, 0.36f, 1f); // darker than its wooden strip
                 var strip = UIStyleHelper.AddHeaderStrip(card, 54f);
                 var title = UIStyleHelper.CreateHeaderText(strip, "Title", def.name.ToUpperInvariant());
                 title.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 2f);
@@ -832,6 +836,7 @@ namespace DermagaLestari
             ClearChildren(contentList, listScroll);
             SwitchMode(0, false, true, 560f);
             Header($"Laporan Ekologi Hari {finishedDay}", "ico_leaf", true);
+            UIStyleHelper.ApplyDocumentFont(bodyTxt); // a typed report
             var s = GameManager.Instance.State;
             bodyTxt.text = $"Eco keseluruhan {EcoPopulationManager.CalculateEcoPercent(s)}%  |  Reputasi {s.reputation}/100";
             if (summary != null)
@@ -877,6 +882,7 @@ namespace DermagaLestari
         {
             SwitchMode(3);
             Header("Buku Saku Hukum & Fishdex", "ico_book");
+            UIStyleHelper.SetCardLeather(modalCard);
             BuildBookTabs();
             PopulateBookFishdex();
             panelRoot.SetActive(true);
@@ -965,7 +971,7 @@ namespace DermagaLestari
             bookShowSub.text = $"<i>{sp.scientificName}</i>  |  {(isReef ? "Terumbu Karang" : "Laut Lepas")}";
             bool banned = sp.isProtected || sp.isCitesRestricted;
             bookShowTag.text = sp.isProtected ? "DILINDUNGI PENUH" : sp.isCitesRestricted ? "CITES APPENDIX II" : $"{sp.SizeRuleShort} >= {sp.minLegalSizeCm} cm";
-            UIStyleHelper.SetPillTone(bookShowTag, banned ? Tone.Crimson : Tone.Emerald, true);
+            UIStyleHelper.StyleBookTag(bookShowTag, banned ? Tone.Crimson : Tone.Emerald);
             bookShowFact.text = (banned ? "<b>Wajib dilepas kembali ke laut.</b> " : $"<b>Lepas bila lebih pendek dari {sp.minLegalSizeCm} cm.</b> ") + sp.educationalFact;
         }
 
@@ -1022,6 +1028,7 @@ namespace DermagaLestari
             SwitchMode(0, false, false, 400f); // a choice is required: no X, no click-outside
             ClearChildren(contentList, listScroll);
             Header(evt.title, "ico_warn", true);
+            UIStyleHelper.ApplyDocumentFont(bodyTxt); // reads like a radio / harbour notice
             bodyTxt.text = evt.description;
             AddActionBtn(evt.acceptLabel, UIStyleHelper.ToneColor(Tone.Emerald), () => { Close(); GameManager.Instance.ResolveRandomEvent(evt, true); }, "ico_check");
             AddActionBtn(evt.declineLabel, UIStyleHelper.ToneColor(Tone.Slate), () => { Close(); GameManager.Instance.ResolveRandomEvent(evt, false); }, "ico_close");

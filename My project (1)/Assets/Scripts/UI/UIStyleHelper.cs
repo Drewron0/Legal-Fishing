@@ -100,16 +100,28 @@ namespace DermagaLestari
             foreach (var m in outlineMats.Values) if (m != null) Object.Destroy(m);
             outlineMats.Clear();
             _spriteCache.Clear();
-            _font = _condensedFont = _titleFont = null;
+            _font = _condensedFont = _titleFont = _docFont = null;
             _fallbackPanel = _fallbackButton = _fallbackPill = _fallbackRing = _fallbackSmall = _fallbackRounded = null;
         }
 
         // Exactly two fonts (user 2026-12-01, Docs/13 bagian 2): Barlow Condensed SemiBold for every heading (H1-H3, buttons),
         // Barlow SemiBold for body and captions. One weight each, no faux bold, no condensed or decorative faces.
         static TMP_FontAsset _font, _condensedFont, _titleFont;
-        /// <summary>Body and caption font (Barlow SemiBold).</summary>
+        /// <summary>Body and caption font (Alegreya, user's pick 2026-12-01; Barlow SemiBold as fallback).</summary>
         public static TMP_FontAsset DefaultFont =>
-            _font != null ? _font : (_font = Resources.Load<TMP_FontAsset>("Fonts/Barlow-SemiBold SDF"));
+            _font != null ? _font : (_font = Resources.Load<TMP_FontAsset>("Fonts/Alegreya SDF") ?? Resources.Load<TMP_FontAsset>("Fonts/Barlow-SemiBold SDF"));
+
+        static TMP_FontAsset _docFont;
+        /// <summary>Typewriter (Special Elite) for documents only: the day report, the KKP notice board, official letters
+        /// (user 2026-12-01: "mesin ketik oke juga di beberapa occasion").</summary>
+        public static TMP_FontAsset DocumentFont =>
+            _docFont != null ? _docFont : (_docFont = Resources.Load<TMP_FontAsset>("Fonts/SpecialElite-Regular SDF") ?? DefaultFont);
+
+        public static void ApplyDocumentFont(TextMeshProUGUI t)
+        {
+            if (t == null || DocumentFont == null) return;
+            t.font = DocumentFont; t.fontSharedMaterial = DocumentFont.material;
+        }
 
         /// <summary>Kept for old callers: numbers now use the body font too.</summary>
         public static TMP_FontAsset CondensedFont => DefaultFont;
@@ -427,8 +439,22 @@ namespace DermagaLestari
         /// day report, story dialogue, the ending); every other window is a solid plank board.</summary>
         public static void SetCardImportant(RectTransform card, bool important)
         {
-            if (important) StyleCard(card);
-            else StyleBoard(card);
+            if (important) { StyleCard(card); return; }
+            StyleBoard(card);
+            // a lighter wooden strip sits on this board: darken the board so the two woods do not blend (user 2026-12-01:
+            // never stack two boxes with the same texture without contrast)
+            card.GetComponent<Image>().color = new Color(0.70f, 0.62f, 0.56f, 1f);
+        }
+
+        /// <summary>The pocket book window is bound in leather (user 2026-12-01).</summary>
+        public static void SetCardLeather(RectTransform card)
+        {
+            var img = card.GetComponent<Image>();
+            var sp = LoadUISprite("UI/Badges/leather_cover");
+            if (sp == null) return;
+            ApplySprite(img, sp);
+            img.pixelsPerUnitMultiplier = 1f;
+            img.color = Color.white;
         }
 
         public static void StyleBoard(RectTransform rt)
@@ -585,6 +611,7 @@ namespace DermagaLestari
         public static RectTransform AddHeaderStrip(RectTransform card, float height)
         {
             var bar = AddDecor(card, "HeaderStrip", HeaderSprite, Color.white);
+            AddFasteners(bar, PlateKind.Modal, 11f, 14f);
             bar.anchorMin = new Vector2(0f, 1f); bar.anchorMax = new Vector2(1f, 1f);
             bar.pivot = new Vector2(0.5f, 1f);
             bar.sizeDelta = new Vector2(-18f, height);
@@ -689,7 +716,7 @@ namespace DermagaLestari
         /// <summary>Old name: numbers and values use the body font now (Docs/13).</summary>
         public static void ApplyCondensedFont(TextMeshProUGUI txt)
         {
-            if (txt != null && DefaultFont != null) txt.font = DefaultFont;
+            SetNumberFace(txt); // gauge and badge numbers: lining figures of the heading face
         }
 
         static readonly Dictionary<int, Material> outlineMats = new Dictionary<int, Material>();
@@ -945,8 +972,8 @@ namespace DermagaLestari
         /// a wooden plank inside windows and dialogues, brass for value chips (prices, Lm limits, status tags).</summary>
         public enum PlateKind { Hud, Modal, Chip }
 
-        public static Sprite PlateSprite(PlateKind k) => LoadUISprite(k == PlateKind.Hud ? "UI/Badges/badge_steel"
-            : k == PlateKind.Modal ? "UI/Badges/badge_wood" : "UI/Badges/badge_brass") ?? PillSprite;
+        // the brass plate looked odd in the game (user 2026-12-01): chips use the wooden plank too
+        public static Sprite PlateSprite(PlateKind k) => LoadUISprite(k == PlateKind.Hud ? "UI/Badges/badge_steel" : "UI/Badges/badge_wood") ?? PillSprite;
 
         /// <summary>Hud when the element lives on the HUD canvas, Modal otherwise.</summary>
         public static PlateKind PlateFor(Transform parent)
@@ -956,10 +983,35 @@ namespace DermagaLestari
             return root != null && root.name.Contains("HUD") ? PlateKind.Hud : PlateKind.Modal;
         }
 
+        /// <summary>Numbers on plates, chips and gauges: the heading face (lining figures), size unchanged.</summary>
+        public static void SetNumberFace(TextMeshProUGUI t)
+        {
+            if (t == null || TitleFont == null) return;
+            t.font = TitleFont; t.fontSharedMaterial = TitleFont.material;
+        }
+
         public static Color PlateTint(PlateKind k, Tone tone) =>
             k == PlateKind.Hud ? Opaque(Color.Lerp(ToneTop[(int)tone], Color.black, 0.12f))
             : k == PlateKind.Chip ? Color.Lerp(Color.white, ToneTop[(int)tone], tone == Tone.Amber || tone == Tone.Slate ? 0.15f : 0.55f)
             : Color.white;
+
+        /// <summary>Book chips (Lm limit, CITES, Dilindungi): the old carved tag with its shaped ends, no fasteners
+        /// (user 2026-12-01: "pakai yang dulu aja yang ujungnya unik" for the important info in the book).</summary>
+        public static void StyleBookTag(TextMeshProUGUI chipText, Tone tone)
+        {
+            if (chipText == null) return;
+            var img = chipText.transform.parent.GetComponent<Image>();
+            var rt = img.rectTransform;
+            for (int i = rt.childCount - 1; i >= 0; i--)
+                if (rt.GetChild(i).name.StartsWith("Fastener")) Object.Destroy(rt.GetChild(i).gameObject);
+            var sp = LoadUISprite("UI/ui_wood_pill");
+            if (sp != null) ApplySprite(img, sp);
+            img.pixelsPerUnitMultiplier = 1f;
+            img.color = Opaque(ToneTop[(int)tone]);
+            chipText.rectTransform.offsetMin = new Vector2(16f, 0f);
+            chipText.rectTransform.offsetMax = new Vector2(-16f, 0f);
+            Outline(chipText, 0.20f, ToneBevel[(int)tone]);
+        }
 
         /// <summary>Fastener size and distance from the plate end for a plate of height h.</summary>
         public static float FastenerSize(float h) => Mathf.Clamp(h * 0.22f, 7f, 12f);
@@ -972,11 +1024,16 @@ namespace DermagaLestari
             ApplySprite(img, PlateSprite(k));
             img.pixelsPerUnitMultiplier = 96f / Mathf.Max(16f, h); // the bevel scales with the plate height
             img.color = PlateTint(k, tone);
-            var rt = img.rectTransform;
+            AddFasteners(img.rectTransform, k, FastenerSize(h), FastenerInset(h));
+        }
+
+        /// <summary>Two round rivets / screws at the ends of a plate, strip or plaque, as their own images so they never
+        /// stretch with the plate (user 2026-12-01).</summary>
+        public static void AddFasteners(RectTransform rt, PlateKind k, float f, float inset)
+        {
             for (int i = rt.childCount - 1; i >= 0; i--)
                 if (rt.GetChild(i).name.StartsWith("Fastener")) Object.Destroy(rt.GetChild(i).gameObject);
-            var sp = LoadUISprite(k == PlateKind.Modal ? "UI/Badges/rivet_brass" : "UI/Badges/screw_steel");
-            float f = FastenerSize(h), inset = FastenerInset(h);
+            var sp = LoadUISprite(k == PlateKind.Hud ? "UI/Badges/screw_steel" : "UI/Badges/rivet_brass");
             for (int side = 0; side < 2; side++)
             {
                 var g = new GameObject(side == 0 ? "FastenerL" : "FastenerR").AddComponent<Image>();
@@ -1011,8 +1068,9 @@ namespace DermagaLestari
             ic.rectTransform.pivot = new Vector2(0f, 0.5f);
             ic.rectTransform.anchoredPosition = new Vector2(inset, 0f);
 
+            // values use the heading face: Alegreya's old-style figures made "0/10" read as "o/1o" (2026-12-01)
             var val = CreateText(rt, "Val", "", BodySize, Color.white, TextAnchor.MiddleCenter);
-            SetRole(val, TextRole.Body);
+            SetNumberFace(val);
             val.rectTransform.offsetMin = new Vector2(inset + icSz + IconGap, 2f);
             val.rectTransform.offsetMax = new Vector2(-(inset + 2f), -2f);
             val.textWrappingMode = TextWrappingModes.NoWrap;
@@ -1267,6 +1325,7 @@ namespace DermagaLestari
             if (!string.IsNullOrEmpty(rightBadge))
             {
                 var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(124f, 28f), true, 13);
+                StyleBookTag(p, badgeTone);
                 var prt = (RectTransform)p.transform.parent;
                 prt.anchorMin = prt.anchorMax = new Vector2(1f, 0.5f);
                 prt.pivot = new Vector2(1f, 0.5f);
@@ -1361,6 +1420,7 @@ namespace DermagaLestari
             // a chip is caption text on a brass plate, clear of its two screws (Docs/13 bagian 3, 4)
             float pad = FastenerInset(size.y) + FastenerSize(size.y) + 3f;
             var txt = CreateText(rt, "Text", label, CaptionSize, Color.white, TextAnchor.MiddleCenter);
+            SetNumberFace(txt);
             txt.rectTransform.offsetMin = new Vector2(pad, 0);
             txt.rectTransform.offsetMax = new Vector2(-pad, 0);
             txt.textWrappingMode = TextWrappingModes.NoWrap;
