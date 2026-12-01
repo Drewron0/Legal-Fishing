@@ -1,5 +1,14 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-01 malam 2 (build, QA 720p, cek hukum spesies - Claude)
+- Build Release baru: `-uiclicktest` 6/6 di 1920x1080 dan 1280x720, 0 Exception. `-perflog -perfscenes` 1080p:
+  Dock 158 fps (p99 116), Terumbu 126 (p99 89-98), Laut Lepas 210 (p99 129-134).
+- QA 1280x720 di editor: menu utama, HUD dermaga, toko, Buku Saku, peta, TPI, tidur, HUD laut, 2 minigame, ukur, kartu
+  tangkapan. `DLTextAudit` 0 temuan setelah deskripsi Bubu Lipat dipersingkat (sebelumnya meluap 3 baris).
+- Napoleon dicek di teks resmi Kepmen KP 37/2013: dilindungi 100 g-1 kg dan > 3 kg, 1-3 kg lewat kuota. Teks Buku Saku
+  diperbarui; aturan game tetap (selalu wajib dilepas). Manta, hiu paus, hiu martil sesuai peraturan (`09` bagian 5).
+- Lm ekor kuning: studi Kep. Kei 2016 sekitar 21,6-22,3 cm; game tetap 18 cm (angka gameplay tidak diubah).
+
 ## 2026-12-01 malam (aset Blender bisa diedit manual - Claude)
 - Generator pindah ke `AssetGenerator/` (Blender, UI, Audio), jalan hanya bila diminta; jalur repo tidak lagi ditulis mati.
 - `Blender/<Group>.blend` sekarang file edit biasa: scene + collection `DL_<aset>` per aset, tekstur relatif, teks

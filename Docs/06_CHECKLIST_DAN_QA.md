@@ -399,7 +399,7 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 | Air di kapal | [x] | KM HARAPAN II dan perahu pancing: dek bersih dari air (tutup `BoatWaterMask`) |
 | Pantai dermaga | [x] | Selat air di kaki bukit hilang setelah Build Scene/Dock |
 | Tes | [x] | EditMode 21/21 |
-| Build | [ ] | Belum build ulang `.exe` dan `-uiclicktest` setelah perubahan ini |
+| Build | [x] | 2026-12-01: build ulang, `-uiclicktest` 6/6 (1080p dan 720p), `-perflog` 1080p p99 >= 89 fps, 0 Exception |
 
 ### 2026-11-30 - Claude (kritik tester "Jermy's Professional Critics")
 | Kritik | Status |

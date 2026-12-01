@@ -19,9 +19,10 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 3. **Pembagian Q&A dosen & video bukti proses:** siapkan jawaban tiap anggota (modelling Blender, shader air Gerstner, validator hukum & rute cerita) serta rekam video singkat proses kerja bila diminta rubrik.
 4. *(Opsional / Tier 2)* Uji jalankan `.exe` di laptop anggota lain, atlas material mata/sirip ikan, atau tambah zona Mangrove.
 5. Angka ukuran sudah dicek (2026-11-29): Lm FishBase dibulatkan dan Permen KP 7/2024 jo. 5/2026 (sumber di `09`).
-   Sisa: Lm ekor kuning dan kakatua tidak ada di FishBase (masih perkiraan); status napoleon belum dicek.
+   Napoleon, manta, hiu paus, hiu martil sudah dicek (2026-12-01). Lm ekor kuning: studi Kei 21,6-22,3 cm, game 18 cm
+   (naikkan bila user setuju). Lm kakatua tidak ada (ganti kelamin 29 cm, game 20 cm).
    Lobster/rajungan hanya keluar dari Bubu Lipat (`SpeciesDef.trapOnly`).
-6. Build ulang `.exe` + `-uiclicktest` setelah perubahan 2026-11-30 (belum dijalankan).
+6. Build ulang `.exe` + `-uiclicktest` + `-perflog` sudah lulus 2026-12-01 (juga 1280x720).
 7. Bubu v2 sudah di game (tombol Bubu di Terumbu Karang). Belum: tutorial/latihan alat lain (08 bagian 12), bubu NPC
    pesaing, gerombolan bergeser per jam, pencuri bubu malam, minigame derek untuk bubu berat, thumbnail rajungan.
 
