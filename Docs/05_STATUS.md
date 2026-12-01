@@ -1,5 +1,13 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-01 malam (aset Blender bisa diedit manual - Claude)
+- Generator pindah ke `AssetGenerator/` (Blender, UI, Audio), jalan hanya bila diminta; jalur repo tidak lagi ditulis mati.
+- `Blender/<Group>.blend` sekarang file edit biasa: scene + collection `DL_<aset>` per aset, tekstur relatif, teks
+  `Ekspor_ke_Unity` (= `AssetGenerator/Blender/ekspor_ke_unity.py`). Panduan tim: `Blender/README.md`.
+- Uji: 59 FBX diekspor dari file edit identik dengan FBX generator (nama, jumlah verteks, batas, material).
+- Thumbnail Unity tidak lagi dirender otomatis saat editor dibuka (menu Dermaga Lestari/UI saja).
+- Catatan: `MASTER_*` / `DOCS_*` (milik user) masih menyebut `Tools/Blender`.
+
 ## 2026-12-01 sore (audit ulang semua menu - Claude)
 - 31 layar dipotret di Play Mode, dievaluasi, diperbaiki dan dipotret ulang; `DLTextAudit` 0 temuan di semua layar.
   Rincian: `12_CHECKLIST_REVISI_2026-12-01.md` bagian K, gambar `Bukti_Proses/06_audit_ui_sebelum_sesudah.jpg`.
@@ -8,7 +16,7 @@
 
 ## 2026-12-01 (checklist `12_CHECKLIST_REVISI_2026-12-01.md` - Claude)
 - Minigame: Tahan jadi cincin gulungan (busur hijau berputar mengikuti ikan), Hentak jadi dial setengah lingkaran; aset
-  bervolume dari `Tools/UI/generate_ui_3d.py` (jalankan setelah `generate_ui_assets.py`, skrip ini memanggilnya).
+  bervolume dari `AssetGenerator/UI/generate_ui_3d.py` (jalankan setelah `generate_ui_assets.py`, skrip ini memanggilnya).
 - Tutorial berbasis aksi (`UI/TutorialGuide.cs`): langkah menunggu aksi, panah + cincin di tombol asli, tombol Lewati.
 - Bar dermaga: Jual / Toko / Istirahat (+ Kerja, Sampah bila perlu) / MELAUT. Dialog: Lanjut di dalam kotak.
   TPI tidak lagi terpotong. Ukur ikan dicatat dengan klik. Kotak klik bangunan pas badan bangunan.
@@ -38,7 +46,7 @@
 - EditMode 21/21 (tes baru `FishingMinigameTests`). Belum: build .exe baru + uji klik di build.
 
 ## 2026-11-30 (kritik tester Jermy - Claude)
-- Oval: sprite `ui_wood_pill` dibuat ulang lewat `Tools/UI/generate_ui_assets.py` (kapsul polos, tanpa garis krem dan pita
+- Oval: sprite `ui_wood_pill` dibuat ulang lewat `AssetGenerator/UI/generate_ui_assets.py` (kapsul polos, tanpa garis krem dan pita
   kilap) dan warna oval dipaksa buram (`UIStyleHelper.Opaque`): hilang garis putih di lencana Fishdex, pita terang di HUD,
   dan serat kayu yang tembus di oval uang/BBM header. Garis aksen hijau di baris Fishdex dihapus.
 - Panel Kontrol: kartu dan daftar ditinggikan, kelima baris muat. Dialog: kotak di tengah, potret di dalam sisi kiri,
@@ -46,7 +54,7 @@
 - Saran tester diterapkan: lengkung "LEMPAR ALAT", bar tensi dan fitur ULUR (tombol + SHIFT) dihapus (tensi tetap
   menggerakkan lekukan joran 3D). Kamera memancing stabil: close-up `FishingRig` dan guncangan ikan besar dimatikan.
 - Kapal kemasukan air / buritan bolong: lantai lama di z -0,3 berada di bawah garis air dan berhenti sebelum buritan.
-  `waterline_deck` di `Tools/Blender/dl_assets.py` membuat dek di atas garis air mengikuti lambung (KM HARAPAN II,
+  `waterline_deck` di `AssetGenerator/Blender/dl_assets.py` membuat dek di atas garis air mengikuti lambung (KM HARAPAN II,
   perahu pancing, perahu jaring); kotak pendingin, styrofoam, tali, jaring, `Boat_SortPoint` dinaikkan ke dek.
 - Audit teks semua layar 0 temuan nyata, EditMode 17/17.
 
@@ -119,9 +127,9 @@
   tuna) dan `LawReferenceData.json` ikut diperbarui. EditMode 12/12. Tuna/tenggiri > 100 cm menjulur melewati penggaris meja sortir.
 
 ## 2026-11-29 sore (BGM, NoticeBoard 3D, 18 Spesies, Mekanik Tensi, 12/12 Tests, Build Release - Antigravity)
-- **Audio BGM:** `Tools/Audio/generate_bgm.py` menghasilkan `Assets/Resources/Audio/bgm_dock_calm.wav` & `bgm_sea_adventure.wav`;
+- **Audio BGM:** `AssetGenerator/Audio/generate_bgm.py` menghasilkan `Assets/Resources/Audio/bgm_dock_calm.wav` & `bgm_sea_adventure.wav`;
   `BgmController.cs` (auto-spawn dari `GameBootstrap`) melakukan crossfade otomatis antara dermaga dan laut mengikuti volume `SfxLibrary`.
-- **Blender & Dermaga Prop:** `Prop_NoticeBoard.fbx` (`Tools/Blender/dl_assets_gear.py`) ditempatkan di `DockScene` sebagai
+- **Blender & Dermaga Prop:** `Prop_NoticeBoard.fbx` (`AssetGenerator/Blender/dl_assets_gear.py`) ditempatkan di `DockScene` sebagai
   `Prop_NoticeBoard_KKP` (`Interactable`); diklik membuka modal Buku Saku KKP & Fishdex (`DockInteractionController`).
 - **18/18 Spesies & Mekanik Memancing:** `DLSceneBuilder.cs` & `BoatMovementAndScouting.cs` mengisi penuh 6 spesies baru ke habitat
   (`Fish_Baronang`, `Fish_Kakatua`, `Fish_Kuwe`, `Fish_Rajungan`, `Fish_LobsterPasir` di `CoralReefScene`; `Fish_Cakalang` di `OpenSeaScene`)
@@ -142,7 +150,7 @@
 - Merge `origin/Gameplay-dan-UI-Fix` (Skozil45: UI "Maritime Modern Glass" + TMP, hook feedback terpasang, 8 event acak,
   tutorial Hari 1, ending + kredit, T2). Konflik hanya di dokumen; isi mereka dipakai, lalu dibersihkan dari simbol non-keyboard.
   `CLAUDE.md` mengikuti versi mereka (Claude Code memegang semua kode). Compile 0/0, EditMode 5/5.
-- Model prioritas A (09): 6 spesies nyata + 4 alat tangan lewat `Tools/Blender/dl_assets_species.py` (sirip mengikuti garis badan).
+- Model prioritas A (09): 6 spesies nyata + 4 alat tangan lewat `AssetGenerator/Blender/dl_assets_species.py` (sirip mengikuti garis badan).
 - `FishingRig` (World): tampilan 3D memancing di KM HARAPAN II, plus `CameraShake.SetFraming`. `WorldVisualBridge` kini
   menggerakkan rig dari minigame yang ada (garis lurus lama hanya cadangan). Diuji di alur game sungguhan (karang, kakap 26 cm).
 - G-1 diperbaiki: Kapal Penadah hanya muncul di cabang ilegal. Marker `Camera_MainMenu` di DockScene untuk latar menu.
@@ -165,7 +173,7 @@
   argumen `-perflog [-perfscenes]`, menulis baris `[PERF]` ke Player.log. Nama produk jadi "Dermaga Lestari 3D".
 - QA Play Mode setelah Full Rebuild: SMK-04, VIS-07/08/09/12 lulus; 5 temuan gameplay untuk Orang 2 di 06 bagian 5.
 - Folder dirapikan: kode lama ke `Arsip/`, rubrik + prototipe web awal + audit ke `Docs/Referensi/`, add-on Blender MCP ke
-  `Tools/BlenderMCP/`. README ditulis ulang. Dokumen desain root (milik tim desain) tidak dipindah.
+  `AssetGenerator/BlenderMCP/`. README ditulis ulang. Dokumen desain root (milik tim desain) tidak dipindah.
 - Dokumen baru: 07 review multi-perspektif, 08 desain mekanik memancing, 09 katalog spesies dan alat nyata, 10 panduan gaya UI.
   Dokumen teknis dibersihkan dari emoji/simbol non-keyboard.
 - Prototipe HTML memancing (joran, pancing ulur, bubu; 13 spesies nyata): `Docs/Prototype/memancing_prototype.html`.
