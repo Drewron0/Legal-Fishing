@@ -373,29 +373,31 @@ Ringkasan awal. Daftar lengkap per mekanik, termasuk kamera dan aset baru, ada d
 
 ## 10. Rencana pengerjaan dan checklist
 
+Status dicek ulang terhadap kode 2026-12-01 (Claude). [~] = ada dengan bentuk lain atau sebagian.
+
 ### Fase 1 - MVP untuk demo (target 3-4 hari)
-- [ ] Orang 2: struktur `FishingSession` baru: spesies diundi saat gigitan dari modifier (bagian 3)
-- [ ] Orang 2: tanda gigitan 5 pola (bagian 4) dan respons strike
-- [ ] Orang 2: minigame joran (5.1) dengan kotak tangkap, progres, tensi, drag, **3 model joran** dan **telegraph**
-- [ ] Orang 2: minigame pancing ulur (5.2) dengan **meter tensi bergaris merah** dan aksi **Ulur**
+- [x] Struktur `FishingSession`: spesies diundi saat gigitan dari peta, kelangkaan, umpan, dan alat (`GameDatabase.RollSpeciesFor`)
+- [x] Tanda gigitan: 6 pola `BitePattern` (Getar, TarikDiam, Lari, Pelan, Berat, Ketuk) di `FishingRig.PlayBite`
+- [~] Minigame: diganti 2 jenis (Putar Gulungan / Tahan dan Hentak 3 Kali) dengan tensi dan progres; 2 joran (bambu, carbon pro). Belum: kotak tangkap, drag, telegraph
+- [x] Pancing ulur: `RigGear.Handline`, meter tensi `Tension01`, aksi ulur menurunkan tensi
 - [x] Bubu v2 (5.7): gerombolan tersembunyi, arus dan jejak bau, tali tersangkut, tanda pemilik, celah pelolosan (2026-11-29, `TrapLogic`, `TrapFieldVisuals`; 1 petak = 3 m)
-- [ ] Orang 2: tutorial dan latihan per alat (bagian 12), tombol "Cara main"
-- [ ] Orang 2: perilaku 8 spesies utama (bagian 6) sebagai data, bukan kode bercabang
-- [ ] Orang 1: hook `RodBend`, `FishingLineFx`, `Bobber.PlayBite`, `FishShadow` + kamera mendekat saat bertarung
-- [ ] Orang 3: tabel data spesies final (Lm, umpan, waktu aktif, kedalaman) dari dokumen 09
-- [ ] Semua: uji 10 lemparan per alat, catat apakah pemain bisa menebak ikan dari tanda gigitan (target 60%+)
+- [~] Tutorial berbasis aksi (`TutorialGuide`) untuk alur hari pertama dan Panduan Kontrol di menu. Belum: latihan per alat
+- [x] Perilaku spesies sebagai data: `SpeciesDef.pullStyle`, umpan favorit, ukuran, kelangkaan (18 spesies)
+- [~] Hook visual digabung di `FishingRig` (`SetGear`, `PlayBite`, `SetFight`: joran melengkung, tali, pelampung). Belum: bayangan ikan dan kamera mendekat
+- [x] Tabel data spesies: Lm FishBase dan studi lokal, Permen KP 7/2024 jo. 5/2026, status hukum dicek (dokumen 09)
+- [ ] Semua: uji 10 lemparan per alat, catat apakah pemain bisa menebak ikan dari tanda gigitan (target 60%+) - butuh tester manusia
 
 ### Fase 2 - Kedalaman (2-3 hari)
-- [ ] Orang 2: pancing cumi malam (5.4) dan rawai (5.6) dengan keputusan tangkapan sampingan
-- [ ] Orang 2: keahlian per alat dan Fishdex kartu spesies dengan rekor
-- [ ] Orang 2: stok per spesies yang dipengaruhi ukuran tangkapan
-- [ ] Orang 1: model tambahan prioritas A di dokumen 09 (cakalang, kuwe, baronang, kakatua, lobster, rajungan)
+- [~] Cumi ada (umpan cumi, jig cumi) dan tangkapan sampingan penyu/hiu harus dilepas. Belum: rawai, cumi khusus malam
+- [~] Fishdex dengan jumlah tangkapan dan rekor ukuran per spesies. Belum: keahlian per alat
+- [~] Stok per peta lewat `EcoPopulationManager` (turun karena ikan kecil, kuota, alat ilegal). Belum: stok per spesies
+- [x] Model prioritas A: cakalang, kuwe, baronang, kakatua, lobster, rajungan (2026-11-29)
 - [ ] Orang 3: skenario S1-S8 masuk cerita dan event acak
 
 ### Fase 3 - Polish (bila sempat)
 - [ ] Huhate (5.5), tonda (5.3), jaring insang (5.8)
 - [ ] Pesanan dan kontrak (bagian 8)
-- [ ] Free Play setelah Hari 7
+- [x] Free Play setelah Hari 7 (`story.freePlay` diaktifkan di `EndingEvaluator`)
 
 ### Definisi selesai untuk mekanik memancing
 - Pemain baru bisa menyelesaikan tangkapan pertama tanpa membaca teks panjang (tutorial S1).
