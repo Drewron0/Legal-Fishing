@@ -1,12 +1,15 @@
 """
 Dermaga Lestari - asset definitions. Run from Blender (via MCP):
-    import sys; sys.path.insert(0, r"C:\\Users\\ASUS\\Documents\\Coding\\Game\\Legal_Fishing\\Tools\\Blender")
+    import sys; sys.path.insert(0, r"<repo>/AssetGenerator/Blender")
     import importlib, dl_lib, dl_assets; importlib.reload(dl_lib); importlib.reload(dl_assets)
     dl_assets.run(["textures"])          # once (or when a texture recipe changes)
     dl_assets.run(["boat", "pier"])      # rebuild + export selected assets
     dl_assets.run(["all"])               # everything
+    dl_assets.run(["boat", "blends"])    # ... and rewrite the editable Blender/<Group>.blend of the rebuilt assets
+Runs ONLY when someone asks for it: Unity never starts it. The editable .blend files in Blender/ are the files to
+open and edit by hand; export edits with the "Ekspor_ke_Unity" script inside each file (ekspor_ke_unity.py).
 Convention: Blender front = -Y (becomes Unity +Z), up = +Z, metres, z=0 = water line / ground.
-Docs: Docs/05_ASSET_PIPELINE.md
+Docs: Docs/02_ASSET_PIPELINE.md
 """
 import bpy, math, os
 import numpy as np
@@ -1251,7 +1254,7 @@ ASSETS = {
 BLEND_GROUPS = {
     "Boat_KMHarapanII": ["boat"],
     "Patrol_And_Trawler_Boats": ["patrol", "trawler", "penadah", *S2.BOAT_KEYS],
-    "Dock_Buildings_Props": ["pier", "shore", "tpi", "shop", "inn", "fuel", "palm", "sorting_table", "mangrove"],
+    "Dock_Buildings_Props": ["pier", "shore", "tpi", "shop", "inn", "fuel", "palm", "sorting_table", "mangrove", "prop_noticeboard"],
     "Fish_Species_Pack": ["kembung", "kakap", "kerapu", "ekorkuning", "napoleon", "penyu", "cumi", "tongkol", "tenggiri",
                           "tuna", "hiu", "manta", "dolphin", *S2.SPECIES_KEYS],
     "Environment_Corals_Trash": ["coral_branching", "coral_brain", "coral_fan", "coral_table", "seaweed", "rocks", "trash",
@@ -1260,19 +1263,78 @@ BLEND_GROUPS = {
     "Fishing_Gear_Props": ["gear_bubu", "gear_finenet", "gear_bomb", "gear_bobber", "prop_flare", *S2.GEAR_KEYS],
 }
 
-def save_group_blends():
-    """One .blend per asset group (objects + meshes/materials; textures referenced by absolute path)."""
+EXPORT_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ekspor_ke_unity.py")
+
+
+def save_group_blends(rebuilt):
+    """Writes the editable Blender/<Group>.blend for every group that has an asset rebuilt in this run.
+    Each file is a normal scene to open in Blender: one collection DL_<asset> per asset (custom properties dl_fbx and
+    dl_offset tell the exporter which FBX to write), textures linked with relative paths, and the "Ekspor_ke_Unity"
+    text to export hand edits. Groups without a rebuilt asset are left alone, so hand edits there are never touched;
+    an existing file is copied to Blender/_cadangan/ before it is replaced.
+    Must run last: it reopens the review file once per group and leaves the review file open."""
+    import shutil, time
+    review = L.BLEND_PATH
+    out_dir = os.path.dirname(review)
+    stamp = time.strftime("%Y%m%d_%H%M%S")
     out = []
     for g, keys in BLEND_GROUPS.items():
-        obs = set()
-        for k in keys:
-            c = bpy.data.collections.get("DL_" + k)
-            if c: obs.update(c.objects)
-        if not obs: continue
-        path = os.path.join(os.path.dirname(L.BLEND_PATH), g + ".blend")
-        bpy.data.libraries.write(path, obs, fake_user=True, path_remap='ABSOLUTE')
-        out.append((g, len(obs)))
+        if not any(k in rebuilt for k in keys):
+            continue
+        path = os.path.join(out_dir, g + ".blend")
+        bpy.ops.wm.open_mainfile(filepath=review)
+        keep = {"DL_" + k for k in keys}
+        for c in list(bpy.data.collections):
+            if c.name.startswith("DL_") and c.name != "DL_Assets" and c.name not in keep:
+                for ob in list(c.objects):
+                    bpy.data.objects.remove(ob, do_unlink=True)
+                bpy.data.collections.remove(c)
+        n = sum(len(bpy.data.collections["DL_" + k].objects) for k in keys if "DL_" + k in bpy.data.collections)
+        if n == 0:
+            continue
+        if g not in KEEP_LAYOUT:
+            _row_layout([bpy.data.collections["DL_" + k] for k in keys if "DL_" + k in bpy.data.collections])
+        for _ in range(3):
+            bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+        for ob in bpy.data.objects:
+            ob.select_set(False)  # a saved selection would make the exporter export only that asset
+        txt = bpy.data.texts.get("Ekspor_ke_Unity") or bpy.data.texts.new("Ekspor_ke_Unity")
+        txt.from_string(open(EXPORT_SCRIPT, encoding="utf-8").read())
+        if os.path.exists(path):
+            bak = os.path.join(out_dir, "_cadangan")
+            os.makedirs(bak, exist_ok=True)
+            shutil.copy2(path, os.path.join(bak, f"{g}_{stamp}.blend"))
+        bpy.context.preferences.filepaths.save_version = 0  # no .blend1 next to the editable files
+        bpy.ops.wm.save_as_mainfile(filepath=path, relative_remap=True)
+        bpy.ops.file.make_paths_relative()  # textures stay in My project (1)/Assets/Models/Textures, linked relatively
+        bpy.ops.wm.save_mainfile()
+        out.append((g, n))
+    bpy.ops.wm.open_mainfile(filepath=review)
     return out
+
+
+# groups whose assets belong together as laid out (the harbour); the others are put in one row from the origin
+KEEP_LAYOUT = {"Dock_Buildings_Props"}
+
+
+def _row_layout(cols, gap=2.0):
+    """Moves each asset so the group starts at the origin in one row along +X (opening the file shows the assets
+    instead of an empty view far from them) and keeps dl_offset in step for the exporter."""
+    x = 0.0
+    for c in cols:
+        obs = list(c.objects)
+        if not obs:
+            continue
+        pts = [ob.matrix_world @ Vector(corner) for ob in obs for corner in ob.bound_box]
+        x0, x1 = min(p.x for p in pts), max(p.x for p in pts)
+        cy = (min(p.y for p in pts) + max(p.y for p in pts)) * 0.5
+        dx, dy = x - x0, -cy
+        for ob in obs:
+            if ob.parent is None or ob.parent not in obs:
+                ob.location.x += dx; ob.location.y += dy
+        off = list(c.get("dl_offset", (0.0, 0.0, 0.0)))
+        c["dl_offset"] = [off[0] + dx, off[1] + dy, off[2]]
+        x += (x1 - x0) + gap
 # review-scene layout offsets (x, y) so every asset is visible side by side in the .blend
 LAYOUT = {k: (i % 6 * 14.0, -(i // 6) * 14.0 - 40) for i, k in enumerate(ASSETS)}
 LAYOUT.update({"pier": (0, 0), "shore": (0, 0), "tpi": (-14, 16), "shop": (0, 16), "inn": (12, 16)})
@@ -1280,6 +1342,7 @@ LAYOUT.update({"pier": (0, 0), "shore": (0, 0), "tpi": (-14, 16), "shop": (0, 16
 def run(names):
     import time
     t0 = time.time(); log = []
+    bpy.context.preferences.filepaths.save_version = 0  # no .blend1 copies in Blender/
     if "textures" in names or "all" in names:
         log.append(("textures", build_textures()))
     build_materials()
@@ -1294,13 +1357,17 @@ def run(names):
         for ob in c.objects: ob.location += Vector((off[0], off[1], 0))
         tris = sum(sum(len(p.vertices) - 2 for p in ob.data.polygons) for ob in c.objects if ob.type == 'MESH')
         log.append((n, fname, tris))
+        c["dl_fbx"] = fname                       # read by ekspor_ke_unity.py in the editable files
+        c["dl_offset"] = [off[0], off[1], 0.0]
     L.write_manifest()
-    if "all" in names or "blends" in names:
-        log.append(("blends", save_group_blends()))
     try:
         os.makedirs(os.path.dirname(L.BLEND_PATH), exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=L.BLEND_PATH, copy=True)
     except Exception as e:
         log.append(("save_failed", str(e)))
+    if "blends" in names or "all" in names:
+        # "blends" alone (nothing rebuilt) means: rewrite every group from the review file
+        rebuilt = set(todo) if todo else set(ASSETS)
+        log.append(("blends", save_group_blends(rebuilt)))
     log.append(("seconds", round(time.time() - t0, 1)))
     return log

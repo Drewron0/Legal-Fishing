@@ -1,0 +1,38 @@
+# File aset Blender (boleh diedit manual)
+
+File `.blend` di folder ini adalah sumber model 3D game. Buka di Blender, ubah, simpan, lalu ekspor ke Unity.
+Kode pembuat aset (`AssetGenerator/`) tidak jalan sendiri dan tidak dijalankan Unity, jadi editanmu aman.
+
+| File | Isi |
+|---|---|
+| `Boat_KMHarapanII.blend` | kapal pemain (KM Harapan II) |
+| `Patrol_And_Trawler_Boats.blend` | kapal patroli PSDKP, pukat, penadah, perahu nelayan lain |
+| `Dock_Buildings_Props.blend` | dermaga, pantai, TPI, toko, penginapan, SPBUN, palem, bakau, meja sortir, papan KKP |
+| `Fish_Species_Pack.blend` | 19 ikan dan satwa laut |
+| `Environment_Corals_Trash.blend` | karang, rumput laut, batu, sampah, pelampung, jaring hantu, bioreeftek |
+| `Characters_NPC.blend` | 5 NPC cerita |
+| `Fishing_Gear_Props.blend` | alat tangkap dan properti kecil |
+| `Bubu_Lipat.blend` | model bubu buatan teammate (sumber untuk generator, bukan file ekspor) |
+| `DermagaLestari_Assets.blend` | ruang kerja generator, **jangan diedit di sini** |
+
+## Cara edit
+1. Buka file grupnya. Setiap aset ada di collection sendiri bernama `DL_<aset>` (lihat Outliner), berjajar dari titik 0.
+2. Edit seperlunya: bentuk, detail, UV, material yang sudah ada. Simpan (Ctrl+S).
+3. Ekspor ke Unity: buka tab **Scripting**, pilih teks **Ekspor_ke_Unity** di editor teks, tekan **Run Script** (Alt+P).
+   - Ada objek yang dipilih: hanya aset yang berisi objek itu yang diekspor.
+   - Tidak ada yang dipilih: semua aset di file diekspor.
+   File FBX langsung ditulis ke `My project (1)/Assets/Models/`. Kembali ke Unity, tunggu impor selesai.
+4. Commit file `.blend` dan FBX yang berubah bersama-sama.
+
+## Aturan supaya game tidak rusak
+- Satuan meter. Depan aset menghadap **-Y**, atas **+Z**, tinggi 0 = permukaan air atau tanah.
+- **Jangan ganti nama objek.** Game mencari bagian tertentu lewat namanya (misalnya `Kakap_Tail`, penanda posisi di kapal).
+  Daftarnya ada di `Docs/03_ASSET_CONTRACT.md`. Menambah objek baru boleh, di dalam collection asetnya.
+- Jangan geser seluruh aset dari tempatnya di file. Geser bagian-bagiannya saja. Posisi aset di file dicatat di properti
+  collection `dl_offset` dan dikurangi saat ekspor.
+- Material baru boleh, tapi namanya diawali `M_`; Unity memakai material bawaan FBX untuk nama yang belum dikenal.
+- Tekstur disambungkan ke `My project (1)/Assets/Models/Textures/` (jalur relatif), jadi buka file dari dalam folder repo ini.
+
+## Kalau aset dibuat ulang lewat kode
+Hanya bila diminta: `dl_assets.run(["boat", "blends"])` (lihat `Docs/02_ASSET_PIPELINE.md`). Ini **mengganti** file grup aset itu
+dengan versi kode, jadi editan manual di grup itu hilang. Salinan file lama disimpan dulu di `Blender/_cadangan/` (tidak masuk Git).
