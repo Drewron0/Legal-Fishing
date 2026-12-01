@@ -152,9 +152,9 @@ namespace DermagaLestari
             {
                 id = "fish_ekor_kuning", localName = "Ikan Ekor Kuning", scientificName = "Caesio cuning",
                 mapId = "coral_reef", modelId = "Fish_EkorKuning", priceTPI = 11000, blackMarketPrice = 5500,
-                minLegalSizeCm = 18, sizeMinCm = 13, sizeMaxCm = 30, rarity = Rarity.Common,
+                minLegalSizeCm = 22, sizeMinCm = 13, sizeMaxCm = 30, rarity = Rarity.Common,
                 pullStyle = PullStyle.Darting, favoriteBaitId = "cons_bait_udang",
-                educationalFact = "Ikan karang bergerombol; kehadirannya menjadi indikator kesehatan terumbu karang. Lm sekitar 18-22 cm."
+                educationalFact = "Ikan karang bergerombol; kehadirannya menjadi indikator kesehatan terumbu karang. Lm sekitar 22 cm (studi Kepulauan Kei)."
             },
             new SpeciesDef
             {
