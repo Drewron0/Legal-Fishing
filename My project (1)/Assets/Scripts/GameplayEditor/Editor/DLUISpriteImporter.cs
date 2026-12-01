@@ -41,6 +41,12 @@ namespace DermagaLestari.EditorTools
             else if (norm.EndsWith("ui_btn_wood.png")) settings.spriteBorder = new Vector4(22, 22, 22, 24);
             else if (norm.EndsWith("ui_tab_wood.png")) settings.spriteBorder = new Vector4(20, 6, 20, 20);
             else if (norm.EndsWith("ui_wood_pill.png")) settings.spriteBorder = new Vector4(28, 14, 28, 14);
+            // 3D plates, buttons and leather (generate_ui_badges.py, 2026-12-01/02): without these the importer zeroed
+            // their 9-slice borders, so plates, wide buttons and the book leather were stretched as one picture
+            else if (norm.Contains("/Badges/badge_")) settings.spriteBorder = new Vector4(40, 30, 40, 30);
+            else if (norm.EndsWith("/Badges/btn_round.png")) settings.spriteBorder = new Vector4(46, 44, 46, 44);
+            else if (norm.EndsWith("/Badges/leather_base.png") || norm.EndsWith("/Badges/leather_stitch.png")) settings.spriteBorder = new Vector4(40, 40, 40, 40);
+            else if (norm.EndsWith("/Badges/leather_cover.png")) settings.spriteBorder = new Vector4(64, 64, 64, 64);
             else settings.spriteBorder = Vector4.zero;
 
             ti.SetTextureSettings(settings);
