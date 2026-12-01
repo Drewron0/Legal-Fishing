@@ -103,17 +103,19 @@ namespace DermagaLestari
             _fallbackPanel = _fallbackButton = _fallbackPill = _fallbackRing = _fallbackSmall = _fallbackRounded = null;
         }
 
+        // Exactly two fonts (user 2026-12-01, Docs/13 bagian 2): Barlow Condensed SemiBold for every heading (H1-H3, buttons),
+        // Barlow SemiBold for body and captions. One weight each, no faux bold, no condensed or decorative faces.
         static TMP_FontAsset _font, _condensedFont, _titleFont;
+        /// <summary>Body and caption font (Barlow SemiBold).</summary>
         public static TMP_FontAsset DefaultFont =>
-            _font != null ? _font : (_font = Resources.Load<TMP_FontAsset>("Fonts/Barlow-SemiBold SDF")
-                ?? Resources.Load<TMP_FontAsset>("Fonts/Fredoka-SemiBold SDF"));
+            _font != null ? _font : (_font = Resources.Load<TMP_FontAsset>("Fonts/Barlow-SemiBold SDF"));
 
-        public static TMP_FontAsset CondensedFont =>
-            _condensedFont != null ? _condensedFont : (_condensedFont = Resources.Load<TMP_FontAsset>("Fonts/BarlowCondensed-SemiBold SDF") ?? DefaultFont);
+        /// <summary>Kept for old callers: numbers now use the body font too.</summary>
+        public static TMP_FontAsset CondensedFont => DefaultFont;
 
-        // Titles use Barlow Bold (tester 2026-11-30: the decorative Cinzel capitals read oddly in Indonesian).
+        /// <summary>Heading font (Barlow Condensed SemiBold: hull-paint lettering, sturdy not cute; user 2026-12-01).</summary>
         public static TMP_FontAsset TitleFont =>
-            _titleFont != null ? _titleFont : (_titleFont = Resources.Load<TMP_FontAsset>("Fonts/Barlow-Bold SDF") ?? DefaultFont);
+            _titleFont != null ? _titleFont : (_titleFont = Resources.Load<TMP_FontAsset>("Fonts/BarlowCondensed-SemiBold SDF") ?? DefaultFont);
 
         static readonly Dictionary<string, Sprite> _spriteCache = new Dictionary<string, Sprite>();
         static Sprite _fallbackPanel, _fallbackButton, _fallbackPill, _fallbackRing, _fallbackSmall, _fallbackRounded;
@@ -131,7 +133,9 @@ namespace DermagaLestari
         public static Sprite PlanksBgSprite => LoadUI("UI/ui_wood_planks_bg", ref _fallbackSmall, () => SmallSprite);
         public static Sprite TabSprite      => LoadUI("UI/ui_tab_wood", ref _fallbackButton, () => ButtonSprite);
         public static Sprite ButtonSprite   => LoadUI("UI/ui_btn_wood", ref _fallbackButton, () => MakeRounded(32, 10, 0f, 10, 1f, 0.3f));
-        public static Sprite PillSprite     => LoadUI("UI/ui_wood_pill", ref _fallbackPill, () => MakeRounded(32, 16, 0f, 16, 1f, 0.35f));
+        // Badges, chips and stat backgrounds: flat rounded rectangle, radius 8 (Docs/13 bagian 4). The old wood pill had a
+        // 28 px 9-slice end on a 22-26 px tall badge, which squeezed its ends into points (user 2026-12-01).
+        public static Sprite PillSprite     => _fallbackPill ?? (_fallbackPill = MakeRounded(32, 8, 0f, 10, 1f, 0f));
         public static Sprite CircleSprite   => LoadUI("UI/ui_circle_btn", ref _fallbackRing, () => PillSprite);
         public static Sprite CircleWoodSprite => LoadUI("UI/ui_circle_wood_btn", ref _fallbackRing, () => PillSprite);
         public static Sprite OrbRingSprite  => LoadUI("UI/ui_orb_ring", ref _fallbackRing, () => PillSprite);
@@ -196,6 +200,7 @@ namespace DermagaLestari
                 "gear_rod_bamboo"        => "item_rod_bamboo",
                 "gear_rod_carbon_pro"    => "item_rod_carbon",
                 "gear_circle_hook_rig"   => "item_hook",
+                "gear_handline"          => "ico_hook",
                 "gear_bubu_fold"         => "item_bubu",
                 "gear_net_fine_illegal"  => "item_net",
                 "gear_bomb_potas_illegal"=> "item_bomb",
@@ -423,16 +428,46 @@ namespace DermagaLestari
         public const float BoardPad = 30f;
         /// <summary>Side margin inside a header strip / plaque: its bolts sit about 20 px in from each end.</summary>
         public const float StripPad = 44f;
-        /// <summary>Only three text roles on screen: header, body and (when needed) caption.</summary>
-        public const int HeaderSize = 22, BodySize = 16, CaptionSize = 14;
+        /// <summary>Three text roles, five sizes (Docs/13 bagian 2.2): H1 36, H2 24 (card titles), H3 18 (section, row and
+        /// button titles), body 16, caption 14. <see cref="CreateText"/> snaps every size to this scale.</summary>
+        public const int H1Size = 36, H2Size = 24, H3Size = 18;
+        public const int HeaderSize = H2Size, BodySize = 16, CaptionSize = 14;
+
+        /// <summary>Gap between an icon and its text, and the least distance from an icon to its container edge.</summary>
+        public const float IconGap = 10f, IconInset = 12f;
+
+        public enum TextRole { H1, H2, H3, Body, Caption }
+
+        /// <summary>Gives a text one of the five roles: font, size and colour family.</summary>
+        public static void SetRole(TextMeshProUGUI t, TextRole role)
+        {
+            if (t == null) return;
+            bool head = role == TextRole.H1 || role == TextRole.H2 || role == TextRole.H3;
+            var f = head ? TitleFont : DefaultFont;
+            if (f != null && t.font != f) { t.font = f; t.fontSharedMaterial = f.material; }
+            t.fontStyle = FontStyles.Normal;
+            float size = role == TextRole.H1 ? H1Size : role == TextRole.H2 ? H2Size : role == TextRole.H3 ? H3Size
+                       : role == TextRole.Body ? BodySize : CaptionSize;
+            t.fontSize = size;
+            if (t.enableAutoSizing) { t.fontSizeMax = size; t.fontSizeMin = Mathf.Min(t.fontSizeMin, size); }
+        }
+
+        /// <summary>Snaps any requested size to the five-step scale (display sizes of 60+ are kept for the logo).</summary>
+        public static int SnapSize(float size, bool heading)
+        {
+            if (size >= 60f) return Mathf.RoundToInt(size);
+            if (size >= 30f) return H1Size;
+            if (size >= 21f) return H2Size;
+            if (heading || size >= 17f) return H3Size;
+            return size >= 16f ? BodySize : CaptionSize;
+        }
 
         public static TextMeshProUGUI CreateHeaderText(Transform parent, string name, string content, TextAnchor align = TextAnchor.MiddleCenter, Color? color = null)
         {
-            var t = CreateText(parent, name, content, HeaderSize, color ?? Color.white, align, FontStyle.Bold);
-            ApplyTitleFont(t);
+            var t = CreateText(parent, name, content, HeaderSize, color ?? Parchment, align, FontStyle.Bold);
             t.textWrappingMode = TextWrappingModes.NoWrap;
-            t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = HeaderSize;
-            Outline(t, 0.10f, InkDark);
+            t.enableAutoSizing = true; t.fontSizeMin = H3Size; t.fontSizeMax = HeaderSize; // may drop one step to H3
+            Outline(t, 0.08f, InkDark);
             return t;
         }
 
@@ -450,13 +485,32 @@ namespace DermagaLestari
         {
             public RectTransform backdrop, card, strip, body;
             public TextMeshProUGUI title;
+            public Image titleIcon;
             public Button close;
+        }
+
+        /// <summary>Sets a card title and its icon (every H2 card title has one, Docs/13 bagian 4).</summary>
+        public static void SetModalTitle(ModalCard mc, string text, string icon)
+        {
+            if (mc == null) return;
+            mc.title.text = text;
+            SetTitleIcon(mc.titleIcon, icon);
+        }
+
+        public static void SetTitleIcon(Image titleIcon, string icon)
+        {
+            if (titleIcon == null) return;
+            var sp = GetIcon(icon);
+            titleIcon.sprite = sp;
+            titleIcon.enabled = sp != null;
+            var c = titleIcon.transform.parent != null ? titleIcon.transform.parent.GetComponent<IconLabelCentering>() : null;
+            if (c != null) { c.icon = sp != null ? titleIcon.rectTransform : null; c.Refresh(); }
         }
 
         /// <summary>Standard modal: dark backdrop (a click outside the card closes it when allowed), framed card, header strip
         /// with the title centred both ways and the round X centred in the strip, and a padded body rect clear of the frame.</summary>
         public static ModalCard CreateModalCard(Transform parent, string name, Vector2 size, string title,
-            UnityAction onClose, bool closeOnBackdrop, float stripH = 64f)
+            UnityAction onClose, bool closeOnBackdrop, float stripH = 64f, string icon = null)
         {
             var bg = CreatePanel(parent, name, new Color(0.02f, 0.03f, 0.05f, 0.72f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             var mc = new ModalCard { backdrop = bg };
@@ -469,9 +523,16 @@ namespace DermagaLestari
 
             var strip = AddHeaderStrip(card, stripH);
             mc.strip = strip;
-            mc.title = CreateHeaderText(strip, "Title", title);
-            mc.title.rectTransform.offsetMin = new Vector2(88f, 4f);
-            mc.title.rectTransform.offsetMax = new Vector2(-88f, -2f);
+            // title group: icon + H2 title centred together in the strip, clear of the close button
+            var group = new GameObject("TitleGroup").AddComponent<RectTransform>();
+            group.SetParent(strip, false);
+            group.anchorMin = Vector2.zero; group.anchorMax = Vector2.one;
+            group.offsetMin = new Vector2(96f, 4f); group.offsetMax = new Vector2(-96f, -2f);
+            mc.title = CreateHeaderText(group, "Title", title);
+            mc.titleIcon = CreateIcon(group, "TitleIcon", icon, 28f, Parchment);
+            var ilc = group.gameObject.AddComponent<IconLabelCentering>();
+            ilc.label = mc.title; ilc.maxSize = H2Size; ilc.gap = IconGap; ilc.pad = 0f;
+            SetTitleIcon(mc.titleIcon, icon);
 
             if (onClose != null) mc.close = AddStripClose(strip, onClose);
 
@@ -563,7 +624,10 @@ namespace DermagaLestari
         public static TextMeshProUGUI CreateText(Transform parent, string name, string content, int fontSize, Color color,
             TextAnchor alignment = TextAnchor.MiddleLeft, FontStyle style = FontStyle.Normal)
         {
-            fontSize = Mathf.Max(fontSize, MinFont);
+            // FontStyle.Bold now means "heading": the heading font at H3 or larger; otherwise body/caption font.
+            bool heading = style == FontStyle.Bold && fontSize >= 16 || fontSize >= 21;
+            fontSize = SnapSize(Mathf.Max(fontSize, MinFont), heading);
+            heading = heading && fontSize >= H3Size;
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var rt = go.AddComponent<RectTransform>();
@@ -576,10 +640,11 @@ namespace DermagaLestari
             txt.fontSize = fontSize;
             txt.color = color;
             txt.alignment = MapAlign(alignment);
-            txt.fontStyle = style == FontStyle.Bold ? FontStyles.Bold : FontStyles.Normal;
+            txt.fontStyle = FontStyles.Normal; // one weight per font, no faux bold (Docs/13 bagian 2.1)
             txt.textWrappingMode = TextWrappingModes.Normal;
             txt.raycastTarget = false;
-            if (DefaultFont != null) txt.font = DefaultFont;
+            var face = heading ? TitleFont : DefaultFont;
+            if (face != null) txt.font = face;
             txt.textPreprocessor = KeyboardText.Instance; // no em dash, middle dot or arrows on screen
             return txt;
         }
@@ -604,9 +669,10 @@ namespace DermagaLestari
             if (txt != null && TitleFont != null) txt.font = TitleFont;
         }
 
+        /// <summary>Old name: numbers and values use the body font now (Docs/13).</summary>
         public static void ApplyCondensedFont(TextMeshProUGUI txt)
         {
-            if (txt != null && CondensedFont != null) txt.font = CondensedFont;
+            if (txt != null && DefaultFont != null) txt.font = DefaultFont;
         }
 
         static readonly Dictionary<int, Material> outlineMats = new Dictionary<int, Material>();
@@ -867,19 +933,20 @@ namespace DermagaLestari
             bg.raycastTarget = false;
             bg.color = Opaque(Color.Lerp(ToneDark(tone), Navy, 0.45f)); // opaque: wood grain must not show through ovals
 
-            float icSz = Mathf.Clamp(size.y * 0.66f, 22f, 34f);
+            // icon 55% of the badge height, 14 px in from the edge, 10 px to the number (user 2026-12-01: "jangan mepet")
+            float icSz = Mathf.Clamp(size.y * 0.55f, 18f, 28f);
+            float inset = Mathf.Max(IconInset + 2f, (size.y - icSz) * 0.5f + 2f);
             var ic = CreateIcon(rt, "Icon", iconName, icSz, Color.white);
             ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0f, 0.5f);
             ic.rectTransform.pivot = new Vector2(0f, 0.5f);
-            ic.rectTransform.anchoredPosition = new Vector2(10f, 0f);
+            ic.rectTransform.anchoredPosition = new Vector2(inset, 0f);
 
-            var val = CreateText(rt, "Val", "", fontSize, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            ApplyCondensedFont(val);
-            val.rectTransform.offsetMin = new Vector2(icSz + 12f, 2f);
-            val.rectTransform.offsetMax = new Vector2(-12f, -2f);
+            var val = CreateText(rt, "Val", "", BodySize, Color.white, TextAnchor.MiddleCenter);
+            SetRole(val, TextRole.Body);
+            val.rectTransform.offsetMin = new Vector2(inset + icSz + IconGap, 2f);
+            val.rectTransform.offsetMax = new Vector2(-(inset + 2f), -2f);
             val.textWrappingMode = TextWrappingModes.NoWrap;
-            val.enableAutoSizing = true; val.fontSizeMin = MinFontFit; val.fontSizeMax = Mathf.Max(fontSize, MinFont);
-            Outline(val, 0.09f, InkDark);
+            val.enableAutoSizing = true; val.fontSizeMin = MinFontFit; val.fontSizeMax = BodySize;
 
             return new HudBadge { root = rt, bg = bg, icon = ic, value = val };
         }
@@ -968,6 +1035,7 @@ namespace DermagaLestari
             }
 
             var t = CreateText(rt, "Title", title, 14, TextBody, TextAnchor.UpperCenter, FontStyle.Bold);
+            SetRole(t, TextRole.H3); t.enableAutoSizing = true; t.fontSizeMin = CaptionSize; t.fontSizeMax = H3Size; // item name = H3 (Docs/13)
             t.rectTransform.anchorMin = new Vector2(0f, 0.74f);
             t.rectTransform.anchorMax = new Vector2(1f, 0.98f);
             t.rectTransform.offsetMin = new Vector2(8f, 0f);
@@ -1115,6 +1183,7 @@ namespace DermagaLestari
 
             // one size for every name (audit 2026-12-01: auto-size made each row's name a different size)
             var t = CreateText(rt, "Title", sp != null ? sp.localName : "", 15, InkDark, TextAnchor.LowerLeft, FontStyle.Bold);
+            SetRole(t, TextRole.H3); t.enableAutoSizing = true; t.fontSizeMin = BodySize; t.fontSizeMax = H3Size; // row title = H3
             CentreLine(t.rectTransform, 74f, 128f, true);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             t.overflowMode = TextOverflowModes.Ellipsis;
@@ -1218,13 +1287,14 @@ namespace DermagaLestari
             var img = go.AddComponent<Image>();
             ApplySprite(img, PillSprite);
             img.raycastTarget = false;
-            var txt = CreateText(rt, "Text", label, fontSize, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            txt.rectTransform.offsetMin = new Vector2(10, 0);
-            txt.rectTransform.offsetMax = new Vector2(-10, 0);
+            // a chip is caption text in the body font with 14 px side padding (Docs/13 bagian 3)
+            var txt = CreateText(rt, "Text", label, CaptionSize, Color.white, TextAnchor.MiddleCenter);
+            txt.rectTransform.offsetMin = new Vector2(14, 0);
+            txt.rectTransform.offsetMax = new Vector2(-14, 0);
             txt.textWrappingMode = TextWrappingModes.NoWrap;
             txt.enableAutoSizing = true;
             txt.fontSizeMin = MinFontFit;
-            txt.fontSizeMax = Mathf.Max(fontSize, MinFont);
+            txt.fontSizeMax = CaptionSize;
             SetPillTone(txt, tone, solid);
             return txt;
         }
@@ -1235,7 +1305,6 @@ namespace DermagaLestari
             Color c = ToneTop[(int)tone];
             Color d = ToneBottom[(int)tone];
             pill.GetComponent<Image>().color = Opaque(solid ? c : Color.Lerp(d, Navy, 0.35f));
-            Outline(pillText, 0.20f, ToneBevel[(int)tone]);
         }
 
         public static string CaptionHex(Tone tone) => ColorUtility.ToHtmlStringRGB(Color.Lerp(ToneTop[(int)tone], GoldBrass, 0.45f));
@@ -1441,6 +1510,7 @@ namespace DermagaLestari
         string _lastText; float _lastWidth = -1f;
 
         void OnEnable() { _lastText = null; }
+        public void Refresh() { _lastText = null; _lastWidth = -1f; }
 
         void LateUpdate()
         {
@@ -1466,6 +1536,7 @@ namespace DermagaLestari
                 if (sizeWithIcon < UIStyleHelper.MinFont) { useIcon = false; iw = 0f; avail = width - 2f * pad; }
             }
             if (icon != null) icon.gameObject.SetActive(useIcon);
+            if (icon == null) { var stray = transform.Find("TitleIcon"); if (stray != null) stray.gameObject.SetActive(false); }
             float size = Mathf.Clamp(maxSize * avail / Mathf.Max(1f, textW), UIStyleHelper.MinFontFit, maxSize);
             label.fontSize = size;
             textW = Mathf.Min(label.GetPreferredValues(label.text, 9999f, 0f).x, avail);
@@ -1492,15 +1563,52 @@ namespace DermagaLestari
     public sealed class KeyboardText : ITextPreprocessor
     {
         public static readonly KeyboardText Instance = new KeyboardText();
+        // Acronyms keep their capitals; every other ALL-CAPS word becomes Capitalised (Docs/13 bagian 2.2).
+        static readonly HashSet<string> Acronyms = new HashSet<string>
+        {
+            "TPI", "SPBUN", "KKP", "CITES", "BBM", "PSDKP", "UU", "PP", "SDG", "KM", "II", "III", "IV", "VMS", "SAJI",
+            "SIPJI", "RI", "NKRI", "WPP", "WPPNRI", "PIT", "LHK", "KP", "OK", "ID", "TED", "BKSDA", "ABK", "GT", "X"
+        };
+        static readonly System.Text.StringBuilder _sb = new System.Text.StringBuilder();
+
         public string PreprocessText(string text)
         {
             if (string.IsNullOrEmpty(text)) return text;
+            if (text.IndexOf("<b>", System.StringComparison.Ordinal) >= 0 || text.IndexOf("</b>", System.StringComparison.Ordinal) >= 0)
+                text = text.Replace("<b>", "").Replace("</b>", ""); // one weight per font: no bold inside text
+            text = SentenceCaps(text);
             bool any = false;
             foreach (char ch in text) if (ch > 126) { any = true; break; }
             if (!any) return text;
             return text.Replace("\u2014", " - ").Replace("\u2013", "-").Replace("\u00B7", "|").Replace("\u2022", "-")
                        .Replace("\u2192", "->").Replace("\u2190", "<-").Replace("\u2265", ">=").Replace("\u2264", "<=")
                        .Replace("\u00D7", "x").Replace("\u2248", "~").Replace("\u2026", "...");
+        }
+
+        /// <summary>"TOKO PANCING & SPBUN" -> "Toko Pancing & SPBUN". Only words of 2+ letters written fully in capitals
+        /// change; mixed-case words and rich-text tags are left alone.</summary>
+        public static string SentenceCaps(string text)
+        {
+            bool hasRun = false;
+            for (int i = 1; i < text.Length; i++)
+                if (char.IsUpper(text[i]) && char.IsUpper(text[i - 1])) { hasRun = true; break; }
+            if (!hasRun) return text;
+            _sb.Clear();
+            int n = text.Length, k = 0;
+            while (k < n)
+            {
+                char ch = text[k];
+                if (ch == '<') { int e = text.IndexOf('>', k); if (e < 0) e = n - 1; _sb.Append(text, k, e - k + 1); k = e + 1; continue; }
+                if (!char.IsLetter(ch)) { _sb.Append(ch); k++; continue; }
+                int st = k;
+                while (k < n && (char.IsLetterOrDigit(text[k]) || text[k] == '\'')) k++;
+                string w = text.Substring(st, k - st);
+                bool allCaps = w.Length >= 2;
+                foreach (char c in w) if (char.IsLower(c)) { allCaps = false; break; }
+                if (allCaps && !Acronyms.Contains(w)) w = w.Substring(0, 1) + w.Substring(1).ToLowerInvariant();
+                _sb.Append(w);
+            }
+            return _sb.ToString();
         }
     }
 
@@ -1552,12 +1660,19 @@ namespace DermagaLestari
             }
             _label.text = text;
             var box = (RectTransform)_box.transform;
-            box.sizeDelta = new Vector2(_label.GetPreferredValues(text, 9999f, 0f).x + 36f, 38f);
+            box.sizeDelta = new Vector2(_label.GetPreferredValues(text, 9999f, 0f).x + 48f, 38f);
             var me = (RectTransform)transform;
-            box.position = me.TransformPoint(new Vector3(me.rect.center.x, me.rect.yMin - 26f, 0f));
-            var p = box.anchoredPosition; // keep it on screen
-            float half = box.sizeDelta.x * 0.5f, w = ((RectTransform)canvas.transform).rect.width;
-            p.x = Mathf.Clamp(p.x, half + 8f, w - half - 8f);
+            box.position = me.TransformPoint(new Vector3(me.rect.center.x, me.rect.yMin - 30f, 0f));
+            var p = box.anchoredPosition; // keep it on screen (user 2026-12-01: the CAST tip was cut at the bottom edge)
+            float half = box.sizeDelta.x * 0.5f, halfH = box.sizeDelta.y * 0.5f;
+            var cr = ((RectTransform)canvas.transform).rect;
+            if (p.y - halfH < 16f)
+            {
+                box.position = me.TransformPoint(new Vector3(me.rect.center.x, me.rect.yMax + 30f, 0f));
+                p = box.anchoredPosition;
+            }
+            p.x = Mathf.Clamp(p.x, half + 16f, cr.width - half - 16f);
+            p.y = Mathf.Clamp(p.y, halfH + 16f, cr.height - halfH - 16f);
             box.anchoredPosition = p;
             _box.transform.SetAsLastSibling();
             _box.SetActive(true);

@@ -1,0 +1,121 @@
+# 13 - Prinsip Desain UI Legal Fishing
+
+Dokumen ini adalah **acuan utama** untuk semua UI game. Ia menggantikan bagian tipografi, bentuk, dan jarak di
+`07_UI_STYLE_GUIDE.md` dan `10_PANDUAN_GAYA_UI.md`; dua dokumen itu tetap boleh dibaca untuk sejarah dan palet kayu.
+Aturan di sini dirangkum dari permintaan user dan tester (2026-11-28 sampai 2026-12-01) dan diterapkan di
+`Assets/Scripts/UI/UIStyleHelper.cs`. Bila kode dan dokumen ini berbeda, perbaiki kodenya.
+
+Ukuran ditulis dalam satuan kanvas (acuan 1600x900, diskalakan ke layar).
+
+---
+
+## 1. Lima prinsip
+
+1. **Hierarki terlihat dalam satu detik.** Mata harus langsung tahu mana judul, mana isi, mana keterangan kecil.
+   Hierarki dibuat dengan **ukuran dan warna**, bukan dengan menumpuk banyak font, huruf kapital, atau ketebalan.
+2. **Sedikit jenis, dipakai konsisten.** 2 font, 3 peran teks, 1 bentuk badge, 1 skala jarak. Setiap pengecualian
+   harus punya alasan yang ditulis di sini.
+3. **Ruang napas.** Teks dan ikon tidak boleh menempel ke tepi wadahnya. Lebih baik teks dipersingkat daripada
+   ruangnya dipersempit.
+4. **Satu layar, satu tugas.** Yang tidak membantu tugas di layar itu dihapus (contoh: slogan dan teks kaki di menu utama).
+5. **Petunjuk harus jujur.** Indikator tutorial, cincin, dan teks harus menunjuk hal yang sama, dan tidak menyuruh
+   pemain melakukan sesuatu yang salah (misalnya menyuruh melepas ikan yang legal).
+
+---
+
+## 2. Tipografi
+
+### 2.1 Dua font saja
+
+| Font | Dipakai untuk | Aset |
+|---|---|---|
+| **Barlow Condensed SemiBold** | Semua judul (H1, H2, H3), termasuk label tombol | `Resources/Fonts/BarlowCondensed-SemiBold SDF` |
+| **Barlow SemiBold** | Isi (body) dan keterangan (caption), termasuk angka | `Resources/Fonts/Barlow-SemiBold SDF` |
+
+Karakter: game nelayan, jadi judul memakai huruf sempit dan tegas seperti cat tulisan di lambung kapal atau papan TPI:
+sedikit kasar tapi rapi. **Bukan** font bulat atau lucu (Fredoka ditolak user 2026-12-01) dan bukan font hias/elegan.
+
+Tidak dipakai lagi: Fredoka, Barlow Bold, Cinzel Decorative, font monospace.
+Satu font = satu ketebalan. **Tidak ada bold palsu** (`FontStyles.Bold`, tag `<b>`), tidak ada italic kecuali nama
+ilmiah spesies (*Lutjanus malabaricus*), sesuai kebiasaan penulisan biologi.
+
+### 2.2 Tiga peran, lima ukuran
+
+| Peran | Ukuran | Warna | Contoh |
+|---|---|---|---|
+| H1 judul layar | 36 | Parchment `#F2E5C6` | Judul menu utama ("Legal Fishing" memakai versi besar 96) |
+| H2 judul kartu | 24 | Parchment | "Toko Pancing & SPBUN", "Istirahat" |
+| H3 judul bagian, nama baris, tombol | 18 | Putih / parchment | "Kakap Merah", "Catat ukuran", "Melaut" |
+| Body | 16 | TextBody `#F4EAD5` (di kertas: tinta `#23170E`) | Penjelasan, dialog, deskripsi barang |
+| Caption | 14 | TextMuted `#CBB799` | Keterangan kecil, nilai badge, label gauge |
+
+Aturan:
+- Ukuran lain tidak boleh dipakai. `UIStyleHelper.CreateText` membulatkan ukuran ke skala ini.
+- Auto-size hanya untuk mengecilkan satu langkah bila sangat perlu (minimal 12), bukan cara utama agar muat.
+- **Huruf kapital hanya untuk singkatan** (TPI, SPBUN, KKP, CITES). Judul dan tombol memakai huruf kapital di awal
+  kata saja ("Toko Pancing & SPBUN", "Catat Ukuran"). Tidak ada `ToUpper` dan tidak ada spasi huruf lebar.
+- Jarak baris body +4. Paragraf maksimal sekitar 70 karakter per baris.
+- Teks tanpa simbol non-keyboard: pakai `->`, `>=`, `-` (diterjemahkan otomatis oleh `KeyboardText`).
+
+---
+
+## 3. Jarak
+
+Skala jarak kelipatan 4: **4, 8, 12, 16, 24, 32, 48**.
+
+| Tempat | Nilai |
+|---|---|
+| Padding dalam badge / chip | kiri-kanan 14, atas-bawah 6 |
+| Ikon ke teks di badge, tombol, baris | 10 |
+| Ikon dari tepi badge | 12 (minimal) |
+| Padding dalam kartu berbingkai kayu | `CardPad` 52 (bingkai 36 + baut) |
+| Padding dalam papan tanpa bingkai (papan tutorial, tooltip) | 24 |
+| Jarak antarbaris daftar | 8 |
+| Jarak antarbagian dalam kartu | 24 |
+| Jarak elemen ke tepi layar | 24 (HUD), 16 minimal untuk tooltip |
+| Ukuran klik minimal | 44 x 44 |
+
+Ikon di dalam badge berukuran **55% tinggi badge** (maksimal 28), supaya tidak memenuhi wadahnya.
+
+---
+
+## 4. Bentuk
+
+- **Badge, chip, dan latar statistik** (uang, palka, bintang, sampah, batas Lm, harga, status): persegi panjang
+  dengan sudut membulat radius 8, isi warna rata, tanpa garis tepi. **Tidak ada ujung lancip** (bentuk heksagon/pita).
+- Kartu dan papan tetap memakai tekstur kayu yang ada (`ui_wood_*`), tanpa bayangan jatuh.
+- Tombol: kayu berwarna sesuai nada (Emerald = aksi utama, Ocean = netral, Crimson = bahaya / tutup, Slate = sekunder).
+  Satu tombol utama per layar.
+- Setiap judul kartu (H2) memiliki **ikon** di kirinya, ukuran 28, jarak 10 ke teks. Contoh: Istirahat = bulan,
+  Toko = toko, Buku Saku = buku, TPI = jangkar, Peta = peta.
+
+---
+
+## 5. Warna
+
+Palet kayu dan kuningan tetap (`UIStyleHelper`): Emerald `#2A9D68` legal/aksi, Ocean `#1D789C` netral,
+Amber `#D98A2B` peringatan, Crimson `#BA3B34` bahaya/dilindungi, Slate `#524438` sekunder, GoldBrass `#F0C04E`
+sorotan. Warna memberi arti; jangan memakai warna hanya untuk hiasan. Teks di atas warna wajib kontras (minimal 4.5:1).
+
+---
+
+## 6. Layar khusus
+
+- **Menu utama**: daftar teks sinematik di kanan, judul "Legal Fishing" saja. Tanpa slogan, tanpa teks kaki,
+  tanpa petunjuk tombol.
+- **Tooltip** (hover): selalu di dalam layar; bila di dekat tepi bawah, muncul di atas elemen.
+- **Papan tutorial**: padding 24, teks maksimal 2 baris, satu langkah = satu kalimat perintah.
+- **Tutorial**: hanya hari pertama. Indikator (cincin + panah) menunjuk tombol yang disebut teks. Saat menyortir,
+  tutorial menunjuk Simpan untuk ikan legal dan Lepas untuk ikan yang harus dilepas. Pemain bebas memancing berkali-kali;
+  tutorial lanjut ke langkah "jual" baru setelah pemain sendiri memilih Pulang.
+- **Foto ukur ikan**: latar papan dek dipotong pada garis papan, bukan di tengah papan.
+
+---
+
+## 7. Cara memeriksa (wajib sebelum commit UI)
+
+1. Screenshot di 1920x1080 dan 1280x720 (`gv.cs`, `gvadd.cs` di catatan MCP) untuk layar yang berubah.
+2. `DermagaLestari.EditorTools.DLTextAudit.Run("label")`: 0 temuan (teks kecil, meluap, tidak center).
+3. Periksa dengan mata, satu per satu: hierarki (judul > isi > keterangan), jarak ke tepi, ikon tidak menempel,
+   tidak ada huruf kapital penuh selain singkatan, hanya dua font.
+4. Bandingkan dengan screenshot sebelumnya dan catat di `05_STATUS.md`.

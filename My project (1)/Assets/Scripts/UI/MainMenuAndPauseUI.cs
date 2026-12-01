@@ -88,22 +88,12 @@ namespace DermagaLestari
             logo.anchorMin = logo.anchorMax = logo.pivot = new Vector2(1f, 1f);
             logo.anchoredPosition = new Vector2(-90f, -70f);
             logo.sizeDelta = new Vector2(900f, 250f);
-            var t1 = UIStyleHelper.CreateText(logo, "Title", "LEGAL", 104, cream, TextAnchor.UpperRight, FontStyle.Bold);
-            UIStyleHelper.ApplyTitleFont(t1);
-            t1.rectTransform.offsetMin = new Vector2(0f, 100f); t1.rectTransform.offsetMax = Vector2.zero;
+            // Logo only (user 2026-12-01: no slogan, no SDG/law line, no footer). Heading font, no letter spacing.
+            var t1 = UIStyleHelper.CreateText(logo, "Title", "Legal\n<color=#FFCC73>Fishing</color>", 96, cream, TextAnchor.UpperRight, FontStyle.Bold);
+            t1.rectTransform.offsetMin = Vector2.zero; t1.rectTransform.offsetMax = Vector2.zero;
             t1.textWrappingMode = TextWrappingModes.NoWrap;
-            UIStyleHelper.Outline(t1, 0.11f, ink);
-            // game title is "Legal Fishing" (user 2026-11-29); body font with tracking under the Cinzel word
-            var t2 = UIStyleHelper.CreateText(logo, "Title2", "FISHING", 46, new Color(1f, 0.80f, 0.45f), TextAnchor.UpperRight, FontStyle.Bold);
-            t2.rectTransform.offsetMin = new Vector2(0f, 40f); t2.rectTransform.offsetMax = new Vector2(-6f, -128f);
-            t2.textWrappingMode = TextWrappingModes.NoWrap;
-            t2.characterSpacing = 42f;
-            UIStyleHelper.Outline(t2, 0.11f, ink);
-            var tag = UIStyleHelper.CreateText(logo, "Tagline", "SIMULATOR NELAYAN   -   SDG 14   -   HUKUM PERIKANAN RI", 18,
-                new Color(0.95f, 0.90f, 0.80f, 0.9f), TextAnchor.UpperRight, FontStyle.Bold);
-            tag.rectTransform.offsetMin = Vector2.zero; tag.rectTransform.offsetMax = new Vector2(-8f, -204f);
-            tag.characterSpacing = 4f;
-            tag.textWrappingMode = TextWrappingModes.NoWrap;
+            t1.lineSpacing = -18f;
+            UIStyleHelper.Outline(t1, 0.08f, ink);
 
             var list = new GameObject("MenuList").AddComponent<RectTransform>();
             list.SetParent(mm, false);
@@ -132,18 +122,12 @@ namespace DermagaLestari
             UIStyleHelper.CreateMenuItem(list, "BtnHelp", "Panduan Kontrol", () => { controlsPanel.SetActive(true); }, 58f, 38);
             UIStyleHelper.CreateMenuItem(list, "BtnQuit", "Keluar", QuitGame, 58f, 38);
 
-            var hint = UIStyleHelper.CreateText(mm, "Hint", "W / S atau mouse untuk memilih      Enter untuk masuk", 16,
-                new Color(0.95f, 0.90f, 0.80f, 0.75f), TextAnchor.LowerRight);
-            hint.rectTransform.offsetMin = new Vector2(90f, 54f); hint.rectTransform.offsetMax = new Vector2(-78f, -20f);
-            var cr = UIStyleHelper.CreateText(mm, "Credit", "Proyek Grafika Komputer  -  SDG 14  -  UU 45/2009  -  Permen KP 7/2024 jo. 5/2026",
-                14, new Color(1f, 0.94f, 0.82f, 0.62f), TextAnchor.LowerRight);
-            cr.rectTransform.offsetMin = new Vector2(90f, 24f); cr.rectTransform.offsetMax = new Vector2(-78f, -20f);
 
             // ================================================================== Pause & Demo Panel
             // (tester 2026-11-30: X instead of "Lanjutkan Main", click outside to close, a real volume slider, scroll
             //  when the content is longer than the card, margins clear of the frame)
-            var pmc = UIStyleHelper.CreateModalCard(canvas.transform, "PausePanel", new Vector2(560f, 486f), "JEDA & PENGATURAN",
-                () => TogglePause(false), true, 64f);
+            var pmc = UIStyleHelper.CreateModalCard(canvas.transform, "PausePanel", new Vector2(560f, 486f), "Jeda & Pengaturan",
+                () => TogglePause(false), true, 64f, "ico_settings");
             pausePanel = pmc.backdrop.gameObject;
             pauseTitleTxt = pmc.title;
             pauseCardRt = pmc.card;
@@ -187,8 +171,8 @@ namespace DermagaLestari
             UIStyleHelper.CreateButton(demoRow2, "DemoEcoHigh", "ECO 100%", Tone.Emerald, () => SetDemoEco(20), new Vector2(215f, 44f));
 
             // ================================================================== Visual Controls & Icon Guide Panel
-            var cmc = UIStyleHelper.CreateModalCard(canvas.transform, "ControlsPanel", new Vector2(760f, 668f), "KONTROL & PANDUAN CEPAT",
-                () => controlsPanel.SetActive(false), true, 64f);
+            var cmc = UIStyleHelper.CreateModalCard(canvas.transform, "ControlsPanel", new Vector2(760f, 668f), "Kontrol & Panduan Cepat",
+                () => controlsPanel.SetActive(false), true, 64f, "ico_help");
             controlsPanel = cmc.backdrop.gameObject;
             var cList = UIStyleHelper.CreatePanel(cmc.body, "List", Color.clear, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             var cScroll = UIStyleHelper.MakeScrollList(cList, 8, 2);
@@ -262,7 +246,7 @@ namespace DermagaLestari
         /// "JEDA" and a "MENU UTAMA" button made no sense when already in the main menu).</summary>
         void SetPauseMode(bool inGame)
         {
-            if (pauseTitleTxt != null) pauseTitleTxt.text = inGame ? "JEDA & PENGATURAN" : "PENGATURAN";
+            if (pauseTitleTxt != null) pauseTitleTxt.text = inGame ? "Jeda & Pengaturan" : "Pengaturan";
             if (btnMainMenuGo != null) btnMainMenuGo.SetActive(inGame);
             if (pauseCardRt != null) pauseCardRt.sizeDelta = new Vector2(560f, inGame ? 486f : 426f); // no empty band
         }

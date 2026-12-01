@@ -28,6 +28,7 @@ namespace DermagaLestari
         GameObject panelRoot;
         RectTransform modalCard, modalBody;
         TextMeshProUGUI headerTxt, bodyTxt;
+        Image headerIcon, pickerIcon;
         Button closeBtn;
         bool dismissable = true;
         UIStyleHelper.HudBadge hdrMoneyBadge, hdrFuelBadge;
@@ -139,6 +140,7 @@ namespace DermagaLestari
             modalCard = mc.card;
             modalBody = mc.body;
             headerTxt = mc.title;
+            headerIcon = mc.titleIcon;
             closeBtn = mc.close;
 
             // money & fuel only where they matter (shop, markets): bottom-right of the card, not in the title strip
@@ -309,10 +311,11 @@ namespace DermagaLestari
 
         void BuildPicker()
         {
-            var mc = UIStyleHelper.CreateModalCard(modalCanvas.transform, "Picker", new Vector2(640f, 420f), "PILIH", ClosePicker, true, 62f);
+            var mc = UIStyleHelper.CreateModalCard(modalCanvas.transform, "Picker", new Vector2(640f, 420f), "Pilih", ClosePicker, true, 62f);
             pickerRoot = mc.backdrop.gameObject;
             pickerCard = mc.card;
             pickerTitle = mc.title;
+            pickerIcon = mc.titleIcon;
             pickerSub = UIStyleHelper.CreateBodyText(mc.body, "Sub", "", TextAnchor.MiddleCenter);
             SetTopBand(pickerSub.rectTransform, 0f, 48f, 0f);
             pickerSub.enableAutoSizing = true; pickerSub.fontSizeMin = UIStyleHelper.MinFont; pickerSub.fontSizeMax = UIStyleHelper.BodySize;
@@ -450,11 +453,18 @@ namespace DermagaLestari
 
         void ClosePicker() => pickerRoot.SetActive(false);
 
+        void Header(string text, string icon)
+        {
+            headerTxt.text = text;
+            UIStyleHelper.SetTitleIcon(headerIcon, icon);
+        }
+
         // ------------------------------------------------------------------ Small picker (bait, meal, wait)
-        public void OpenPicker(string title, string sub, List<PickRow> rows)
+        public void OpenPicker(string title, string sub, List<PickRow> rows, string icon = null)
         {
             ClearChildren(pickerList);
             pickerTitle.text = title;
+            UIStyleHelper.SetTitleIcon(pickerIcon, icon);
             pickerSub.text = sub;
             int idx = 0;
             foreach (var r in rows)
@@ -493,7 +503,7 @@ namespace DermagaLestari
             SwitchMode(4);
             ClearChildren(chartCardsRow);
             ClearChildren(chartStatusRow);
-            headerTxt.text = "PETA PELAYARAN";
+            Header("Peta Pelayaran", "ico_compass");
 
             // icons instead of words (tester 2026-11-30: "kenapa tidak pakai logo")
             var e = UIStyleHelper.CreateIconBadge(chartStatusRow, "Energy", "ico_energy", Tone.Amber, new Vector2(120f, 40f), 16);
@@ -566,7 +576,7 @@ namespace DermagaLestari
             ClearChildren(splitListContent, splitListScroll);
             ClearChildren(splitActionBar);
 
-            headerTxt.text = blackMarket ? "DERMAGA TIKUS (PASAR GELAP)" : "TPI RESMI, LELANG IKAN";
+            Header(blackMarket ? "Dermaga Tikus (Pasar Gelap)" : "TPI Resmi, Lelang Ikan", blackMarket ? "ico_warn" : "ico_anchor");
 
             int estTotal = 0, legalCount = 0;
             foreach (var f in s.storage)
@@ -647,7 +657,7 @@ namespace DermagaLestari
         public void OpenShop()
         {
             SwitchMode(1, true);
-            headerTxt.text = "TOKO PANCING & SPBUN";
+            Header("Toko Pancing & SPBUN", "ico_shop");
             BuildShopTabs();
             PopulateShopGrid();
             panelRoot.SetActive(true);
@@ -753,6 +763,14 @@ namespace DermagaLestari
             }
             else
             {
+                if (s.hullDamage > 0)
+                {
+                    int cost = EconomyManager.RepairCost(s);
+                    var rep = UIStyleHelper.CreateItemTile(shopGridContent, "Tile_Repair", $"Perbaiki Lambung ({s.hullDamage}%)",
+                        UIStyleHelper.GetIcon("ico_work"), $"Rp{cost:N0}", Tone.Crimson, false, false,
+                        () => { EconomyManager.RepairBoat(s); PopulateShopGrid(); });
+                    AttachShopHint(rep, $"Bengkel dermaga menambal lambung yang rusak karena tabrakan. Kapal rusak lebih lambat, dan di atas {GameConfig.HullBlocksDepartAt}% tidak boleh melaut.");
+                }
                 foreach (var item in GameDatabase.ShopItems)
                 {
                     if (item.category == ShopItemCategory.Consumable) continue;
@@ -775,7 +793,7 @@ namespace DermagaLestari
             SwitchMode(0);
             ClearChildren(contentList, listScroll);
             SwitchMode(0, false, true, 360f);
-            headerTxt.text = $"PENGINAPAN, AKHIR HARI {s.day}";
+            Header($"Penginapan, Akhir Hari {s.day}", "ico_inn");
             bodyTxt.text = s.money >= upkeep
                 ? $"Biaya hidup, tambat dan perawatan hari ini: Rp{upkeep:N0}. Energi pulih penuh."
                 : $"Uangmu kurang dari Rp{upkeep:N0}. Istirahat darurat gratis hanya memulihkan Energi {GameConfig.EmergencyRestEnergy}/{GameConfig.MaxEnergy}.";
@@ -800,7 +818,7 @@ namespace DermagaLestari
             SwitchMode(0);
             ClearChildren(contentList, listScroll);
             SwitchMode(0, false, true, 560f);
-            headerTxt.text = $"LAPORAN EKOLOGI HARI {finishedDay}";
+            Header($"Laporan Ekologi Hari {finishedDay}", "ico_leaf");
             var s = GameManager.Instance.State;
             bodyTxt.text = $"Eco keseluruhan {EcoPopulationManager.CalculateEcoPercent(s)}%  |  Reputasi {s.reputation}/100";
             if (summary != null)
@@ -824,7 +842,7 @@ namespace DermagaLestari
             SwitchMode(0);
             ClearChildren(contentList, listScroll);
             SwitchMode(0, false, true, 540f);
-            headerTxt.text = "KERJA TAMBAHAN DERMAGA";
+            Header("Kerja Tambahan Dermaga", "ico_work");
             bodyTxt.text = "Satu pekerjaan per hari, tanpa energi. Pilih yang paling kamu butuhkan.";
             UnityEngine.Events.UnityAction a1 = () => { EconomyManager.CompleteHarborHelper(s, "Sortir peti ikan TPI", 12000, 1, 2f, 0, 0); Close(); };
             UnityEngine.Events.UnityAction a2 = () => { EconomyManager.CompleteHarborHelper(s, "Bersih-bersih pantai", 8000, 5, 2f, 0, 1); Close(); };
@@ -845,7 +863,7 @@ namespace DermagaLestari
         public void OpenReference()
         {
             SwitchMode(3);
-            headerTxt.text = "BUKU SAKU HUKUM & FISHDEX";
+            Header("Buku Saku Hukum & Fishdex", "ico_book");
             BuildBookTabs();
             PopulateBookFishdex();
             panelRoot.SetActive(true);
@@ -990,7 +1008,7 @@ namespace DermagaLestari
             if (evt == null) return;
             SwitchMode(0, false, false, 400f); // a choice is required: no X, no click-outside
             ClearChildren(contentList, listScroll);
-            headerTxt.text = evt.title.ToUpperInvariant(); // one title style everywhere (audit 2026-12-01)
+            Header(evt.title, "ico_warn");
             bodyTxt.text = evt.description;
             AddActionBtn(evt.acceptLabel, UIStyleHelper.ToneColor(Tone.Emerald), () => { Close(); GameManager.Instance.ResolveRandomEvent(evt, true); }, "ico_check");
             AddActionBtn(evt.declineLabel, UIStyleHelper.ToneColor(Tone.Slate), () => { Close(); GameManager.Instance.ResolveRandomEvent(evt, false); }, "ico_close");
@@ -1009,7 +1027,7 @@ namespace DermagaLestari
             endTag.text = res.isGood ? "AKHIR BAIK" : "AKHIR BURUK";
             UIStyleHelper.SetPillTone(endTag, tone, true);
             string subHex = ColorUtility.ToHtmlStringRGB(Color.Lerp(UIStyleHelper.ToneColor(tone), Color.white, 0.35f));
-            endBody.text = $"<b><color=#{subHex}>{res.subtitle}</color></b>\n\n{res.body}";
+            endBody.text = $"<size=18><color=#{subHex}>{res.subtitle}</color></size>\n\n{res.body}";
             endCta.text = res.callToAction;
             SetStat(endEco, res.ecoPercent >= 70 ? Tone.Emerald : res.ecoPercent >= 40 ? Tone.Amber : Tone.Crimson, "ECO", $"{res.ecoPercent}%");
             SetStat(endRep, res.reputation >= 70 ? Tone.Emerald : res.reputation >= 40 ? Tone.Amber : Tone.Crimson, "REPUTASI", $"{res.reputation}/100");
@@ -1052,7 +1070,7 @@ namespace DermagaLestari
             tagRt.anchoredPosition = new Vector2(-UIStyleHelper.StripPad, 0f);
 
             var body = Box(card, "Body", Vector2.zero, Vector2.one, new Vector2(70f, 46f), new Vector2(-70f, -96f));
-            endBody = UIStyleHelper.CreateBodyText(body, "Story", "", TextAnchor.MiddleLeft); // no empty band under short stories
+            endBody = UIStyleHelper.CreateBodyText(body, "Story", "", TextAnchor.MiddleCenter); // centred like the stats and buttons below
             endBody.rectTransform.offsetMin = new Vector2(0f, 290f);
             endBody.rectTransform.offsetMax = Vector2.zero;
             endBody.lineSpacing = 8f;

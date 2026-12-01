@@ -66,6 +66,7 @@ namespace DermagaLestari
             var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Texture");
             var mat = new Material(sh);
             var planks = Resources.Load<Texture2D>("UI/ui_wood_planks_bg");
+            if (planks != null) planks.wrapModeU = TextureWrapMode.Repeat; // the board tiles planks sideways
             if (planks != null) { mat.mainTexture = planks; if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", planks); }
             var tint = new Color(0.80f, 0.70f, 0.58f);
             mat.color = tint; if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", tint);
@@ -147,7 +148,17 @@ namespace DermagaLestari
                 boardT.localRotation = Quaternion.identity;
                 lightT.localPosition = new Vector3(0f, 1.2f, -2f);
             }
-            boardT.localScale = new Vector3(viewW * 1.1f, viewW, 1f);
+            // The board fills the frame exactly and shows whole planks only: the seam lines sit on the top and bottom edge
+            // (user 2026-12-01: "cropnya agak awkward bagian temboknya", a sliver of plank showed at the top). The texture
+            // has 8 planks; show 4, tiled across so the grain keeps its proportions.
+            float boardY = TopView ? 0f : -lift;
+            boardT.localPosition = TopView ? new Vector3(0f, -0.6f, 0f) : new Vector3(0f, boardY, 0.8f);
+            boardT.localScale = new Vector3(viewW, viewH, 1f);
+            const float planksShown = 4f;
+            var bmat = boardT.GetComponent<Renderer>().sharedMaterial;
+            var tiling = new Vector2(viewW / viewH * planksShown / 8f, planksShown / 8f);
+            bmat.mainTextureScale = tiling; bmat.mainTextureOffset = Vector2.zero;
+            if (bmat.HasProperty("_BaseMap")) { bmat.SetTextureScale("_BaseMap", tiling); bmat.SetTextureOffset("_BaseMap", Vector2.zero); }
 
             flopTimer = 1.6f;
             flopT = -1f;
