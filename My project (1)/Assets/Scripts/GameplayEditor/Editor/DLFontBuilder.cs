@@ -22,10 +22,27 @@ namespace DermagaLestari.EditorTools
             BuildFont("Barlow-SemiBold.ttf", "Barlow-SemiBold SDF");
             BuildFont("BarlowCondensed-SemiBold.ttf", "BarlowCondensed-SemiBold SDF");
             BuildFont("CinzelDecorative-Bold.ttf", "CinzelDecorative-Bold SDF");
-            BuildFont("Barlow-Bold.ttf", "Barlow-Bold SDF"); // titles (Cinzel read oddly in Indonesian, tester 2026-11-30)
+            BuildFont("Barlow-Bold.ttf", "Barlow-Bold SDF");
+            BuildFont("SairaStencilOne-Regular.ttf", "SairaStencilOne-Regular SDF"); // headings (user 2026-12-01)
+            MatchLineMetrics("SairaStencilOne-Regular SDF", "Barlow-SemiBold SDF"); // titles (Cinzel read oddly in Indonesian, tester 2026-11-30)
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[DLFontBuilder] Maritime TMP font assets built cleanly.");
+        }
+
+        /// <summary>Gives a heading font the body font's line box (Saira Stencil reserves 31% more height than Barlow with
+        /// the same cap height): otherwise one-line headings overflow their 22 px rows and TMP hides them (2026-12-01).</summary>
+        public static void MatchLineMetrics(string assetName, string referenceName)
+        {
+            var f = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>($"{OutDir}/{assetName}.asset");
+            var r = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>($"{OutDir}/{referenceName}.asset");
+            if (f == null || r == null) return;
+            var fi = f.faceInfo; var ri = r.faceInfo;
+            float k = fi.pointSize / Mathf.Max(1f, ri.pointSize);
+            fi.ascentLine = ri.ascentLine * k; fi.descentLine = ri.descentLine * k; fi.lineHeight = ri.lineHeight * k;
+            f.faceInfo = fi;
+            EditorUtility.SetDirty(f);
+            AssetDatabase.SaveAssets();
         }
 
         static void BuildFont(string ttfName, string assetName)
