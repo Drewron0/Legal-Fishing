@@ -223,11 +223,77 @@ def leather_cover():
     print("wrote leather_cover")
 
 
+# ---------------------------------------------------------------- real leather, three layers (user 2026-12-02: the
+# stretched 9-slice made the grain blurry and it "did not look like leather")
+def leather_grain_tile():
+    """Seamless 256 px pebbled leather: Voronoi cells (wrapping) as raised pebbles with dark creases, mottled tan-brown,
+    lit from the top left. Tiled 1:1 in Unity so the grain never stretches."""
+    T = 256
+    r = np.random.default_rng(11)
+    pts = r.random((760, 2)) * T   # small, dense pebbles (about 9 px), like book leather
+    allp = np.concatenate([pts + np.array([dx, dy]) * T for dx in (-1, 0, 1) for dy in (-1, 0, 1)])
+    yy, xx = np.mgrid[0:T, 0:T].astype(np.float32)
+    P = np.stack([xx.ravel(), yy.ravel()], 1)
+    best1 = np.full(P.shape[0], 1e9, np.float32); best2 = best1.copy()
+    for i in range(0, allp.shape[0], 60):
+        d = np.sqrt(((P[:, None, :] - allp[None, i:i + 60, :]) ** 2).sum(-1))
+        for col in range(d.shape[1]):
+            dc = d[:, col]
+            m = dc < best1
+            best2 = np.where(m, best1, np.minimum(best2, dc)); best1 = np.where(m, dc, best1)
+    edge = (best2 - best1).reshape(T, T)          # 0 on cell borders
+    cellr = best1.reshape(T, T)
+    h = np.clip(edge / 3.0, 0, 1) ** 0.8           # low pebble dome, shallow creases
+    # wrap-safe fine noise for pores
+    g = r.random((64, 64)).astype(np.float32)
+    g = np.asarray(Image.fromarray((g * 255).astype(np.uint8)).resize((T, T), Image.BICUBIC), np.float32) / 255
+    h = h + (g - 0.5) * 0.25
+    gy, gx = np.gradient(h * 1.6)
+    n = np.sqrt(gx * gx + gy * gy + 1)
+    nx, ny, nz = -gx / n, -gy / n, 1 / n
+    ndl = np.clip(nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2], 0, 1)
+    ndh = np.clip(nx * HALF[0] + ny * HALF[1] + nz * HALF[2], 0, 1)
+    mott = np.asarray(Image.fromarray((r.random((8, 8)) * 255).astype(np.uint8)).resize((T, T), Image.BICUBIC), np.float32) / 255
+    base = np.stack([98 + mott * 22, 56 + mott * 13, 32 + mott * 7], -1)
+    crease = np.clip(1 - edge / 1.6, 0, 1)[..., None]
+    rgb = base * (0.70 + 0.40 * ndl)[..., None] * (1 - 0.22 * crease) + 255 * (0.10 * ndh ** 24)[..., None]
+    OUT.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").save(OUT / "leather_tile.png")
+    print("wrote leather_tile")
+
+
+def leather_frame_and_stitch():
+    """leather_base: rounded shape with a dark worn rim (9-slice, the grain is laid over its centre);
+    leather_stitch: the stitched seam and edge wear on a transparent centre (9-slice, drawn over the grain)."""
+    S = 256
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    c = (S - 1) / 2
+    R = 26
+    qx, qy = np.abs(xx - c) - (S / 2 - 3 - R), np.abs(yy - c) - (S / 2 - 3 - R)
+    d = np.sqrt(np.maximum(qx, 0) ** 2 + np.maximum(qy, 0) ** 2) + np.minimum(np.maximum(qx, qy), 0) - R
+    a = np.clip(0.5 - d, 0, 1)
+    rim = np.clip(1 + d / 10, 0, 1)
+    base = np.stack([84 + 0 * d, 48 + 0 * d, 28 + 0 * d], -1) * (1 - 0.35 * rim[..., None])
+    Image.fromarray(np.dstack([base, a * 255]).astype(np.uint8), "RGBA").save(OUT / "leather_base.png")
+    # stitch overlay: seam groove + thread dashes at 18 px from the edge, worn darkening toward the edge
+    seam_d = -d - 18
+    groove = np.clip(1 - np.abs(seam_d) / 2.5, 0, 1)
+    along = np.where(np.abs(xx - c) > np.abs(yy - c), yy, xx)
+    dash = ((along // 7) % 2 == 0) & (np.abs(seam_d) < 1.4)
+    wear = np.clip(1 - (-d) / 16, 0, 1) * 0.55
+    rgb = np.zeros((S, S, 3), np.float32); alpha = np.zeros((S, S), np.float32)
+    alpha = np.maximum(alpha, wear * a)                       # dark worn edge
+    alpha = np.maximum(alpha, groove * 0.5 * a)               # groove
+    rgb[dash] = [222, 198, 150]; alpha[dash] = 1.0            # thread
+    Image.fromarray(np.dstack([rgb, alpha * 255]).astype(np.uint8), "RGBA").save(OUT / "leather_stitch.png")
+    print("wrote leather_base, leather_stitch")
+
+
 # ---------------------------------------------------------------- header strip without baked bolts
-def debolt_header():
+def debolt_header(name="ui_wood_header"):
     """ui_wood_header had its bolts in the stretched middle band of the 9-slice, so they were squashed into dashes on
     every strip and plaque (user 2026-12-01). Paint the wood over them; Unity adds round rivets as separate images."""
-    src = ROOT / "My project (1)" / "Assets" / "Resources" / "UI" / "ui_wood_header.png"
+    src = ROOT / "My project (1)" / "Assets" / "Resources" / "UI" / f"{name}.png"
     im = np.asarray(Image.open(src).convert("RGBA")).copy()
     hgt, wid = im.shape[:2]
     for bx in (20, wid - 21):
@@ -244,4 +310,6 @@ if __name__ == "__main__":
     fastener("screw_steel", (165, 160, 150), True)   # brass and steel plates
     button_round()
     leather_cover()
+    leather_grain_tile(); leather_frame_and_stitch()
     if "--debolt" in __import__("sys").argv: debolt_header()  # once: the header png is edited in place
+    if "--debolt-bar" in __import__("sys").argv: debolt_header("ui_wood_bar")  # the dock bar under the menu buttons

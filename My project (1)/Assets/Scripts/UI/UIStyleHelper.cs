@@ -107,9 +107,9 @@ namespace DermagaLestari
         // Exactly two fonts (user 2026-12-01, Docs/13 bagian 2): Barlow Condensed SemiBold for every heading (H1-H3, buttons),
         // Barlow SemiBold for body and captions. One weight each, no faux bold, no condensed or decorative faces.
         static TMP_FontAsset _font, _condensedFont, _titleFont;
-        /// <summary>Body and caption font (Alegreya, user's pick 2026-12-01; Barlow SemiBold as fallback).</summary>
+        /// <summary>Body and caption font (Domine, user's pick 2026-12-02; Barlow SemiBold as fallback).</summary>
         public static TMP_FontAsset DefaultFont =>
-            _font != null ? _font : (_font = Resources.Load<TMP_FontAsset>("Fonts/Alegreya SDF") ?? Resources.Load<TMP_FontAsset>("Fonts/Barlow-SemiBold SDF"));
+            _font != null ? _font : (_font = Resources.Load<TMP_FontAsset>("Fonts/Domine SDF") ?? Resources.Load<TMP_FontAsset>("Fonts/Barlow-SemiBold SDF"));
 
         static TMP_FontAsset _docFont;
         /// <summary>Typewriter (Special Elite) for documents only: the day report, the KKP notice board, official letters
@@ -126,9 +126,9 @@ namespace DermagaLestari
         /// <summary>Kept for old callers: numbers now use the body font too.</summary>
         public static TMP_FontAsset CondensedFont => DefaultFont;
 
-        /// <summary>Heading font: Saira Stencil One, stencilled like crates and hull numbers (user's pick 2026-12-01).</summary>
+        /// <summary>Heading font: Alfa Slab One, a heavy rough slab like painted hull letters (user's pick 2026-12-02).</summary>
         public static TMP_FontAsset TitleFont =>
-            _titleFont != null ? _titleFont : (_titleFont = Resources.Load<TMP_FontAsset>("Fonts/SairaStencilOne-Regular SDF") ?? DefaultFont);
+            _titleFont != null ? _titleFont : (_titleFont = Resources.Load<TMP_FontAsset>("Fonts/AlfaSlabOne-Regular SDF") ?? DefaultFont);
 
         static readonly Dictionary<string, Sprite> _spriteCache = new Dictionary<string, Sprite>();
         static Sprite _fallbackPanel, _fallbackButton, _fallbackPill, _fallbackRing, _fallbackSmall, _fallbackRounded;
@@ -439,6 +439,7 @@ namespace DermagaLestari
         /// day report, story dialogue, the ending); every other window is a solid plank board.</summary>
         public static void SetCardImportant(RectTransform card, bool important)
         {
+            HideLeather(card);
             if (important) { StyleCard(card); return; }
             StyleBoard(card);
             // a lighter wooden strip sits on this board: darken the board so the two woods do not blend (user 2026-12-01:
@@ -447,14 +448,53 @@ namespace DermagaLestari
         }
 
         /// <summary>The pocket book window is bound in leather (user 2026-12-01).</summary>
+        /// Three layers so the grain never stretches (user 2026-12-02): the rounded base with a dark rim, the pebbled
+        /// grain tiled at its real size inside it, and the stitched seam with worn edges on top.
         public static void SetCardLeather(RectTransform card)
         {
             var img = card.GetComponent<Image>();
-            var sp = LoadUISprite("UI/Badges/leather_cover");
-            if (sp == null) return;
-            ApplySprite(img, sp);
+            var baseSp = LoadUISprite("UI/Badges/leather_base");
+            var grainSp = LoadUISprite("UI/Badges/leather_tile");
+            var stitchSp = LoadUISprite("UI/Badges/leather_stitch");
+            if (baseSp == null || grainSp == null || stitchSp == null) return;
+            ApplySprite(img, baseSp);
             img.pixelsPerUnitMultiplier = 1f;
             img.color = Color.white;
+            var grain = LeatherLayer(card, "LeatherGrain", grainSp, 14f);
+            grain.type = Image.Type.Tiled;
+            grain.pixelsPerUnitMultiplier = 1f;
+            var stitch = LeatherLayer(card, "LeatherStitch", stitchSp, 0f);
+            ApplySprite(stitch, stitchSp);
+            grain.transform.SetSiblingIndex(0);
+            stitch.transform.SetSiblingIndex(1);
+        }
+
+        static Image LeatherLayer(RectTransform card, string name, Sprite sp, float inset)
+        {
+            var t = card.Find(name);
+            Image im;
+            if (t == null)
+            {
+                im = new GameObject(name).AddComponent<Image>();
+                im.transform.SetParent(card, false);
+                im.raycastTarget = false;
+            }
+            else im = t.GetComponent<Image>();
+            im.gameObject.SetActive(true);
+            im.sprite = sp;
+            var r = im.rectTransform;
+            r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one;
+            r.offsetMin = new Vector2(inset, inset); r.offsetMax = new Vector2(-inset, -inset);
+            return im;
+        }
+
+        static void HideLeather(RectTransform card)
+        {
+            foreach (var n in new[] { "LeatherGrain", "LeatherStitch" })
+            {
+                var t = card.Find(n);
+                if (t != null && t.gameObject.activeSelf) t.gameObject.SetActive(false);
+            }
         }
 
         public static void StyleBoard(RectTransform rt)
@@ -474,7 +514,7 @@ namespace DermagaLestari
         /// <summary>Three text roles, five sizes (Docs/13 bagian 2.2): H1 36, H2 24 (card titles), H3 18 (section, row and
         /// button titles), body 16, caption 14. <see cref="CreateText"/> snaps every size to this scale.</summary>
         public const int H1Size = 36, H2Size = 24, H3Size = 18;
-        public const int HeaderSize = H2Size, BodySize = 16, CaptionSize = 14;
+        public const int HeaderSize = H2Size, BodySize = 17, CaptionSize = 15; // serif body reads small: one step up (2026-12-02)
 
         /// <summary>Gap between an icon and its text, and the least distance from an icon to its container edge.</summary>
         public const float IconGap = 10f, IconInset = 12f;
@@ -662,8 +702,8 @@ namespace DermagaLestari
         // ------------------------------------------------------------------ Typography
         /// <summary>Smallest text size in canvas units (reference 1600x900). Below this text is hard to read at 1280x720
         /// (text audit 2026-11-29, `DLTextAudit`). Auto-sized text may still shrink to <see cref="MinFontFit"/> to fit.</summary>
-        public const int MinFont = 14;
-        public const int MinFontFit = 12;
+        public const int MinFont = 15;
+        public const int MinFontFit = 13;
 
         public static TextMeshProUGUI CreateText(Transform parent, string name, string content, int fontSize, Color color,
             TextAnchor alignment = TextAnchor.MiddleLeft, FontStyle style = FontStyle.Normal)
@@ -986,8 +1026,10 @@ namespace DermagaLestari
         /// <summary>Numbers on plates, chips and gauges: the heading face (lining figures), size unchanged.</summary>
         public static void SetNumberFace(TextMeshProUGUI t)
         {
-            if (t == null || TitleFont == null) return;
-            t.font = TitleFont; t.fontSharedMaterial = TitleFont.material;
+            // Domine has lining figures, so numbers can use the body face again (narrower than the slab heading)
+            var f = DefaultFont != null && DefaultFont.name.StartsWith("Domine") ? DefaultFont : TitleFont;
+            if (t == null || f == null) return;
+            t.font = f; t.fontSharedMaterial = f.material;
         }
 
         public static Color PlateTint(PlateKind k, Tone tone) =>
@@ -1039,6 +1081,7 @@ namespace DermagaLestari
                 var g = new GameObject(side == 0 ? "FastenerL" : "FastenerR").AddComponent<Image>();
                 g.transform.SetParent(rt, false);
                 g.sprite = sp; g.preserveAspect = true; g.raycastTarget = false;
+                g.gameObject.AddComponent<LayoutElement>().ignoreLayout = true; // a layout group on the plate must not line them up
                 var r = g.rectTransform;
                 r.anchorMin = r.anchorMax = new Vector2(side, 0.5f);
                 r.pivot = new Vector2(0.5f, 0.5f);
@@ -1164,7 +1207,7 @@ namespace DermagaLestari
             }
 
             var t = CreateText(rt, "Title", title, 14, TextBody, TextAnchor.UpperCenter, FontStyle.Bold);
-            SetRole(t, TextRole.H3); t.enableAutoSizing = true; t.fontSizeMin = CaptionSize; t.fontSizeMax = H3Size; // item name = H3 (Docs/13)
+            SetRole(t, TextRole.H3); t.enableAutoSizing = true; t.fontSizeMin = MinFontFit; t.fontSizeMax = H3Size; // item name = H3 (Docs/13)
             t.rectTransform.anchorMin = new Vector2(0f, 0.74f);
             t.rectTransform.anchorMax = new Vector2(1f, 0.98f);
             t.rectTransform.offsetMin = new Vector2(8f, 0f);
@@ -1312,19 +1355,19 @@ namespace DermagaLestari
 
             // one size for every name (audit 2026-12-01: auto-size made each row's name a different size)
             var t = CreateText(rt, "Title", sp != null ? sp.localName : "", 15, InkDark, TextAnchor.LowerLeft, FontStyle.Bold);
-            SetRole(t, TextRole.H3); t.enableAutoSizing = true; t.fontSizeMin = CaptionSize; t.fontSizeMax = H3Size; // row title = H3
-            CentreLine(t.rectTransform, 74f, 140f, true);
+            SetRole(t, TextRole.H3); t.enableAutoSizing = true; t.fontSizeMin = MinFontFit; t.fontSizeMax = H3Size; // row title = H3
+            CentreLine(t.rectTransform, 70f, 122f, true);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             t.overflowMode = TextOverflowModes.Ellipsis;
 
             var sub = CreateText(rt, "Sub", subInfo, 14, new Color(0.36f, 0.27f, 0.18f), TextAnchor.UpperLeft);
-            CentreLine(sub.rectTransform, 74f, 140f, false);
+            CentreLine(sub.rectTransform, 70f, 122f, false);
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Truncate;
 
             if (!string.IsNullOrEmpty(rightBadge))
             {
-                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(124f, 28f), true, 13);
+                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(108f, 28f), true, 13);
                 StyleBookTag(p, badgeTone);
                 var prt = (RectTransform)p.transform.parent;
                 prt.anchorMin = prt.anchorMax = new Vector2(1f, 0.5f);

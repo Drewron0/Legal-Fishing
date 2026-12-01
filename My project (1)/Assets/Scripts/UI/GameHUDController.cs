@@ -250,6 +250,7 @@ namespace DermagaLestari
             var dockWood = UIStyleHelper.CreatePanel(dockRoot, "WoodFrame", Color.white,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 80f));
             UIStyleHelper.ApplySprite(dockWood.GetComponent<Image>(), UIStyleHelper.BarSprite);
+            UIStyleHelper.AddFasteners((RectTransform)dockWood.transform, UIStyleHelper.PlateKind.Modal, 11f, 14f); // bolts as images: never squashed
             var dockHl = UIStyleHelper.AddHorizontalLayout(dockWood.gameObject, 7, 10);
             dockHl.padding = new RectOffset(40, 40, 8, 8); // clear of the bar's end bolts
             dockHl.childAlignment = TextAnchor.MiddleCenter;

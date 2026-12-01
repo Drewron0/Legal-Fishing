@@ -148,7 +148,7 @@ namespace DermagaLestari
             var wl = UIStyleHelper.AddHorizontalLayout(walletRow.gameObject, 8, 0);
             wl.childAlignment = TextAnchor.MiddleRight;
             wl.childForceExpandWidth = false;
-            hdrMoneyBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrMoney", "badge_coin_stack", Tone.Emerald, new Vector2(160f, 40f), 15);
+            hdrMoneyBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrMoney", "badge_coin_stack", Tone.Emerald, new Vector2(184f, 40f), 15);
             hdrFuelBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrFuel", "ico_fuel", Tone.Ocean, new Vector2(128f, 40f), 15);
 
             // ---------------------------------------------------------------- Mode 0: text + centred action list
@@ -941,7 +941,7 @@ namespace DermagaLestari
                 bool banned = sp.isProtected || sp.isCitesRestricted;
                 // short badge for the narrow list column; the left page spells the rule out in full
                 string badge = sp.isProtected ? "DILINDUNGI" : sp.isCitesRestricted ? "CITES II"
-                             : sp.sizeIsLegalMinimum ? $"Min. {sp.minLegalSizeCm} cm" : $"Lm >= {sp.minLegalSizeCm} cm";
+                             : sp.sizeIsLegalMinimum ? $"Min {sp.minLegalSizeCm} cm" : $"Lm {sp.minLegalSizeCm} cm"; // short: the page on the left spells out ">="
                 string rec = fx != null ? $"{fx.caughtCount}x, rekor {fx.bestSizeCm} cm" : "Belum tercatat";
                 Tone t = banned ? Tone.Crimson : Tone.Emerald;
                 UIStyleHelper.CreateBookSpeciesRow(bookListContent, sp, badge, rec, t, t, () =>

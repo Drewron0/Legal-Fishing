@@ -29,15 +29,15 @@ Ukuran ditulis dalam satuan kanvas (acuan 1600x900, diskalakan ke layar).
 
 | Font | Dipakai untuk | Aset |
 |---|---|---|
-| **Saira Stencil One** (pilihan user 2026-12-01) | Semua judul (H1, H2, H3), termasuk label tombol | `Resources/Fonts/SairaStencilOne-Regular SDF` (tinggi baris disamakan dengan Barlow lewat `DLFontBuilder.MatchLineMetrics`) |
-| **Alegreya** (pilihan user 2026-12-01) | Isi (body) dan keterangan (caption) | `Resources/Fonts/Alegreya SDF` (tinggi baris disamakan dengan Barlow) |
+| **Alfa Slab One** (pilihan user 2026-12-02, sementara; kandidat medieval di `Docs/Desain/med_*.png`) | Semua judul (H1, H2, H3), termasuk label tombol | `Resources/Fonts/AlfaSlabOne-Regular SDF` (tinggi baris disamakan dengan Barlow lewat `DLFontBuilder.MatchLineMetrics`) |
+| **Domine** (pilihan user 2026-12-02) | Isi (body), keterangan (caption), dan angka di pelat/chip | `Resources/Fonts/Domine SDF` (tinggi baris disamakan dengan Barlow) |
 | **Special Elite** (mesin ketik) | Hanya dokumen: laporan harian, kabar kejadian laut | `Resources/Fonts/SpecialElite-Regular SDF` (`ApplyDocumentFont`) |
 
 Karakter: game nelayan, jadi judul memakai huruf sempit dan tegas seperti cat tulisan di lambung kapal atau papan TPI:
 sedikit kasar tapi rapi. **Bukan** font bulat atau lucu (Fredoka ditolak user 2026-12-01) dan bukan font hias/elegan.
 
 Tidak dipakai lagi: Fredoka, Barlow Bold, Cinzel Decorative, font monospace.
-Angka di pelat statistik, chip, dan gauge memakai font judul (`SetNumberFace`): angka Alegreya bergaya kuno sehingga "0/10" terbaca "o/1o". Satu font = satu ketebalan. **Tidak ada bold palsu** (`FontStyles.Bold`, tag `<b>`), tidak ada italic kecuali nama
+Angka di pelat statistik, chip, dan gauge memakai font isi bila angkanya tegak sejajar (Domine), font judul bila tidak (`SetNumberFace`; Alegreya dulu membuat "0/10" terbaca "o/1o"). Satu font = satu ketebalan. **Tidak ada bold palsu** (`FontStyles.Bold`, tag `<b>`), tidak ada italic kecuali nama
 ilmiah spesies (*Lutjanus malabaricus*), sesuai kebiasaan penulisan biologi.
 
 ### 2.2 Tiga peran, lima ukuran
@@ -47,8 +47,8 @@ ilmiah spesies (*Lutjanus malabaricus*), sesuai kebiasaan penulisan biologi.
 | H1 judul layar | 36 | Parchment `#F2E5C6` | Judul menu utama ("Legal Fishing" memakai versi besar 96) |
 | H2 judul kartu | 24 | Parchment | "Toko Pancing & SPBUN", "Istirahat" |
 | H3 judul bagian, nama baris, tombol | 18 | Putih / parchment | "Kakap Merah", "Catat ukuran", "Melaut" |
-| Body | 16 | TextBody `#F4EAD5` (di kertas: tinta `#23170E`) | Penjelasan, dialog, deskripsi barang |
-| Caption | 14 | TextMuted `#CBB799` | Keterangan kecil, nilai badge, label gauge |
+| Body | 17 | TextBody `#F4EAD5` (di kertas: tinta `#23170E`) | Penjelasan, dialog, deskripsi barang |
+| Caption | 15 | TextMuted `#CBB799` | Keterangan kecil, nilai badge, label gauge |
 
 Aturan:
 - Ukuran lain tidak boleh dipakai. `UIStyleHelper.CreateText` membulatkan ukuran ke skala ini.
@@ -88,8 +88,9 @@ Ikon di dalam badge berukuran **55% tinggi badge** (maksimal 28), supaya tidak m
   - **Papan kayu berpaku kuningan**: statistik di dalam jendela dan dialog.
   - Chip nilai (harga, Terpasang, Habis) juga papan kayu, diberi rona warna status. Pelat kuningan dibatalkan (aneh di game).
   - **Khusus Buku Saku**: chip batas Lm, CITES, Dilindungi memakai pita kayu lama dengan ujung berbentuk (`StyleBookTag`).
-  Paku/sekrup adalah gambar terpisah sehingga tidak pernah melar. Tidak ada ujung lancip.
-- **Buku Saku**: bersampul kulit cokelat berjahit (`SetCardLeather`, `leather_cover`).
+  Paku/sekrup adalah gambar terpisah sehingga tidak pernah melar, dan diabaikan tata letak otomatis (`LayoutElement.ignoreLayout`).
+  Sprite 9-slice baru **wajib** didaftarkan di `DLUISpriteImporter` (importer itu menolkan batas sprite yang tidak dikenal). Tidak ada ujung lancip.
+- **Buku Saku**: bersampul kulit dari tiga lapis (`SetCardLeather`): dasar `leather_base` (9-slice), butiran `leather_tile` diulang ukuran asli (tidak pernah melar), jahitan `leather_stitch` di atasnya.
 - **Strip judul dan plakat**: bautnya gambar terpisah (`AddFasteners`); sprite `ui_wood_header` tidak lagi berisi baut.
 - **Jendela**: papan kayu solid (`StyleBoard`) untuk jendela biasa. Bingkai kayu berlubang (`StyleCard`) **hanya untuk
   momen penting**: kejadian laut, laporan harian, dialog cerita, ending, kredit (`SetCardImportant`).
