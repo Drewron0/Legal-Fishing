@@ -53,8 +53,9 @@ namespace DermagaLestari
         Image[] mgPips = new Image[FishingSession.TimingRounds];
         bool reelHeld;
         const float RingD = 236f, RingSpan = 300f, DialD = 320f;
-        const float BobberW = 150f, BobberH = 190f, BobberPad = 14f; // Hentak water column
+        const float BobberW = 184f, BobberH = 220f, BobberPad = 14f; // Hentak water column
         RectTransform mgLine;
+        RawImage mgBobberShot;
 
         /// <summary>A round sprite of diameter d centred in parent; filled images fill clockwise from 12 o'clock.</summary>
         static Image RingImage(RectTransform parent, string name, Sprite sp, Color col, float d, bool filled)
@@ -444,26 +445,18 @@ namespace DermagaLestari
             var tmRoot = (RectTransform)mgTimingRoot.transform;
             tmRoot.SetParent(rt, false);
             tmRoot.anchorMin = tmRoot.anchorMax = new Vector2(0.5f, 0.5f);
-            tmRoot.anchoredPosition = new Vector2(0f, 16f);
+            tmRoot.anchoredPosition = new Vector2(0f, -14f);
             tmRoot.sizeDelta = new Vector2(BobberW, BobberH);
-            var water = UIStyleHelper.CreatePanel(tmRoot, "Water", new Color(0.07f, 0.30f, 0.42f, 1f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            UIStyleHelper.ApplySprite(water.GetComponent<Image>(), UIStyleHelper.PillSprite);
-            water.GetComponent<Image>().raycastTarget = false;
-            var deep = UIStyleHelper.CreateShade(tmRoot, "Deep", new Color(0.02f, 0.10f, 0.18f, 0.85f), new Color(0.02f, 0.10f, 0.18f, 0f), false);
-            deep.anchorMax = new Vector2(1f, 0.7f);
-            var surf = UIStyleHelper.CreatePanel(tmRoot, "Surface", new Color(0.62f, 0.86f, 0.92f, 1f), new Vector2(0f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(0f, 6f));
-            surf.pivot = new Vector2(0.5f, 1f); surf.anchoredPosition = new Vector2(0f, -BobberPad + 3f);
-            surf.GetComponent<Image>().raycastTarget = false;
-            mgYellowArc = UIStyleHelper.CreatePanel(tmRoot, "Yellow", new Color(0.98f, 0.80f, 0.18f, 0.80f), new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(-16f, 10f)).GetComponent<Image>();
-            mgGreenArc = UIStyleHelper.CreatePanel(tmRoot, "Green", new Color(0.24f, 0.82f, 0.46f, 0.95f), new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(-16f, 10f)).GetComponent<Image>();
-            mgYellowArc.raycastTarget = mgGreenArc.raycastTarget = false;
-            var line = UIStyleHelper.CreatePanel(tmRoot, "Line", new Color(0.95f, 0.92f, 0.82f, 0.85f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(2f, 10f));
-            line.pivot = new Vector2(0.5f, 1f); line.anchoredPosition = new Vector2(0f, 12f); // from the hand above the water
-            line.GetComponent<Image>().raycastTarget = false;
-            mgLine = line;
-            var bob = UIStyleHelper.CreateThumbnailImage(tmRoot, "Float", "Gear_Bobber", "ico_hook", 60f);
-            mgNeedle = bob.rectTransform;
-            mgNeedle.anchorMin = mgNeedle.anchorMax = new Vector2(0.5f, 0.5f);
+            // a real 3D shot of the float in the water (BobberStage) inside a brass frame
+            var frame = UIStyleHelper.CreatePanel(tmRoot, "Frame", UIStyleHelper.GoldBrass, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(8f, 8f));
+            UIStyleHelper.ApplySprite(frame.GetComponent<Image>(), UIStyleHelper.PillSprite);
+            frame.GetComponent<Image>().raycastTarget = false;
+            var shot = new GameObject("Shot").AddComponent<RawImage>();
+            shot.transform.SetParent(tmRoot, false);
+            shot.raycastTarget = false;
+            shot.rectTransform.anchorMin = Vector2.zero; shot.rectTransform.anchorMax = Vector2.one;
+            shot.rectTransform.offsetMin = Vector2.zero; shot.rectTransform.offsetMax = Vector2.zero;
+            mgBobberShot = shot;
 
             var pips = new GameObject("Pips").AddComponent<RectTransform>();
             pips.SetParent(tmRoot, false);
@@ -865,18 +858,10 @@ namespace DermagaLestari
             }
             else
             {
-                // 0 = float at the surface, 1 = pulled deepest; bands are depth ranges
-                float span = BobberH - 2f * BobberPad;
-                float DepthY(float d) => BobberH * 0.5f - BobberPad - d * span;
-                var yr = mgYellowArc.rectTransform; var gr = mgGreenArc.rectTransform;
-                yr.anchoredPosition = new Vector2(0f, DepthY(f.YellowStart + f.YellowWidth * 0.5f));
-                yr.sizeDelta = new Vector2(-16f, f.YellowWidth * span);
-                gr.anchoredPosition = new Vector2(0f, DepthY(f.GreenZoneStart + f.GreenZoneWidth * 0.5f));
-                gr.sizeDelta = new Vector2(-16f, f.GreenZoneWidth * span);
-                float by = DepthY(f.PointerPos);
-                mgNeedle.anchoredPosition = new Vector2(0f, by);
-                mgNeedle.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(Time.unscaledTime * 9f) * 6f); // the float wobbles
-                mgLine.sizeDelta = new Vector2(2f, Mathf.Max(4f, BobberH * 0.5f + 12f - by - 14f));
+                var stage = BobberStage.Ensure();
+                var spB = f.PendingFish != null ? GameDatabase.GetSpecies(f.PendingFish.speciesId) : null;
+                stage.Feed(f, spB != null ? spB.modelId : "");
+                if (mgBobberShot.texture != stage.Texture) mgBobberShot.texture = stage.Texture;
                 for (int i = 0; i < mgPips.Length; i++)
                 {
                     int r = f.Results[i];
