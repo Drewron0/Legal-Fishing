@@ -91,7 +91,7 @@ Lm FishBase yang dibulatkan; bila FishBase kosong, dipakai perkiraan lama.
 
 Kolom **Model**: sudah ada atau perlu dibuat. **Mekanik**: bagian di dokumen 08. Status hukum mengacu pada
 UU 31/2004 jo. UU 45/2009 (dan perubahannya di UU 6/2023), PP 11/2023 tentang Penangkapan Ikan Terukur, dan
-Permen KP 18/2021 tentang penempatan alat penangkapan ikan. **Cek ulang pasal dan nomor peraturan sebelum dipakai.**
+Permen KP 36/2023 tentang penempatan alat penangkapan ikan (mencabut Permen KP 18/2021). Dicek ke teks resmi 2026-12-01.
 
 ### 3.1 Alat legal (ramah lingkungan bila dipakai benar)
 
@@ -115,8 +115,8 @@ Permen KP 18/2021 tentang penempatan alat penangkapan ikan. **Cek ulang pasal da
 | Bom ikan (bahan peledak) | Ya (`Gear_BomPotasium`) | UU Perikanan Pasal 84 jo. Pasal 8 | Menghancurkan karang yang butuh puluhan tahun untuk pulih, membunuh semua ukuran ikan | 5.9 | [ ] |
 | Potasium / sianida | Ya (jeriken POTAS di model yang sama) | Pasal 84 jo. Pasal 8 | Karang memutih dan mati, ikan pingsan untuk diperdagangkan hidup | 5.9 | [ ] |
 | Setrum | Belum | Pasal 84 jo. Pasal 8 (alat listrik) | Membunuh semua ukuran | Tidak dipakai (cukup disebut di Fishdex) | [ ] |
-| Pukat hela dasar / trawl, jaring mata rapat | Ya (`Gear_JaringMataRapat`, `Trawler_Pukat`) | Pasal 85; jalur dan larangan alat di Permen KP 18/2021 | Mengeruk dasar laut, menangkap ikan muda dalam jumlah besar | 5.9 | [ ] |
-| Pukat tarik (cantrang) | Belum | Dibatasi/diganti alat lain (Permen KP 18/2021) | Kontroversial; jadi bahan diskusi di Fishdex | Tidak dipakai | [ ] |
+| Pukat hela dasar / trawl, jaring mata rapat | Ya (`Gear_JaringMataRapat`, `Trawler_Pukat`) | Pasal 85 jo. Pasal 9; daftar alat dilarang dan ukuran mata jaring minimum di Permen KP 36/2023 (mencabut 18/2021) | Mengeruk dasar laut, menangkap ikan muda dalam jumlah besar | 5.9 | [ ] |
+| Pukat tarik (cantrang) | Belum | Dilarang (Permen KP 36/2023 Pasal 8 ayat 3) | Kontroversial; jadi bahan diskusi di Fishdex | Tidak dipakai | [ ] |
 
 ---
 
@@ -144,8 +144,14 @@ yang dimasukkan lewat pipeline (contoh: bubu).
 - [x] Cek status napoleon (Kepmen KP 37/2013, teks resmi: dilindungi 100 g-1 kg dan > 3 kg, pemanfaatan 1-3 kg lewat
       kuota), manta (Kepmen KP 4/2014: dilindungi penuh *Manta birostris* = *Mobula birostris* dan *M. alfredi*), hiu paus
       (Kepmen KP 18/2013: dilindungi penuh), hiu martil (Permen KP 5/2018: larangan mengeluarkan *Sphyrna lewini*,
-      *S. mokarran*, *S. zygaena* dan hiu koboi dari wilayah RI) - 2026-12-01, Claude. Penyu belum dicek ulang.
-- [ ] Cek Pasal 84 dan 85 UU Perikanan beserta perubahan sanksi di UU 6/2023
-- [ ] Cek PP 11/2023 (PIT) untuk istilah kuota, zona, dan insentif
-- [ ] Cek Permen KP 18/2021 untuk daftar alat yang dilarang dan jalur penangkapan
+      *S. mokarran*, *S. zygaena* dan hiu koboi dari wilayah RI) - 2026-12-01, Claude. Penyu: dilindungi (PP 7/1999, Permen LHK P.106/2018), penyu sisik CITES Appendix I.
+- [x] Cek Pasal 84 dan 85 UU Perikanan beserta perubahan sanksi di UU 6/2023 (2026-12-01): Pasal 84 UU 31/2004 (penjara
+      maks. 6 tahun, denda maks. Rp1,2 M) tidak diubah; Pasal 85 UU 45/2009 (maks. 5 tahun, Rp2 M); Pasal 100B UU 6/2023:
+      nelayan kecil yang melanggar Pasal 8, 9, dst. dipidana penjara maks. 1 tahun **atau** denda maks. Rp250 juta (bukan
+      sanksi administratif). Teks game sudah diluruskan.
+- [x] Cek PP 11/2023 (PIT): kuota per Zona Penangkapan Ikan Terukur dari potensi sumber daya ikan, aturan pelaksana
+      Permen KP 28/2023. Kuota harian di game adalah penyederhanaan (ditulis di Buku Saku).
+- [x] Permen KP 18/2021 sudah dicabut oleh Permen KP 36/2023 (diundangkan 14 November 2023). Alat dilarang (Pasal 8):
+      dogol, pair seine, cantrang, lampara dasar, 7 jenis pukat hela termasuk pukat harimau, perangkap ikan peloncat,
+      muro ami. Pasal 10: bahan kimia, biologis, peledak, racun, listrik. Rujukan game diganti ke 36/2023.
 - [x] Perbarui `GameDatabase.cs` (angka Lm): Lm FishBase dibulatkan + Permen KP 5/2026 (2026-11-29, Claude)

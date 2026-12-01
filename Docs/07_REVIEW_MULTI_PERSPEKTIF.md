@@ -238,7 +238,7 @@ Usulan
 | Pari manta | Dilindungi | Benar, dilindungi penuh (Kepmen KP 4/2014) |
 | Hiu martil | CITES II | Benar; Indonesia juga melarang pengeluarannya ke luar negeri (Permen KP 5/2018). Bukan "dilindungi penuh" |
 | Bom ikan | Pasal 84 | Benar (bahan peledak, bahan kimia/potasium, setrum termasuk). Cek sanksi setelah UU 6/2023 |
-| Jaring mata rapat | Pasal 85 | Benar sebagai alat yang merusak; jalur dan alat diatur Permen KP 18/2021 |
+| Jaring mata rapat | Pasal 85 | Benar sebagai alat yang merusak; jalur dan alat diatur Permen KP 36/2023 (pengganti 18/2021) |
 
 Catatan: angka biologis adalah rentang dari literatur umum (FishBase dan studi lokal). Sebelum presentasi,
 Orang 3 mengecek ulang dan mencantumkan sumber di Fishdex.

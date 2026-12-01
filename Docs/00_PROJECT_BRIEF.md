@@ -64,7 +64,7 @@ Day-5 loan booster if rep >= 50). Tier 2 (stretch): coastal mangrove zone.
 | Keep undersized fish | Rp3.000/fish | +1 | +10 | KKP minimum legal size |
 | Keep protected/CITES (Penyu Sisik, Hiu Martil) | Rp15.000 | +2 | +35 | PP 7/1999 (turtle); Permen KP 5/2018 + **CITES II** (hammerhead - export-restricted, not "fully protected") |
 | Throw trash at sea (if detected) | Rp2.000 | +1 | +5 | Perpres 83/2018; >= 3 trash in a zone = -2 recovery/day |
-| Fine-mesh net (Jaring Mata Rapat) | Rp15.000 | +2 | +25 | **Pasal 85** UU 45/2009, Permen KP 18/2021, Pasal 100B UU Cipta Kerja |
+| Fine-mesh net (Jaring Mata Rapat) | Rp15.000 | +2 | +25 | **Pasal 85** UU 45/2009, Permen KP 36/2023, Pasal 100B UU 6/2023 (diperingan bagi nelayan kecil) |
 | Bomb / potassium | Rp60.000 + confiscate hold | +3 (zone closes) | +50 | **Pasal 84 jo. Pasal 8** UU 45/2009 |
 | Missing life jacket (inspection >= Day 3) | Rp5.000 | - | - | safety rule |
 Zone with >= 3 points closes for 1 full day (PP 11/2023 PIT). Detection is **not omniscient**: only inside patrol radar or at TPI
