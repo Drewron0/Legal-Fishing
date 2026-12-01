@@ -57,6 +57,8 @@ namespace DermagaLestari.EditorTools
         }
 
         [MenuItem("Dermaga Lestari/Build Scene/Dock", priority = 20)] static void MenuDock() { ConfigurePipeline(); BuildDock(); }
+        /// <summary>For batch mode: Unity -batchmode -executeMethod DermagaLestari.EditorTools.DLSceneBuilder.BatchBuildDock -quit</summary>
+        public static void BatchBuildDock() { ConfigurePipeline(); BuildDock(); AssetDatabase.SaveAssets(); }
         [MenuItem("Dermaga Lestari/Build Scene/Coral Reef", priority = 21)] static void MenuReef() { ConfigurePipeline(); BuildReef(); }
         [MenuItem("Dermaga Lestari/Build Scene/Open Sea", priority = 22)] static void MenuSea() { ConfigurePipeline(); BuildOpenSea(); }
 
@@ -75,7 +77,7 @@ namespace DermagaLestari.EditorTools
                 if (rp == null) continue;
                 rp.supportsCameraDepthTexture = true;
                 rp.supportsCameraOpaqueTexture = true;
-                if (rp.name.StartsWith("PC")) { rp.msaaSampleCount = 4; rp.shadowDistance = 45f; rp.shadowCascadeCount = 2; }
+                if (rp.name.StartsWith("PC")) { rp.msaaSampleCount = 4; rp.shadowDistance = 120f; rp.shadowCascadeCount = 4; } // the dock camera sits ~50 m from the village: 45 m left the buildings without shadows (tester 2026-12-01)
                 EditorUtility.SetDirty(rp);
             }
 
@@ -296,6 +298,26 @@ namespace DermagaLestari.EditorTools
             Vector3[] mangroves = { new Vector3(-40, 0.3f, -2), new Vector3(-35, 0.4f, -4), new Vector3(-43, 0.2f, 1),
                                     new Vector3(38, 0.3f, -2), new Vector3(42, 0.2f, 1), new Vector3(34, 0.4f, -5) };
             foreach (var p in mangroves) Place("Prop_Mangrove", c.env, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.4f);
+
+            // beach detail (tester 2026-12-01: "kurang detail"): rock clusters, beach grass at the foot of the hill and
+            // between the houses, a few rocks along the waterline
+            var detail = new System.Random(19);
+            Vector3[] rockSpots = { new Vector3(-36, 1.0f, -30), new Vector3(-28, 1.0f, -36), new Vector3(30, 1.0f, -33), new Vector3(40, 1.0f, -26),
+                                    new Vector3(-14, 1.0f, -36), new Vector3(8, 1.0f, -37), new Vector3(19, 1.0f, -36), new Vector3(-44, 0.4f, -8) };
+            foreach (var p in rockSpots)
+                for (int k = 0; k < 3; k++)
+                {
+                    var off = new Vector3((float)detail.NextDouble() * 2.4f - 1.2f, 0f, (float)detail.NextDouble() * 2.4f - 1.2f);
+                    Place("Reef_Rock", c.env, p + off, (float)detail.NextDouble() * 360f, 0.35f + (float)detail.NextDouble() * 0.45f);
+                }
+            for (int k = 0; k < 26; k++)
+            {
+                float x = -42f + (float)detail.NextDouble() * 84f;
+                float z = k < 16 ? -30f - (float)detail.NextDouble() * 8f : -4f - (float)detail.NextDouble() * 22f;
+                if (Mathf.Abs(x - 11f) < 6f && z > -24f || Mathf.Abs(x + 7.5f) < 5f && z > -22f || Mathf.Abs(x + 18.5f) < 5f && z > -25f || Mathf.Abs(x) < 3f)
+                    continue; // keep the house fronts and the pier path clear
+                Place("Seaweed", c.env, new Vector3(x, 1.05f, z), (float)detail.NextDouble() * 360f, 0.5f + (float)detail.NextDouble() * 0.4f);
+            }
 
             // NPCs (Raka is the player avatar -> Antigravity's controller; not placed here)
             Place("NPC_PakSabar", c.npcs, new Vector3(8.5f, 1.05f, -10.5f), 200f);

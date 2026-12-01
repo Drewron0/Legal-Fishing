@@ -606,6 +606,11 @@ def asset_shore(col):
             curve = 0.6 * math.sin(x * 0.08)
             hh = base + n[int(j / ny * 63), int(i / nx * 63)] * 0.6 - 0.3 + (curve if y < 9 else 0) * 0.5
             if y > 9: hh = 1.0 + max(0, hh - 1.0) * 0.4
+            # the beach no longer ends in a straight sand cliff at its left/right ends: it slopes down under the sea
+            # like the hill behind it (tester 2026-12-01: "pantainya kepotong")
+            side = min(1.0, max(0.0, (abs(x) - 27.0) / 18.0))
+            side = side * side * (3 - 2 * side)
+            hh = hh * (1 - side) + (-4.3) * side   # down to the seabed depth, no visible step
             row.append(b.bm.verts.new((x, y, hh)))
         verts.append(row)
     faces = []
