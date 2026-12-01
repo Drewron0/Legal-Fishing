@@ -158,6 +158,15 @@ namespace DermagaLestari
             return fallbackSlot;
         }
 
+        /// <summary>Any sprite under Resources (cached), e.g. "UI/ui_reel_ring".</summary>
+        public static Sprite LoadUISprite(string resourcePath)
+        {
+            if (_spriteCache.TryGetValue(resourcePath, out var cached) && cached != null) return cached;
+            var s = Resources.Load<Sprite>(resourcePath);
+            if (s != null) _spriteCache[resourcePath] = s;
+            return s;
+        }
+
         public static Sprite GetIcon(string iconName)
         {
             if (string.IsNullOrEmpty(iconName)) return null;
@@ -965,8 +974,8 @@ namespace DermagaLestari
                 var artGo = new GameObject("Art");
                 artGo.transform.SetParent(rt, false);
                 var artRt = artGo.AddComponent<RectTransform>();
-                artRt.anchorMin = new Vector2(0.14f, 0.26f);
-                artRt.anchorMax = new Vector2(0.86f, 0.76f);
+                artRt.anchorMin = new Vector2(0.10f, 0.25f);   // bigger art: the item reads as an object, not a sticker
+                artRt.anchorMax = new Vector2(0.90f, 0.82f);
                 artRt.sizeDelta = Vector2.zero;
                 var artImg = artGo.AddComponent<Image>();
                 artImg.sprite = artwork;

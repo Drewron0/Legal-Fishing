@@ -21,7 +21,8 @@ namespace DermagaLestari.EditorTools
             // shimmer and partly vanish (tester 2026-11-30: "lingkaran merah kadang menipis dan hilang").
             string file = System.IO.Path.GetFileName(norm);
             bool shrinks = norm.Contains("/Icons/") || norm.Contains("/Thumbnails/") || file.StartsWith("ui_circle")
-                           || file.StartsWith("ui_cast") || file.StartsWith("ui_orb") || file.StartsWith("ui_ring") || file.StartsWith("ui_medallion");
+                           || file.StartsWith("ui_cast") || file.StartsWith("ui_orb") || file.StartsWith("ui_ring") || file.StartsWith("ui_medallion")
+                           || file.StartsWith("ui_reel") || file.StartsWith("ui_dial") || file.StartsWith("ui_needle");
             ti.mipmapEnabled = shrinks;
             ti.alphaIsTransparency = true;
             ti.filterMode = shrinks ? FilterMode.Trilinear : FilterMode.Bilinear;
