@@ -1116,7 +1116,7 @@ namespace DermagaLestari
                 $"<size=14><color=#CBB799>TIM PENGEMBANG</color></size>\n{team}\n\n" +
                 "<size=14><color=#CBB799>MODEL 3D & TEKSTUR</color></size>\nDibuat prosedural dengan Python di Blender\n\n" +
                 "<size=14><color=#CBB799>ENGINE & TEKNOLOGI</color></size>\nUnity 6 (URP), shader air Gerstner, TextMeshPro, Input System\n\n" +
-                "<size=14><color=#CBB799>RUJUKAN HUKUM PERIKANAN</color></size>\nUU No. 45/2009 tentang Perikanan, UU No. 6/2023 (Cipta Kerja)\nPermen KP No. 18/2021, CITES Appendix II\n\n\n" +
+                "<size=14><color=#CBB799>RUJUKAN HUKUM PERIKANAN</color></size>\nUU No. 31/2004 jo. 45/2009 tentang Perikanan, UU No. 6/2023 (Cipta Kerja)\nPermen KP No. 36/2023, CITES Appendix II\n\n\n" +
                 "<i>\"Laut yang lestari adalah warisan untuk anak cucu.\"</i>\n\n" +
                 "<size=20><b>Terima kasih telah bermain.</b></size>",
                 18, Color.white, TextAnchor.UpperCenter);

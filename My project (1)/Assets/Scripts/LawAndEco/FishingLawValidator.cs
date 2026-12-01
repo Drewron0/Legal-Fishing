@@ -93,7 +93,7 @@ namespace DermagaLestari
             return new LegalityCheckResult { isLegal = true };
         }
 
-        /// <summary>Evaluates using illegal fishing gear (Pasal 84 vs Pasal 85 UU 45/2009 + Pasal 100B UU CK).</summary>
+        /// <summary>Evaluates using illegal fishing gear (Pasal 84 UU 31/2004 vs Pasal 85 UU 45/2009, Pasal 100B UU 6/2023 for small fishers).</summary>
         public static LegalityCheckResult EvaluateGearUse(GearDef gear, bool detectedByPatrol)
         {
             if (gear == null || gear.legalClass != GearLegalClass.IllegalDestructive)
@@ -105,9 +105,9 @@ namespace DermagaLestari
                 {
                     isLegal = false,
                     violationCode = "EXPLOSIVE_POISON_PASAL_84",
-                    lawReference = "Pasal 84 jo. Pasal 8 UU No. 45/2009 (Bahan Peledak/Racun)",
+                    lawReference = "Pasal 84 jo. Pasal 8 UU No. 31/2004 (Bahan Peledak/Racun)",
                     message = detectedByPatrol
-                        ? "TERTANGKAP PSDKP! Penggunaan Bom Ikan melanggar Pasal 84 UU 45/2009."
+                        ? "TERTANGKAP PSDKP! Penggunaan Bom Ikan melanggar Pasal 84 UU Perikanan."
                         : "Bom Ikan merusak karang berat! Ledakan berisiko tinggi mengundang patroli.",
                     fineAmount = detectedByPatrol ? GameConfig.BombIllegalFine : 0,
                     violationPoints = detectedByPatrol ? 3 : 1,
@@ -119,9 +119,9 @@ namespace DermagaLestari
             {
                 isLegal = false,
                 violationCode = "ILLEGAL_GEAR_PASAL_85",
-                lawReference = "Pasal 85 UU No. 45/2009, Permen KP 18/2021 & Pasal 100B UU Cipta Kerja",
+                lawReference = "Pasal 85 jo. Pasal 9 UU No. 45/2009, Permen KP 36/2023 & Pasal 100B UU 6/2023",
                 message = detectedByPatrol
-                    ? "TERDETEKSI PATROLI! Jaring Mata Rapat dikenai sanksi administratif Pasal 100B UU CK."
+                    ? "TERDETEKSI PATROLI! Jaring Mata Rapat melanggar Pasal 85; nelayan kecil didenda (Pasal 100B)."
                     : "Jaring Mata Rapat merusak anakan ikan & karang. Awas radar PSDKP!",
                 fineAmount = detectedByPatrol ? GameConfig.FineNetAdminFine : 0,
                 violationPoints = detectedByPatrol ? 2 : 0,

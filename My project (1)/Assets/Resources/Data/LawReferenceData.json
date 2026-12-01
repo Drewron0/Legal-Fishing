@@ -10,27 +10,27 @@
     },
     {
       "lawId": "LAW_PASAL_85_GEAR",
-      "title": "Pasal 85 UU No. 45/2009 & Permen KP No. 18/2021",
+      "title": "Pasal 85 jo. Pasal 9 UU No. 45/2009 & Permen KP No. 36/2023",
       "shortTag": "Alat Tangkap Merusak & Jalur API",
-      "summary": "Melarang memiliki, membawa, atau menggunakan alat penangkap ikan yang merusak ekosistem dasar & anakan ikan (pukat harimau, cantrang, jaring mata rapat tidak selektif).",
-      "realPenalty": "Pidana penjara maks. 5 tahun & denda maks. Rp2 Miliar (didahului sanksi administratif bagi nelayan kecil sesuai Pasal 100B UU Cipta Kerja).",
-      "gameEffect": "Jaring Mata Rapat: denda administratif Rp15.000 + 2 Poin Pelanggaran + kerusakan karang."
+      "summary": "Melarang memiliki, membawa, atau menggunakan alat penangkap ikan yang merusak keberlanjutan sumber daya ikan. Permen KP 36/2023 Pasal 8 menyebut jenisnya (cantrang, dogol, pukat hela, pukat harimau, muro ami) dan menetapkan ukuran mata jaring minimum tiap alat.",
+      "realPenalty": "Pidana penjara maks. 5 tahun & denda maks. Rp2 Miliar. Bagi nelayan kecil diperingan: penjara maks. 1 tahun atau denda maks. Rp250 juta (Pasal 100B UU 6/2023).",
+      "gameEffect": "Jaring Mata Rapat: denda Rp15.000 + 2 Poin Pelanggaran + kerusakan karang."
     },
     {
       "lawId": "LAW_UU_CIPTAKER_100B",
-      "title": "Pasal 100B UU Cipta Kerja (UU No. 11/2020 jo. UU No. 6/2023)",
-      "shortTag": "Sanksi Administratif Nelayan Kecil",
-      "summary": "Untuk pelanggaran administratif/jalur/alat tertentu oleh nelayan kecil, diterapkan sanksi administratif terlebih dahulu sebelum pidana, kecuali perusakan berat seperti bom ikan dan racun.",
-      "realPenalty": "Denda administratif, teguran, atau pencabutan izin sementara.",
-      "gameEffect": "Menjelaskan mengapa pelanggaran awal dikenai denda TPI & penutupan zona sementara sebelum memicu penyitaan kapal di pelanggaran berulang/berat."
+      "title": "Pasal 100B UU No. 6/2023 (Cipta Kerja)",
+      "shortTag": "Hukuman Ringan Nelayan Kecil",
+      "summary": "Bila nelayan kecil melanggar larangan UU Perikanan (antara lain Pasal 8 bahan peledak atau racun dan Pasal 9 alat tangkap merusak), hukumannya diperingan dan berupa pilihan: penjara atau denda, tidak keduanya.",
+      "realPenalty": "Pidana penjara maks. 1 tahun atau denda maks. Rp250 juta.",
+      "gameEffect": "Menjelaskan mengapa Raka sebagai nelayan kecil didenda lebih dulu; penyitaan kapal baru terjadi pada pelanggaran berulang/berat (penyederhanaan game)."
     },
     {
       "lawId": "LAW_PP_11_2023_PIT",
       "title": "PP No. 11 Tahun 2023 tentang Penangkapan Ikan Terukur (PIT)",
       "shortTag": "Kuota Tangkap Lestari & Zonasi",
-      "summary": "Mengatur pembagian zona penangkapan dan kuota harian agar laju penangkapan tidak melebihi kemampuan ikan bereproduksi kembali.",
-      "realPenalty": "Penghentian sementara operasi penangkapan jika melampaui kuota zona.",
-      "gameEffect": "Coral Reef = maks 5 ekor/hari; Open Sea = maks 3 ekor/hari. Melebihi batas menurunkan populasi esok hari & memberi +1 Poin Pelanggaran."
+      "summary": "Membagi laut menjadi Zona Penangkapan Ikan Terukur; tiap zona punya kuota tangkap yang dihitung dari potensi sumber daya ikan, agar penangkapan tidak melebihi kemampuan ikan berkembang biak kembali.",
+      "realPenalty": "Sanksi administratif bertahap bagi yang melanggar kuota atau zona, didahului pemeriksaan.",
+      "gameEffect": "Di game disederhanakan jadi kuota harian: Coral Reef = maks 5 ekor/hari; Open Sea = maks 3 ekor/hari. Melebihi batas menurunkan populasi esok hari & memberi +1 Poin Pelanggaran."
     },
     {
       "lawId": "LAW_SIZE_LIMIT",

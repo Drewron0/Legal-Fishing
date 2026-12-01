@@ -208,7 +208,7 @@
         {
           "npcId": "larasati",
           "speaker": "Inspektur Larasati",
-          "text": "Perhatian semua nelayan: patroli laut PSDKP mulai beroperasi dengan radar jarak jauh. Jaring mata rapat melanggar Pasal 85 UU 45/2009 dan Permen KP 18/2021."
+          "text": "Perhatian semua nelayan: patroli laut PSDKP mulai beroperasi dengan radar jarak jauh. Jaring mata rapat melanggar Pasal 85 UU 45/2009 dan Permen KP 36/2023."
         }
       ],
       "choices": [],
@@ -313,7 +313,7 @@
         {
           "npcId": "larasati",
           "speaker": "Inspektur Larasati (Radio PSDKP)",
-          "text": "Koordinat diterima, Raka! Terima kasih telah menyelamatkan Penyu Sisik (dilindungi penuh PP 7/1999). Laporanmu jadi bukti kunci menindak pelaku Pasal 84 & 85 UU 45/2009!"
+          "text": "Koordinat diterima, Raka! Terima kasih telah menyelamatkan Penyu Sisik (dilindungi penuh PP 7/1999). Laporanmu jadi bukti kunci menindak pelaku Pasal 84 & 85 UU Perikanan!"
         }
       ],
       "choices": [],
@@ -591,7 +591,7 @@
         {
           "npcId": "larasati",
           "speaker": "Inspektur Larasati",
-          "text": "Target terkepung! Kapal pukat tanpa identitas berhasil diamankan atas pelanggaran Pasal 85 & Pasal 84 UU 45/2009. Ini Rp15.000 honor relawan pengamanan teluk. Bersiaplah untuk Audit Besok!"
+          "text": "Target terkepung! Kapal pukat tanpa identitas berhasil diamankan atas pelanggaran Pasal 85 & Pasal 84 UU Perikanan. Ini Rp15.000 honor relawan pengamanan teluk. Bersiaplah untuk Audit Besok!"
         }
       ],
       "choices": [],
@@ -683,7 +683,7 @@
         {
           "npcId": "larasati",
           "speaker": "Inspektur Larasati",
-          "text": "Keputusan berani, Raka. Sesuai Pasal 100B UU Cipta Kerja, karena kamu bekerja sama membongkar jaringan penadah, kamu hanya dikenai denda administratif Rp10.000 dan utang ilegal Darma dibatalkan hukum."
+          "text": "Keputusan berani, Raka. Sebagai nelayan kecil, hukumanmu diperingan (Pasal 100B UU Cipta Kerja), dan kerja samamu membongkar jaringan penadah ikut meringankan. Kamu hanya didenda Rp10.000 dan utang ilegal Darma dibatalkan hukum."
         }
       ],
       "choices": [],
@@ -877,7 +877,7 @@
       "title": "Besi Berkarat di Dermaga",
       "subtitle": "Akhir Penegakan Hukum - Sanksi UU Perikanan",
       "isGood": false,
-      "body": "Sirene kapal patroli PSDKP mengakhiri pelayaranmu. Berdasarkan UU No. 45/2009 (Pasal 84 & 85) serta aturan perlindungan satwa CITES II / PP 7/1999, KM HARAPAN II disita sebagai barang bukti pelanggaran berat dan izin melaut dicabut. Sementara itu, Juragan Darma menghilang dan memutus semua kontak.",
+      "body": "Sirene kapal patroli PSDKP mengakhiri pelayaranmu. Berdasarkan UU Perikanan (Pasal 84 & 85) serta aturan perlindungan satwa CITES II / PP 7/1999, KM HARAPAN II disita sebagai barang bukti pelanggaran berat dan izin melaut dicabut. Sementara itu, Juragan Darma menghilang dan memutus semua kontak.",
       "callToAction": "Taati Hukum Perikanan Indonesia: Jangan pertaruhkan masa depanmu dengan alat merusak, pasar gelap, atau memperdagangkan satwa dilindungi."
     }
   ]

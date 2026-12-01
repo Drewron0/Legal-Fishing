@@ -57,8 +57,8 @@ namespace DermagaLestari
         public const int UndersizedFine = 3000;
         public const int ProtectedOrCitesFine = 15000;
         public const int TrashLitterFine = 2000;
-        public const int FineNetAdminFine = 15000;      // Pasal 85 UU 45/2009 + Pasal 100B UU CK
-        public const int BombIllegalFine = 60000;       // Pasal 84 jo. Pasal 8 UU 45/2009
+        public const int FineNetAdminFine = 15000;      // Pasal 85 UU 45/2009, diperingan bagi nelayan kecil (Pasal 100B UU 6/2023)
+        public const int BombIllegalFine = 60000;       // Pasal 84 jo. Pasal 8 UU 31/2004
         public const int SafetyMissingFine = 5000;      // Missing Lifejacket on inspection >= Day 3
         public const int ViolationClosureThreshold = 3; // Closes zone for 1 full day
 
