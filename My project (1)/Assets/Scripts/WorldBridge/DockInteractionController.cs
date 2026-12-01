@@ -84,8 +84,12 @@ namespace DermagaLestari
                 t2.rectTransform.offsetMin = new Vector2(38f, 0f);
                 t2.rectTransform.offsetMax = new Vector2(-12f, 0f);
                 t2.textWrappingMode = TextWrappingModes.NoWrap;
-                float w = t2.GetPreferredValues(d.label, 999f, 0f).x + 64f;
-                pill.sizeDelta = new Vector2(w, 34f);
+                // GetPreferredValues can come back too small on the first frame (font not set up yet), which made the icon
+                // sit on the first letter and long labels spill out of the pill (audit 2026-12-01): never go below a
+                // per-letter estimate for 14 px bold
+                t2.ForceMeshUpdate();
+                float textW = Mathf.Max(t2.GetPreferredValues(d.label, 999f, 0f).x, d.label.Length * 9.2f);
+                pill.sizeDelta = new Vector2(textW + 64f, 34f);
 
                 markers.Add(new Marker { target = target, height = b.max.y - target.position.y + 0.8f, ui = pill, bg = pill.GetComponent<Image>(), key = d.key });
             }
