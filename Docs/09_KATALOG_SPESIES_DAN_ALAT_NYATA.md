@@ -42,8 +42,8 @@ Lm FishBase yang dibulatkan; bila FishBase kosong, dipakai perkiraan lama.
 |---|---|---|---|---|---|---|---|---|---|---|
 | Kakap merah | *Lutjanus malabaricus* | Ya (`Fish_Kakap`) | Karang, dasar 10-100 m | 57,6 (54-?) FB | 100 | Udang, ikan kecil | Tarik-diam, menukik | Boleh | Tumbuh lambat; ikan muda sering tertangkap jaring | [x] |
 | Kerapu macan | *Epinephelus fuscoguttatus* | Ya (`Fish_Kerapu`) | Karang, dasar | 48 FB | 120 | Udang hidup, ikan kecil | Tarik-diam, masuk lubang | Boleh | Hermafrodit protogini (betina dulu, jantan saat besar); diperdagangkan hidup, sering ditangkap pakai potasium secara ilegal | [x] |
-| Ekor kuning | *Caesio cuning* | Ya (`Fish_EkorKuning`) | Tepi karang, tengah | 18-22 (FB tidak ada data) | 60 (umum 25-30) | Udang kecil | Getar cepat | Boleh | Bergerombol; ikan konsumsi murah populer | [x] |
-| Ikan napoleon | *Cheilinus undulatus* | Ya (`Fish_Napoleon`) | Karang | sekitar 50 | 229 | - | Berat lambat | Dilindungi terbatas (Kepmen KP 37/2013), CITES II | Ikan karang terbesar; populasi turun karena perdagangan ikan hidup | [ ] |
+| Ekor kuning | *Caesio cuning* | Ya (`Fish_EkorKuning`) | Tepi karang, tengah | 18-22 (FB tidak ada data; studi Kep. Kei 2016: 21,6 betina, 22,3 jantan; PNG: L50 12,6-15,3 FL) | 60 (umum 25-30) | Udang kecil | Getar cepat | Boleh | Bergerombol; ikan konsumsi murah populer. Game memakai 18 cm (batas bawah) | [x] |
+| Ikan napoleon | *Cheilinus undulatus* | Ya (`Fish_Napoleon`) | Karang | sekitar 50 | 229 | - | Berat lambat | Dilindungi terbatas (Kepmen KP 37/2013, dicek 2026-12-01): dilindungi 100 g-1 kg dan > 3 kg; 1-3 kg (sekitar 38-55 cm) hanya lewat kuota/izin. CITES II | Ikan karang terbesar; populasi turun karena perdagangan ikan hidup. Game: selalu wajib dilepas (nelayan tanpa kuota) | [x] |
 | Kuwe / GT | *Caranx ignobilis* | Ya (`Fish_Kuwe`) | Tepi karang, tubir | 60 FB | 170 | Ikan kecil, popper | Lari langsung, sangat kuat | Boleh | Favorit pemancing sport; sering tangkap-lepas | [x] |
 | Baronang | *Siganus* spp. (mis. *S. guttatus*) | Ya (`Fish_Baronang`) | Karang dangkal, lamun | 18,1 (12-?) FB *S. guttatus* | 40 | Lumut, roti, udang | Ketuk-ketuk | Boleh | Pemakan alga, penting bagi kesehatan karang; duri sirip berbisa ringan | [x] |
 | Ikan kakatua | *Scarus* spp. | Ya (`Fish_Kakatua`) | Karang | 20-30 (FB *S. ghobban*: Lm tidak ada, ganti kelamin 29 cm) | 50-70 | (jarang makan umpan) | - | Boleh, tapi sebaiknya dilepas | Memakan alga dari karang dan menghasilkan pasir; banyak daerah mendorong tidak menangkapnya | [x] |
@@ -141,8 +141,10 @@ yang dimasukkan lewat pipeline (contoh: bubu).
 
 - [x] Cek Lm setiap spesies di FishBase (fishbase.se); studi lokal Indonesia belum dicari
 - [x] Cek peraturan terbaru tentang lobster, kepiting, rajungan: Permen KP 7/2024 jo. 5/2026 (Pasal 8, 9, 12)
-- [ ] Cek status napoleon (Kepmen KP 37/2013), manta (Kepmen KP 4/2014), hiu paus (Kepmen KP 18/2013),
-      hiu martil (Permen KP 5/2018), penyu (PP 7/1999 dan Permen LHK P.106/2018)
+- [x] Cek status napoleon (Kepmen KP 37/2013, teks resmi: dilindungi 100 g-1 kg dan > 3 kg, pemanfaatan 1-3 kg lewat
+      kuota), manta (Kepmen KP 4/2014: dilindungi penuh *Manta birostris* = *Mobula birostris* dan *M. alfredi*), hiu paus
+      (Kepmen KP 18/2013: dilindungi penuh), hiu martil (Permen KP 5/2018: larangan mengeluarkan *Sphyrna lewini*,
+      *S. mokarran*, *S. zygaena* dan hiu koboi dari wilayah RI) - 2026-12-01, Claude. Penyu belum dicek ulang.
 - [ ] Cek Pasal 84 dan 85 UU Perikanan beserta perubahan sanksi di UU 6/2023
 - [ ] Cek PP 11/2023 (PIT) untuk istilah kuota, zona, dan insentif
 - [ ] Cek Permen KP 18/2021 untuk daftar alat yang dilarang dan jalur penangkapan
