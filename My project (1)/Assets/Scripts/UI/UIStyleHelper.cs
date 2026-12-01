@@ -803,16 +803,26 @@ namespace DermagaLestari
             TextMeshProUGUI capTxt = null;
             if (!string.IsNullOrEmpty(caption))
             {
-                capTxt = CreateText(root, "Cap", caption, 11, GoldBrass, TextAnchor.LowerCenter, FontStyle.Bold);
-                capTxt.rectTransform.anchorMin = new Vector2(0f, -0.17f);
-                capTxt.rectTransform.anchorMax = new Vector2(1f, 0.06f);
-                Outline(capTxt, 0.22f, InkDark);
+                capTxt = CaptionTag(root, caption, -0.10f);
             }
 
             return new OrbGauge { root = root, liquid = liq, icon = ic, value = val, caption = capTxt };
         }
 
         /// <summary>Reference #2 top-left circular radial gauge (Eco % / status ring).</summary>
+        /// <summary>Small gold caption on a dark tag under a gauge (audit 2026-12-01: bare 11 px gold text vanished
+        /// against the bright sky and sand).</summary>
+        static TextMeshProUGUI CaptionTag(RectTransform root, string caption, float y)
+        {
+            var tag = CreatePanel(root, "CapTag", Opaque(InkDark), new Vector2(0.5f, y), new Vector2(0.5f, y), Vector2.zero,
+                new Vector2(caption.Length * 9f + 34f, 22f));
+            ApplySprite(tag.GetComponent<Image>(), PillSprite);
+            tag.GetComponent<Image>().raycastTarget = false;
+            var t = CreateText(tag, "Cap", caption, 13, GoldBrass, TextAnchor.MiddleCenter, FontStyle.Bold);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            return t;
+        }
+
         public static RadialGauge CreateRadialGauge(Transform parent, string name, float diameter = 78f)
         {
             var root = new GameObject(name).AddComponent<RectTransform>();
@@ -840,10 +850,7 @@ namespace DermagaLestari
             pct.textWrappingMode = TextWrappingModes.NoWrap;
             Outline(pct, 0.10f, InkDark);
 
-            var cap = CreateText(root, "Caption", "ECO", 11, GoldBrass, TextAnchor.LowerCenter, FontStyle.Bold);
-            cap.rectTransform.anchorMin = new Vector2(0f, -0.20f);
-            cap.rectTransform.anchorMax = new Vector2(1f, 0.04f);
-            Outline(cap, 0.20f, InkDark);
+            var cap = CaptionTag(root, "ECO", -0.12f);
 
             return new RadialGauge { root = root, ringFill = ring, icon = ic, percentTxt = pct, captionTxt = cap };
         }
@@ -1012,6 +1019,20 @@ namespace DermagaLestari
         }
 
         /// <summary>Reference #3 Visual Species Row Card (left thumbnail + stars/size + price/legal badge).</summary>
+        /// <summary>Row frames are drawn at 1/RowFrameScale of their sprite border, so a 60 px row keeps room for two lines.</summary>
+        public const float RowFrameScale = 1.7f;
+
+        /// <summary>Puts a title (upper=true) just above the row's middle line, or a subtitle just below it, so the
+        /// two-line block is centred whatever the row height (audit 2026-12-01: text sat on the frame edges).</summary>
+        public static void CentreLine(RectTransform r, float left, float right, bool upper)
+        {
+            r.anchorMin = new Vector2(0f, 0.5f);
+            r.anchorMax = new Vector2(1f, 0.5f);
+            r.pivot = new Vector2(0.5f, 0.5f);
+            r.offsetMin = new Vector2(left, upper ? 1f : -21f);
+            r.offsetMax = new Vector2(-right, upper ? 23f : -1f);
+        }
+
         public static RectTransform CreateSpeciesRow(Transform parent, SpeciesDef sp, string rightBadge,
             string subInfo, Tone accent, Tone badgeTone, UnityAction onClick, bool discovered = true, float height = 74f)
         {
@@ -1022,6 +1043,7 @@ namespace DermagaLestari
 
             var img = go.AddComponent<Image>();
             ApplySprite(img, SlotSprite);
+            img.pixelsPerUnitMultiplier = RowFrameScale; // thin frame so two text lines fit inside it
             img.color = Color.white;
 
             // Left framed thumbnail box
@@ -1029,6 +1051,7 @@ namespace DermagaLestari
                 new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(height - 14f, height - 14f));
             thumbBox.pivot = new Vector2(0f, 0.5f);
             ApplySprite(thumbBox.GetComponent<Image>(), SlotSprite);
+            thumbBox.GetComponent<Image>().pixelsPerUnitMultiplier = RowFrameScale;
             var thumb = CreateThumbnailImage(thumbBox, "Fish", sp != null ? sp.modelId : "", "ico_fish", height - 22f);
             thumb.rectTransform.anchorMin = thumb.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             if (!discovered) thumb.color = new Color(0.15f, 0.15f, 0.15f, 0.75f);
@@ -1036,16 +1059,14 @@ namespace DermagaLestari
 
             float textLeft = height + 10f;
             float badgeW = string.IsNullOrEmpty(rightBadge) ? 10f : 124f;
-            var t = CreateText(rt, "Title", sp != null ? sp.localName : "", 16, TextBody, TextAnchor.UpperLeft, FontStyle.Bold);
-            t.rectTransform.offsetMin = new Vector2(textLeft, 24f);
-            t.rectTransform.offsetMax = new Vector2(-badgeW - 12f, -8f);
+            var t = CreateText(rt, "Title", sp != null ? sp.localName : "", 16, TextBody, TextAnchor.LowerLeft, FontStyle.Bold);
+            CentreLine(t.rectTransform, textLeft, badgeW + 12f, true);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             t.overflowMode = TextOverflowModes.Truncate;
             Outline(t, 0.16f, InkDark);
 
-            var sub = CreateText(rt, "Sub", subInfo, 13, TextMuted, TextAnchor.LowerLeft);
-            sub.rectTransform.offsetMin = new Vector2(textLeft, 8f);
-            sub.rectTransform.offsetMax = new Vector2(-badgeW - 12f, -34f);
+            var sub = CreateText(rt, "Sub", subInfo, 13, TextMuted, TextAnchor.UpperLeft);
+            CentreLine(sub.rectTransform, textLeft, badgeW + 12f, false);
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Truncate;
 
@@ -1092,22 +1113,20 @@ namespace DermagaLestari
             var thumb = CreateThumbnailImage(thumbBox, "Fish", sp != null ? sp.modelId : "", "ico_fish", 46f);
             thumb.rectTransform.anchorMin = thumb.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
 
-            var t = CreateText(rt, "Title", sp != null ? sp.localName : "", 15, InkDark, TextAnchor.UpperLeft, FontStyle.Bold);
-            t.rectTransform.offsetMin = new Vector2(76f, 22f);
-            t.rectTransform.offsetMax = new Vector2(-172f, -7f);
+            // one size for every name (audit 2026-12-01: auto-size made each row's name a different size)
+            var t = CreateText(rt, "Title", sp != null ? sp.localName : "", 15, InkDark, TextAnchor.LowerLeft, FontStyle.Bold);
+            CentreLine(t.rectTransform, 74f, 128f, true);
             t.textWrappingMode = TextWrappingModes.NoWrap;
-            t.overflowMode = TextOverflowModes.Truncate;
-            t.enableAutoSizing = true; t.fontSizeMin = MinFontFit; t.fontSizeMax = 15; // "Cumi-cumi Karang" fits
+            t.overflowMode = TextOverflowModes.Ellipsis;
 
-            var sub = CreateText(rt, "Sub", subInfo, 14, new Color(0.36f, 0.27f, 0.18f), TextAnchor.LowerLeft);
-            sub.rectTransform.offsetMin = new Vector2(76f, 6f);
-            sub.rectTransform.offsetMax = new Vector2(-172f, -28f);
+            var sub = CreateText(rt, "Sub", subInfo, 14, new Color(0.36f, 0.27f, 0.18f), TextAnchor.UpperLeft);
+            CentreLine(sub.rectTransform, 74f, 128f, false);
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Truncate;
 
             if (!string.IsNullOrEmpty(rightBadge))
             {
-                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(156f, 28f), true, 14);
+                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(112f, 28f), true, 13);
                 var prt = (RectTransform)p.transform.parent;
                 prt.anchorMin = prt.anchorMax = new Vector2(1f, 0.5f);
                 prt.pivot = new Vector2(1f, 0.5f);
@@ -1229,22 +1248,22 @@ namespace DermagaLestari
             rt.sizeDelta = new Vector2(740f, height);
             var img = go.AddComponent<Image>();
             ApplySprite(img, SlotSprite);
+            img.pixelsPerUnitMultiplier = RowFrameScale;
             img.color = Color.white;
 
             // (no coloured accent strip: tester 2026-11-30, the vertical line read as a glitch; the badge carries the state)
 
             float badgeW = string.IsNullOrEmpty(badge) ? 0f : Mathf.Clamp(badge.Length * 9.5f + 30f, 84f, 230f);
             bool hasSub = !string.IsNullOrEmpty(subtitle);
-            var t = CreateText(rt, "Title", title, 16, TextBody, hasSub ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft, FontStyle.Bold);
-            t.rectTransform.offsetMin = new Vector2(24, hasSub ? 4 : 2);
-            t.rectTransform.offsetMax = new Vector2(-(badgeW + 22f), hasSub ? -8 : -2);
+            var t = CreateText(rt, "Title", title, 16, TextBody, hasSub ? TextAnchor.LowerLeft : TextAnchor.MiddleLeft, FontStyle.Bold);
+            if (hasSub) CentreLine(t.rectTransform, 24f, badgeW + 22f, true);
+            else { t.rectTransform.offsetMin = new Vector2(24, 2); t.rectTransform.offsetMax = new Vector2(-(badgeW + 22f), -2); }
             t.textWrappingMode = TextWrappingModes.NoWrap;
             t.overflowMode = TextOverflowModes.Truncate;
             if (hasSub)
             {
-                var s = CreateText(rt, "Sub", subtitle, 13, TextMuted, TextAnchor.LowerLeft);
-                s.rectTransform.offsetMin = new Vector2(24, 7);
-                s.rectTransform.offsetMax = new Vector2(-(badgeW + 22f), -4);
+                var s = CreateText(rt, "Sub", subtitle, 13, TextMuted, TextAnchor.UpperLeft);
+                CentreLine(s.rectTransform, 24f, badgeW + 22f, false);
                 s.textWrappingMode = TextWrappingModes.NoWrap;
                 s.overflowMode = TextOverflowModes.Ellipsis;
             }
