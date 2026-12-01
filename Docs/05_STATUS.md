@@ -1,5 +1,14 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-01 (checklist `12_CHECKLIST_REVISI_2026-12-01.md` - Claude)
+- Minigame: Tahan jadi cincin gulungan (busur hijau berputar mengikuti ikan), Hentak jadi dial setengah lingkaran; aset
+  bervolume dari `Tools/UI/generate_ui_3d.py` (jalankan setelah `generate_ui_assets.py`, skrip ini memanggilnya).
+- Tutorial berbasis aksi (`UI/TutorialGuide.cs`): langkah menunggu aksi, panah + cincin di tombol asli, tombol Lewati.
+- Bar dermaga: Jual / Toko / Istirahat (+ Kerja, Sampah bila perlu) / MELAUT. Dialog: Lanjut di dalam kotak.
+  TPI tidak lagi terpotong. Ukur ikan dicatat dengan klik. Kotak klik bangunan pas badan bangunan.
+- Pantai dermaga melandai ke laut di kedua ujung, bayangan 120 m / 4 cascade, batu dan rumput pantai.
+- Catatan: Unity MCP aktif tapi sesi Claude tidak tersambung ulang; dipakai lewat HTTP langsung ke 127.0.0.1:8081/mcp.
+
 ## 2026-11-30 siang (17 screenshot kritik user + tab Maverick - Claude)
 - UI global: kartu modal standar `UIStyleHelper.CreateModalCard` (judul di tengah strip, X di tengah strip, klik di luar
   menutup, padding aman dari baut), tanpa bayangan 2D, 3 jenis teks (header/body/caption), font judul Barlow Bold,
