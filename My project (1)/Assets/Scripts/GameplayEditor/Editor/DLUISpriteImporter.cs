@@ -20,7 +20,7 @@ namespace DermagaLestari.EditorTools
             // Round sprites, icons and thumbnails are drawn much smaller than their source: without mipmaps thin rings
             // shimmer and partly vanish (tester 2026-11-30: "lingkaran merah kadang menipis dan hilang").
             string file = System.IO.Path.GetFileName(norm);
-            bool shrinks = norm.Contains("/Icons/") || norm.Contains("/Thumbnails/") || file.StartsWith("ui_circle")
+            bool shrinks = norm.Contains("/Icons/") || norm.Contains("/Thumbnails/") || file.StartsWith("ui_circle") || file.StartsWith("circ3d")
                            || file.StartsWith("ui_cast") || file.StartsWith("ui_orb") || file.StartsWith("ui_ring") || file.StartsWith("ui_medallion")
                            || file.StartsWith("ui_reel") || file.StartsWith("ui_dial") || file.StartsWith("ui_needle");
             ti.mipmapEnabled = shrinks;
@@ -45,6 +45,7 @@ namespace DermagaLestari.EditorTools
             // their 9-slice borders, so plates, wide buttons and the book leather were stretched as one picture
             else if (norm.Contains("/Badges/badge_")) settings.spriteBorder = new Vector4(40, 30, 40, 30);
             else if (norm.EndsWith("/Badges/btn_round.png")) settings.spriteBorder = new Vector4(46, 44, 46, 44);
+            else if (norm.Contains("/Badges/btn3d_")) settings.spriteBorder = new Vector4(48, 48, 48, 48);
             else if (norm.EndsWith("/Badges/leather_base.png") || norm.EndsWith("/Badges/leather_stitch.png")) settings.spriteBorder = new Vector4(40, 40, 40, 40);
             else if (norm.EndsWith("/Badges/leather_cover.png")) settings.spriteBorder = new Vector4(64, 64, 64, 64);
             else settings.spriteBorder = Vector4.zero;

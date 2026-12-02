@@ -94,7 +94,10 @@ Ikon di dalam badge berukuran **55% tinggi badge** (maksimal 28), supaya tidak m
 - **Strip judul dan plakat**: bautnya gambar terpisah (`AddFasteners`); sprite `ui_wood_header` tidak lagi berisi baut.
 - **Jendela**: papan kayu solid (`StyleBoard`) untuk jendela biasa. Bingkai kayu berlubang (`StyleCard`) **hanya untuk
   momen penting**: kejadian laut, laporan harian, dialog cerita, ending, kredit (`SetCardImportant`).
-- **Tombol**: kapsul 3D membulat (radius sekitar 45% tinggi, `btn_round`), berwarna sesuai nada (Emerald = aksi utama,
+- **Tombol** (2026-12-02): satu susunan 3D untuk tombol panjang, ubin ikon dan tombol bulat: bibir gelap tebal di
+  bawah, permukaan enamel cembung berwarna nada, cincin kuningan dan kilap kaca (`btn3d_*` / `circ3d_*`, generator
+  `AssetGenerator/UI/generate_ui_buttons3d.py`). Saat ditekan permukaan turun ke bibir (`PressBounce.sink`). Semua tombol
+  bulat dibuat seperti tombol X, hanya warnanya beda. Kapsul membulat (radius sekitar 45% tinggi),, berwarna sesuai nada (Emerald = aksi utama,
   Ocean = netral, Crimson = bahaya / tutup, Slate = sekunder). Lebar tombol aksi maksimal sekitar 440 px; tombol yang
   terlalu lebar terlihat seperti lensa. Satu tombol utama per layar.
 - Setiap judul kartu (H2) memiliki **ikon** di kirinya, ukuran 28, jarak 10 ke teks. Contoh: Istirahat = bulan,

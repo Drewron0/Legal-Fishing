@@ -154,6 +154,45 @@ namespace DermagaLestari
             ApplySprite(img, ButtonSprite);
             img.pixelsPerUnitMultiplier = 96f / Mathf.Max(20f, h);
         }
+
+        // Layered 3D buttons (user 2026-12-02: round buttons like the red X, long buttons more 3D and realistic):
+        // tinted enamel face over a thick dark lip, brass bezel and a glass highlight. generate_ui_buttons3d.py
+        public static Sprite Btn3DFace  => LoadUI("UI/Badges/btn3d_face", ref _fallbackButton, () => ButtonSprite);
+        public static Sprite Btn3DRim   => LoadUISprite("UI/Badges/btn3d_rim");
+        public static Sprite Btn3DGloss => LoadUISprite("UI/Badges/btn3d_gloss");
+        public static Sprite Circ3DFace => LoadUI("UI/Badges/circ3d_face", ref _fallbackRing, () => CircleSprite);
+        public static Sprite Circ3DRim  => LoadUISprite("UI/Badges/circ3d_rim");
+        public static Sprite Circ3DGloss=> LoadUISprite("UI/Badges/circ3d_gloss");
+
+        /// <summary>Height of the visible side wall under a button face: the face sinks onto it when pressed.</summary>
+        public static float ButtonLip(float h) => Mathf.Clamp(h * 0.12f, 4f, 7f);
+
+        static void Capsule3D(Image img, Sprite sp, float h)
+        {
+            ApplySprite(img, sp);
+            img.pixelsPerUnitMultiplier = 96f / Mathf.Max(20f, h);
+        }
+
+        /// <summary>Lip + face + bezel + gloss for a long (capsule) button. Returns the face; labels and icons go inside it.</summary>
+        static RectTransform BuildCapsuleButton(GameObject go, Tone tone, float h)
+        {
+            float lip = ButtonLip(h);
+            var lipImg = go.AddComponent<Image>();
+            Capsule3D(lipImg, Btn3DFace, h);
+            lipImg.color = ToneBevel[(int)tone];
+
+            var faceRt = AddDecor(go.transform, "Face", Btn3DFace, Color.white);
+            faceRt.offsetMin = new Vector2(0f, lip);
+            Capsule3D(faceRt.GetComponent<Image>(), Btn3DFace, h - lip);
+            var grad = faceRt.gameObject.AddComponent<VerticalGradient>();
+            grad.top = ToneTop[(int)tone]; grad.bottom = ToneBottom[(int)tone];
+            if (Btn3DRim != null) Capsule3D(AddDecor(faceRt, "Rim", Btn3DRim, Color.white).GetComponent<Image>(), Btn3DRim, h - lip);
+            if (Btn3DGloss != null) Capsule3D(AddDecor(faceRt, "Gloss", Btn3DGloss, Color.white).GetComponent<Image>(), Btn3DGloss, h - lip);
+
+            var pb = go.AddComponent<PressBounce>();
+            pb.sink = faceRt; pb.depth = lip * 0.8f;
+            return faceRt;
+        }
         // Badges, chips and stat backgrounds: flat rounded rectangle, radius 8 (Docs/13 bagian 4). The old wood pill had a
         // 28 px 9-slice end on a 22-26 px tall badge, which squeezed its ends into points (user 2026-12-01).
         public static Sprite PillSprite     => _fallbackPill ?? (_fallbackPill = MakeRounded(32, 8, 0f, 10, 1f, 0f));
@@ -788,18 +827,8 @@ namespace DermagaLestari
             var rt = go.AddComponent<RectTransform>();
             rt.sizeDelta = sizeDelta;
 
-            var bevel = go.AddComponent<Image>();
-            RoundButtonImage(bevel, sizeDelta.y);
-            bevel.color = ToneBevel[(int)tone];
-
-            var faceRt = AddDecor(go.transform, "Face", ButtonSprite, Color.white);
-            faceRt.offsetMin = new Vector2(0, 5);
+            var faceRt = BuildCapsuleButton(go, tone, sizeDelta.y);
             var face = faceRt.GetComponent<Image>();
-            RoundButtonImage(face, sizeDelta.y - 5f);
-            var grad = faceRt.gameObject.AddComponent<VerticalGradient>();
-            grad.top = ToneTop[(int)tone]; grad.bottom = ToneBottom[(int)tone];
-
-            go.AddComponent<PressBounce>();
 
             var btn = go.AddComponent<Button>();
             btn.targetGraphic = face;
@@ -848,17 +877,8 @@ namespace DermagaLestari
             var rt = go.AddComponent<RectTransform>();
             rt.sizeDelta = size;
 
-            var bevel = go.AddComponent<Image>();
-            RoundButtonImage(bevel, Mathf.Min(size.x, size.y));
-            bevel.color = ToneBevel[(int)tone];
-
-            var faceRt = AddDecor(go.transform, "Face", ButtonSprite, Color.white);
-            faceRt.offsetMin = new Vector2(0, 5);
+            var faceRt = BuildCapsuleButton(go, tone, Mathf.Min(size.x, size.y));
             var face = faceRt.GetComponent<Image>();
-            RoundButtonImage(face, Mathf.Min(size.x, size.y) - 5f);
-            var grad = faceRt.gameObject.AddComponent<VerticalGradient>();
-            grad.top = ToneTop[(int)tone]; grad.bottom = ToneBottom[(int)tone];
-            go.AddComponent<PressBounce>();
 
             var btn = go.AddComponent<Button>();
             btn.targetGraphic = face;
@@ -892,10 +912,26 @@ namespace DermagaLestari
             var rt = go.AddComponent<RectTransform>();
             rt.sizeDelta = new Vector2(diameter, diameter);
 
-            var img = go.AddComponent<Image>();
-            ApplySprite(img, woodRing ? CircleWoodSprite : CircleSprite, Image.Type.Simple);
-            img.color = ToneTop[(int)tone];
-            go.AddComponent<PressBounce>();
+            // Every round button is built like the red X (user 2026-12-02): same lip, enamel dome, brass bezel and
+            // gloss, only the tone differs. The root stays an invisible hit area so the face can sink when pressed.
+            // (woodRing is kept for old callers; the bezel is always brass now.)
+            var hit = go.AddComponent<Image>();
+            hit.color = new Color(1f, 1f, 1f, 0f);
+            float lip = ButtonLip(diameter);
+            var lipRt = AddDecor(rt, "Lip", Circ3DFace, ToneBevel[(int)tone]);
+            lipRt.offsetMin = new Vector2(0f, -lip); lipRt.offsetMax = new Vector2(0f, -lip);
+            lipRt.GetComponent<Image>().type = Image.Type.Simple;
+
+            var faceRt = AddDecor(rt, "Face", Circ3DFace, Color.white);
+            var img = faceRt.GetComponent<Image>();
+            img.type = Image.Type.Simple;
+            var grad = faceRt.gameObject.AddComponent<VerticalGradient>();
+            grad.top = ToneTop[(int)tone]; grad.bottom = ToneBottom[(int)tone];
+            if (Circ3DRim != null) AddDecor(faceRt, "Rim", Circ3DRim, Color.white).GetComponent<Image>().type = Image.Type.Simple;
+            if (Circ3DGloss != null) AddDecor(faceRt, "Gloss", Circ3DGloss, Color.white).GetComponent<Image>().type = Image.Type.Simple;
+
+            var pb = go.AddComponent<PressBounce>();
+            pb.sink = faceRt; pb.depth = lip * 0.8f;
 
             var btn = go.AddComponent<Button>();
             btn.targetGraphic = img;
@@ -905,12 +941,12 @@ namespace DermagaLestari
             var sp = GetIcon(iconName);
             if (sp != null)
             {
-                var ic = CreateIcon(rt, "Icon", iconName, diameter * 0.54f, Color.white);
+                var ic = CreateIcon(faceRt, "Icon", iconName, diameter * 0.50f, Color.white);
                 ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             }
             else if (!string.IsNullOrEmpty(fallbackGlyph))
             {
-                var t = CreateText(rt, "Glyph", fallbackGlyph, Mathf.RoundToInt(diameter * 0.44f), Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+                var t = CreateText(faceRt, "Glyph", fallbackGlyph, Mathf.RoundToInt(diameter * 0.44f), Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
                 Outline(t, 0.18f, ToneBevel[(int)tone]);
             }
             return btn;
@@ -1658,12 +1694,24 @@ namespace DermagaLestari
 
     public class PressBounce : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerExitHandler
     {
+        /// <summary>Optional face that sinks onto the button lip by <see cref="depth"/> while pressed (3D buttons).</summary>
+        public RectTransform sink;
+        public float depth;
         float _target = 1f, _scale = 1f, _vel;
-        public void OnPointerDown(PointerEventData e) => _target = 0.94f;
-        public void OnPointerUp(PointerEventData e) => _target = 1f;
+        bool _sunk;
+        public void OnPointerDown(PointerEventData e) { _target = sink != null ? 0.98f : 0.94f; Sink(true); }
+        public void OnPointerUp(PointerEventData e) { _target = 1f; Sink(false); }
         public void OnPointerEnter(PointerEventData e) => _target = 1.04f;
-        public void OnPointerExit(PointerEventData e) => _target = 1f;
-        void OnDisable() { _scale = _target = 1f; _vel = 0f; transform.localScale = Vector3.one; }
+        public void OnPointerExit(PointerEventData e) { _target = 1f; Sink(false); }
+        void OnDisable() { _scale = _target = 1f; _vel = 0f; transform.localScale = Vector3.one; Sink(false); }
+
+        void Sink(bool down)
+        {
+            if (sink == null || down == _sunk) return;
+            _sunk = down;
+            var d = new Vector2(0f, down ? -depth : depth);
+            sink.offsetMin += d; sink.offsetMax += d;
+        }
         void Update()
         {
             if (Mathf.Abs(_scale - _target) < 0.0005f && Mathf.Abs(_vel) < 0.0005f) return;
@@ -1743,7 +1791,8 @@ namespace DermagaLestari
         static readonly HashSet<string> Acronyms = new HashSet<string>
         {
             "TPI", "SPBUN", "KKP", "CITES", "BBM", "PSDKP", "UU", "PP", "SDG", "KM", "II", "III", "IV", "VMS", "SAJI",
-            "SIPJI", "RI", "NKRI", "WPP", "WPPNRI", "PIT", "LHK", "KP", "OK", "ID", "TED", "BKSDA", "ABK", "GT", "X"
+            "SIPJI", "RI", "NKRI", "WPP", "WPPNRI", "PIT", "LHK", "KP", "OK", "ID", "TED", "BKSDA", "ABK", "GT", "X",
+            "URP", "CDSS"
         };
         static readonly System.Text.StringBuilder _sb = new System.Text.StringBuilder();
 
