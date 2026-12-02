@@ -1,5 +1,8 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-02 (kredit)
+- Kredit ending memuat Dosen Pengampu (Caecilia Citra Lestari, Rudi Limantara) dan Tim Pengembang (Aaron, Jermy, Gregory, Maverick); tinggi gulungan 1300.
+
 ## 2026-12-01 (panel dan uji QA)
 - Build Windows `Build/QA/LegalFishing.exe` berhasil. Uji EditMode 24/24 dan uji klik 720p 6/6.
 - `-qa` membuka preset di menu jeda dan memakai slot QA terpisah. Lihat `07_ALUR_UJI_MANUAL.md` untuk alur pancing, bubu, laut lepas, dan pemeriksaan save.

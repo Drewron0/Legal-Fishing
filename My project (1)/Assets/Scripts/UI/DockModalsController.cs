@@ -13,7 +13,18 @@ namespace DermagaLestari
 {
     public class DockModalsController : MonoBehaviour
     {
-        public static string[] CreditsTeam = { "Tim Pengembang Legal Fishing" };
+        public static string[] CreditsTeam =
+        {
+            "Aaron Hans Adiputra",
+            "Jermy Eklesia",
+            "Gregory Edgard Christian",
+            "Maverick Effenberg"
+        };
+        public static string[] CreditsLecturers =
+        {
+            "Caecilia Citra Lestari, S.Kom., M.Kom.",
+            "Rudi Limantara, S.Kom., M.Kom., CDSS."
+        };
 
         public sealed class PickRow
         {
@@ -1147,10 +1158,12 @@ namespace DermagaLestari
             view.anchoredPosition = new Vector2(0f, 40f);
 
             string team = string.Join("\n", CreditsTeam);
+            string lecturers = string.Join("\n", CreditsLecturers);
             var t = UIStyleHelper.CreateText(view, "Roll",
                 "<size=40><b><color=#F0C04E>LEGAL FISHING</color></b></size>\n" +
                 "Simulasi Nelayan Berkelanjutan  |  SDG 14 Life Below Water\n\n\n" +
                 "<size=14><color=#CBB799>PROYEK MATA KULIAH</color></size>\nComputer Graphic, Semester 5\n\n" +
+                $"<size=14><color=#CBB799>DOSEN PENGAMPU</color></size>\n{lecturers}\n\n" +
                 $"<size=14><color=#CBB799>TIM PENGEMBANG</color></size>\n{team}\n\n" +
                 "<size=14><color=#CBB799>MODEL 3D & TEKSTUR</color></size>\nDibuat prosedural dengan Python di Blender\n\n" +
                 "<size=14><color=#CBB799>ENGINE & TEKNOLOGI</color></size>\nUnity 6 (URP), shader air Gerstner, TextMeshPro, Input System\n\n" +
@@ -1161,7 +1174,7 @@ namespace DermagaLestari
             creditsContent = t.rectTransform;
             creditsContent.anchorMin = new Vector2(0f, 1f); creditsContent.anchorMax = new Vector2(1f, 1f);
             creditsContent.pivot = new Vector2(0.5f, 1f);
-            creditsContent.sizeDelta = new Vector2(0f, 1100f);
+            creditsContent.sizeDelta = new Vector2(0f, 1300f);
             t.lineSpacing = 6f;
 
             var close = UIStyleHelper.CreateButton(bg, "BtnCloseCredits", "TUTUP", Tone.Slate, () =>

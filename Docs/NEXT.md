@@ -14,7 +14,7 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
   Aturan UI baru: teks hanya header/body/caption, jarak dari tepi pakai `CardPad`/`BoardPad`/`StripPad`, tanpa bayangan.
 
 ## 2. Sisa pekerjaan (khusus tim/manual sebelum presentasi)
-1. **Isi nama anggota tim** di `DockModalsController.CreditsTeam` (`My project (1)/Assets/Scripts/UI/DockModalsController.cs`) agar kredit layar ending menampilkan nama tim lengkap.
+1. [x] Nama tim dan dosen pengampu sudah di kredit ending (`DockModalsController.CreditsTeam` / `CreditsLecturers`, 2026-12-02).
 2. **Latihan demo live 4-5 menit (T5)** sesuai `Docs/Referensi/DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`: uji langsung klik `Lanjutkan`/`Hapus Save` + kemudi keyboard manual, siapkan save-state per babak (bisa dibantu menu jeda Skip Hari).
 3. **Pembagian Q&A dosen & video bukti proses:** siapkan jawaban tiap anggota (modelling Blender, shader air Gerstner, validator hukum & rute cerita) serta rekam video singkat proses kerja bila diminta rubrik.
 4. *(Opsional / Tier 2)* Uji jalankan `.exe` di laptop anggota lain, atlas material mata/sirip ikan, atau tambah zona Mangrove.
