@@ -1174,7 +1174,7 @@ namespace DermagaLestari
             creditsContent = t.rectTransform;
             creditsContent.anchorMin = new Vector2(0f, 1f); creditsContent.anchorMax = new Vector2(1f, 1f);
             creditsContent.pivot = new Vector2(0.5f, 1f);
-            creditsContent.sizeDelta = new Vector2(0f, 1300f);
+            creditsContent.sizeDelta = new Vector2(0f, 1100f); // text is ~700 tall; the roll stops at 55% so the last lines stay
             t.lineSpacing = 6f;
 
             var close = UIStyleHelper.CreateButton(bg, "BtnCloseCredits", "TUTUP", Tone.Slate, () =>
