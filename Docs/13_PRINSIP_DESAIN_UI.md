@@ -29,7 +29,7 @@ Ukuran ditulis dalam satuan kanvas (acuan 1600x900, diskalakan ke layar).
 
 | Font | Dipakai untuk | Aset |
 |---|---|---|
-| **Alfa Slab One** (pilihan user 2026-12-02, sementara; kandidat medieval di `Docs/Desain/med_*.png`) | Semua judul (H1, H2, H3), termasuk label tombol | `Resources/Fonts/AlfaSlabOne-Regular SDF` (tinggi baris disamakan dengan Barlow lewat `DLFontBuilder.MatchLineMetrics`) |
+| **New Rocker** (pilihan user 2026-12-02, gaya fantasy medieval yang kasar) | Semua judul (H1, H2, H3), termasuk label tombol | `Resources/Fonts/NewRocker-Regular SDF` (tinggi baris disamakan dengan Barlow lewat `DLFontBuilder.MatchLineMetrics`) |
 | **Domine** (pilihan user 2026-12-02) | Isi (body), keterangan (caption), dan angka di pelat/chip | `Resources/Fonts/Domine SDF` (tinggi baris disamakan dengan Barlow) |
 | **Special Elite** (mesin ketik) | Hanya dokumen: laporan harian, kabar kejadian laut | `Resources/Fonts/SpecialElite-Regular SDF` (`ApplyDocumentFont`) |
 

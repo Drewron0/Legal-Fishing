@@ -126,9 +126,9 @@ namespace DermagaLestari
         /// <summary>Kept for old callers: numbers now use the body font too.</summary>
         public static TMP_FontAsset CondensedFont => DefaultFont;
 
-        /// <summary>Heading font: Alfa Slab One, a heavy rough slab like painted hull letters (user's pick 2026-12-02).</summary>
+        /// <summary>Heading font: New Rocker, a heavy rough blackletter in a fantasy-medieval mood (user's pick 2026-12-02).</summary>
         public static TMP_FontAsset TitleFont =>
-            _titleFont != null ? _titleFont : (_titleFont = Resources.Load<TMP_FontAsset>("Fonts/AlfaSlabOne-Regular SDF") ?? DefaultFont);
+            _titleFont != null ? _titleFont : (_titleFont = Resources.Load<TMP_FontAsset>("Fonts/NewRocker-Regular SDF") ?? DefaultFont);
 
         static readonly Dictionary<string, Sprite> _spriteCache = new Dictionary<string, Sprite>();
         static Sprite _fallbackPanel, _fallbackButton, _fallbackPill, _fallbackRing, _fallbackSmall, _fallbackRounded;
@@ -1356,18 +1356,18 @@ namespace DermagaLestari
             // one size for every name (audit 2026-12-01: auto-size made each row's name a different size)
             var t = CreateText(rt, "Title", sp != null ? sp.localName : "", 15, InkDark, TextAnchor.LowerLeft, FontStyle.Bold);
             SetRole(t, TextRole.H3); t.enableAutoSizing = true; t.fontSizeMin = MinFontFit; t.fontSizeMax = H3Size; // row title = H3
-            CentreLine(t.rectTransform, 70f, 122f, true);
+            CentreLine(t.rectTransform, 70f, 130f, true);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             t.overflowMode = TextOverflowModes.Ellipsis;
 
             var sub = CreateText(rt, "Sub", subInfo, 14, new Color(0.36f, 0.27f, 0.18f), TextAnchor.UpperLeft);
-            CentreLine(sub.rectTransform, 70f, 122f, false);
+            CentreLine(sub.rectTransform, 70f, 130f, false);
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Truncate;
 
             if (!string.IsNullOrEmpty(rightBadge))
             {
-                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(108f, 28f), true, 13);
+                var p = CreatePill(rt, "Badge", rightBadge, badgeTone, new Vector2(116f, 28f), true, 13);
                 StyleBookTag(p, badgeTone);
                 var prt = (RectTransform)p.transform.parent;
                 prt.anchorMin = prt.anchorMax = new Vector2(1f, 0.5f);

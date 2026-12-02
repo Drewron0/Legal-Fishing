@@ -31,7 +31,9 @@ namespace DermagaLestari.EditorTools
             BuildFont("Domine.ttf", "Domine SDF");                           // body text (user 2026-12-02)
             MatchLineMetrics("Domine SDF", "Barlow-SemiBold SDF");
             BuildFont("AlfaSlabOne-Regular.ttf", "AlfaSlabOne-Regular SDF"); // headings (user 2026-12-02)
-            MatchLineMetrics("AlfaSlabOne-Regular SDF", "Barlow-SemiBold SDF"); // titles (Cinzel read oddly in Indonesian, tester 2026-11-30)
+            MatchLineMetrics("AlfaSlabOne-Regular SDF", "Barlow-SemiBold SDF");
+            BuildFont("NewRocker-Regular.ttf", "NewRocker-Regular SDF");     // headings (user's pick 2026-12-02)
+            MatchLineMetrics("NewRocker-Regular SDF", "Barlow-SemiBold SDF"); // titles (Cinzel read oddly in Indonesian, tester 2026-11-30)
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[DLFontBuilder] Maritime TMP font assets built cleanly.");
