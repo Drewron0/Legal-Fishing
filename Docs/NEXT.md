@@ -1,11 +1,11 @@
 # NEXT - mulai sesi baru di sini (baca ini dulu, ~3 menit)
 
-Diperbarui 2026-11-30. Ringkasan keadaan + apa yang dikerjakan berikutnya + cara kerja yang terbukti di proyek ini.
+Diperbarui 2026-12-03. Ringkasan keadaan + apa yang dikerjakan berikutnya + cara kerja yang terbukti di proyek ini.
 Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STATUS.md` (log), `06_CHECKLIST_DAN_QA.md` (checklist).
 
 ## 1. Keadaan sekarang (main, siap di-push ke GitHub)
-- Game jalan end-to-end: 3 scene (`DockScene`, `CoralReefScene`, `OpenSeaScene`), gameplay + cerita 7 hari + 4 ending, compile **0/0**, **12/12 EditMode tests Passed**, dan build Release `Build/Windows/DermagaLestari3D.exe` lulus `-perflog -perfscenes` 1080p (Dock 94 fps, Reef 80-83 fps, Open Sea 125-138 fps, 0 Exceptions di `Player.log`).
-- UI & Audio: font maritim `CinzelDecorative-Bold` + `Barlow-SemiBold`/`BarlowCondensed-SemiBold` (`UIStyleHelper.cs`), tekstur kayu/perkamen + ikon warna + thumbnail 3D 18 spesies & 5 NPC (`Assets/Resources/UI/`), HUD orb cair + CAST wheel + bar tensi `ULUR (SHIFT)`, serta musik latar crossfade `BgmController` (`bgm_dock_calm.wav`, `bgm_sea_adventure.wav`).
+- Game jalan end-to-end: 3 scene (`DockScene`, `CoralReefScene`, `OpenSeaScene`), gameplay + cerita 7 hari + 4 ending, compile **0/0**, **24/24 EditMode tests Passed**, dan build `Build/Windows/LegalFishing.exe` lulus `-perflog -perfscenes` 1080p (angka terbaru di poin 2.6).
+- UI & Audio: judul New Rocker, isi Domine, dokumen Special Elite (`UIStyleHelper.cs`, aturan di `13_PRINSIP_DESAIN_UI.md`), tombol 3D berlapis (bibir + enamel + cincin kuningan + kilap, `btn3d_*`/`circ3d_*`, semua tombol bulat seperti tombol X), Buku Saku bersampul kulit, tekstur kayu/perkamen + ikon warna + thumbnail 3D spesies & 5 NPC (`Assets/Resources/UI/`), HUD orb cair + CAST wheel + bar tensi, serta musik latar crossfade `BgmController`.
 - Dunia & 3D memancing: `Prop_NoticeBoard_KKP` interaktif di dermaga (`DockInteractionController`), `FishingRig` terhubung penuh ke `BitePattern` + `RigGear.Handline` + `Tension01`, serta seluruh **18/18 spesies** aktif berenang di habitat `CoralReefScene` & `OpenSeaScene` + collision pushback kapal (`BoatMovementAndScouting.cs`).
 
 - Kritik 2026-11-30 sudah dikerjakan (detail di `05_STATUS.md`): modal standar `UIStyleHelper.CreateModalCard`,
@@ -22,7 +22,8 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
    Napoleon, manta, hiu paus, hiu martil, Pasal 84/85/100B, PP 11/2023, Permen KP 36/2023 sudah dicek (2026-12-01). Lm ekor kuning: studi Kei 21,6-22,3 cm, game
    22 cm (disetujui user). Lm kakatua tidak ada (ganti kelamin 29 cm, game 20 cm).
    Lobster/rajungan hanya keluar dari Bubu Lipat (`SpeciesDef.trapOnly`).
-6. Build ulang `.exe` + `-uiclicktest` + `-perflog` sudah lulus 2026-12-01 (juga 1280x720).
+6. Build ulang `.exe` + `-uiclicktest` + `-perflog` lulus lagi 2026-12-02 setelah tombol 3D: EditMode 24/24, klik 720p 6/6,
+   1080p Dock 107 / Reef 98 / Open Sea 142-159 fps, 0 Exception.
 7. Bubu v2 sudah di game (tombol Bubu di Terumbu Karang). Belum: tutorial/latihan alat lain (08 bagian 12), bubu NPC
    pesaing, gerombolan bergeser per jam, pencuri bubu malam, minigame derek untuk bubu berat, thumbnail rajungan.
 
