@@ -10,6 +10,7 @@ Contoh nyata: **bubu lipat buatan teammate** masuk ke game lewat pipeline kode.
 | 4 | `04_bubu_di_unity_toko.png` | Unity: material di-remap otomatis, prefab + BoxCollider + tag `Interactable`, scene dibangun ulang dari kode | `DLMaterialBuilder`, `DLPrefabBuilder`, `DLSceneBuilder` |
 | 5 | `05_dockscene_badai_hud.png` | Hasil di game (Play Mode): badai + hujan + vignette radar + HUD gameplay | `WeatherFx`, `ScreenFx`, `WorldVisualBridge` |
 | 6 | `06_audit_ui_sebelum_sesudah.jpg` | Audit UI 2026-12-01: 10 layar sebelum dan sesudah dirapikan | `UIStyleHelper`, `DockModalsController`, `DLTextAudit` |
+| 7 | `07_birama_musik_lama_baru.png` | Musik latar dibuat ulang ke birama 4/4 (2026-12-03): pukulan kendang dan bass terkuat tiap 4 ketukan; lagu dermaga lama berganti akor tiap 5 ketukan | `AssetGenerator/Audio/generate_bgm.py`, `check_bgm_meter.py` |
 
 Cara mengulang (bisa ditunjukkan saat presentasi):
 ```
