@@ -158,6 +158,7 @@ namespace DermagaLestari
         public int hullDamage;                                              // 0..100 %, slows the boat, repaired at the shop
         public List<string> damagedRivalTraps = new List<string>();         // "day:index" of other fishermen's bubu we wrecked
         public bool trapTutorialSeen;
+        public bool rodTutorialSeen, handlineTutorialSeen; // Pak Haji Sabar explains the minigame before the first cast (08 bagian 12)
         public int trapsLost; // bubu lost as ghost traps or seized; reduces how many can be set until bought again
 
         public static GameState CreateNew()

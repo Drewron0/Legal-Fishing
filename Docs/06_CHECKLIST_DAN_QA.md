@@ -108,6 +108,8 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Tag legalitas Catch Sort & Fishdex; track minigame sejajar logika (bug offset zona diperbaiki)
 - [x] Teks Bahasa Indonesia terbaca di `1920x1080`, `1600x900`, dan `1280x720`
 - [x] Tutorial Hari 1: kartu petunjuk 5 langkah (melaut -> kemudi & lempar -> SPASI zona hijau -> sortir -> TPI & tidur), ikut langkah pemain
+- [x] Tutorial per alat (08 bagian 12): dialog Pak Haji Sabar sebelum lemparan pertama joran (4 baris) dan pancing ulur (3 baris), disimpan `rodTutorialSeen` / `handlineTutorialSeen`; diuji Play Mode 2026-12-03
+- [ ] Latihan per alat (putaran tidak bisa gagal) dan tombol Cara main di panel perlengkapan
 - [x] Layar ending penuh (judul, tag AKHIR BAIK/BURUK, 4 pill statistik, CTA) + kredit bergulir. Isi nama tim di `DockModalsController.CreditsTeam`
 
 ### I. Audio & feedback (Pemilik: C)

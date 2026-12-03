@@ -24,8 +24,9 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
    Lobster/rajungan hanya keluar dari Bubu Lipat (`SpeciesDef.trapOnly`).
 6. Build ulang `.exe` + `-uiclicktest` + `-perflog` lulus lagi 2026-12-02 setelah tombol 3D: EditMode 24/24, klik 720p 6/6,
    1080p Dock 107 / Reef 98 / Open Sea 142-159 fps, 0 Exception.
-7. Bubu v2 sudah di game (tombol Bubu di Terumbu Karang). Belum: tutorial/latihan alat lain (08 bagian 12), bubu NPC
-   pesaing, gerombolan bergeser per jam, pencuri bubu malam, minigame derek untuk bubu berat, thumbnail rajungan.
+7. Bubu v2 sudah di game (tombol Bubu di Terumbu Karang). Tutorial joran dan pancing ulur (dialog Pak Haji Sabar sebelum
+   lemparan pertama) sudah ada. Belum: latihan per alat + tombol Cara main (08 bagian 12), bubu NPC pesaing, gerombolan
+   bergeser per jam, pencuri bubu malam, minigame derek untuk bubu berat. Thumbnail lobster pasir kecil dan kepalanya tampak terpisah.
 
 ## 3. Tim dan aturan
 - 3 orang: Orang 1 = user (dibantu Claude Code), Orang 2/3 teman (Skozil45 pernah push branch `Gameplay-dan-UI-Fix`, sudah di-merge).

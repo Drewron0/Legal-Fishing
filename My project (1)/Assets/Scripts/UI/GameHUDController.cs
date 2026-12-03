@@ -801,6 +801,7 @@ namespace DermagaLestari
         {
             var gm = GameManager.Instance;
             if (gm.ActiveFishing != null && gm.ActiveFishing.IsActive) return;
+            if (ShowGearTutorialIfNew()) return;
             bool patrolNear = WorldVisualBridge.Instance != null && WorldVisualBridge.Instance.IsPlayerDetectedByPatrol(gm.State.equippedGearId == "gear_bomb_potas_illegal");
             var boatMover = FindAnyObjectByType<BoatMovementAndScouting>();
             string habitatSpeciesId = boatMover != null ? boatMover.GetNearestHabitatSpeciesId() : "";
@@ -964,6 +965,54 @@ namespace DermagaLestari
             Vector3 drop = TrapDropPoint(boat.transform);
             if (!gm.State.trapTutorialSeen) { ShowTrapTutorial(drop); return; }
             AskPlaceTrap(drop);
+        }
+
+        /// <summary>First cast with a rod or a handline: Pak Haji Sabar explains that gear's minigame in a few lines,
+        /// then the cast goes ahead (Docs/08 bagian 12). Returns true while the explanation is showing.</summary>
+        bool ShowGearTutorialIfNew()
+        {
+            var st = GameManager.Instance.State;
+            var gear = GameDatabase.GetGear(st.equippedGearId);
+            if (gear == null) return false;
+            const string who = "Pak Haji Sabar";
+            DialogueLine[] lines;
+            string node;
+            if (gear.method == FishingMethod.Rod && !st.rodTutorialSeen)
+            {
+                node = "TUTORIAL_JORAN";
+                lines = new[]
+                {
+                    new DialogueLine("sabar", who, "Joran itu soal gulungan. Lempar dulu, lalu tunggu sampai ikan menyambar umpan."),
+                    new DialogueLine("sabar", who, "Busur hijau di lingkaran itu tarikanmu. Tahan Spasi untuk menggeser busur, lepas supaya busur kembali."),
+                    new DialogueLine("sabar", who, "Jaga ikan tetap di dalam busur hijau, cincin emas akan penuh. Kalau ikan lepas dari busur terlalu lama, ia kabur."),
+                    new DialogueLine("sabar", who, "Ikan besar dan ikan tanpa umpan lebih liar. Umpan favoritnya membuat ikan lebih tenang.")
+                };
+            }
+            else if (gear.method == FishingMethod.Handline && !st.handlineTutorialSeen)
+            {
+                node = "TUTORIAL_ULUR";
+                lines = new[]
+                {
+                    new DialogueLine("sabar", who, "Pancing ulur tidak pakai gulungan. Talinya kamu pegang sendiri, jadi yang penting waktu menghentak."),
+                    new DialogueLine("sabar", who, "Perhatikan pelampung. Tekan Spasi saat pelampung di kuning atau hijau. Hijau paling bagus."),
+                    new DialogueLine("sabar", who, "Tiga hentakan yang kena, ikan naik. Hentakan meleset mengurangi satu hentakan, dan ikan baru lepas setelah tiga kali meleset.")
+                };
+            }
+            else return false;
+
+            GameEvents.RaiseDialogue(new DialogueRequest
+            {
+                nodeId = node,
+                lines = lines,
+                onComplete = () =>
+                {
+                    var s = GameManager.Instance.State;
+                    if (node == "TUTORIAL_JORAN") s.rodTutorialSeen = true; else s.handlineTutorialSeen = true;
+                    SaveManager.Save(s);
+                    fightEndFrame = Time.frameCount; // the key that closed the dialogue must not cast as well
+                }
+            });
+            return true;
         }
 
         void ShowTrapTutorial(Vector3 drop)

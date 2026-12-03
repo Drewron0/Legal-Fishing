@@ -1,5 +1,9 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-03 (tutorial alat)
+- Lemparan pertama dengan joran / pancing ulur membuka dialog Pak Haji Sabar yang menjelaskan minigame-nya (`GameHUDController.ShowGearTutorialIfNew`, flag di `GameState`). Diuji Play Mode (juga Play -> Stop -> Play), EditMode 24/24.
+- Atlas font yang berubah sendiri dikembalikan; `Assets/Screenshots/` diabaikan git. Thumbnail rajungan ternyata sudah ada sejak 2026-11-29.
+
 ## 2026-12-02 (kredit dan tombol 3D)
 - Tombol 3D baru: tombol bulat (buku, jeda, X) dan tombol panjang memakai bibir + enamel + cincin kuningan + kilap, permukaan turun saat ditekan (`Docs/13` bagian tombol). Singkatan URP dan CDSS tidak lagi diubah jadi huruf kecil.
 - Uji: EditMode 24/24, audit teks HUD 0 temuan, build `-uiclicktest` 720p 6/6, `-perflog` 1080p Dock 107 / Reef 98 / Open Sea 142-159 fps, 0 Exception.
