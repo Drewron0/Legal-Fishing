@@ -199,6 +199,11 @@ namespace DermagaLestari
             toastTxt.enableAutoSizing = true; toastTxt.fontSizeMin = UIStyleHelper.MinFontFit; toastTxt.fontSizeMax = 15;
             UIStyleHelper.Outline(toastTxt, 0.18f, UIStyleHelper.InkDark);
             toastBox = tRt.gameObject;
+            // own sort order above the windows (20, 35 over the main menu): a refusal toast shown while a window is open
+            // was dimmed by its backdrop (QA 2026-12-04, event SOS without fuel)
+            var toastCanvas = toastBox.AddComponent<Canvas>();
+            toastCanvas.overrideSorting = true;
+            toastCanvas.sortingOrder = 40;
             toastBox.SetActive(false);
 
             var hRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "TutorialHint", Color.white,
@@ -817,7 +822,7 @@ namespace DermagaLestari
                 mgCenterFish.sprite = UIStyleHelper.GetThumbnail(spc != null ? spc.modelId : "", "ico_fish");
                 mgHintTxt.text = (tracking
                     ? "Tahan Spasi: jaga ikan di dalam busur hijau."
-                    : "Hentak (Spasi) saat pelampung di kuning atau hijau, 3 kali. Meleset -1.")
+                    : "Spasi saat pelampung di kuning atau hijau, 3 kali. Meleset -1.") // fits two lines with the pull style (QA 2026-12-04)
                     + "\n" + DescribePullStyle(f.CurrentPullStyle)
                     + (f.BaitCalm < 0.9f ? "  |  umpan favorit" : f.BaitCalm > 1f ? "  |  tanpa umpan: liar" : "")
                     + (f.FightStrength > 1.07f ? "  |  ikan besar" : "");
