@@ -32,6 +32,7 @@ namespace DermagaLestari
         RectTransform pauseCardRt;
         Slider volSlider;
         Image muteBtnIcon;
+        const string VolumeKey = "dl_volume"; // PlayerPrefs: the volume used to reset every session (QA 2026-12-04)
         bool _paused;
         bool _muted;
         bool _wasFraming;
@@ -41,6 +42,7 @@ namespace DermagaLestari
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            AudioListener.volume = PlayerPrefs.GetFloat(VolumeKey, AudioListener.volume); // the last volume the player chose
             BuildUI();
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
@@ -340,6 +342,7 @@ namespace DermagaLestari
 
         void RefreshVolLabel()
         {
+            PlayerPrefs.SetFloat(VolumeKey, AudioListener.volume); // every volume change ends here
             if (volSlider != null && Mathf.Abs(volSlider.value - AudioListener.volume) > 0.001f) volSlider.SetValueWithoutNotify(AudioListener.volume);
             if (volTxt != null) volTxt.text = UIStyleHelper.Num($"{Mathf.RoundToInt(AudioListener.volume * 100)}%");
         }
