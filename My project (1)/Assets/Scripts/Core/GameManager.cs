@@ -376,7 +376,7 @@ namespace DermagaLestari
                 {
                     mapState.overfishedToday = true;
                     EcoPopulationManager.AddMapViolation(State, fish.mapId, 1, "Melampaui kuota PIT harian");
-                    GameEvents.RaiseToast($"OVERFISHING! Melebihi kuota PIT {mapDef.name} (+1 Poin Pelanggaran).", ToastType.Danger);
+                    GameEvents.RaiseToast($"Overfishing! Melebihi kuota PIT {mapDef.name} (+1 Poin Pelanggaran).", ToastType.Danger);
                 }
             }
 

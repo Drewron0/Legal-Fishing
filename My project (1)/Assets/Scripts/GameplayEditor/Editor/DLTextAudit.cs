@@ -12,14 +12,20 @@ namespace DermagaLestari.EditorTools
 {
     public static class DLTextAudit
     {
-        public const float MinBody = 14f;     // smaller than this is hard to read at 1280x720
+        public const float MinBody = 16f;     // smaller than this is hard to read at 1280x720 (MinFontFit = 16)
         static readonly string[] CentredParents = { "Btn", "Button", "Pill", "Tag", "Badge", "Tile", "Orb", "Tab", "Choice", "Medallion", "Banner", "Next", "Done" };
+        static readonly HashSet<string> AllowedFonts = new HashSet<string>
+        {
+            "BarlowCondensed-SemiBold SDF",
+            "Barlow-SemiBold SDF",
+            "SpecialElite-Regular SDF"
+        };
 
         public static string Run(string label)
         {
             var sb = new StringBuilder();
             sb.Append("== ").Append(label).Append('\n');
-            int small = 0, overflow = 0, offCentre = 0, total = 0;
+            int small = 0, overflow = 0, offCentre = 0, badFont = 0, total = 0;
             var seen = new HashSet<string>();
             foreach (var t in Object.FindObjectsByType<TextMeshProUGUI>(FindObjectsInactive.Exclude))
             {
@@ -30,6 +36,8 @@ namespace DermagaLestari.EditorTools
                 float size = t.fontSize; // after ForceMeshUpdate this is the size actually drawn (also with auto-size)
                 var rt = t.rectTransform.rect;
                 var issues = new List<string>();
+                string fn = t.font != null ? t.font.name : "null";
+                if (!AllowedFonts.Contains(fn)) { issues.Add("font " + fn); badFont++; }
                 if (size < MinBody) { issues.Add("kecil " + size.ToString("0")); small++; }
                 bool spills = t.isTextOverflowing || t.preferredWidth > rt.width + 2f && t.textWrappingMode == TextWrappingModes.NoWrap
                               || t.preferredHeight > rt.height + 2f;
@@ -42,7 +50,7 @@ namespace DermagaLestari.EditorTools
                 if (txt.Length > 36) txt = txt.Substring(0, 36) + "...";
                 sb.Append("- ").Append(path).Append(" '").Append(txt).Append("': ").Append(string.Join("; ", issues)).Append('\n');
             }
-            sb.Append($"total {total}, kecil {small}, meluap {overflow}, tidak center {offCentre}\n");
+            sb.Append($"total {total}, kecil {small}, meluap {overflow}, tidak center {offCentre}, font salah {badFont}\n");
             return sb.ToString();
         }
 

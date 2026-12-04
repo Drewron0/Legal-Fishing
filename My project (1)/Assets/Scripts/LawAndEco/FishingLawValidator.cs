@@ -107,7 +107,7 @@ namespace DermagaLestari
                     violationCode = "EXPLOSIVE_POISON_PASAL_84",
                     lawReference = "Pasal 84 jo. Pasal 8 UU No. 31/2004 (Bahan Peledak/Racun)",
                     message = detectedByPatrol
-                        ? "TERTANGKAP PSDKP! Penggunaan Bom Ikan melanggar Pasal 84 UU Perikanan."
+                        ? "Tertangkap PSDKP! Penggunaan Bom Ikan melanggar Pasal 84 UU Perikanan."
                         : "Bom Ikan merusak karang berat! Ledakan berisiko tinggi mengundang patroli.",
                     fineAmount = detectedByPatrol ? GameConfig.BombIllegalFine : 0,
                     violationPoints = detectedByPatrol ? 3 : 1,
@@ -121,7 +121,7 @@ namespace DermagaLestari
                 violationCode = "ILLEGAL_GEAR_PASAL_85",
                 lawReference = "Pasal 85 jo. Pasal 9 UU No. 45/2009, Permen KP 36/2023 & Pasal 100B UU 6/2023",
                 message = detectedByPatrol
-                    ? "TERDETEKSI PATROLI! Jaring Mata Rapat melanggar Pasal 85; nelayan kecil didenda (Pasal 100B)."
+                    ? "Terdeteksi patroli! Jaring Mata Rapat melanggar Pasal 85; nelayan kecil didenda (Pasal 100B)."
                     : "Jaring Mata Rapat merusak anakan ikan & karang. Awas radar PSDKP!",
                 fineAmount = detectedByPatrol ? GameConfig.FineNetAdminFine : 0,
                 violationPoints = detectedByPatrol ? 2 : 0,

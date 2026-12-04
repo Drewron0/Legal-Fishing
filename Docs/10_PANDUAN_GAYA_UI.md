@@ -1,8 +1,11 @@
 # 10 - Panduan Gaya UI (playful dan vibrant)
 
-Status: 2026-11-28, **diterapkan di game 2026-11-29** (`UIStyleHelper.cs`, `MainMenuAndPauseUI.cs`): kartu biru-ungu dengan
-bingkai putih dan alas tebal, tombol pil permen dengan kilap dan bevel 6 px, pill HUD mengambang, judul ber-outline, efek
-tekan membal. Font: Fredoka (SemiBold + Bold, lisensi SIL OFL di `Assets/Fonts/Fredoka/OFL.txt`), font asset TMP dinamis di `Assets/Resources/Fonts/`, cadangan LiberationSans untuk karakter langka. Screenshot: `Captures/UI/UI2_*.png`.
+> **Status (2026-12-04): Digantikan oleh [`13_PRINSIP_DESAIN_UI.md`](13_PRINSIP_DESAIN_UI.md).**
+> Gaya "Playful Lagoon" dan font lama (Fredoka / New Rocker / Domine) serta aturan outline tebal di dokumen ini
+> sudah tidak digunakan. Acuan aktif tipografi dan gaya UI adalah sistem **Modern Nautical / Maritime Editorial** di
+> `Docs/13_PRINSIP_DESAIN_UI.md` dan `Assets/Scripts/UI/UIStyleHelper.cs`.
+
+Status historis: 2026-11-28, diterapkan sementara 2026-11-29 sebelum transisi ke UI kayu dan tipografi Modern Nautical.
 **Pengerjaan UI di Unity adalah tugas Orang 2** (UI dibuat lewat kode di `Assets/Scripts/UI/`:
 `MainMenuAndPauseUI`, `UIStyleHelper`, `GameHUDController`, `DockModalsController`).
 Contoh yang sudah jadi dan bisa dilihat langsung: `Docs/Prototype/memancing_prototype.html`.

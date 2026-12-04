@@ -23,39 +23,42 @@ Ukuran ditulis dalam satuan kanvas (acuan 1600x900, diskalakan ke layar).
 
 ---
 
-## 2. Tipografi
+## 2. Tipografi (Modern Nautical / Maritime Editorial)
 
-### 2.1 Dua font saja
+### 2.1 Sistem dua font utama + pengecualian dokumen
 
 | Font | Dipakai untuk | Aset |
 |---|---|---|
-| **New Rocker** (pilihan user 2026-12-02, gaya fantasy medieval yang kasar) | Semua judul (H1, H2, H3), termasuk label tombol | `Resources/Fonts/NewRocker-Regular SDF` (tinggi baris disamakan dengan Barlow lewat `DLFontBuilder.MatchLineMetrics`) |
-| **Domine** (pilihan user 2026-12-02) | Isi (body), keterangan (caption), dan angka di pelat/chip | `Resources/Fonts/Domine SDF` (tinggi baris disamakan dengan Barlow) |
-| **Special Elite** (mesin ketik) | Hanya dokumen: laporan harian, kabar kejadian laut | `Resources/Fonts/SpecialElite-Regular SDF` (`ApplyDocumentFont`) |
+| **Barlow Condensed SemiBold** | Semua judul layar (H1), judul modal/kartu (H2), judul bagian/baris (H3), label semua jenis tombol, dan menu navigasi | `Resources/Fonts/BarlowCondensed-SemiBold SDF` (`UIStyleHelper.TitleFont`) |
+| **Barlow SemiBold** | Isi (body), dialog, deskripsi, informasi HUD, keterangan (caption), statistik, dan nilai angka | `Resources/Fonts/Barlow-SemiBold SDF` (`UIStyleHelper.DefaultFont`) |
+| **Special Elite** (mesin ketik) | Hanya pengalaman dokumen dalam game: laporan ekologi harian dan kabar kejadian/pemberitahuan pelabuhan | `Resources/Fonts/SpecialElite-Regular SDF` (`UIStyleHelper.ApplyDocumentFont`) |
 
-Karakter: game nelayan, jadi judul memakai huruf sempit dan tegas seperti cat tulisan di lambung kapal atau papan TPI:
-sedikit kasar tapi rapi. **Bukan** font bulat atau lucu (Fredoka ditolak user 2026-12-01) dan bukan font hias/elegan.
+Arah gaya: **Modern Nautical / Maritime Editorial** -- identitas maritim, kayu, dan kuningan tetap dipertahankan, namun tipografi bersih, terstruktur, rapi, dan mudah dibaca di seluruh layar.
 
-Tidak dipakai lagi: Fredoka, Barlow Bold, Cinzel Decorative, font monospace.
-Angka di pelat statistik, chip, dan gauge memakai font isi bila angkanya tegak sejajar (Domine), font judul bila tidak (`SetNumberFace`; Alegreya dulu membuat "0/10" terbaca "o/1o"). Satu font = satu ketebalan. **Tidak ada bold palsu** (`FontStyles.Bold`, tag `<b>`), tidak ada italic kecuali nama
-ilmiah spesies (*Lutjanus malabaricus*), sesuai kebiasaan penulisan biologi.
+Tidak dipakai lagi sebagai font UI aktif: **New Rocker**, **Domine**, **Fredoka**, **Alegreya**, **Saira Stencil One**, **Alfa Slab One**, **Barlow Bold**, **Cinzel Decorative**.
 
-### 2.2 Tiga peran, lima ukuran
+Aturan konsistensi font:
+- Semua jenis tombol (tombol kapsul biasa, ubin ikon dermaga/laut, tombol item menu utama, tombol aksi modal, tombol navigasi, minigame, dan tutorial) wajib memakai font judul yang sama (`BarlowCondensed-SemiBold SDF`).
+- Pemilihan font ditentukan secara eksplisit lewat `UIStyleHelper.TextRole` / `SetRole()` (bukan dari ukuran font atau `FontStyle.Bold`).
+- Angka di pelat statistik, chip, badge, pengukur (orb/radial), dan penggaris 3D memakai `Barlow-SemiBold SDF` (`SetNumberFace` -> `DefaultFont`).
+- Satu font = satu ketebalan (`FontStyles.Normal`). **Tidak ada bold palsu** (`FontStyles.Bold`, tag `<b>`), dan tidak ada italic kecuali nama ilmiah spesies (*Lutjanus malabaricus*) serta kutipan kredit.
 
-| Peran | Ukuran | Warna | Contoh |
-|---|---|---|---|
-| H1 judul layar | 36 | Parchment `#F2E5C6` | Judul menu utama ("Legal Fishing" memakai versi besar 96) |
-| H2 judul kartu | 24 | Parchment | "Toko Pancing & SPBUN", "Istirahat" |
-| H3 judul bagian, nama baris, tombol | 18 | Putih / parchment | "Kakap Merah", "Catat ukuran", "Melaut" |
-| Body | 17 | TextBody `#F4EAD5` (di kertas: tinta `#23170E`) | Penjelasan, dialog, deskripsi barang |
-| Caption | 15 | TextMuted `#CBB799` | Keterangan kecil, nilai badge, label gauge |
+### 2.2 Tiga peran, lima ukuran (acuan kanvas 1600x900)
+
+| Peran | Ukuran | Warna utama | Contoh penggunaan |
+|---|---:|---|---|
+| H1 | 42 | Parchment `#F2E5C6` / Cream | Judul layar utama, item menu utama (logo menu utama memakai display 96) |
+| H2 | 28 | Parchment `#F2E5C6` (di kertas: InkDark `#23170E`) | Judul modal dan judul kartu |
+| H3 | 22 | Putih / TextBody `#F4EAD5` / GoldBrass `#F0C04E` | Judul bagian, nama baris daftar, judul item toko, label tombol |
+| Body | 20 | TextBody `#F4EAD5` (di kertas: InkDark `#23170E`) | Deskripsi, dialog, petunjuk, narasi |
+| Caption | 18 | TextMuted `#CBB799` (di tag/badge: putih atau GoldBrass) | Keterangan kecil, subjudul baris, isi chip/pil, status sekunder |
 
 Aturan:
-- Ukuran lain tidak boleh dipakai. `UIStyleHelper.CreateText` membulatkan ukuran ke skala ini.
-- Auto-size hanya untuk mengecilkan satu langkah bila sangat perlu (minimal 12), bukan cara utama agar muat.
-- **Huruf kapital hanya untuk singkatan** (TPI, SPBUN, KKP, CITES). Judul dan tombol memakai huruf kapital di awal
-  kata saja ("Toko Pancing & SPBUN", "Catat Ukuran"). Tidak ada `ToUpper` dan tidak ada spasi huruf lebar.
-- Jarak baris body +4. Paragraf maksimal sekitar 70 karakter per baris.
+- Ukuran lain tidak boleh dipakai sembarangan. `UIStyleHelper.CreateText` / `SetRole` memetakan ke skala 5 tingkat ini (kecuali ukuran display >= 60 untuk logo menu utama).
+- Ukuran minimum terbaca adalah **18** (`MinFont`), dan auto-size hanya boleh turun paling banyak satu langkah terkontrol ke **16** (`MinFontFit`) ketika ruang tombol/ubin sempit. Masalah muat diselesaikan dengan memberi ruang wadah yang cukup atau merapikan kalimat, bukan mengecilkan font secara berlebihan.
+- **Aturan garis tepi (outline):** Teks isi (Body), keterangan (Caption), label tombol normal, label HUD, dan nama pembicara dialog **tidak menggunakan outline**. Kontras dicapai lewat pilihan warna teks dan latar belakang (minimal 4.5:1). Outline tipis dan terkontrol (`0.06`) hanya dipakai bila benar-benar perlu di atas latar 3D terbuka, seperti logo menu utama.
+- **Aturan huruf kapital (sentence case):** Teks UI normal memakai huruf kapital di awal kalimat/kalimat biasa (*Melaut*, *Catat ukuran*, *Cek buku saku*, *Potong tali*, *Menu utama*, *Kontrol & simbol*, *Simpan*, *Pengaturan*). Huruf kapital penuh hanya untuk singkatan resmi (**TPI, SPBUN, KKP, CITES, SDG, BBM, PSDKP, PIT, VMS, AIS, SAJI, SIPJI, UU, PP, RI**) serta istilah biologis/hukum tertentu. Tidak ada `.ToUpperInvariant()` pada judul atau pembicara, dan tidak ada spasi huruf lebar.
+- Jarak baris body +6 (+4 untuk caption) dengan lebar paragraf nyaman dibaca dan alignment konsisten per jenis komponen.
 - Teks tanpa simbol non-keyboard: pakai `->`, `>=`, `-` (diterjemahkan otomatis oleh `KeyboardText`).
 
 ---
@@ -136,8 +139,7 @@ sorotan. Warna memberi arti; jangan memakai warna hanya untuk hiasan. Teks di at
 
 ## 7. Cara memeriksa (wajib sebelum commit UI)
 
-1. Screenshot di 1920x1080 dan 1280x720 (`gv.cs`, `gvadd.cs` di catatan MCP) untuk layar yang berubah.
-2. `DermagaLestari.EditorTools.DLTextAudit.Run("label")`: 0 temuan (teks kecil, meluap, tidak center).
-3. Periksa dengan mata, satu per satu: hierarki (judul > isi > keterangan), jarak ke tepi, ikon tidak menempel,
-   tidak ada huruf kapital penuh selain singkatan, hanya dua font.
+1. Screenshot di 1920x1080 dan 1280x720 (`DLCapture` / `manage_camera` / Game View) untuk layar yang berubah.
+2. `DermagaLestari.EditorTools.DLTextAudit.Run("label")`: 0 temuan (teks < 16, meluap, tidak center, atau font di luar Barlow Condensed / Barlow SemiBold / Special Elite).
+3. Periksa dengan mata, satu per satu: hierarki (H1 42 > H2 28 > H3 22 > Body 20 > Caption 18), jarak ke tepi, ikon tidak menempel, tidak ada huruf kapital penuh selain singkatan, tanpa outline berlebihan, dan konsistensi font tombol.
 4. Bandingkan dengan screenshot sebelumnya dan catat di `05_STATUS.md`.

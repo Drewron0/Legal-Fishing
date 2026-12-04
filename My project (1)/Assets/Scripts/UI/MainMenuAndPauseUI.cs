@@ -90,45 +90,45 @@ namespace DermagaLestari
             logo.anchorMin = logo.anchorMax = logo.pivot = new Vector2(1f, 1f);
             logo.anchoredPosition = new Vector2(-90f, -70f);
             logo.sizeDelta = new Vector2(900f, 250f);
-            // Logo only (user 2026-12-01: no slogan, no SDG/law line, no footer). Heading font, no letter spacing.
+            // Logo only (user 2026-12-01: no slogan, no SDG/law line, no footer). Heading font, subtle controlled outline.
             var t1 = UIStyleHelper.CreateText(logo, "Title", "Legal\n<color=#FFCC73>Fishing</color>", 96, cream, TextAnchor.UpperRight, FontStyle.Bold);
             t1.rectTransform.offsetMin = Vector2.zero; t1.rectTransform.offsetMax = Vector2.zero;
             t1.textWrappingMode = TextWrappingModes.NoWrap;
-            t1.lineSpacing = -18f;
-            UIStyleHelper.Outline(t1, 0.08f, ink);
+            t1.lineSpacing = -16f;
+            UIStyleHelper.Outline(t1, 0.06f, ink);
 
             var list = new GameObject("MenuList").AddComponent<RectTransform>();
             list.SetParent(mm, false);
             list.anchorMin = list.anchorMax = list.pivot = new Vector2(1f, 0.5f);
             list.anchoredPosition = new Vector2(-70f, -120f);
-            list.sizeDelta = new Vector2(620f, 380f);
+            list.sizeDelta = new Vector2(620f, 410f);
             var vl = list.gameObject.AddComponent<VerticalLayoutGroup>();
-            vl.spacing = 2f; vl.childAlignment = TextAnchor.UpperRight;
+            vl.spacing = 4f; vl.childAlignment = TextAnchor.UpperRight;
             vl.childControlWidth = false; vl.childControlHeight = false; vl.childForceExpandWidth = false; vl.childForceExpandHeight = false;
 
-            var bCont = UIStyleHelper.CreateMenuItem(list, "BtnContinue", "Lanjutkan", () => LeaveMainMenu(), 58f, 38);
+            var bCont = UIStyleHelper.CreateMenuItem(list, "BtnContinue", "Lanjutkan", () => LeaveMainMenu(), 60f, UIStyleHelper.H1Size);
             btnContinueRt = bCont.GetComponent<RectTransform>();
             continueTitleTxt = bCont.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
-            var bNew = UIStyleHelper.CreateMenuItem(list, "BtnNew", "Permainan Baru", () =>
+            var bNew = UIStyleHelper.CreateMenuItem(list, "BtnNew", "Permainan baru", () =>
             {
                 GameManager.Instance.StartNewGame();
                 LeaveMainMenu();
-            }, 58f, 38);
+            }, 60f, UIStyleHelper.H1Size);
             btnNewRt = bNew.GetComponent<RectTransform>();
             UIStyleHelper.CreateMenuItem(list, "BtnFishdex", "Fishdex & Buku KKP", () =>
             {
                 if (GameHUDController.Instance != null && GameHUDController.Instance.modals != null)
                     GameHUDController.Instance.modals.OpenReference();
-            }, 58f, 38);
-            UIStyleHelper.CreateMenuItem(list, "BtnSettings", "Pengaturan", OpenSettingsFromMenu, 58f, 38);
-            UIStyleHelper.CreateMenuItem(list, "BtnHelp", "Panduan Kontrol", () => { controlsPanel.SetActive(true); }, 58f, 38);
-            UIStyleHelper.CreateMenuItem(list, "BtnQuit", "Keluar", QuitGame, 58f, 38);
+            }, 60f, UIStyleHelper.H1Size);
+            UIStyleHelper.CreateMenuItem(list, "BtnSettings", "Pengaturan", OpenSettingsFromMenu, 60f, UIStyleHelper.H1Size);
+            UIStyleHelper.CreateMenuItem(list, "BtnHelp", "Panduan kontrol", () => { controlsPanel.SetActive(true); }, 60f, UIStyleHelper.H1Size);
+            UIStyleHelper.CreateMenuItem(list, "BtnQuit", "Keluar", QuitGame, 60f, UIStyleHelper.H1Size);
 
 
             // ================================================================== Pause & Demo Panel
             // (tester 2026-11-30: X instead of "Lanjutkan Main", click outside to close, a real volume slider, scroll
             //  when the content is longer than the card, margins clear of the frame)
-            var pmc = UIStyleHelper.CreateModalCard(canvas.transform, "PausePanel", new Vector2(560f, 486f), "Jeda & Pengaturan",
+            var pmc = UIStyleHelper.CreateModalCard(canvas.transform, "PausePanel", new Vector2(560f, 500f), "Jeda & pengaturan",
                 () => TogglePause(false), true, 64f, "ico_settings");
             pausePanel = pmc.backdrop.gameObject;
             pauseTitleTxt = pmc.title;
@@ -147,32 +147,33 @@ namespace DermagaLestari
             volIco.rectTransform.anchoredPosition = new Vector2(4f, 0f);
             volSlider = BuildSlider(volRow, new Vector2(46f, 0f), 300f);
             volSlider.onValueChanged.AddListener(v => { AudioListener.volume = v; _muted = v <= 0.01f; RefreshVolLabel(); });
-            volTxt = UIStyleHelper.CreateText(volRow, "VolTxt", "100%", 16, Color.white, TextAnchor.MiddleRight, FontStyle.Bold);
+            volTxt = UIStyleHelper.CreateText(volRow, "VolTxt", "100%", UIStyleHelper.TextRole.Body, Color.white, TextAnchor.MiddleRight);
+            UIStyleHelper.SetNumberFace(volTxt);
             volTxt.rectTransform.anchorMin = volTxt.rectTransform.anchorMax = new Vector2(1f, 0.5f);
             volTxt.rectTransform.pivot = new Vector2(1f, 0.5f);
-            volTxt.rectTransform.sizeDelta = new Vector2(74f, 40f);
+            volTxt.rectTransform.sizeDelta = new Vector2(78f, 40f);
             volTxt.rectTransform.anchoredPosition = Vector2.zero;
             volTxt.textWrappingMode = TextWrappingModes.NoWrap;
 
-            UIStyleHelper.CreateButton(col, "BtnHelp", "KONTROL & SIMBOL", Tone.Ocean, () => controlsPanel.SetActive(true), new Vector2(440f, 48f), Color.white, "ico_help");
-            btnMainMenuGo = UIStyleHelper.CreateButton(col, "BtnMM", "MENU UTAMA", Tone.Amber, () => { TogglePause(false); OpenMainMenu(); }, new Vector2(440f, 48f), Color.white, "ico_anchor").gameObject;
+            UIStyleHelper.CreateButton(col, "BtnHelp", "Kontrol & simbol", Tone.Ocean, () => controlsPanel.SetActive(true), new Vector2(440f, 48f), Color.white, "ico_help");
+            btnMainMenuGo = UIStyleHelper.CreateButton(col, "BtnMM", "Menu utama", Tone.Amber, () => { TogglePause(false); OpenMainMenu(); }, new Vector2(440f, 48f), Color.white, "ico_anchor").gameObject;
 
             if (SaveManager.IsQaSession) BuildQaControls(col);
 
             // ================================================================== Visual Controls & Icon Guide Panel
-            var cmc = UIStyleHelper.CreateModalCard(canvas.transform, "ControlsPanel", new Vector2(760f, 668f), "Kontrol & Panduan Cepat",
+            var cmc = UIStyleHelper.CreateModalCard(canvas.transform, "ControlsPanel", new Vector2(780f, 690f), "Kontrol & panduan cepat",
                 () => controlsPanel.SetActive(false), true, 64f, "ico_help");
             controlsPanel = cmc.backdrop.gameObject;
             var cList = UIStyleHelper.CreatePanel(cmc.body, "List", Color.clear, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             var cScroll = UIStyleHelper.MakeScrollList(cList, 8, 2);
 
             AddGuideRow(cScroll, "ico_sail", "W A S D / Panah", "Kemudikan perahu", Tone.Ocean);
-            AddGuideRow(cScroll, "ico_rod", "SPASI", "Lempar pancing, tahan atau hentak saat menarik", Tone.Emerald);
-            AddGuideRow(cScroll, "ico_ruler", "Ukur & Sortir", "Ukur ikan, cek Buku Saku, lepas yang kecil/dilindungi", Tone.Amber);
+            AddGuideRow(cScroll, "ico_rod", "Spasi", "Lempar pancing, tahan atau hentak saat menarik", Tone.Emerald);
+            AddGuideRow(cScroll, "ico_ruler", "Ukur & sortir", "Ukur ikan, cek Buku Saku, lepas yang kecil/dilindungi", Tone.Amber);
             AddGuideRow(cScroll, "ico_bait", "Umpan", "Ikan lebih cepat menyambar dan zona tarik lebih lebar", Tone.Ocean);
             AddGuideRow(cScroll, "ico_clock", "Tunggu", "Waktu berjalan tanpa energi (bubu, malam)", Tone.Slate);
             AddGuideRow(cScroll, "ico_siren", "Patroli PSDKP", "Hindari alat ilegal; pelampung wajib mulai Hari 3", Tone.Crimson);
-            AddGuideRow(cScroll, "ico_settings", "ESC", "Buka Jeda dan Pengaturan", Tone.Slate);
+            AddGuideRow(cScroll, "ico_settings", "Esc", "Buka jeda dan pengaturan", Tone.Slate);
 
             pausePanel.SetActive(false);
             controlsPanel.SetActive(false);
@@ -181,16 +182,16 @@ namespace DermagaLestari
 
         static void AddGuideRow(RectTransform parent, string iconName, string keyTitle, string desc, Tone tone)
         {
-            var row = UIStyleHelper.CreateRowCard(parent, keyTitle, desc, "", tone, tone, null, 62f);
-            row.sizeDelta = new Vector2(620f, 62f);
-            var ic = UIStyleHelper.CreateIcon(row, "Ico", iconName, 32f, Color.white);
+            var row = UIStyleHelper.CreateRowCard(parent, keyTitle, desc, "", tone, tone, null, 72f);
+            row.sizeDelta = new Vector2(640f, 72f);
+            var ic = UIStyleHelper.CreateIcon(row, "Ico", iconName, 34f, Color.white);
             ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0f, 0.5f);
             ic.rectTransform.pivot = new Vector2(0f, 0.5f);
             ic.rectTransform.anchoredPosition = new Vector2(20f, 0f);
             var titleRt = row.Find("Title")?.GetComponent<RectTransform>();
             var subRt = row.Find("Sub")?.GetComponent<RectTransform>();
-            if (titleRt != null) titleRt.offsetMin = new Vector2(68f, titleRt.offsetMin.y);
-            if (subRt != null) subRt.offsetMin = new Vector2(68f, subRt.offsetMin.y);
+            if (titleRt != null) titleRt.offsetMin = new Vector2(70f, titleRt.offsetMin.y);
+            if (subRt != null) subRt.offsetMin = new Vector2(70f, subRt.offsetMin.y);
         }
 
         public void OpenMainMenu()
@@ -206,7 +207,7 @@ namespace DermagaLestari
                 if (hasSave && GameManager.Instance != null && GameManager.Instance.State != null)
                     continueTitleTxt.text = $"Lanjutkan  -  Hari {GameManager.Instance.State.day}";
                 else
-                    continueTitleTxt.text = "Mulai Berlayar";
+                    continueTitleTxt.text = "Mulai berlayar";
             }
             if (btnNewRt != null) btnNewRt.gameObject.SetActive(hasSave);
 
@@ -235,9 +236,9 @@ namespace DermagaLestari
         /// "JEDA" and a "MENU UTAMA" button made no sense when already in the main menu).</summary>
         void SetPauseMode(bool inGame)
         {
-            if (pauseTitleTxt != null) pauseTitleTxt.text = inGame ? "Jeda & Pengaturan" : "Pengaturan";
+            if (pauseTitleTxt != null) pauseTitleTxt.text = inGame ? "Jeda & pengaturan" : "Pengaturan";
             if (btnMainMenuGo != null) btnMainMenuGo.SetActive(inGame);
-            if (pauseCardRt != null) pauseCardRt.sizeDelta = new Vector2(560f, SaveManager.IsQaSession ? 486f : inGame ? 350f : 290f); // no empty band (the QA panel only exists in -qa sessions)
+            if (pauseCardRt != null) pauseCardRt.sizeDelta = new Vector2(560f, SaveManager.IsQaSession ? 500f : inGame ? 360f : 296f); // no empty band (the QA panel only exists in -qa sessions)
         }
 
         void ToggleMute()
@@ -349,29 +350,29 @@ namespace DermagaLestari
 
         void BuildQaControls(RectTransform column)
         {
-            var heading = UIStyleHelper.CreateCaptionText(column, "QaHeading", "PANEL QA | SAVE TERPISAH",
+            var heading = UIStyleHelper.CreateCaptionText(column, "QaHeading", "Panel QA | Save terpisah",
                 TextAnchor.MiddleCenter, UIStyleHelper.GoldBrass);
             heading.rectTransform.sizeDelta = new Vector2(440f, 28f);
-            AddQaButton("QaSupplies", "BEKAL UJI", Tone.Emerald, s =>
+            AddQaButton("QaSupplies", "Bekal uji", Tone.Emerald, s =>
             {
                 s.money = Mathf.Max(s.money, 150000);
                 s.energy = GameConfig.MaxEnergy;
                 s.fuel = GameConfig.MaxFuel;
                 s.baitUdangPacks = Mathf.Max(s.baitUdangPacks, 5);
             });
-            AddQaButton("QaDay3", "HARI 3 | TERUMBU", Tone.Slate, s => SetQaDay(s, 3));
-            AddQaButton("QaDay5", "HARI 5 | LAUT LEPAS", Tone.Slate, s =>
+            AddQaButton("QaDay3", "Hari 3 | Terumbu", Tone.Slate, s => SetQaDay(s, 3));
+            AddQaButton("QaDay5", "Hari 5 | Laut lepas", Tone.Slate, s =>
             {
                 SetQaDay(s, 5);
                 if (!s.HasUpgrade("upg_engine_efficient")) s.ownedUpgradeIds.Add("upg_engine_efficient");
             });
-            AddQaButton("QaDay6", "HARI 6 | MALAM", Tone.Amber, s =>
+            AddQaButton("QaDay6", "Hari 6 | Malam", Tone.Amber, s =>
             {
                 SetQaDay(s, 6);
                 s.hoursWaitedToday = 14f;
             });
-            AddQaButton("QaReefLow", "POPULASI KARANG 6", Tone.Crimson, s => SetQaReef(s, 6));
-            AddQaButton("QaReefHigh", "POPULASI KARANG 20", Tone.Emerald, s => SetQaReef(s, 20));
+            AddQaButton("QaReefLow", "Populasi karang 6", Tone.Crimson, s => SetQaReef(s, 6));
+            AddQaButton("QaReefHigh", "Populasi karang 20", Tone.Emerald, s => SetQaReef(s, 20));
 
             void AddQaButton(string id, string label, Tone tone, System.Action<GameState> change)
             {
