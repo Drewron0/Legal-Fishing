@@ -202,7 +202,7 @@ namespace DermagaLestari.EditorTools
             Button found = null;
             foreach (var b in UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude))
             {
-                if (!b.isActiveAndEnabled || !b.interactable) continue;
+                if (!b.isActiveAndEnabled || !b.interactable || b.name.Contains("Backdrop")) continue; // a click-outside area, not a button
                 // the label must belong to this button itself: a modal backdrop is a Button too and holds every label
                 foreach (var t in b.GetComponentsInChildren<TMP_Text>())
                     if (t.GetComponentInParent<Button>() == b && t.text.IndexOf(label, StringComparison.OrdinalIgnoreCase) >= 0) { found = b; break; }
