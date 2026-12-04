@@ -392,6 +392,13 @@ Opsi (b) paling aman - keputusan ada di Antigravity.
 
 ## 5. Hasil QA terakhir (catat di sini, terbaru di atas)
 
+### 2026-12-04 - Claude (audit lengkap `DLQaRunner`, Play Mode 1920x1080 dan 1280x720)
+| Kasus | Hasil | Catatan |
+|---|---|---|
+| Checklist `14_QA_AUDIT_2026-12-03.md` (A-K, 92 langkah) | [x] | run akhir 91 lulus, 0 gagal, 1 acak tidak muncul; temuan dan perbaikan di bagian Temuan doc 14 |
+| Build `-uiclicktest` 720p dan 1080p | [x] | 6/6, 0 Exception |
+| Build `-perflog -perfscenes` 1080p | [x] | Dock 75, Terumbu 62-63, Laut Lepas 81-85 fps |
+
 ### 2026-11-30 siang - Claude (17 screenshot kritik user, Game View 1280x720 di Play Mode)
 | Kasus | Hasil | Catatan |
 |---|---|---|

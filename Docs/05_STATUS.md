@@ -1,5 +1,10 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-04 (audit QA lengkap)
+- `DLQaRunner` (menu `Dermaga Lestari/QA/Jalankan Audit Play Mode`) menjalankan 92 langkah checklist `14_QA_AUDIT_2026-12-03.md` di Play Mode dengan screenshot per langkah. Run akhir 91 lulus, 0 gagal, 0 error.
+- Diperbaiki: laporan harian tertimpa cerita pagi, event acak hilang saat BBM/Energi kurang, laporan tidak tampil di mode bebas, toast tergelapkan jendela, badge BBM toko meluap, petunjuk hentak meluap, volume tidak tersimpan.
+- Build: uiclicktest 6/6 (720p, 1080p), perflog 1080p Dock 75 / Terumbu 62 / Laut Lepas 81 fps, 0 Exception. EditMode 24/24.
+
 ## 2026-12-03 (tutorial alat)
 - Lemparan pertama dengan joran / pancing ulur membuka dialog Pak Haji Sabar yang menjelaskan minigame-nya (`GameHUDController.ShowGearTutorialIfNew`, flag di `GameState`). Diuji Play Mode (juga Play -> Stop -> Play), EditMode 24/24.
 - Atlas font yang berubah sendiri dikembalikan; `Assets/Screenshots/` diabaikan git. Thumbnail rajungan ternyata sudah ada sejak 2026-11-29.
