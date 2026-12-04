@@ -678,20 +678,22 @@ namespace DermagaLestari
             GameEvents.RaiseRandomEvent(rndEvt);
         }
 
-        public void ResolveRandomEvent(RandomEventData evt, bool accepted)
+        /// <summary>Applies the player's answer. Returns false when accepting is not possible (not enough energy or
+        /// fuel): the event stays open so the player can decline instead (QA 2026-12-04, J3).</summary>
+        public bool ResolveRandomEvent(RandomEventData evt, bool accepted)
         {
-            if (evt == null) return;
+            if (evt == null) return true;
             if (accepted)
             {
                 if (State.energy < evt.energyCost)
                 {
                     GameEvents.RaiseToast("Energi tidak cukup untuk aksi event ini!", ToastType.Warn);
-                    return;
+                    return false;
                 }
                 if (State.fuel < evt.fuelCost)
                 {
                     GameEvents.RaiseToast("BBM tidak cukup untuk membantu!", ToastType.Warn);
-                    return;
+                    return false;
                 }
                 State.energy -= evt.energyCost;
                 State.fuel -= evt.fuelCost;
@@ -724,6 +726,7 @@ namespace DermagaLestari
 
             SaveManager.Save(State);
             GameEvents.RaiseStateChanged();
+            return true;
         }
 
         void UpdateFishdex(FishItem fish, bool released)

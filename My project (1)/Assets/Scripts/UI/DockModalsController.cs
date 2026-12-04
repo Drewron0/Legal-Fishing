@@ -100,6 +100,13 @@ namespace DermagaLestari
         DialogueRequest activeDialogue;
         int dialogueLineIdx;
 
+        // While the day ends, the morning story and the day's random event wait behind the daily report, so the report is
+        // read first and nothing replaces it (QA 2026-12-04: the morning dialogue covered the report and hid it after one
+        // line; in free play a random event was overwritten by the report).
+        bool holdMorning;
+        DialogueRequest heldDialogue;
+        RandomEventData heldEvent;
+
         void Awake()
         {
             BuildModalShell();
@@ -155,12 +162,12 @@ namespace DermagaLestari
             closeBtn = mc.close;
 
             // money & fuel only where they matter (shop, markets): bottom-right of the card, not in the title strip
-            walletRow = Box(modalBody, "Wallet", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-280f, 0f), new Vector2(0f, 44f));
+            walletRow = Box(modalBody, "Wallet", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-350f, 0f), new Vector2(0f, 44f)); // fits both badges (184 + 8 + 150)
             var wl = UIStyleHelper.AddHorizontalLayout(walletRow.gameObject, 8, 0);
             wl.childAlignment = TextAnchor.MiddleRight;
             wl.childForceExpandWidth = false;
             hdrMoneyBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrMoney", "badge_coin_stack", Tone.Emerald, new Vector2(184f, 40f), 15);
-            hdrFuelBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrFuel", "ico_fuel", Tone.Ocean, new Vector2(128f, 40f), 15);
+            hdrFuelBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrFuel", "ico_fuel", Tone.Ocean, new Vector2(150f, 40f), 15); // "20/20" overflowed at 128 (QA 2026-12-04)
 
             // ---------------------------------------------------------------- Mode 0: text + centred action list
             stdModeRoot = Box(modalBody, "StdMode", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
@@ -827,25 +834,48 @@ namespace DermagaLestari
                 : $"Uangmu kurang dari Rp{upkeep:N0}. Istirahat darurat gratis hanya memulihkan Energi {GameConfig.EmergencyRestEnergy}/{GameConfig.MaxEnergy}.";
 
             if (s.money >= upkeep)
-                AddActionBtn($"Istirahat, lanjut ke Hari {s.day + 1} (-Rp{upkeep:N0})", UIStyleHelper.ToneColor(Tone.Amber), () =>
-                {
-                    var rep = GameManager.Instance.EndDayAndSleep(false);
-                    if (!GameManager.Instance.State.story.endingShown) ShowDailyReport(s.day - 1, rep);
-                }, "ico_inn");
+                AddActionBtn($"Istirahat, lanjut ke Hari {s.day + 1} (-Rp{upkeep:N0})", UIStyleHelper.ToneColor(Tone.Amber), () => SleepNow(false), "ico_inn");
             else
-                AddActionBtn($"Istirahat darurat (Energi {GameConfig.EmergencyRestEnergy}/{GameConfig.MaxEnergy})", UIStyleHelper.ToneColor(Tone.Ocean), () =>
-                {
-                    var rep = GameManager.Instance.EndDayAndSleep(true);
-                    if (!GameManager.Instance.State.story.endingShown) ShowDailyReport(s.day - 1, rep);
-                }, "ico_inn");
+                AddActionBtn($"Istirahat darurat (Energi {GameConfig.EmergencyRestEnergy}/{GameConfig.MaxEnergy})", UIStyleHelper.ToneColor(Tone.Ocean), () => SleepNow(true), "ico_inn");
             panelRoot.SetActive(true);
+        }
+
+        void SleepNow(bool emergency)
+        {
+            var gm = GameManager.Instance;
+            int finishedDay = gm.State.day;
+            bool endingBefore = gm.State.story.endingShown;
+            heldDialogue = null; heldEvent = null;
+            holdMorning = true;
+            List<DailyZoneRecoverySummary> rep;
+            try { rep = gm.EndDayAndSleep(emergency); }
+            finally { holdMorning = false; }
+
+            // the report shows unless the campaign ending just opened (in free play endingShown stays true from before)
+            bool endingNow = !endingBefore && gm.State.story.endingShown;
+            if (rep == null || endingNow) { heldDialogue = null; heldEvent = null; if (rep == null) Close(); return; }
+            ShowDailyReport(finishedDay, rep);
+        }
+
+        void ReleaseMorning()
+        {
+            var d = heldDialogue;
+            var e = heldEvent;
+            heldDialogue = null; heldEvent = null;
+            Close();
+            if (d != null)
+            {
+                if (e != null) { var cb = d.onComplete; d.onComplete = () => { cb?.Invoke(); OpenRandomEvent(e); }; }
+                OpenDialogue(d);
+            }
+            else if (e != null) OpenRandomEvent(e);
         }
 
         void ShowDailyReport(int finishedDay, List<DailyZoneRecoverySummary> summary)
         {
             SwitchMode(0);
             ClearChildren(contentList, listScroll);
-            SwitchMode(0, false, true, 560f);
+            SwitchMode(0, false, false, 560f); // closed only through Mulai Hari Baru, which brings in the morning
             Header($"Laporan Ekologi Hari {finishedDay}", "ico_leaf", true);
             UIStyleHelper.ApplyDocumentFont(bodyTxt); // a typed report
             var s = GameManager.Instance.State;
@@ -857,7 +887,7 @@ namespace DermagaLestari
                     var r = AddRowRet(z.mapName, $"Populasi {z.prevPop} -> {z.nextPop}/{z.maxPop} (+{z.recoveredDelta})", $"Sampah {z.trashCount}", t, z.trashCount > 0 ? Tone.Crimson : Tone.Emerald);
                     r.sizeDelta = new Vector2(760f, 64f);
                 }
-            AddActionBtn("Mulai Hari Baru", UIStyleHelper.ToneColor(Tone.Emerald), Close, "ico_play");
+            AddActionBtn("Mulai Hari Baru", UIStyleHelper.ToneColor(Tone.Emerald), ReleaseMorning, "ico_play");
             panelRoot.SetActive(true);
         }
 
@@ -989,6 +1019,7 @@ namespace DermagaLestari
         // ------------------------------------------------------------------ Dialogue & random event
         void OpenDialogue(DialogueRequest req)
         {
+            if (holdMorning) { heldDialogue = req; return; }
             activeDialogue = req;
             dialogueLineIdx = 0;
             RenderDialogueLine();
@@ -1036,12 +1067,14 @@ namespace DermagaLestari
         void OpenRandomEvent(RandomEventData evt)
         {
             if (evt == null) return;
+            if (holdMorning) { heldEvent = evt; return; }
             SwitchMode(0, false, false, 400f); // a choice is required: no X, no click-outside
             ClearChildren(contentList, listScroll);
             Header(evt.title, "ico_warn", true);
             UIStyleHelper.ApplyDocumentFont(bodyTxt); // reads like a radio / harbour notice
             bodyTxt.text = evt.description;
-            AddActionBtn(evt.acceptLabel, UIStyleHelper.ToneColor(Tone.Emerald), () => { Close(); GameManager.Instance.ResolveRandomEvent(evt, true); }, "ico_check");
+            // the event stays open when accepting is not possible (toast says why), so it is never lost silently
+            AddActionBtn(evt.acceptLabel, UIStyleHelper.ToneColor(Tone.Emerald), () => { if (GameManager.Instance.ResolveRandomEvent(evt, true)) Close(); }, "ico_check");
             AddActionBtn(evt.declineLabel, UIStyleHelper.ToneColor(Tone.Slate), () => { Close(); GameManager.Instance.ResolveRandomEvent(evt, false); }, "ico_close");
             panelRoot.SetActive(true);
         }
