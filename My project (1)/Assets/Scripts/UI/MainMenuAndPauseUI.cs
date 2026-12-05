@@ -326,11 +326,13 @@ namespace DermagaLestari
             var handleArea = new GameObject("HandleArea").AddComponent<RectTransform>();
             handleArea.SetParent(root, false);
             handleArea.anchorMin = Vector2.zero; handleArea.anchorMax = Vector2.one;
-            handleArea.offsetMin = new Vector2(12f, 0f); handleArea.offsetMax = new Vector2(-12f, 0f);
-            var handle = UIStyleHelper.CreatePanel(handleArea, "Knob", Color.white, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(30f, 30f));
+            handleArea.offsetMin = new Vector2(15f, 0f); handleArea.offsetMax = new Vector2(-15f, 0f);
+            // Slider stretches the handle over the full height of its area, so the height is "area minus 4" (34 - 4 = 30)
+            var handle = UIStyleHelper.CreatePanel(handleArea, "Knob", Color.white, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(30f, -4f));
             var hImg = handle.GetComponent<Image>();
             UIStyleHelper.ApplySprite(hImg, UIStyleHelper.CircleWoodSprite, Image.Type.Simple);
             hImg.color = UIStyleHelper.GoldBrass;
+            hImg.preserveAspect = true; // the knob stays round whatever the row height
             var sl = root.gameObject.AddComponent<Slider>();
             sl.fillRect = fill;
             sl.handleRect = handle;
