@@ -69,7 +69,7 @@ namespace DermagaLestari
                 FitHitbox(target, b);
 
                 var pill = UIStyleHelper.CreatePanel(markerRoot, "Marker_" + d.key, UIStyleHelper.Opaque(UIStyleHelper.InkDark),
-                    Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(132f, 36f));
+                    Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(140f, 40f));
                 UIStyleHelper.ApplySprite(pill.GetComponent<Image>(), UIStyleHelper.PillSprite);
                 var key = d.key; // the floating marker is a button too
                 var mb = pill.gameObject.AddComponent<Button>();
@@ -80,16 +80,13 @@ namespace DermagaLestari
                 ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0f, 0.5f);
                 ic.rectTransform.pivot = new Vector2(0f, 0.5f);
                 ic.rectTransform.anchoredPosition = new Vector2(14f, 0f);
-                var t2 = UIStyleHelper.CreateText(pill, "Lbl", d.label, 14, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-                t2.rectTransform.offsetMin = new Vector2(38f, 0f);
+                var t2 = UIStyleHelper.CreateText(pill, "Lbl", d.label, UIStyleHelper.TextRole.H3, Color.white, TextAnchor.MiddleCenter);
+                t2.rectTransform.offsetMin = new Vector2(40f, 0f);
                 t2.rectTransform.offsetMax = new Vector2(-12f, 0f);
                 t2.textWrappingMode = TextWrappingModes.NoWrap;
-                // GetPreferredValues can come back too small on the first frame (font not set up yet), which made the icon
-                // sit on the first letter and long labels spill out of the pill (audit 2026-12-01): never go below a
-                // per-letter estimate for 14 px bold
                 t2.ForceMeshUpdate();
-                float textW = Mathf.Max(t2.GetPreferredValues(d.label, 999f, 0f).x, d.label.Length * 9.2f);
-                pill.sizeDelta = new Vector2(textW + 64f, 34f);
+                float textW = Mathf.Max(t2.GetPreferredValues(d.label, 999f, 0f).x, d.label.Length * 11f);
+                pill.sizeDelta = new Vector2(textW + 66f, 40f);
 
                 markers.Add(new Marker { target = target, height = b.max.y - target.position.y + 0.8f, ui = pill, bg = pill.GetComponent<Image>(), key = d.key });
             }

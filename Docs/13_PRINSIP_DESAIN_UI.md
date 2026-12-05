@@ -44,23 +44,26 @@ ilmiah spesies (*Lutjanus malabaricus*), sesuai kebiasaan penulisan biologi.
 
 | Peran | Ukuran | Warna | Contoh |
 |---|---|---|---|
-| H1 judul layar | 36 | Parchment `#F2E5C6` | Judul menu utama ("Legal Fishing" memakai versi besar 96) |
-| H2 judul kartu | 24 | Parchment | "Toko Pancing & SPBUN", "Istirahat" |
-| H3 judul bagian, nama baris, tombol | 18 | Putih / parchment | "Kakap Merah", "Catat ukuran", "Melaut" |
-| Body | 17 | TextBody `#F4EAD5` (di kertas: tinta `#23170E`) | Penjelasan, dialog, deskripsi barang |
-| Caption | 15 | TextMuted `#CBB799` | Keterangan kecil, nilai badge, label gauge |
+| H1 judul layar | 40 | Parchment `#F2E5C6` | Judul menu utama ("Legal Fishing" memakai versi besar 96) |
+| H2 judul kartu | 27 | Parchment | "Toko Pancing & SPBUN", "Istirahat" |
+| H3 judul bagian, nama baris, tombol | 20 | Putih / parchment | "Kakap Merah", "Catat ukuran", "Melaut" |
+| Body | 18 | TextBody `#F4EAD5` (di kertas: tinta `#23170E`) | Penjelasan, dialog, deskripsi barang |
+| Caption | 16 | TextMuted `#CBB799` | Keterangan kecil, nilai badge, label gauge |
 
 Aturan:
 - Ukuran lain tidak boleh dipakai. `UIStyleHelper.CreateText` membulatkan ukuran ke skala ini.
-- Auto-size hanya untuk mengecilkan satu langkah bila sangat perlu (minimal 12), bukan cara utama agar muat.
+- Auto-size hanya untuk mengecilkan satu langkah bila sangat perlu (minimal 14), bukan cara utama agar muat.
 - **Huruf kapital hanya untuk singkatan** (TPI, SPBUN, KKP, CITES). Judul dan tombol memakai huruf kapital di awal
   kata saja ("Toko Pancing & SPBUN", "Catat Ukuran"). Tidak ada `ToUpper` dan tidak ada spasi huruf lebar.
-- Jarak baris body +4. Paragraf maksimal sekitar 70 karakter per baris.
+- Jarak baris body +6, caption +4. Paragraf maksimal sekitar 70 karakter per baris.
 - Teks tanpa simbol non-keyboard: pakai `->`, `>=`, `-` (diterjemahkan otomatis oleh `KeyboardText`).
 
 ---
 
 ## 3. Jarak
+
+2026-12-05: ukuran, tinggi baris, tinggi tombol, dan jarak tepi mengikuti tata letak branch `feat/ui-refinement`
+(GARYECH) atas permintaan user; font tetap yang di atas. Huruf tombol dan baris tidak lagi diberi garis luar.
 
 Skala jarak kelipatan 4: **4, 8, 12, 16, 24, 32, 48**.
 

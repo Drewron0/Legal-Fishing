@@ -40,11 +40,11 @@ namespace DermagaLestari
             arrow.localEulerAngles = new Vector3(0f, 0f, -90f); // points down
 
             // short text next to the arrow, so the step is readable even when a panel covers the tutorial board
-            bubble = UIStyleHelper.CreatePanel(canvas.transform, "Bubble", UIStyleHelper.Opaque(UIStyleHelper.InkDark), Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(320f, 44f));
+            bubble = UIStyleHelper.CreatePanel(canvas.transform, "Bubble", UIStyleHelper.Opaque(UIStyleHelper.InkDark), Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(360f, 52f));
             UIStyleHelper.ApplySprite(bubble.GetComponent<Image>(), UIStyleHelper.PillSprite);
             bubble.GetComponent<Image>().raycastTarget = false;
             bubble.anchorMin = bubble.anchorMax = new Vector2(0.5f, 0.5f);
-            bubbleTxt = UIStyleHelper.CreateText(bubble, "Txt", "", UIStyleHelper.BodySize, Color.white, TextAnchor.MiddleCenter);
+            bubbleTxt = UIStyleHelper.CreateBodyText(bubble, "Txt", "", TextAnchor.MiddleCenter, Color.white);
             bubbleTxt.rectTransform.offsetMin = new Vector2(24f, 6f);
             bubbleTxt.rectTransform.offsetMax = new Vector2(-24f, -6f);
             Show(false);
@@ -69,7 +69,7 @@ namespace DermagaLestari
             bool hasBait = s.baitUdangPacks > 0 || s.baitCumiPacks > 0 || !string.IsNullOrEmpty(s.activeBaitId);
 
             // fight, measuring and sorting come first wherever they happen
-            if (Active("MeasurePanel")) { text = "Seret pita kuning sampai ujung ekor, lalu klik Catat Ukuran."; target = "BtnRecord"; return true; }
+            if (Active("MeasurePanel")) { text = "Seret pita kuning sampai ujung ekor, lalu klik Catat ukuran."; target = "BtnRecord"; return true; }
             if (Active("CatchSortPanel"))
             {
                 if (!BookChecked) { text = "Cek Buku Saku: bandingkan ukurannya dengan batas Lm."; target = "BtnBook"; return true; }
@@ -102,7 +102,7 @@ namespace DermagaLestari
                 }
                 if (s.storage.Count > 0)
                 {
-                    if (Active("SellAllTPI")) { text = "Klik Jual Legal. TPI hanya membeli ikan legal."; target = "SellAllTPI"; return true; }
+                    if (Active("SellAllTPI")) { text = "Klik Jual legal. TPI hanya membeli ikan legal."; target = "SellAllTPI"; return true; }
                     text = "Jual tangkapanmu. Klik Jual."; target = "BtnSell"; return true;
                 }
                 if (Active("Pick_4")) { text = "Klik Tidur Malam untuk mengakhiri hari pertama."; target = "Pick_4"; return true; }
@@ -153,8 +153,8 @@ namespace DermagaLestari
             if (bubbleTxt.text != plain)
             {
                 bubbleTxt.text = plain;
-                float w = Mathf.Min(bubbleTxt.GetPreferredValues(plain, 9999f, 0f).x + 56f, 760f);
-                bubble.sizeDelta = new Vector2(w, w >= 760f ? 72f : 48f);
+                float w = Mathf.Min(bubbleTxt.GetPreferredValues(plain, 9999f, 0f).x + 60f, 800f);
+                bubble.sizeDelta = new Vector2(w, w >= 800f ? 78f : 52f);
             }
             // Inside a window the ring alone marks the button and the step text sits in a fixed bubble on the bottom
             // edge, under every card: an arrow or bubble next to the button covered the card's own text (audit 2026-12-01).

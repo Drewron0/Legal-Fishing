@@ -162,34 +162,34 @@ namespace DermagaLestari
             closeBtn = mc.close;
 
             // money & fuel only where they matter (shop, markets): bottom-right of the card, not in the title strip
-            walletRow = Box(modalBody, "Wallet", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-350f, 0f), new Vector2(0f, 44f)); // fits both badges (184 + 8 + 150)
-            var wl = UIStyleHelper.AddHorizontalLayout(walletRow.gameObject, 8, 0);
+            walletRow = Box(modalBody, "Wallet", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-332f, 0f), new Vector2(0f, 44f));
+            var wl = UIStyleHelper.AddHorizontalLayout(walletRow.gameObject, 6, 0);
             wl.childAlignment = TextAnchor.MiddleRight;
             wl.childForceExpandWidth = false;
-            hdrMoneyBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrMoney", "badge_coin_stack", Tone.Emerald, new Vector2(184f, 40f), 15);
-            hdrFuelBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrFuel", "ico_fuel", Tone.Ocean, new Vector2(150f, 40f), 15); // "20/20" overflowed at 128 (QA 2026-12-04)
+            hdrMoneyBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrMoney", "badge_coin_stack", Tone.Emerald, new Vector2(184f, 42f));
+            hdrFuelBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrFuel", "ico_fuel", Tone.Ocean, new Vector2(136f, 42f));
 
             // ---------------------------------------------------------------- Mode 0: text + centred action list
             stdModeRoot = Box(modalBody, "StdMode", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
             bodyTxt = UIStyleHelper.CreateBodyText(stdModeRoot.transform, "Body", "", TextAnchor.MiddleCenter);
             bodyTxt.rectTransform.anchorMin = new Vector2(0f, 1f); bodyTxt.rectTransform.anchorMax = new Vector2(1f, 1f);
             bodyTxt.rectTransform.pivot = new Vector2(0.5f, 1f);
-            bodyTxt.rectTransform.offsetMin = new Vector2(10f, -96f);
-            bodyTxt.rectTransform.offsetMax = new Vector2(-10f, 0f);
-            bodyTxt.enableAutoSizing = true; bodyTxt.fontSizeMin = UIStyleHelper.MinFont; bodyTxt.fontSizeMax = UIStyleHelper.BodySize;
+            bodyTxt.rectTransform.offsetMin = new Vector2(16f, -112f);
+            bodyTxt.rectTransform.offsetMax = new Vector2(-16f, 0f);
+            bodyTxt.enableAutoSizing = true; bodyTxt.fontSizeMin = UIStyleHelper.MinFontFit; bodyTxt.fontSizeMax = UIStyleHelper.BodySize;
             // (audit 2026-12-01: a framed box inside the framed card around one or two buttons looked like a box in a box)
             var listPanel = UIStyleHelper.CreatePanel(stdModeRoot.transform, "ActionList", Color.clear, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            listPanel.offsetMin = Vector2.zero; listPanel.offsetMax = new Vector2(0f, -100f);
-            contentList = UIStyleHelper.MakeScrollList(listPanel, 10, 16);
+            listPanel.offsetMin = Vector2.zero; listPanel.offsetMax = new Vector2(0f, -116f);
+            contentList = UIStyleHelper.MakeScrollList(listPanel, 10, 14);
             listScroll = listPanel.GetComponent<ScrollRect>();
 
             // ---------------------------------------------------------------- Mode 1: shop (4 tabs + grid + description)
             shopModeRoot = Box(modalBody, "ShopMode", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
-            shopTabRow = Box(shopModeRoot.transform, "ShopTabs", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -50f), Vector2.zero);
+            shopTabRow = Box(shopModeRoot.transform, "ShopTabs", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -52f), Vector2.zero);
             UIStyleHelper.AddHorizontalLayout(shopTabRow.gameObject, 12, 0).childAlignment = TextAnchor.MiddleCenter;
 
             var tackleBox = UIStyleHelper.CreatePanel(shopModeRoot.transform, "TackleBox", UIStyleHelper.NavyCard, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            tackleBox.offsetMin = new Vector2(0f, 58f); tackleBox.offsetMax = new Vector2(0f, -62f);
+            tackleBox.offsetMin = new Vector2(0f, 60f); tackleBox.offsetMax = new Vector2(0f, -64f);
             UIStyleHelper.StyleTackleBox(tackleBox, false);
             var gridVp = UIStyleHelper.AddDecor(tackleBox, "Viewport", null, Color.clear);
             gridVp.offsetMin = new Vector2(26, 24); gridVp.offsetMax = new Vector2(-26, -24);
@@ -201,7 +201,7 @@ namespace DermagaLestari
             shopGridContent.pivot = new Vector2(0.5f, 1);
             shopGridContent.sizeDelta = Vector2.zero;
             var glg = shopGridContent.gameObject.AddComponent<GridLayoutGroup>();
-            glg.cellSize = new Vector2(272f, 150f);
+            glg.cellSize = new Vector2(272f, 152f);
             glg.spacing = new Vector2(14f, 14f);
             glg.padding = new RectOffset(4, 4, 4, 4);
             glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
@@ -218,56 +218,57 @@ namespace DermagaLestari
             shopDescTxt = UIStyleHelper.CreateBodyText(shopModeRoot.transform, "ShopDesc", ShopDescDefault, TextAnchor.MiddleLeft);
             shopDescTxt.rectTransform.anchorMin = new Vector2(0f, 0f); shopDescTxt.rectTransform.anchorMax = new Vector2(1f, 0f);
             shopDescTxt.rectTransform.pivot = new Vector2(0.5f, 0f);
-            shopDescTxt.rectTransform.offsetMin = new Vector2(4f, 0f); shopDescTxt.rectTransform.offsetMax = new Vector2(-292f, 50f);
-            shopDescTxt.enableAutoSizing = true; shopDescTxt.fontSizeMin = UIStyleHelper.MinFont; shopDescTxt.fontSizeMax = UIStyleHelper.BodySize;
+            shopDescTxt.rectTransform.offsetMin = new Vector2(4f, 0f); shopDescTxt.rectTransform.offsetMax = new Vector2(-340f, 54f);
+            shopDescTxt.enableAutoSizing = true; shopDescTxt.fontSizeMin = UIStyleHelper.MinFontFit; shopDescTxt.fontSizeMax = UIStyleHelper.BodySize;
 
             // ---------------------------------------------------------------- Mode 2: split showcase (TPI / black market)
             splitModeRoot = Box(modalBody, "SplitMode", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
-            var showWell = Inset(splitModeRoot.transform, "LeftShowcase", Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Vector2(380f, 0f));
+            var showWell = Inset(splitModeRoot.transform, "LeftShowcase", Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Vector2(352f, 0f));
             var frame = UIStyleHelper.CreatePanel(showWell, "Frame", new Color(0.12f, 0.20f, 0.28f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(280f, 150f));
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -106f), new Vector2(272f, 144f));
             UIStyleHelper.ApplySprite(frame.GetComponent<Image>(), UIStyleHelper.RoundedSprite);
-            splitShowImg = UIStyleHelper.CreateThumbnailImage(frame, "BigThumb", "Fish_Kembung", "ico_fish", 140f);
+            splitShowImg = UIStyleHelper.CreateThumbnailImage(frame, "BigThumb", "Fish_Kembung", "ico_fish", 134f);
             splitShowImg.rectTransform.anchorMin = splitShowImg.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            splitShowImg.rectTransform.sizeDelta = new Vector2(250f, 136f);
+            splitShowImg.rectTransform.sizeDelta = new Vector2(244f, 130f);
             splitShowTitle = UIStyleHelper.CreateHeaderText(showWell, "ShowTitle", "");
-            SetTopBand(splitShowTitle.rectTransform, -196f, 34f, 30f);
+            SetTopBand(splitShowTitle.rectTransform, -190f, 38f, 26f);
             splitShowSub = UIStyleHelper.CreateCaptionText(showWell, "ShowSub", "");
-            SetTopBand(splitShowSub.rectTransform, -230f, 24f, 30f);
-            splitShowTag = UIStyleHelper.CreatePill(showWell, "Tag", "LEGAL", Tone.Emerald, new Vector2(180f, 30f), true, 14);
+            SetTopBand(splitShowSub.rectTransform, -228f, 28f, 26f);
+            splitShowTag = UIStyleHelper.CreatePill(showWell, "Tag", "Legal", Tone.Emerald, new Vector2(192f, 34f), true, UIStyleHelper.CaptionSize);
             var stRt = (RectTransform)splitShowTag.transform.parent;
             stRt.anchorMin = stRt.anchorMax = new Vector2(0.5f, 1f);
             stRt.anchoredPosition = new Vector2(0f, -276f);
-            splitShowMeta = UIStyleHelper.CreateText(showWell, "ShowMeta", "", UIStyleHelper.BodySize, UIStyleHelper.GoldBrass, TextAnchor.MiddleCenter, FontStyle.Bold);
-            SetTopBand(splitShowMeta.rectTransform, -300f, 30f, 30f);
+            splitShowMeta = UIStyleHelper.CreateText(showWell, "ShowMeta", "", UIStyleHelper.TextRole.Body, UIStyleHelper.GoldBrass, TextAnchor.MiddleCenter);
+            UIStyleHelper.SetNumberFace(splitShowMeta);
+            SetTopBand(splitShowMeta.rectTransform, -302f, 32f, 26f);
             splitShowFact = UIStyleHelper.CreateBodyText(showWell, "ShowFact", "", TextAnchor.UpperCenter);
             splitShowFact.rectTransform.anchorMin = Vector2.zero; splitShowFact.rectTransform.anchorMax = Vector2.one;
-            splitShowFact.rectTransform.offsetMin = new Vector2(30f, 26f); splitShowFact.rectTransform.offsetMax = new Vector2(-30f, -342f);
-            splitShowFact.enableAutoSizing = true; splitShowFact.fontSizeMin = UIStyleHelper.MinFontFit; splitShowFact.fontSizeMax = UIStyleHelper.CaptionSize + 1;
+            splitShowFact.rectTransform.offsetMin = new Vector2(28f, 24f); splitShowFact.rectTransform.offsetMax = new Vector2(-28f, -342f);
+            splitShowFact.enableAutoSizing = true; splitShowFact.fontSizeMin = UIStyleHelper.MinFontFit; splitShowFact.fontSizeMax = UIStyleHelper.BodySize;
 
-            // right column: summary line on top, list, then the sell button on the left of the wallet (tester 2026-12-01:
-            // the summary used to sit in a box of negative width and fell down one letter per line)
-            splitListHeader = UIStyleHelper.CreateText(splitModeRoot.transform, "ListHdr", "", UIStyleHelper.CaptionSize + 1, UIStyleHelper.GoldBrass, TextAnchor.MiddleLeft, FontStyle.Bold);
+            // right column: summary line on top, list, then the sell button on the left of the wallet
+            splitListHeader = UIStyleHelper.CreateText(splitModeRoot.transform, "ListHdr", "", UIStyleHelper.TextRole.H3, UIStyleHelper.GoldBrass, TextAnchor.MiddleLeft);
             splitListHeader.rectTransform.anchorMin = new Vector2(0f, 1f); splitListHeader.rectTransform.anchorMax = new Vector2(1f, 1f);
-            splitListHeader.rectTransform.offsetMin = new Vector2(404f, -34f); splitListHeader.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            splitListHeader.rectTransform.offsetMin = new Vector2(374f, -36f); splitListHeader.rectTransform.offsetMax = new Vector2(-8f, 0f);
             splitListHeader.textWrappingMode = TextWrappingModes.NoWrap;
-            var rListPanel = Inset(splitModeRoot.transform, "ListPanel", Vector2.zero, Vector2.one, new Vector2(396f, 62f), new Vector2(0f, -40f));
+            var rListPanel = Inset(splitModeRoot.transform, "ListPanel", Vector2.zero, Vector2.one, new Vector2(366f, 62f), new Vector2(0f, -42f));
             splitListContent = UIStyleHelper.MakeScrollList(rListPanel, 8, 12);
             splitListScroll = rListPanel.GetComponent<ScrollRect>();
             splitEmptyTxt = UIStyleHelper.CreateBodyText(rListPanel, "Empty", "Palka kosong. Pergi melaut dulu, lalu jual tangkapan legal di sini.", TextAnchor.MiddleCenter, UIStyleHelper.TextMuted);
             splitEmptyTxt.rectTransform.offsetMin = new Vector2(40f, 40f); splitEmptyTxt.rectTransform.offsetMax = new Vector2(-40f, -40f);
-            splitActionBar = Box(splitModeRoot.transform, "ActionBar", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(396f, 0f), new Vector2(-284f, 52f));
+            splitActionBar = Box(splitModeRoot.transform, "ActionBar", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(366f, 0f), new Vector2(-338f, 54f));
             UIStyleHelper.AddHorizontalLayout(splitActionBar.gameObject, 10, 0).childAlignment = TextAnchor.MiddleLeft;
 
             // ---------------------------------------------------------------- Mode 3: open book
             bookModeRoot = Box(modalBody, "BookMode", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
-            bookTabRow = Box(bookModeRoot.transform, "BookTabs", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -44f), new Vector2(-300f, 0f));
+            bookTabRow = Box(bookModeRoot.transform, "BookTabs", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -46f), new Vector2(-280f, 0f));
             var bkHlg = UIStyleHelper.AddHorizontalLayout(bookTabRow.gameObject, 8, 0);
             bkHlg.childAlignment = TextAnchor.MiddleLeft;
-            bookCountTxt = UIStyleHelper.CreateText(bookModeRoot.transform, "BookCount", "0/18", UIStyleHelper.CaptionSize + 1, UIStyleHelper.GoldBrass, TextAnchor.MiddleRight, FontStyle.Bold);
+            bookCountTxt = UIStyleHelper.CreateCaptionText(bookModeRoot.transform, "BookCount", "0/18", TextAnchor.MiddleRight, UIStyleHelper.GoldBrass);
+            UIStyleHelper.SetNumberFace(bookCountTxt);
             bookCountTxt.rectTransform.anchorMin = new Vector2(1f, 1f); bookCountTxt.rectTransform.anchorMax = new Vector2(1f, 1f);
             bookCountTxt.rectTransform.pivot = new Vector2(1f, 1f);
-            bookCountTxt.rectTransform.sizeDelta = new Vector2(290f, 44f);
+            bookCountTxt.rectTransform.sizeDelta = new Vector2(270f, 46f);
             bookCountTxt.rectTransform.anchoredPosition = Vector2.zero;
 
             var bookSpread = UIStyleHelper.CreatePanel(bookModeRoot.transform, "BookSpread", Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
@@ -277,23 +278,22 @@ namespace DermagaLestari
 
             var leftPage = Box(bookSpread, "LeftPage", new Vector2(0.05f, 0.07f), new Vector2(0.47f, 0.93f), Vector2.zero, Vector2.zero);
             var specFrame = UIStyleHelper.CreatePanel(leftPage, "SpecimenFrame", new Color(0.76f, 0.69f, 0.55f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -96f), new Vector2(300f, 176f));
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -92f), new Vector2(300f, 170f));
             UIStyleHelper.ApplySprite(specFrame.GetComponent<Image>(), UIStyleHelper.RoundedSprite); // rounded frame (tester)
-            bookShowImg = UIStyleHelper.CreateThumbnailImage(specFrame, "Fish", "Fish_Kembung", "ico_fish", 160f);
+            bookShowImg = UIStyleHelper.CreateThumbnailImage(specFrame, "Fish", "Fish_Kembung", "ico_fish", 156f);
             bookShowImg.rectTransform.anchorMin = bookShowImg.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            bookShowImg.rectTransform.sizeDelta = new Vector2(270f, 160f);
+            bookShowImg.rectTransform.sizeDelta = new Vector2(266f, 154f);
             bookShowTitle = UIStyleHelper.CreateHeaderText(leftPage, "Title", "", TextAnchor.MiddleCenter, UIStyleHelper.InkDark);
-            bookShowTitle.fontSharedMaterial = bookShowTitle.font.material; // dark ink on paper: no outline
-            SetTopBand(bookShowTitle.rectTransform, -196f, 36f, 6f);
+            SetTopBand(bookShowTitle.rectTransform, -190f, 40f, 6f);
             bookShowSub = UIStyleHelper.CreateCaptionText(leftPage, "Sci", "", TextAnchor.MiddleCenter, new Color(0.38f, 0.28f, 0.18f));
-            SetTopBand(bookShowSub.rectTransform, -232f, 24f, 6f);
-            bookShowTag = UIStyleHelper.CreatePill(leftPage, "Tag", "Lm >= 20 cm", Tone.Emerald, new Vector2(220f, 32f), true, 15);
+            SetTopBand(bookShowSub.rectTransform, -230f, 28f, 6f);
+            bookShowTag = UIStyleHelper.CreatePill(leftPage, "Tag", "Lm >= 20 cm", Tone.Emerald, new Vector2(236f, 36f), true, UIStyleHelper.CaptionSize);
             var btRt = (RectTransform)bookShowTag.transform.parent;
             btRt.anchorMin = btRt.anchorMax = new Vector2(0.5f, 1f);
-            btRt.anchoredPosition = new Vector2(0f, -280f);
+            btRt.anchoredPosition = new Vector2(0f, -278f);
             bookShowFact = UIStyleHelper.CreateBodyText(leftPage, "Fact", "", TextAnchor.UpperCenter, UIStyleHelper.InkDark);
             bookShowFact.rectTransform.anchorMin = Vector2.zero; bookShowFact.rectTransform.anchorMax = Vector2.one;
-            bookShowFact.rectTransform.offsetMin = new Vector2(8f, 4f); bookShowFact.rectTransform.offsetMax = new Vector2(-8f, -312f);
+            bookShowFact.rectTransform.offsetMin = new Vector2(10f, 4f); bookShowFact.rectTransform.offsetMax = new Vector2(-10f, -308f);
             bookShowFact.enableAutoSizing = true; bookShowFact.fontSizeMin = UIStyleHelper.MinFontFit; bookShowFact.fontSizeMax = UIStyleHelper.BodySize;
 
             var rightPage = Box(bookSpread, "RightPage", new Vector2(0.53f, 0.07f), new Vector2(0.95f, 0.93f), Vector2.zero, Vector2.zero);
@@ -335,9 +335,9 @@ namespace DermagaLestari
             pickerTitle = mc.title;
             pickerIcon = mc.titleIcon;
             pickerSub = UIStyleHelper.CreateBodyText(mc.body, "Sub", "", TextAnchor.MiddleCenter);
-            SetTopBand(pickerSub.rectTransform, 0f, 48f, 0f);
-            pickerSub.enableAutoSizing = true; pickerSub.fontSizeMin = UIStyleHelper.MinFont; pickerSub.fontSizeMax = UIStyleHelper.BodySize;
-            pickerList = Box(mc.body, "List", Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0f, -56f));
+            SetTopBand(pickerSub.rectTransform, 0f, 52f, 0f);
+            pickerSub.enableAutoSizing = true; pickerSub.fontSizeMin = UIStyleHelper.MinFontFit; pickerSub.fontSizeMax = UIStyleHelper.BodySize;
+            pickerList = Box(mc.body, "List", Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0f, -58f));
             var vl = UIStyleHelper.AddVerticalLayout(pickerList.gameObject, 10, 0);
             vl.childAlignment = TextAnchor.MiddleCenter;
             pickerRoot.SetActive(false);
@@ -363,7 +363,7 @@ namespace DermagaLestari
             dlgPortraitImg.rectTransform.anchoredPosition = Vector2.zero;
 
             var speechCard = UIStyleHelper.CreatePanel(bg, "SpeechBox", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 132f), new Vector2(940f, 214f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 132f), new Vector2(940f, 224f));
             UIStyleHelper.StyleCard(speechCard);
             portraitFrame.SetAsLastSibling();
             // clicking anywhere on the speech box goes to the next line (tester 2026-12-01: "Lanjut" belongs in the box)
@@ -372,24 +372,22 @@ namespace DermagaLestari
             boxBtn.onClick.AddListener(AdvanceDialogue);
 
             var namePlaque = UIStyleHelper.CreatePanel(speechCard, "SpeakerPlaque", Color.white,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(232f, 4f), new Vector2(330f, 44f));
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(232f, 4f), new Vector2(360f, 48f));
             namePlaque.pivot = new Vector2(0f, 0.5f);
             UIStyleHelper.ApplySprite(namePlaque.GetComponent<Image>(), UIStyleHelper.HeaderSprite);
             UIStyleHelper.AddFasteners((RectTransform)namePlaque.transform, UIStyleHelper.PlateKind.Modal, 9f, 12f);
-            dlgSpeakerTxt = UIStyleHelper.CreateText(namePlaque, "Speaker", "PAK HAJI SABAR", 17, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            dlgSpeakerTxt = UIStyleHelper.CreateText(namePlaque, "Speaker", "Pak Haji Sabar", UIStyleHelper.TextRole.H3, UIStyleHelper.Parchment, TextAnchor.MiddleCenter);
             dlgSpeakerTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 0f);
             dlgSpeakerTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, 0f);
             dlgSpeakerTxt.textWrappingMode = TextWrappingModes.NoWrap;
-            dlgSpeakerTxt.enableAutoSizing = true; dlgSpeakerTxt.fontSizeMin = UIStyleHelper.MinFontFit; dlgSpeakerTxt.fontSizeMax = 17;
-            UIStyleHelper.Outline(dlgSpeakerTxt, 0.20f, UIStyleHelper.InkDark);
+            dlgSpeakerTxt.enableAutoSizing = true; dlgSpeakerTxt.fontSizeMin = UIStyleHelper.MinFontFit; dlgSpeakerTxt.fontSizeMax = UIStyleHelper.H3Size;
 
             dlgLineTxt = UIStyleHelper.CreateBodyText(speechCard, "Line", "", TextAnchor.UpperLeft);
-            dlgLineTxt.rectTransform.offsetMin = new Vector2(252f, 78f);   // room for the Lanjut button below the text
-            dlgLineTxt.rectTransform.offsetMax = new Vector2(-64f, -46f);  // clear of the frame, the bolts and the name plaque
-            dlgLineTxt.fontSize = 17;
-            dlgLineTxt.enableAutoSizing = true; dlgLineTxt.fontSizeMin = UIStyleHelper.MinFont; dlgLineTxt.fontSizeMax = 17;
+            dlgLineTxt.rectTransform.offsetMin = new Vector2(252f, 80f);   // room for the Lanjut button below the text
+            dlgLineTxt.rectTransform.offsetMax = new Vector2(-64f, -48f);  // clear of the frame, the bolts and the name plaque
+            dlgLineTxt.enableAutoSizing = true; dlgLineTxt.fontSizeMin = UIStyleHelper.MinFontFit; dlgLineTxt.fontSizeMax = UIStyleHelper.BodySize;
 
-            dlgNextBtn = UIStyleHelper.CreateButton(speechCard, "Next", "Lanjut", Tone.Ocean, AdvanceDialogue, new Vector2(176f, 42f), Color.white, "ico_arrow_right");
+            dlgNextBtn = UIStyleHelper.CreateButton(speechCard, "Next", "Lanjut", Tone.Ocean, AdvanceDialogue, new Vector2(180f, 44f), Color.white, "ico_arrow_right");
             var nrt = (RectTransform)dlgNextBtn.transform;
             nrt.anchorMin = nrt.anchorMax = new Vector2(1f, 0f);
             nrt.pivot = new Vector2(1f, 0f);
@@ -397,7 +395,7 @@ namespace DermagaLestari
             dlgNextLbl = dlgNextBtn.transform.Find("Face/Label")?.GetComponent<TextMeshProUGUI>();
 
             dlgChoicesCol = UIStyleHelper.CreatePanel(bg, "ChoicesCol", Color.clear,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 288f), new Vector2(560f, 220f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 294f), new Vector2(600f, 230f));
             dlgChoicesCol.pivot = new Vector2(0.5f, 0f);
             dlgChoicesCol.GetComponent<Image>().raycastTarget = false;
             var vlg = UIStyleHelper.AddVerticalLayout(dlgChoicesCol.gameObject, 8, 0);
@@ -451,14 +449,13 @@ namespace DermagaLestari
 
         void AddActionBtn(string label, Color col, UnityEngine.Events.UnityAction onClick, string iconName = "")
         {
-            // a row the list can stretch, with a capsule button of a sensible width centred in it (a 760 px wide rounded
-            // button read as a lens, 2026-12-01)
+            // a row the list can stretch, with a capsule button of a sensible width centred in it
             var row = new GameObject("BtnRow").AddComponent<RectTransform>();
             row.SetParent(contentList, false);
-            row.sizeDelta = new Vector2(760f, 50f);
+            row.sizeDelta = new Vector2(760f, 52f);
             var le = row.gameObject.AddComponent<LayoutElement>();
-            le.preferredHeight = 50f; le.minHeight = 50f;
-            var b = UIStyleHelper.CreateButton(row, "Btn", label, UIStyleHelper.ToneOf(col), onClick, new Vector2(440, 50), Color.white, iconName);
+            le.preferredHeight = 52f; le.minHeight = 52f;
+            var b = UIStyleHelper.CreateButton(row, "Btn", label, UIStyleHelper.ToneOf(col), onClick, new Vector2(460, 52), Color.white, iconName);
             var brt = (RectTransform)b.transform;
             brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0.5f, 0.5f);
             brt.anchoredPosition = Vector2.zero;
@@ -489,8 +486,7 @@ namespace DermagaLestari
             headerTxt.text = text;
             UIStyleHelper.SetTitleIcon(headerIcon, icon);
             UIStyleHelper.SetCardImportant(modalCard, important); // hollow frame only for important moments
-            if (bodyTxt != null && UIStyleHelper.DefaultFont != null && bodyTxt.font != UIStyleHelper.DefaultFont)
-            { bodyTxt.font = UIStyleHelper.DefaultFont; bodyTxt.fontSharedMaterial = UIStyleHelper.DefaultFont.material; }
+            UIStyleHelper.ApplyBodyFont(bodyTxt);
         }
 
         // ------------------------------------------------------------------ Small picker (bait, meal, wait)
@@ -506,10 +502,10 @@ namespace DermagaLestari
                 var row = r;
                 int myIdx = idx++;
                 Tone tone = row.selected ? Tone.Emerald : row.enabled ? Tone.Ocean : Tone.Slate;
-                string badge = row.selected ? "DIPAKAI" : row.enabled ? row.badge : "HABIS";
+                string badge = row.selected ? "Dipakai" : row.enabled ? row.badge : "Habis";
                 var card = UIStyleHelper.CreateRowCard(pickerList, row.title, row.sub, badge, tone, tone,
-                    row.enabled ? () => { ClosePicker(); row.onPick?.Invoke(); } : (UnityEngine.Events.UnityAction)null, 66f);
-                card.sizeDelta = new Vector2(540f, 66f);
+                    row.enabled ? () => { ClosePicker(); row.onPick?.Invoke(); } : (UnityEngine.Events.UnityAction)null, 72f);
+                card.sizeDelta = new Vector2(560f, 72f);
                 card.name = "Pick_" + myIdx; // the tutorial points at picker rows by name
                 var ic = UIStyleHelper.CreateIcon(card, "Ico", row.icon, 40f, Color.white);
                 ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0f, 0.5f);
@@ -524,8 +520,8 @@ namespace DermagaLestari
                 if (strip != null) strip.gameObject.SetActive(false);
                 if (!row.enabled) card.gameObject.AddComponent<CanvasGroup>().alpha = 0.55f;
             }
-            float h = 62f + 22f + 56f + rows.Count * 76f + 40f;
-            pickerCard.sizeDelta = new Vector2(640f, Mathf.Max(300f, h));
+            float h = 62f + 22f + 58f + rows.Count * 82f + 44f;
+            pickerCard.sizeDelta = new Vector2(660f, Mathf.Max(310f, h));
             pickerRoot.SetActive(true);
         }
 
@@ -540,13 +536,13 @@ namespace DermagaLestari
             Header("Peta Pelayaran", "ico_compass");
 
             // icons instead of words (tester 2026-11-30: "kenapa tidak pakai logo")
-            var e = UIStyleHelper.CreateIconBadge(chartStatusRow, "Energy", "ico_energy", Tone.Amber, new Vector2(136f, 40f), 16);
+            var e = UIStyleHelper.CreateIconBadge(chartStatusRow, "Energy", "ico_energy", Tone.Amber, new Vector2(142f, 44f));
             e.value.text = $"{s.energy}/{GameConfig.MaxEnergy}";
             UIStyleHelper.AddTooltip(e.root.gameObject, "Energi");
-            var f = UIStyleHelper.CreateIconBadge(chartStatusRow, "Fuel", "ico_fuel", Tone.Ocean, new Vector2(136f, 40f), 16);
+            var f = UIStyleHelper.CreateIconBadge(chartStatusRow, "Fuel", "ico_fuel", Tone.Ocean, new Vector2(142f, 44f));
             f.value.text = $"{s.fuel}/{GameConfig.MaxFuel}";
             UIStyleHelper.AddTooltip(f.root.gameObject, "BBM");
-            var g = UIStyleHelper.CreateIconBadge(chartStatusRow, "Gear", "ico_rod", Tone.Emerald, new Vector2(300f, 40f), 15);
+            var g = UIStyleHelper.CreateIconBadge(chartStatusRow, "Gear", "ico_rod", Tone.Emerald, new Vector2(320f, 44f));
             g.value.text = GameDatabase.GetGear(s.equippedGearId)?.name ?? "";
             UIStyleHelper.AddTooltip(g.root.gameObject, "Alat yang terpasang");
 
@@ -559,46 +555,46 @@ namespace DermagaLestari
                 bool locked = def.id == "open_sea" && !s.HasUpgrade("upg_engine_efficient") && !(s.day >= 5 && s.reputation >= 50);
 
                 var card = UIStyleHelper.CreatePanel(chartCardsRow, "Zone_" + def.id, UIStyleHelper.NavyCard,
-                    Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(400f, 360f));
+                    Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(400f, 368f));
                 UIStyleHelper.StyleBoard(card);
                 card.GetComponent<Image>().color = new Color(0.50f, 0.42f, 0.36f, 1f); // darker than its wooden strip
-                var strip = UIStyleHelper.AddHeaderStrip(card, 54f);
-                var title = UIStyleHelper.CreateHeaderText(strip, "Title", def.name.ToUpperInvariant());
+                var strip = UIStyleHelper.AddHeaderStrip(card, 56f);
+                var title = UIStyleHelper.CreateHeaderText(strip, "Title", def.name);
                 title.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 2f);
                 title.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -2f);
 
                 var well = UIStyleHelper.CreatePanel(card, "Well", new Color(0.10f, 0.17f, 0.24f, 1f),
-                    new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -136f), new Vector2(300f, 130f));
+                    new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -138f), new Vector2(300f, 128f));
                 UIStyleHelper.ApplySprite(well.GetComponent<Image>(), UIStyleHelper.RoundedSprite);
                 string thumbKey = def.id == "coral_reef" ? "Fish_Kembung" : "Fish_Tuna";
                 var thumb = UIStyleHelper.CreateThumbnailImage(well, "Fish", thumbKey, "ico_sail", 120f);
                 thumb.rectTransform.anchorMin = thumb.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-                thumb.rectTransform.sizeDelta = new Vector2(220f, 116f);
+                thumb.rectTransform.sizeDelta = new Vector2(220f, 114f);
 
-                var fuelBadge = UIStyleHelper.CreateIconBadge(card, "FuelCost", "ico_fuel", Tone.Ocean, new Vector2(110f, 34f), 15);
+                var fuelBadge = UIStyleHelper.CreateIconBadge(card, "FuelCost", "ico_fuel", Tone.Ocean, new Vector2(118f, 38f));
                 fuelBadge.root.anchorMin = fuelBadge.root.anchorMax = new Vector2(0.5f, 1f);
-                fuelBadge.root.anchoredPosition = new Vector2(-62f, -226f);
+                fuelBadge.root.anchoredPosition = new Vector2(-66f, -228f);
                 fuelBadge.value.text = $"-{fuel}";
                 UIStyleHelper.AddTooltip(fuelBadge.root.gameObject, "BBM pulang-pergi");
-                var popBadge = UIStyleHelper.CreateIconBadge(card, "Pop", "ico_fish", Tone.Emerald, new Vector2(126f, 34f), 15);
+                var popBadge = UIStyleHelper.CreateIconBadge(card, "Pop", "ico_fish", Tone.Emerald, new Vector2(134f, 38f));
                 popBadge.root.anchorMin = popBadge.root.anchorMax = new Vector2(0.5f, 1f);
-                popBadge.root.anchoredPosition = new Vector2(58f, -226f);
+                popBadge.root.anchoredPosition = new Vector2(64f, -228f);
                 popBadge.value.text = $"{mState.population}/{def.maxPopulation}";
                 UIStyleHelper.AddTooltip(popBadge.root.gameObject, $"Populasi ikan. Kuota PIT {def.sustainableLimit} ekor per hari");
 
                 var cap = UIStyleHelper.CreateCaptionText(card, "Cap", $"Kuota PIT: {def.sustainableLimit} ekor per hari");
-                SetTopBand(cap.rectTransform, -248f, 26f, UIStyleHelper.CardPad);
+                SetTopBand(cap.rectTransform, -252f, 28f, UIStyleHelper.CardPad);
 
-                string btnLbl = closed ? $"TUTUP (HARI {mState.closedUntilDay})" : locked ? "BUTUH MESIN HEMAT" : "BERLAYAR";
+                string btnLbl = closed ? $"Tutup (Hari {mState.closedUntilDay})" : locked ? "Butuh mesin hemat" : "Berlayar";
                 Tone btnTone = (closed || locked) ? Tone.Crimson : Tone.Emerald;
                 var mapId = def.id;
                 var btn = UIStyleHelper.CreateButton(card, "Depart_" + def.id, btnLbl, btnTone, () =>
                 {
                     if (gm.TryDepartToMap(mapId, GameHUDController.LoadUnityScene)) Close();
-                }, new Vector2(300f, 50f), Color.white, "ico_sail");
+                }, new Vector2(300f, 52f), Color.white, "ico_sail");
                 var brt = (RectTransform)btn.transform;
                 brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0f);
-                brt.anchoredPosition = new Vector2(0f, 64f);
+                brt.anchoredPosition = new Vector2(0f, 58f);
             }
             panelRoot.SetActive(true);
         }
@@ -621,7 +617,7 @@ namespace DermagaLestari
             }
             splitListHeader.text = blackMarket
                 ? $"Palka: {s.storage.Count} ekor"
-                : $"Legal: {legalCount}/{s.storage.Count}" + (EconomyManager.HasEcolabelBonus(s) ? "  |  EKO +25%" : "");
+                : $"Legal: {legalCount}/{s.storage.Count}" + (EconomyManager.HasEcolabelBonus(s) ? "  |  Eko +25%" : "");
 
             splitEmptyTxt.gameObject.SetActive(s.storage.Count == 0);
             if (s.storage.Count == 0) ShowMarketPlaceholder(blackMarket);
@@ -634,27 +630,27 @@ namespace DermagaLestari
                     var sp = GameDatabase.GetSpecies(fish.speciesId);
                     bool legal = fish.status == FishLegalStatus.LegalSize;
                     int price = blackMarket ? EconomyManager.GetBlackMarketPrice(fish) : (legal ? EconomyManager.GetLegalTpiPrice(s, fish) : 0);
-                    string badge = price > 0 ? $"Rp{price:N0}" : (fish.status == FishLegalStatus.TooSmall ? "KECIL" : "LINDUNG");
+                    string badge = price > 0 ? $"Rp{price:N0}" : (fish.status == FishLegalStatus.TooSmall ? "Kecil" : "Dilindungi");
                     Tone t = blackMarket ? Tone.Crimson : (legal ? Tone.Emerald : (fish.status == FishLegalStatus.TooSmall ? Tone.Amber : Tone.Crimson));
                     string sub = $"{fish.sizeCm} cm" + (fish.isGradeA ? "  |  Grade-A" : "");
-                    var row = UIStyleHelper.CreateSpeciesRow(splitListContent, sp, badge, sub, t, t, () => PreviewCatchInSplit(fish, blackMarket, s), true, 72f);
-                    row.sizeDelta = new Vector2(520f, 72f);
+                    var row = UIStyleHelper.CreateSpeciesRow(splitListContent, sp, badge, sub, t, t, () => PreviewCatchInSplit(fish, blackMarket, s), true, 78f);
+                    row.sizeDelta = new Vector2(540f, 78f);
                 }
                 PreviewCatchInSplit(first, blackMarket, s);
             }
 
             if (blackMarket)
-                UIStyleHelper.CreateButton(splitActionBar, "SellAllBM", $"JUAL SEMUA (+Rp{estTotal:N0})", Tone.Crimson, () =>
+                UIStyleHelper.CreateButton(splitActionBar, "SellAllBM", $"Jual semua (+Rp{estTotal:N0})", Tone.Crimson, () =>
                 {
                     EconomyManager.SellAllAtBlackMarket(s);
                     OpenMarket(true);
-                }, new Vector2(262, 48), Color.white, "ico_coin");
+                }, new Vector2(240, 50), Color.white, "ico_coin");
             else
-                UIStyleHelper.CreateButton(splitActionBar, "SellAllTPI", $"JUAL LEGAL (+Rp{estTotal:N0})", Tone.Emerald, () =>
+                UIStyleHelper.CreateButton(splitActionBar, "SellAllTPI", $"Jual legal (+Rp{estTotal:N0})", Tone.Emerald, () =>
                 {
                     EconomyManager.SellAllLegalAtTpi(s);
                     OpenMarket(false);
-                }, new Vector2(262, 48), Color.white, "ico_coin");
+                }, new Vector2(240, 50), Color.white, "ico_coin");
 
             panelRoot.SetActive(true);
         }
@@ -664,7 +660,7 @@ namespace DermagaLestari
             splitShowImg.sprite = UIStyleHelper.GetIcon("ico_crate");
             splitShowTitle.text = "Palka Kosong";
             splitShowSub.text = blackMarket ? "Juragan Darma menunggu..." : "Tempat Pelelangan Ikan";
-            splitShowTag.text = blackMarket ? "PASAR GELAP" : "TPI RESMI";
+            splitShowTag.text = blackMarket ? "Pasar gelap" : "TPI resmi";
             UIStyleHelper.SetPillTone(splitShowTag, blackMarket ? Tone.Crimson : Tone.Emerald, true);
             splitShowMeta.text = "";
             splitShowFact.text = blackMarket
@@ -680,7 +676,7 @@ namespace DermagaLestari
             splitShowSub.text = sp != null ? $"{sp.scientificName}  |  {fish.sizeCm} cm" : $"{fish.sizeCm} cm";
 
             bool legal = fish.status == FishLegalStatus.LegalSize;
-            splitShowTag.text = legal ? "LEGAL" : (fish.status == FishLegalStatus.TooSmall ? "TERLALU KECIL" : "DILINDUNGI");
+            splitShowTag.text = legal ? "Legal" : (fish.status == FishLegalStatus.TooSmall ? "Terlalu kecil" : "Dilindungi");
             UIStyleHelper.SetPillTone(splitShowTag, legal ? Tone.Emerald : (fish.status == FishLegalStatus.TooSmall ? Tone.Amber : Tone.Crimson), true);
 
             int price = blackMarket ? EconomyManager.GetBlackMarketPrice(fish) : (legal ? EconomyManager.GetLegalTpiPrice(s, fish) : 0);
@@ -701,10 +697,10 @@ namespace DermagaLestari
         void BuildShopTabs()
         {
             ClearChildren(shopTabRow);
-            AddShopTabBtn(0, "ico_rod", "ALAT & BBM");
-            AddShopTabBtn(1, "ico_bait", "UMPAN");
-            AddShopTabBtn(2, "ico_meal", "MAKANAN");
-            AddShopTabBtn(3, "ico_crate", "UPGRADE KAPAL");
+            AddShopTabBtn(0, "ico_rod", "Alat & BBM");
+            AddShopTabBtn(1, "ico_bait", "Umpan");
+            AddShopTabBtn(2, "ico_meal", "Makanan");
+            AddShopTabBtn(3, "ico_crate", "Upgrade kapal");
         }
 
         void AddShopTabBtn(int tabIdx, string icon, string label)
@@ -739,7 +735,7 @@ namespace DermagaLestari
             string title = owned > 0 ? $"{it.name} ({owned})" : it.name;
             var tile = UIStyleHelper.CreateItemTile(shopGridContent, "Item_" + it.id, title,
                 UIStyleHelper.GetIcon(UIStyleHelper.GetShopItemIconName(it.id)),
-                done ? "DIMILIKI" : $"Rp{it.price:N0}", done ? Tone.Emerald : Tone.Amber, done, done,
+                done ? "Dimiliki" : $"Rp{it.price:N0}", done ? Tone.Emerald : Tone.Amber, done, done,
                 done ? (UnityEngine.Events.UnityAction)null : () => { EconomyManager.BuyShopItem(s, it.id); PopulateShopGrid(); });
             AttachShopHint(tile, it.description + (owned > 0 ? $" Kamu punya {owned}." : ""));
         }
@@ -775,7 +771,7 @@ namespace DermagaLestari
                     bool illegal = g.category == GearCategory.NetIllegal || g.category == GearCategory.Destructive;
                     bool trap = g.category == GearCategory.Trap;
                     if (trap && s.trapsLost > 0) owned = false;
-                    string badge = equipped ? "TERPASANG" : owned ? (trap ? "DIMILIKI" : "PASANG") : $"Rp{g.price:N0}";
+                    string badge = equipped ? "Terpasang" : owned ? (trap ? "Dimiliki" : "Pasang") : $"Rp{g.price:N0}";
                     Tone bt = equipped ? Tone.Emerald : owned ? Tone.Ocean : (illegal ? Tone.Crimson : Tone.Amber);
                     var gear = g;
                     var gearTile = UIStyleHelper.CreateItemTile(shopGridContent, "Gear_" + gear.id, gear.name,
@@ -813,7 +809,7 @@ namespace DermagaLestari
                     var it = item;
                     var upgTile = UIStyleHelper.CreateItemTile(shopGridContent, "Upg_" + it.id, it.name,
                         UIStyleHelper.GetIcon(UIStyleHelper.GetShopItemIconName(it.id)),
-                        owned ? "TERPASANG" : $"Rp{it.price:N0}", owned ? Tone.Emerald : Tone.Amber, owned, owned,
+                        owned ? "Terpasang" : $"Rp{it.price:N0}", owned ? Tone.Emerald : Tone.Amber, owned, owned,
                         owned ? (UnityEngine.Events.UnityAction)null : () => { EconomyManager.BuyShopItem(s, it.id); PopulateShopGrid(); });
                     AttachShopHint(upgTile, it.description);
                 }
@@ -914,8 +910,8 @@ namespace DermagaLestari
 
         void AddRowRet2(string title, string sub, string badge, Tone tone, UnityEngine.Events.UnityAction onClick)
         {
-            var r = UIStyleHelper.CreateRowCard(contentList, title, sub, badge, tone, Tone.Emerald, onClick, 66f);
-            r.sizeDelta = new Vector2(780f, 66f);
+            var r = UIStyleHelper.CreateRowCard(contentList, title, sub, badge, tone, Tone.Emerald, onClick, 72f);
+            r.sizeDelta = new Vector2(780f, 72f);
         }
 
         // ------------------------------------------------------------------ Reference / Fishdex (open book)
@@ -929,7 +925,7 @@ namespace DermagaLestari
             panelRoot.SetActive(true);
         }
 
-        /// <summary>Opens the book on one species (from the catch card: "Cek Buku Saku").</summary>
+        /// <summary>Opens the book on one species (from the catch card: "Cek buku saku").</summary>
         public void OpenReferenceAt(string speciesId)
         {
             activeRefFilter = 0;
@@ -942,7 +938,7 @@ namespace DermagaLestari
             ClearChildren(bookTabRow);
             AddBookTabBtn(0, "Semua");
             AddBookTabBtn(1, "Karang");
-            AddBookTabBtn(2, "Laut Lepas");
+            AddBookTabBtn(2, "Laut lepas");
             AddBookTabBtn(3, "Dilindungi");
         }
 
@@ -953,7 +949,7 @@ namespace DermagaLestari
                 activeRefFilter = idx;
                 BuildBookTabs();
                 PopulateBookFishdex();
-            }, new Vector2(140f, 40f));
+            }, new Vector2(150f, 42f));
         }
 
         void PopulateBookFishdex()
@@ -981,7 +977,7 @@ namespace DermagaLestari
                 var fx = s.fishdex.Find(e => e.speciesId == sp.id);
                 bool banned = sp.isProtected || sp.isCitesRestricted;
                 // short badge for the narrow list column; the left page spells the rule out in full
-                string badge = sp.isProtected ? "DILINDUNGI" : sp.isCitesRestricted ? "CITES II"
+                string badge = sp.isProtected ? "Dilindungi" : sp.isCitesRestricted ? "CITES II"
                              : sp.sizeIsLegalMinimum ? $"Min {sp.minLegalSizeCm} cm" : $"Lm {sp.minLegalSizeCm} cm"; // short: the page on the left spells out ">="
                 string rec = fx != null ? $"{fx.caughtCount}x, rekor {fx.bestSizeCm} cm" : "Belum tercatat";
                 Tone t = banned ? Tone.Crimson : Tone.Emerald;
@@ -1011,9 +1007,9 @@ namespace DermagaLestari
             bookShowTitle.text = sp.localName;
             bookShowSub.text = $"<i>{sp.scientificName}</i>  |  {(isReef ? "Terumbu Karang" : "Laut Lepas")}";
             bool banned = sp.isProtected || sp.isCitesRestricted;
-            bookShowTag.text = sp.isProtected ? "DILINDUNGI PENUH" : sp.isCitesRestricted ? "CITES APPENDIX II" : $"{sp.SizeRuleShort} >= {sp.minLegalSizeCm} cm";
+            bookShowTag.text = sp.isProtected ? "Dilindungi penuh" : sp.isCitesRestricted ? "CITES Appendix II" : $"{sp.SizeRuleShort} >= {sp.minLegalSizeCm} cm";
             UIStyleHelper.StyleBookTag(bookShowTag, banned ? Tone.Crimson : Tone.Emerald);
-            bookShowFact.text = (banned ? "<b>Wajib dilepas kembali ke laut.</b> " : $"<b>Lepas bila lebih pendek dari {sp.minLegalSizeCm} cm.</b> ") + sp.educationalFact;
+            bookShowFact.text = (banned ? "<color=#7A201A>Wajib dilepas kembali ke laut.</color> " : $"<color=#185C3A>Lepas bila lebih pendek dari {sp.minLegalSizeCm} cm.</color> ") + sp.educationalFact;
         }
 
         // ------------------------------------------------------------------ Dialogue & random event
@@ -1032,7 +1028,7 @@ namespace DermagaLestari
             pickerRoot.SetActive(false);
 
             var line = activeDialogue.lines[dialogueLineIdx];
-            dlgSpeakerTxt.text = line.speaker.ToUpperInvariant();
+            dlgSpeakerTxt.text = line.speaker;
             dlgLineTxt.text = line.text;
             dlgPortraitImg.sprite = UIStyleHelper.GetNpcPortrait($"{line.npcId} {line.speaker}");
 
@@ -1047,7 +1043,7 @@ namespace DermagaLestari
                 {
                     var choice = c;
                     UIStyleHelper.CreateButton(dlgChoicesCol, "Choice", choice.label, Tone.Emerald,
-                        () => { Close(); choice.onPick?.Invoke(); }, new Vector2(540, 46), Color.white, "ico_check");
+                        () => { Close(); choice.onPick?.Invoke(); }, new Vector2(560, 48), Color.white, "ico_check");
                 }
 
             dialogueRoot.SetActive(true);
@@ -1068,7 +1064,7 @@ namespace DermagaLestari
         {
             if (evt == null) return;
             if (holdMorning) { heldEvent = evt; return; }
-            SwitchMode(0, false, false, 400f); // a choice is required: no X, no click-outside
+            SwitchMode(0, false, false, 430f); // a choice is required: no X, no click-outside
             ClearChildren(contentList, listScroll);
             Header(evt.title, "ico_warn", true);
             UIStyleHelper.ApplyDocumentFont(bodyTxt); // reads like a radio / harbour notice
@@ -1087,16 +1083,16 @@ namespace DermagaLestari
             SetHudVisible(false); // nothing of the HUD shows through the ending (tester 2026-11-30)
 
             Tone tone = res.isGood ? Tone.Emerald : Tone.Crimson;
-            endTitle.text = res.title.ToUpperInvariant();
-            endTag.text = res.isGood ? "AKHIR BAIK" : "AKHIR BURUK";
+            endTitle.text = res.title;
+            endTag.text = res.isGood ? "Akhir baik" : "Akhir buruk";
             UIStyleHelper.SetPillTone(endTag, tone, true);
             string subHex = ColorUtility.ToHtmlStringRGB(Color.Lerp(UIStyleHelper.ToneColor(tone), Color.white, 0.35f));
-            endBody.text = $"<size=18><color=#{subHex}>{res.subtitle}</color></size>\n\n{res.body}";
+            endBody.text = $"<size=22><color=#{subHex}>{res.subtitle}</color></size>\n\n{res.body}";
             endCta.text = res.callToAction;
-            SetStat(endEco, res.ecoPercent >= 70 ? Tone.Emerald : res.ecoPercent >= 40 ? Tone.Amber : Tone.Crimson, "ECO", $"{res.ecoPercent}%");
-            SetStat(endRep, res.reputation >= 70 ? Tone.Emerald : res.reputation >= 40 ? Tone.Amber : Tone.Crimson, "REPUTASI", $"{res.reputation}/100");
-            SetStat(endViol, res.totalViolations == 0 ? Tone.Emerald : res.totalViolations <= 3 ? Tone.Amber : Tone.Crimson, "PELANGGARAN", res.totalViolations.ToString());
-            SetStat(endDebt, res.debtRemaining > 0 ? Tone.Amber : Tone.Emerald, "UTANG", $"Rp{res.debtRemaining:N0}");
+            SetStat(endEco, res.ecoPercent >= 70 ? Tone.Emerald : res.ecoPercent >= 40 ? Tone.Amber : Tone.Crimson, "Eco", $"{res.ecoPercent}%");
+            SetStat(endRep, res.reputation >= 70 ? Tone.Emerald : res.reputation >= 40 ? Tone.Amber : Tone.Crimson, "Reputasi", $"{res.reputation}/100");
+            SetStat(endViol, res.totalViolations == 0 ? Tone.Emerald : res.totalViolations <= 3 ? Tone.Amber : Tone.Crimson, "Pelanggaran", res.totalViolations.ToString());
+            SetStat(endDebt, res.debtRemaining > 0 ? Tone.Amber : Tone.Emerald, "Utang", $"Rp{res.debtRemaining:N0}");
             endingRoot.SetActive(true);
             GameEvents.RaiseSfx(res.isGood ? SfxType.Success : SfxType.Alarm);
         }
@@ -1121,52 +1117,53 @@ namespace DermagaLestari
             endingRoot = bg.gameObject;
 
             var card = UIStyleHelper.CreatePanel(bg, "EndingCard", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 650f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 660f));
             UIStyleHelper.StyleCard(card);
             var strip = UIStyleHelper.AddHeaderStrip(card, 70f);
             endTitle = UIStyleHelper.CreateHeaderText(strip, "Title", "");
             endTitle.rectTransform.offsetMin = new Vector2(220f, 2f);
             endTitle.rectTransform.offsetMax = new Vector2(-220f, -2f);
-            endTag = UIStyleHelper.CreatePill(strip, "Tag", "", Tone.Emerald, new Vector2(170f, 34f), true, 15);
+            endTag = UIStyleHelper.CreatePill(strip, "Tag", "", Tone.Emerald, new Vector2(180f, 36f), true, UIStyleHelper.CaptionSize);
             var tagRt = (RectTransform)endTag.transform.parent;
             tagRt.anchorMin = tagRt.anchorMax = new Vector2(1f, 0.5f);
             tagRt.pivot = new Vector2(1f, 0.5f);
             tagRt.anchoredPosition = new Vector2(-UIStyleHelper.StripPad, 0f);
 
-            var body = Box(card, "Body", Vector2.zero, Vector2.one, new Vector2(70f, 46f), new Vector2(-70f, -96f));
+            var body = Box(card, "Body", Vector2.zero, Vector2.one, new Vector2(70f, 44f), new Vector2(-70f, -94f));
             endBody = UIStyleHelper.CreateBodyText(body, "Story", "", TextAnchor.MiddleCenter); // centred like the stats and buttons below
-            endBody.rectTransform.offsetMin = new Vector2(0f, 290f);
+            endBody.rectTransform.offsetMin = new Vector2(0f, 280f);
             endBody.rectTransform.offsetMax = Vector2.zero;
             endBody.lineSpacing = 8f;
-            endBody.enableAutoSizing = true; endBody.fontSizeMin = UIStyleHelper.MinFont; endBody.fontSizeMax = UIStyleHelper.BodySize + 1;
+            endBody.enableAutoSizing = true; endBody.fontSizeMin = UIStyleHelper.MinFontFit; endBody.fontSizeMax = UIStyleHelper.BodySize;
 
             // stats as a tidy 2 x 2 grid
-            var stats = Box(body, "Stats", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-330f, 160f), new Vector2(330f, 280f));
+            var stats = Box(body, "Stats", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-330f, 158f), new Vector2(330f, 276f));
             var grid = stats.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = new Vector2(318f, 50f);
             grid.spacing = new Vector2(24f, 16f);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 2;
             grid.childAlignment = TextAnchor.MiddleCenter;
-            endEco = UIStyleHelper.CreatePill(stats, "Eco", "", Tone.Emerald, new Vector2(318f, 50f), false, 18);
-            endRep = UIStyleHelper.CreatePill(stats, "Rep", "", Tone.Emerald, new Vector2(318f, 50f), false, 18);
-            endViol = UIStyleHelper.CreatePill(stats, "Viol", "", Tone.Emerald, new Vector2(318f, 50f), false, 18);
-            endDebt = UIStyleHelper.CreatePill(stats, "Debt", "", Tone.Emerald, new Vector2(318f, 50f), false, 18);
+            endEco = UIStyleHelper.CreatePill(stats, "Eco", "", Tone.Emerald, new Vector2(318f, 50f), false, UIStyleHelper.CaptionSize);
+            endRep = UIStyleHelper.CreatePill(stats, "Rep", "", Tone.Emerald, new Vector2(318f, 50f), false, UIStyleHelper.CaptionSize);
+            endViol = UIStyleHelper.CreatePill(stats, "Viol", "", Tone.Emerald, new Vector2(318f, 50f), false, UIStyleHelper.CaptionSize);
+            endDebt = UIStyleHelper.CreatePill(stats, "Debt", "", Tone.Emerald, new Vector2(318f, 50f), false, UIStyleHelper.CaptionSize);
 
             endCta = UIStyleHelper.CreateCaptionText(body, "CTA", "", TextAnchor.MiddleCenter, UIStyleHelper.GoldBrass);
             endCta.rectTransform.anchorMin = new Vector2(0f, 0f); endCta.rectTransform.anchorMax = new Vector2(1f, 0f);
-            endCta.rectTransform.offsetMin = new Vector2(20f, 88f); endCta.rectTransform.offsetMax = new Vector2(-20f, 148f);
+            endCta.rectTransform.offsetMin = new Vector2(20f, 82f); endCta.rectTransform.offsetMax = new Vector2(-20f, 148f);
+            endCta.enableAutoSizing = true; endCta.fontSizeMin = UIStyleHelper.MinFontFit; endCta.fontSizeMax = UIStyleHelper.CaptionSize;
 
             var row = Box(body, "Buttons", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 60f));
-            UIStyleHelper.AddHorizontalLayout(row.gameObject, 28, 0).childAlignment = TextAnchor.MiddleCenter;
-            UIStyleHelper.CreateButton(row, "BtnCredits", "KREDIT", Tone.Slate, OpenCredits, new Vector2(220, 54), Color.white, "ico_star");
-            UIStyleHelper.CreateButton(row, "BtnFreePlay", "MODE BEBAS", Tone.Emerald, () =>
+            UIStyleHelper.AddHorizontalLayout(row.gameObject, 24, 0).childAlignment = TextAnchor.MiddleCenter;
+            UIStyleHelper.CreateButton(row, "BtnCredits", "Kredit", Tone.Slate, OpenCredits, new Vector2(220, 54), Color.white, "ico_star");
+            UIStyleHelper.CreateButton(row, "BtnFreePlay", "Mode bebas", Tone.Emerald, () =>
             {
                 EndingEvaluator.EnableFreePlay(GameManager.Instance.State);
                 endingRoot.SetActive(false);
                 SetHudVisible(true);
             }, new Vector2(240, 54), Color.white, "ico_sail");
-            UIStyleHelper.CreateButton(row, "BtnNewGame", "MAIN BARU", Tone.Ocean, () =>
+            UIStyleHelper.CreateButton(row, "BtnNewGame", "Main baru", Tone.Ocean, () =>
             {
                 endingRoot.SetActive(false);
                 SetHudVisible(true);
@@ -1192,29 +1189,29 @@ namespace DermagaLestari
 
             string team = string.Join("\n", CreditsTeam);
             string lecturers = string.Join("\n", CreditsLecturers);
-            var t = UIStyleHelper.CreateText(view, "Roll",
-                "<size=40><b><color=#F0C04E>LEGAL FISHING</color></b></size>\n" +
+            var t = UIStyleHelper.CreateBodyText(view, "Roll",
+                "<size=42><color=#F0C04E>Legal Fishing</color></size>\n" +
                 "Simulasi Nelayan Berkelanjutan  |  SDG 14 Life Below Water\n\n\n" +
-                "<size=14><color=#CBB799>PROYEK MATA KULIAH</color></size>\nComputer Graphic, Semester 5\n\n" +
-                $"<size=14><color=#CBB799>DOSEN PENGAMPU</color></size>\n{lecturers}\n\n" +
-                $"<size=14><color=#CBB799>TIM PENGEMBANG</color></size>\n{team}\n\n" +
-                "<size=14><color=#CBB799>MODEL 3D & TEKSTUR</color></size>\nDibuat prosedural dengan Python di Blender\n\n" +
-                "<size=14><color=#CBB799>ENGINE & TEKNOLOGI</color></size>\nUnity 6 (URP), shader air Gerstner, TextMeshPro, Input System\n\n" +
-                "<size=14><color=#CBB799>RUJUKAN HUKUM PERIKANAN</color></size>\nUU No. 31/2004 jo. 45/2009 tentang Perikanan, UU No. 6/2023 (Cipta Kerja)\nPermen KP No. 36/2023, CITES Appendix II\n\n\n" +
+                "<size=18><color=#CBB799>Proyek mata kuliah</color></size>\nComputer Graphic, Semester 5\n\n" +
+                $"<size=18><color=#CBB799>Dosen pengampu</color></size>\n{lecturers}\n\n" +
+                $"<size=18><color=#CBB799>Tim pengembang</color></size>\n{team}\n\n" +
+                "<size=18><color=#CBB799>Model 3D & tekstur</color></size>\nDibuat prosedural dengan Python di Blender\n\n" +
+                "<size=18><color=#CBB799>Engine & teknologi</color></size>\nUnity 6 (URP), shader air Gerstner, TextMeshPro, Input System\n\n" +
+                "<size=18><color=#CBB799>Rujukan hukum perikanan</color></size>\nUU No. 31/2004 jo. 45/2009 tentang Perikanan, UU No. 6/2023 (Cipta Kerja)\nPermen KP No. 36/2023, CITES Appendix II\n\n\n" +
                 "<i>\"Laut yang lestari adalah warisan untuk anak cucu.\"</i>\n\n" +
-                "<size=20><b>Terima kasih telah bermain.</b></size>",
-                18, Color.white, TextAnchor.UpperCenter);
+                "<size=22><color=#F2E5C6>Terima kasih telah bermain.</color></size>",
+                TextAnchor.UpperCenter, Color.white);
             creditsContent = t.rectTransform;
             creditsContent.anchorMin = new Vector2(0f, 1f); creditsContent.anchorMax = new Vector2(1f, 1f);
             creditsContent.pivot = new Vector2(0.5f, 1f);
-            creditsContent.sizeDelta = new Vector2(0f, 1100f); // text is ~700 tall; the roll stops at 55% so the last lines stay
-            t.lineSpacing = 6f;
+            creditsContent.sizeDelta = new Vector2(0f, 1180f);
+            t.lineSpacing = 8f;
 
-            var close = UIStyleHelper.CreateButton(bg, "BtnCloseCredits", "TUTUP", Tone.Slate, () =>
+            var close = UIStyleHelper.CreateButton(bg, "BtnCloseCredits", "Tutup", Tone.Slate, () =>
             {
                 creditsRoot.SetActive(false);
                 endingRoot.SetActive(true);
-            }, new Vector2(200, 48), Color.white, "ico_close");
+            }, new Vector2(200, 50), Color.white, "ico_close");
             var cRt = close.GetComponent<RectTransform>();
             cRt.anchorMin = cRt.anchorMax = new Vector2(0.5f, 0f);
             cRt.anchoredPosition = new Vector2(0f, 66f);

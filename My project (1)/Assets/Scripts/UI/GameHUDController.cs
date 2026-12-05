@@ -138,66 +138,63 @@ namespace DermagaLestari
             hudCanvas.transform.SetParent(transform, false);
 
             // ================================================================== Top-Left: Eco ring + day plaque
-            ecoGauge = UIStyleHelper.CreateRadialGauge(hudCanvas.transform, "EcoRadialGauge", 76f);
+            ecoGauge = UIStyleHelper.CreateRadialGauge(hudCanvas.transform, "EcoRadialGauge", 78f);
             ecoGauge.root.anchorMin = ecoGauge.root.anchorMax = new Vector2(0f, 1f);
             ecoGauge.root.pivot = new Vector2(0f, 1f);
             ecoGauge.root.anchoredPosition = new Vector2(18f, -14f);
-            UIStyleHelper.AddTooltip(ecoGauge.ringFill.gameObject, "Kesehatan ekosistem laut (ECO)");
+            UIStyleHelper.AddTooltip(ecoGauge.ringFill.gameObject, "Kesehatan ekosistem laut (Eco)");
 
             var dayPlaque = UIStyleHelper.CreatePanel(hudCanvas.transform, "DayPlaque", Color.white,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(102f, -18f), new Vector2(290f, 66f));
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(106f, -16f), new Vector2(316f, 74f));
             dayPlaque.pivot = new Vector2(0f, 1f);
             UIStyleHelper.ApplySprite(dayPlaque.GetComponent<Image>(), UIStyleHelper.HeaderSprite);
             UIStyleHelper.AddFasteners(dayPlaque, UIStyleHelper.PlateKind.Modal, 10f, 13f);
             dayPlaque.GetComponent<Image>().raycastTarget = false;
 
             // text keeps clear of the plaque's bolts (tester 2026-11-30)
-            dayClockTxt = UIStyleHelper.CreateText(dayPlaque, "DayClock", "HARI 1/7  -  06:00", 16, Color.white, TextAnchor.LowerLeft, FontStyle.Bold);
-            dayClockTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 28f);
-            dayClockTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -6f);
-            dayClockTxt.textWrappingMode = TextWrappingModes.NoWrap; dayClockTxt.enableAutoSizing = true; dayClockTxt.fontSizeMin = UIStyleHelper.CaptionSize; dayClockTxt.fontSizeMax = UIStyleHelper.H3Size;
-            UIStyleHelper.Outline(dayClockTxt, 0.20f, UIStyleHelper.InkDark);
+            dayClockTxt = UIStyleHelper.CreateText(dayPlaque, "DayClock", "Hari 1/7  -  06:00", UIStyleHelper.TextRole.Body, Color.white, TextAnchor.LowerLeft);
+            dayClockTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 34f);
+            dayClockTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -8f);
+            dayClockTxt.textWrappingMode = TextWrappingModes.NoWrap; dayClockTxt.enableAutoSizing = true; dayClockTxt.fontSizeMin = UIStyleHelper.MinFontFit; dayClockTxt.fontSizeMax = UIStyleHelper.BodySize;
 
-            locTxt = UIStyleHelper.CreateText(dayPlaque, "Loc", "Dermaga", 14, UIStyleHelper.GoldBrass, TextAnchor.UpperLeft, FontStyle.Bold);
+            locTxt = UIStyleHelper.CreateCaptionText(dayPlaque, "Loc", "Dermaga", TextAnchor.UpperLeft, UIStyleHelper.GoldBrass);
             locTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 8f);
-            locTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -36f);
-            UIStyleHelper.Outline(locTxt, 0.16f, UIStyleHelper.InkDark);
-            locTxt.textWrappingMode = TextWrappingModes.NoWrap; locTxt.enableAutoSizing = true; locTxt.fontSizeMin = UIStyleHelper.CaptionSize; locTxt.fontSizeMax = UIStyleHelper.CaptionSize;
+            locTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -40f);
+            locTxt.textWrappingMode = TextWrappingModes.NoWrap; locTxt.enableAutoSizing = true; locTxt.fontSizeMin = UIStyleHelper.MinFontFit; locTxt.fontSizeMax = UIStyleHelper.CaptionSize;
 
             // ================================================================== Top-Right: badges (hover = what they mean) + book/pause
             var topRight = UIStyleHelper.CreatePanel(hudCanvas.transform, "TopRightBadges", Color.clear,
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-18f, -18f), new Vector2(760f, 52f));
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-18f, -18f), new Vector2(820f, 52f));
             topRight.pivot = new Vector2(1f, 1f);
             topRight.GetComponent<Image>().raycastTarget = false;
             var trl = UIStyleHelper.AddHorizontalLayout(topRight.gameObject, 8, 0);
             trl.childAlignment = TextAnchor.MiddleRight;
 
-            badgeMoney = UIStyleHelper.CreateIconBadge(topRight, "BadgeMoney", "badge_coin_stack", Tone.Emerald, new Vector2(184f, 44f), 16);
-            badgeHold  = UIStyleHelper.CreateIconBadge(topRight, "BadgeHold",  "ico_crate",        Tone.Slate,   new Vector2(136f, 44f), 16);
-            badgeRep   = UIStyleHelper.CreateIconBadge(topRight, "BadgeRep",   "ico_star",         Tone.Amber,   new Vector2(120f, 44f), 16);
-            badgeSus   = UIStyleHelper.CreateIconBadge(topRight, "BadgeSus",   "ico_siren",        Tone.Slate,   new Vector2(120f, 44f), 16);
+            badgeMoney = UIStyleHelper.CreateIconBadge(topRight, "BadgeMoney", "badge_coin_stack", Tone.Emerald, new Vector2(198f, 46f));
+            badgeHold  = UIStyleHelper.CreateIconBadge(topRight, "BadgeHold",  "ico_crate",        Tone.Slate,   new Vector2(142f, 46f));
+            badgeRep   = UIStyleHelper.CreateIconBadge(topRight, "BadgeRep",   "ico_star",         Tone.Amber,   new Vector2(138f, 46f));
+            badgeSus   = UIStyleHelper.CreateIconBadge(topRight, "BadgeSus",   "ico_siren",        Tone.Slate,   new Vector2(126f, 46f));
             UIStyleHelper.AddTooltip(badgeMoney.root.gameObject, "Uang");
             UIStyleHelper.AddTooltip(badgeHold.root.gameObject, "Isi palka: ikan disimpan / kapasitas");
             UIStyleHelper.AddTooltip(badgeRep.root.gameObject, "Reputasi nelayan (0-100)");
             UIStyleHelper.AddTooltip(badgeSus.root.gameObject, "Kecurigaan patroli PSDKP");
-            var bBook = UIStyleHelper.CreateCircleButton(topRight, "BtnTopBook", "ico_book", Tone.Ocean, () => modals.OpenReference(), 44f, true);
+            var bBook = UIStyleHelper.CreateCircleButton(topRight, "BtnTopBook", "ico_book", Tone.Ocean, () => modals.OpenReference(), 46f, true);
             UIStyleHelper.AddTooltip(bBook.gameObject, "Buku Saku Hukum & Fishdex");
             var bPause = UIStyleHelper.CreateCircleButton(topRight, "BtnTopPause", "ico_settings", Tone.Slate, () =>
             {
                 if (MainMenuAndPauseUI.Instance != null) MainMenuAndPauseUI.Instance.TogglePause(true);
-            }, 44f, true);
-            UIStyleHelper.AddTooltip(bPause.gameObject, "Jeda & Pengaturan (ESC)");
+            }, 46f, true);
+            UIStyleHelper.AddTooltip(bPause.gameObject, "Jeda & pengaturan (Esc)");
 
             // ================================================================== Toast (lower, clear of the badges) & tutorial board
             var tRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "ToastBanner", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -116f), new Vector2(720f, 46f));
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f), new Vector2(780f, 52f));
             UIStyleHelper.ApplySprite(tRt.GetComponent<Image>(), UIStyleHelper.PillSprite);
             tRt.GetComponent<Image>().raycastTarget = false;
-            toastTxt = UIStyleHelper.CreateText(tRt, "ToastText", "", 15, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            toastTxt = UIStyleHelper.CreateText(tRt, "ToastText", "", UIStyleHelper.TextRole.Body, Color.white, TextAnchor.MiddleCenter);
             toastTxt.rectTransform.offsetMin = new Vector2(34, 4);
             toastTxt.rectTransform.offsetMax = new Vector2(-34, -4);
-            toastTxt.enableAutoSizing = true; toastTxt.fontSizeMin = UIStyleHelper.MinFontFit; toastTxt.fontSizeMax = 15;
-            UIStyleHelper.Outline(toastTxt, 0.18f, UIStyleHelper.InkDark);
+            toastTxt.enableAutoSizing = true; toastTxt.fontSizeMin = UIStyleHelper.MinFontFit; toastTxt.fontSizeMax = UIStyleHelper.BodySize;
             toastBox = tRt.gameObject;
             // own sort order above the windows (20, 35 over the main menu): a refusal toast shown while a window is open
             // was dimmed by its backdrop (QA 2026-12-04, event SOS without fuel)
@@ -207,28 +204,27 @@ namespace DermagaLestari
             toastBox.SetActive(false);
 
             var hRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "TutorialHint", Color.white,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -110f), new Vector2(460f, 140f));
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -114f), new Vector2(500f, 156f));
             hRt.pivot = new Vector2(0f, 1f);
             UIStyleHelper.StyleBoard(hRt); // solid board, no hollow centre (tester 2026-11-30)
+            hRt.GetComponent<Image>().color = new Color(0.84f, 0.78f, 0.72f, 1f);
             hRt.GetComponent<Image>().raycastTarget = false;
-            // (user 2026-12-01: margins too small and too much text) 24 px padding, caption + one short body sentence
             var tutCap = UIStyleHelper.CreateCaptionText(hRt, "Cap", "Panduan hari pertama", TextAnchor.UpperLeft, UIStyleHelper.GoldBrass);
             tutCap.rectTransform.anchorMin = new Vector2(0f, 1f); tutCap.rectTransform.anchorMax = new Vector2(1f, 1f);
             tutCap.rectTransform.pivot = new Vector2(0.5f, 1f);
-            // (user 2026-12-01: "marginnya tolong", the old board put Lewati against the top edge) 32 px from the frame
-            tutCap.rectTransform.offsetMin = new Vector2(32f, -62f);
-            tutCap.rectTransform.offsetMax = new Vector2(-160f, -30f);
+            tutCap.rectTransform.offsetMin = new Vector2(32f, -64f);
+            tutCap.rectTransform.offsetMax = new Vector2(-172f, -28f);
             tutCap.alignment = TextAlignmentOptions.MidlineLeft;
             tutorialTxt = UIStyleHelper.CreateBodyText(hRt, "Hint", "", TextAnchor.UpperLeft, UIStyleHelper.TextBody);
             tutorialTxt.rectTransform.offsetMin = new Vector2(32f, 26f);
-            tutorialTxt.rectTransform.offsetMax = new Vector2(-32f, -70f);
-            tutorialTxt.enableAutoSizing = true; tutorialTxt.fontSizeMin = UIStyleHelper.CaptionSize; tutorialTxt.fontSizeMax = UIStyleHelper.BodySize;
+            tutorialTxt.rectTransform.offsetMax = new Vector2(-32f, -72f);
+            tutorialTxt.enableAutoSizing = true; tutorialTxt.fontSizeMin = UIStyleHelper.MinFontFit; tutorialTxt.fontSizeMax = UIStyleHelper.BodySize;
             var skip = UIStyleHelper.CreateButton(hRt, "BtnSkipTutorial", "Lewati", Tone.Slate, () =>
             {
                 var st = GameManager.Instance.State;
                 if (!st.story.storyFlags.Contains(TutorialGuide.DoneFlag)) st.story.storyFlags.Add(TutorialGuide.DoneFlag);
                 SaveManager.Save(st);
-            }, new Vector2(112f, 36f), Color.white);
+            }, new Vector2(124f, 38f), Color.white);
             var sk = (RectTransform)skip.transform;
             sk.anchorMin = sk.anchorMax = new Vector2(1f, 1f); // top row, beside the caption: the body gets the full width
             sk.pivot = new Vector2(1f, 1f);
@@ -248,12 +244,12 @@ namespace DermagaLestari
         void BuildDockBar()
         {
             var dockRoot = UIStyleHelper.CreatePanel(hudCanvas.transform, "DockBar", Color.clear,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 68f), new Vector2(1150f, 94f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(1240f, 96f));
             dockRoot.GetComponent<Image>().raycastTarget = false;
             dockBar = dockRoot.gameObject;
 
             var dockWood = UIStyleHelper.CreatePanel(dockRoot, "WoodFrame", Color.white,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 80f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 84f));
             UIStyleHelper.ApplySprite(dockWood.GetComponent<Image>(), UIStyleHelper.BarSprite);
             UIStyleHelper.AddFasteners((RectTransform)dockWood.transform, UIStyleHelper.PlateKind.Modal, 11f, 14f); // bolts as images: never squashed
             var dockHl = UIStyleHelper.AddHorizontalLayout(dockWood.gameObject, 7, 10);
@@ -263,50 +259,50 @@ namespace DermagaLestari
 
             // fewer, merged buttons (tester 2026-12-01: the dock bar was too busy). Kerja / Sampah only show when usable
             // and sit at the right end, so the core buttons never move.
-            var tile = new Vector2(88f, 62f);
+            var tile = new Vector2(96f, 66f);
             UIStyleHelper.CreateIconTileButton(dockWood, "BtnSell", "ico_coin", "Jual", Tone.Emerald, OpenSellPicker, tile);
             UIStyleHelper.CreateIconTileButton(dockWood, "BtnShop", "ico_shop", "Toko", Tone.Ocean, () => modals.OpenShop(), tile);
             UIStyleHelper.CreateIconTileButton(dockWood, "BtnRest", "ico_inn", "Istirahat", Tone.Amber, OpenRestPicker, tile);
             btnHarborHelper = UIStyleHelper.CreateIconTileButton(dockWood, "BtnHelper", "ico_work", "Kerja", Tone.Amber, () => modals.OpenHarborHelper(), tile);
             btnDisposeTrash = UIStyleHelper.CreateIconTileButton(dockWood, "BtnTrash", "ico_trash", "Sampah", Tone.Emerald, () => EcoPopulationManager.DisposeWrappersAtDock(GameManager.Instance.State), tile);
-            UIStyleHelper.CreateButton(dockWood, "BtnDepart", "MELAUT", Tone.Emerald, () => modals.OpenMapSelect(), new Vector2(150f, 60f), Color.white, "ico_sail");
+            UIStyleHelper.CreateButton(dockWood, "BtnDepart", "Melaut", Tone.Emerald, () => modals.OpenMapSelect(), new Vector2(160f, 64f), Color.white, "ico_sail");
             dockWoodRt = dockWood;
 
-            orbEnergyDock = UIStyleHelper.CreateOrbGauge(dockRoot, "OrbEnergy", "ico_energy", new Color(0.95f, 0.65f, 0.14f), 90f, "ENERGI");
+            orbEnergyDock = UIStyleHelper.CreateOrbGauge(dockRoot, "OrbEnergy", "ico_energy", new Color(0.95f, 0.65f, 0.14f), 90f, "Energi");
             orbEnergyDock.root.anchorMin = orbEnergyDock.root.anchorMax = new Vector2(0.5f, 0.5f);
             orbFuelDock = UIStyleHelper.CreateOrbGauge(dockRoot, "OrbFuel", "ico_fuel", new Color(0.14f, 0.70f, 0.94f), 90f, "BBM");
             orbFuelDock.root.anchorMin = orbFuelDock.root.anchorMax = new Vector2(0.5f, 0.5f);
         }
 
-        // ================================================================== Sea bar: [Tunggu][Bekal][Umpan] (CAST) [Pulang][Bubu][Sampah]
+        // ================================================================== Sea bar: [Tunggu][Bekal][Umpan] (Cast) [Pulang][Bubu][Sampah]
         void BuildSeaBar()
         {
             var seaRoot = UIStyleHelper.CreatePanel(hudCanvas.transform, "SeaBar", Color.clear,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 195f));
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 200f));
             seaRoot.pivot = new Vector2(0.5f, 0f);
             seaRoot.GetComponent<Image>().raycastTarget = false;
             seaBar = seaRoot.gameObject;
 
             var seaOrbs = UIStyleHelper.CreatePanel(seaRoot, "SeaOrbs", Color.clear,
-                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(18f, 22f), new Vector2(190f, 100f));
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(18f, 22f), new Vector2(196f, 104f));
             seaOrbs.pivot = new Vector2(0f, 0f);
             seaOrbs.GetComponent<Image>().raycastTarget = false;
-            orbEnergySea = UIStyleHelper.CreateOrbGauge(seaOrbs, "OrbEnergySea", "ico_energy", new Color(0.95f, 0.65f, 0.14f), 84f, "ENERGI");
+            orbEnergySea = UIStyleHelper.CreateOrbGauge(seaOrbs, "OrbEnergySea", "ico_energy", new Color(0.95f, 0.65f, 0.14f), 84f, "Energi");
             orbEnergySea.root.anchorMin = orbEnergySea.root.anchorMax = new Vector2(0f, 0.5f);
             orbEnergySea.root.anchoredPosition = new Vector2(42f, 8f);
             orbFuelSea = UIStyleHelper.CreateOrbGauge(seaOrbs, "OrbFuelSea", "ico_fuel", new Color(0.14f, 0.70f, 0.94f), 84f, "BBM");
             orbFuelSea.root.anchorMin = orbFuelSea.root.anchorMax = new Vector2(0f, 0.5f);
-            orbFuelSea.root.anchoredPosition = new Vector2(138f, 8f);
+            orbFuelSea.root.anchoredPosition = new Vector2(140f, 8f);
 
-            // one horizontal row centred on the CAST wheel; every button sits on the same centre line
+            // one horizontal row centred on the Cast wheel; every button sits on the same centre line
             var group = UIStyleHelper.CreatePanel(seaRoot, "SeaCenterControls", Color.clear,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(720f, 128f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(780f, 132f));
             group.pivot = new Vector2(0.5f, 0f);
             group.GetComponent<Image>().raycastTarget = false;
             seaControls = group.gameObject;
 
             const float castD = 118f, gap = 8f;
-            var tile = new Vector2(74f, 62f);
+            var tile = new Vector2(84f, 64f);
 
             var left = MakeRow(group, "LeftTools", new Vector2(1f, 0.5f), new Vector2(-castD * 0.5f - gap, 0f), TextAnchor.MiddleRight);
             var btnWait = UIStyleHelper.CreateIconTileButton(left, "BtnWaitSea", "ico_clock", "Tunggu", Tone.Slate, OpenWaitPicker, tile);
@@ -315,7 +311,7 @@ namespace DermagaLestari
             baitCountTxt = AddCornerCount(btnBait.transform);
             btnWait.transform.SetAsFirstSibling();
 
-            // CAST wheel: flat circle, icon and label centred inside (no arc, no white line)
+            // Cast wheel: flat circle, icon and label centred inside (no arc, no white line)
             var castGo = new GameObject("BtnCast");
             castGo.transform.SetParent(group, false);
             var castRt = castGo.AddComponent<RectTransform>();
@@ -329,13 +325,12 @@ namespace DermagaLestari
             btnCast.targetGraphic = castImg;
             btnCast.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); OnCastClicked(); });
             var castIco = UIStyleHelper.CreateIcon(castRt, "Ico", "ico_rod", 40f, Color.white);
-            castIco.rectTransform.anchorMin = castIco.rectTransform.anchorMax = new Vector2(0.5f, 0.58f);
-            var castLbl = UIStyleHelper.CreateText(castRt, "Lbl", "CAST", 18, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            castLbl.rectTransform.anchorMin = new Vector2(0.15f, 0.18f);
-            castLbl.rectTransform.anchorMax = new Vector2(0.85f, 0.40f);
+            castIco.rectTransform.anchorMin = castIco.rectTransform.anchorMax = new Vector2(0.5f, 0.60f);
+            var castLbl = UIStyleHelper.CreateText(castRt, "Lbl", "Cast", UIStyleHelper.TextRole.H3, Color.white, TextAnchor.MiddleCenter);
+            castLbl.rectTransform.anchorMin = new Vector2(0.15f, 0.16f);
+            castLbl.rectTransform.anchorMax = new Vector2(0.85f, 0.42f);
             castLbl.rectTransform.offsetMin = castLbl.rectTransform.offsetMax = Vector2.zero;
-            UIStyleHelper.Outline(castLbl, 0.24f, UIStyleHelper.InkDark);
-            UIStyleHelper.AddTooltip(castGo, "Lempar pancing (SPASI)");
+            UIStyleHelper.AddTooltip(castGo, "Lempar pancing (Spasi)");
 
             var right = MakeRow(group, "RightTools", new Vector2(0f, 0.5f), new Vector2(castD * 0.5f + gap, 0f), TextAnchor.MiddleLeft);
             UIStyleHelper.CreateIconTileButton(right, "BtnReturn", "ico_anchor", "Pulang", Tone.Slate,
@@ -345,37 +340,40 @@ namespace DermagaLestari
             btnCollectTrash = UIStyleHelper.CreateIconTileButton(right, "BtnClean", "ico_trash", "Sampah", Tone.Emerald,
                 () => EcoPopulationManager.CollectOceanTrash(GameManager.Instance.State, GameManager.Instance.State.currentLocation), tile);
 
-            trapInfoTxt = UIStyleHelper.CreateText(btnBubu.transform, "TrapInfo", "", 13, Color.white, TextAnchor.LowerCenter, FontStyle.Bold);
-            trapInfoTxt.rectTransform.anchorMin = trapInfoTxt.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            trapInfoTxt.rectTransform.pivot = new Vector2(0.5f, 0f);
-            trapInfoTxt.rectTransform.sizeDelta = new Vector2(230f, 52f);
-            trapInfoTxt.rectTransform.anchoredPosition = new Vector2(0f, 8f);
+            var trapBox = UIStyleHelper.CreatePanel(btnBubu.transform, "TrapInfoBox",
+                new Color(UIStyleHelper.InkDark.r, UIStyleHelper.InkDark.g, UIStyleHelper.InkDark.b, 0.86f),
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 8f), new Vector2(248f, 54f));
+            trapBox.pivot = new Vector2(0.5f, 0f);
+            UIStyleHelper.ApplySprite(trapBox.GetComponent<Image>(), UIStyleHelper.PillSprite);
+            trapBox.GetComponent<Image>().raycastTarget = false;
+            trapBox.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            trapInfoTxt = UIStyleHelper.CreateCaptionText(trapBox, "TrapInfo", "", TextAnchor.MiddleCenter, UIStyleHelper.TextBody);
+            trapInfoTxt.rectTransform.offsetMin = new Vector2(12f, 4f);
+            trapInfoTxt.rectTransform.offsetMax = new Vector2(-12f, -4f);
             trapInfoTxt.textWrappingMode = TextWrappingModes.NoWrap;
-            UIStyleHelper.Outline(trapInfoTxt, 0.22f, UIStyleHelper.InkDark);
-            trapInfoTxt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            trapInfoTxt.enableAutoSizing = true; trapInfoTxt.fontSizeMin = UIStyleHelper.MinFontFit; trapInfoTxt.fontSizeMax = UIStyleHelper.CaptionSize;
 
-            // Bottom-right: solid board with the fish swimming nearby (no hollow well, no label of our hook, no dot)
+            // Bottom-right: solid board with the fish swimming nearby
             var pCard = UIStyleHelper.CreatePanel(seaRoot, "SeaHabitatCard", Color.white,
-                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-18f, 18f), new Vector2(210f, 150f));
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-18f, 18f), new Vector2(224f, 156f));
             pCard.pivot = new Vector2(1f, 0f);
             UIStyleHelper.StyleBoard(pCard);
+            pCard.GetComponent<Image>().color = new Color(0.84f, 0.78f, 0.72f, 1f);
             pCard.GetComponent<Image>().raycastTarget = false;
             previewCard = pCard.gameObject;
 
             previewFishImg = UIStyleHelper.CreateThumbnailImage(pCard, "Thumb", "Fish_Kembung", "ico_fish", 86f);
-            previewFishImg.rectTransform.anchorMin = previewFishImg.rectTransform.anchorMax = new Vector2(0.5f, 0.60f);
-            previewFishImg.rectTransform.sizeDelta = new Vector2(140f, 74f);
+            previewFishImg.rectTransform.anchorMin = previewFishImg.rectTransform.anchorMax = new Vector2(0.5f, 0.62f);
+            previewFishImg.rectTransform.sizeDelta = new Vector2(144f, 76f);
 
-            previewNameTxt = UIStyleHelper.CreateText(pCard, "SpName", "", 15, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIStyleHelper.SetRole(previewNameTxt, UIStyleHelper.TextRole.H3);
+            previewNameTxt = UIStyleHelper.CreateText(pCard, "SpName", "", UIStyleHelper.TextRole.H3, UIStyleHelper.TextBody, TextAnchor.MiddleCenter);
             previewNameTxt.rectTransform.anchorMin = new Vector2(0f, 0f);
             previewNameTxt.rectTransform.anchorMax = new Vector2(1f, 0f);
             previewNameTxt.rectTransform.pivot = new Vector2(0.5f, 0f);
-            previewNameTxt.rectTransform.offsetMin = new Vector2(18f, 22f); // "Cari gerombolan ikan" fits at full size
-            previewNameTxt.rectTransform.offsetMax = new Vector2(-18f, 50f);
+            previewNameTxt.rectTransform.offsetMin = new Vector2(18f, 18f);
+            previewNameTxt.rectTransform.offsetMax = new Vector2(-18f, 52f);
             previewNameTxt.textWrappingMode = TextWrappingModes.NoWrap;
-            previewNameTxt.enableAutoSizing = true; previewNameTxt.fontSizeMin = UIStyleHelper.MinFontFit; previewNameTxt.fontSizeMax = 15;
-            UIStyleHelper.Outline(previewNameTxt, 0.16f, UIStyleHelper.InkDark);
+            previewNameTxt.enableAutoSizing = true; previewNameTxt.fontSizeMin = UIStyleHelper.MinFontFit; previewNameTxt.fontSizeMax = UIStyleHelper.H3Size;
         }
 
         static RectTransform MakeRow(RectTransform parent, string name, Vector2 pivot, Vector2 pos, TextAnchor align)
@@ -385,7 +383,7 @@ namespace DermagaLestari
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = pivot;
             rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(260f, 70f);
+            rt.sizeDelta = new Vector2(290f, 72f);
             var hl = UIStyleHelper.AddHorizontalLayout(rt.gameObject, 8, 0);
             hl.childAlignment = align;
             return rt;
@@ -394,11 +392,13 @@ namespace DermagaLestari
         static TextMeshProUGUI AddCornerCount(Transform tileBtn)
         {
             var dot = UIStyleHelper.CreatePanel(tileBtn, "Count", UIStyleHelper.Opaque(UIStyleHelper.InkDark),
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-4f, -4f), new Vector2(30f, 22f));
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-4f, -4f), new Vector2(32f, 24f));
             UIStyleHelper.ApplySprite(dot.GetComponent<Image>(), UIStyleHelper.PillSprite);
             dot.GetComponent<Image>().raycastTarget = false;
-            var t = UIStyleHelper.CreateText(dot, "N", "0", 14, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var t = UIStyleHelper.CreateCaptionText(dot, "N", "0", TextAnchor.MiddleCenter, Color.white);
+            UIStyleHelper.SetNumberFace(t);
             t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.enableAutoSizing = true; t.fontSizeMin = UIStyleHelper.MinFontFit; t.fontSizeMax = UIStyleHelper.CaptionSize;
             return t;
         }
 
@@ -412,16 +412,17 @@ namespace DermagaLestari
             var strip = UIStyleHelper.AddHeaderStrip(rt, 56f);
             minigamePanel = rt.gameObject;
 
-            mgTitleTxt = UIStyleHelper.CreateHeaderText(strip, "Title", "TARIK IKAN");
+            mgTitleTxt = UIStyleHelper.CreateHeaderText(strip, "Title", "Tarik ikan");
             mgTitleTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 2f);
             mgTitleTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -2f);
 
-            mgHintTxt = UIStyleHelper.CreateText(rt, "Hint", "", 15, UIStyleHelper.GoldBrass, TextAnchor.MiddleCenter, FontStyle.Bold);
+            mgHintTxt = UIStyleHelper.CreateBodyText(rt, "Hint", "", TextAnchor.MiddleCenter, UIStyleHelper.GoldBrass);
             mgHintTxt.rectTransform.anchorMin = new Vector2(0f, 1f); mgHintTxt.rectTransform.anchorMax = new Vector2(1f, 1f);
             mgHintTxt.rectTransform.pivot = new Vector2(0.5f, 1f);
-            mgHintTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.CardPad - 8f, -134f);
-            mgHintTxt.rectTransform.offsetMax = new Vector2(-(UIStyleHelper.CardPad - 8f), -72f);
-            mgHintTxt.enableAutoSizing = true; mgHintTxt.fontSizeMin = UIStyleHelper.MinFontFit; mgHintTxt.fontSizeMax = 15;
+            mgHintTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.BoardPad + 6f, -142f);
+            mgHintTxt.rectTransform.offsetMax = new Vector2(-(UIStyleHelper.BoardPad + 6f), -68f);
+            mgHintTxt.enableAutoSizing = true; mgHintTxt.fontSizeMin = UIStyleHelper.MinFontFit; mgHintTxt.fontSizeMax = UIStyleHelper.CaptionSize;
+            mgHintTxt.lineSpacing = 0f; // up to three lines of Domine must fit above the reel ring
 
             // ---- Tahan: a reel ring (not a Stardew bar; user 2026-12-01). The fish swims round the ring, holding turns the
             //      green catch arc clockwise, letting go lets it slip back. Inner gold ring = progress, centre = the fish.
@@ -480,11 +481,11 @@ namespace DermagaLestari
                 mgPips[i] = img;
             }
 
-            // ---- Buttons: TARIK (hold or press) and POTONG TALI
-            var btnReel = UIStyleHelper.CreateButton(rt, "BtnReel", "TARIK (SPASI)", Tone.Emerald, OnReelPressed, new Vector2(196, 48), Color.white, "ico_rod");
+            // ---- Buttons: Tarik (hold or press) and Potong tali
+            var btnReel = UIStyleHelper.CreateButton(rt, "BtnReel", "Tarik (Spasi)", Tone.Emerald, OnReelPressed, new Vector2(204, 50), Color.white, "ico_rod");
             var rr = (RectTransform)btnReel.transform;
             rr.anchorMin = rr.anchorMax = new Vector2(0.5f, 0f);
-            rr.anchoredPosition = new Vector2(-94f, 58f);
+            rr.anchoredPosition = new Vector2(-96f, 58f);
             var et = btnReel.gameObject.AddComponent<EventTrigger>();
             var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
             down.callback.AddListener(_ => reelHeld = true);
@@ -492,7 +493,7 @@ namespace DermagaLestari
             up.callback.AddListener(_ => reelHeld = false);
             et.triggers.Add(down); et.triggers.Add(up);
 
-            var btnCut = UIStyleHelper.CreateButton(rt, "BtnCut", "POTONG TALI", Tone.Crimson, CutLineEarly, new Vector2(160, 48), Color.white, "ico_close");
+            var btnCut = UIStyleHelper.CreateButton(rt, "BtnCut", "Potong tali", Tone.Crimson, CutLineEarly, new Vector2(168, 50), Color.white, "ico_close");
             var cr = (RectTransform)btnCut.transform;
             cr.anchorMin = cr.anchorMax = new Vector2(0.5f, 0f);
             cr.anchoredPosition = new Vector2(112f, 58f);
@@ -503,19 +504,19 @@ namespace DermagaLestari
         // ================================================================== Measuring step (3D fish + tape measure)
         void BuildMeasurePanel()
         {
-            var mc = UIStyleHelper.CreateModalCard(hudCanvas.transform, "MeasurePanel", new Vector2(960f, 640f), "Ukur Ikan", null, false, 64f, "ico_ruler");
+            var mc = UIStyleHelper.CreateModalCard(hudCanvas.transform, "MeasurePanel", new Vector2(960f, 650f), "Ukur Ikan", null, false, 64f, "ico_ruler");
             mc.backdrop.GetComponent<Image>().color = new Color(0.02f, 0.03f, 0.05f, 0.45f);
             measurePanel = mc.backdrop.gameObject;
             measureTitleTxt = mc.title;
 
-            var hint = UIStyleHelper.CreateBodyText(mc.body, "Hint", "Seret ujung meteran sampai ujung ekor. Tunggu ikan diam, lalu klik Catat Ukuran.", TextAnchor.MiddleCenter);
+            var hint = UIStyleHelper.CreateBodyText(mc.body, "Hint", "Seret ujung meteran sampai ujung ekor. Tunggu ikan diam, lalu klik Catat ukuran.", TextAnchor.MiddleCenter);
             hint.rectTransform.anchorMin = new Vector2(0f, 1f); hint.rectTransform.anchorMax = new Vector2(1f, 1f);
             hint.rectTransform.pivot = new Vector2(0.5f, 1f);
-            hint.rectTransform.sizeDelta = new Vector2(0f, 44f);
+            hint.rectTransform.sizeDelta = new Vector2(0f, 48f);
             hint.rectTransform.anchoredPosition = Vector2.zero;
 
             float w = 840f, h = w * MeasureStage.TexH / MeasureStage.TexW;
-            var well = UIStyleHelper.CreatePanel(mc.body, "Well", UIStyleHelper.NavyInset, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(w + 16f, h + 16f));
+            var well = UIStyleHelper.CreatePanel(mc.body, "Well", UIStyleHelper.NavyInset, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 16f), new Vector2(w + 16f, h + 16f));
             UIStyleHelper.StyleCard(well, false, UIStyleHelper.NavyInset); // dark well: deck planks on a wooden board would blend
             var imgGo = new GameObject("Board");
             imgGo.transform.SetParent(mc.body, false);
@@ -523,7 +524,7 @@ namespace DermagaLestari
             var irt = measureImg.rectTransform;
             irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f);
             irt.sizeDelta = new Vector2(w, h);
-            irt.anchoredPosition = new Vector2(0f, 18f); // clear of the hint above and the button below
+            irt.anchoredPosition = new Vector2(0f, 16f); // clear of the hint above and the button below
             var drag = imgGo.AddComponent<MeasureDrag>();
             drag.onMoveUV = uv => { var st = MeasureStage.Instance; if (st != null) st.SetTapeFromViewport(uv); };
 
@@ -532,37 +533,38 @@ namespace DermagaLestari
             tapeHandle.SetParent(irt, false);
             tapeHandle.anchorMin = tapeHandle.anchorMax = Vector2.zero;
             tapeHandle.pivot = new Vector2(0.5f, 0f);
-            tapeHandle.sizeDelta = new Vector2(100f, 40f);
+            tapeHandle.sizeDelta = new Vector2(106f, 40f);
             var readBox = UIStyleHelper.CreatePanel(tapeHandle, "Read", UIStyleHelper.Opaque(UIStyleHelper.InkDark),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(96f, 34f)); // under the hook, clear of the tail
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(104f, 38f)); // under the hook, clear of the tail
             UIStyleHelper.ApplySprite(readBox.GetComponent<Image>(), UIStyleHelper.PillSprite);
             readBox.GetComponent<Image>().raycastTarget = false;
-            measureReadTxt = UIStyleHelper.CreateText(readBox, "Txt", "0 cm", 16, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            measureReadTxt = UIStyleHelper.CreateCaptionText(readBox, "Txt", "0 cm", TextAnchor.MiddleCenter, Color.white);
+            UIStyleHelper.SetNumberFace(measureReadTxt);
             measureReadTxt.textWrappingMode = TextWrappingModes.NoWrap;
 
-            var btn = UIStyleHelper.CreateButton(mc.body, "BtnRecord", "CATAT UKURAN", Tone.Emerald, RecordMeasurement, new Vector2(260f, 50f), Color.white, "ico_ruler");
+            var btn = UIStyleHelper.CreateButton(mc.body, "BtnRecord", "Catat ukuran", Tone.Emerald, RecordMeasurement, new Vector2(270f, 52f), Color.white, "ico_ruler");
             var brt = (RectTransform)btn.transform;
             brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0f);
-            brt.anchoredPosition = new Vector2(0f, 22f);
+            brt.anchoredPosition = new Vector2(0f, 20f);
 
             measurePanel.SetActive(false);
         }
 
-        // ================================================================== Catch card: no LEGAL tag, no Lm, no price (check the book)
+        // ================================================================== Catch card: no legal tag, no Lm, no price (check the book)
         void BuildCatchSortPanel()
         {
-            var mc = UIStyleHelper.CreateModalCard(hudCanvas.transform, "CatchSortPanel", new Vector2(640f, 400f), "Hasil Tangkapan", null, false, 64f, "ico_fish");
+            var mc = UIStyleHelper.CreateModalCard(hudCanvas.transform, "CatchSortPanel", new Vector2(660f, 420f), "Hasil Tangkapan", null, false, 64f, "ico_fish");
             mc.backdrop.GetComponent<Image>().color = new Color(0.02f, 0.03f, 0.05f, 0.45f);
             catchPanel = mc.backdrop.gameObject;
             catchTitleTxt = mc.title;
 
             var frame = UIStyleHelper.CreatePanel(mc.body, "ThumbFrame", new Color(0.10f, 0.17f, 0.24f, 1f),
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -4f), new Vector2(200f, 170f));
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -4f), new Vector2(204f, 174f));
             frame.pivot = new Vector2(0f, 1f);
             UIStyleHelper.ApplySprite(frame.GetComponent<Image>(), UIStyleHelper.RoundedSprite);
-            catchThumbImg = UIStyleHelper.CreateThumbnailImage(frame, "FishThumb", "Fish_Kembung", "ico_fish", 170f);
+            catchThumbImg = UIStyleHelper.CreateThumbnailImage(frame, "FishThumb", "Fish_Kembung", "ico_fish", 174f);
             catchThumbImg.rectTransform.anchorMin = catchThumbImg.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            catchThumbImg.rectTransform.sizeDelta = new Vector2(176f, 150f);
+            catchThumbImg.rectTransform.sizeDelta = new Vector2(180f, 152f);
             catchGradeStar = UIStyleHelper.CreateIcon(frame, "GradeStar", "badge_star_gold", 30f, Color.white);
             catchGradeStar.rectTransform.anchorMin = catchGradeStar.rectTransform.anchorMax = new Vector2(1f, 1f);
             catchGradeStar.rectTransform.anchoredPosition = new Vector2(-20f, -20f);
@@ -570,24 +572,25 @@ namespace DermagaLestari
             catchSizeTxt = UIStyleHelper.CreateBodyText(mc.body, "Info", "", TextAnchor.MiddleLeft);
             catchSizeTxt.rectTransform.anchorMin = new Vector2(0f, 1f); catchSizeTxt.rectTransform.anchorMax = new Vector2(1f, 1f);
             catchSizeTxt.rectTransform.pivot = new Vector2(0f, 1f);
-            catchSizeTxt.rectTransform.offsetMin = new Vector2(222f, -124f);
+            catchSizeTxt.rectTransform.offsetMin = new Vector2(224f, -134f);
             catchSizeTxt.rectTransform.offsetMax = new Vector2(0f, -4f);
+            catchSizeTxt.enableAutoSizing = true; catchSizeTxt.fontSizeMin = UIStyleHelper.MinFontFit; catchSizeTxt.fontSizeMax = UIStyleHelper.BodySize;
 
-            var bBook = UIStyleHelper.CreateButton(mc.body, "BtnBook", "CEK BUKU SAKU", Tone.Ocean,
-                () => { if (pendingSortFish != null) { TutorialGuide.BookChecked = true; modals.OpenReferenceAt(pendingSortFish.speciesId); } }, new Vector2(240f, 46f), Color.white, "ico_book");
+            var bBook = UIStyleHelper.CreateButton(mc.body, "BtnBook", "Cek buku saku", Tone.Ocean,
+                () => { if (pendingSortFish != null) { TutorialGuide.BookChecked = true; modals.OpenReferenceAt(pendingSortFish.speciesId); } }, new Vector2(256f, 48f), Color.white, "ico_book");
             var bb = (RectTransform)bBook.transform;
             bb.anchorMin = bb.anchorMax = new Vector2(0f, 1f);
             bb.pivot = new Vector2(0f, 1f);
-            bb.anchoredPosition = new Vector2(222f, -128f);
+            bb.anchoredPosition = new Vector2(224f, -142f);
 
-            var btnRel = UIStyleHelper.CreateButton(mc.body, "BtnRelease", "LEPAS", Tone.Emerald, () => ResolveSort(false), new Vector2(240, 52), Color.white, "ico_leaf");
+            var btnRel = UIStyleHelper.CreateButton(mc.body, "BtnRelease", "Lepas", Tone.Emerald, () => ResolveSort(false), new Vector2(246, 52), Color.white, "ico_leaf");
             var r1 = (RectTransform)btnRel.transform;
             r1.anchorMin = r1.anchorMax = new Vector2(0.5f, 0f);
-            r1.anchoredPosition = new Vector2(-132f, 30f);
-            var btnKeep = UIStyleHelper.CreateButton(mc.body, "BtnKeep", "SIMPAN", Tone.Ocean, () => ResolveSort(true), new Vector2(240, 52), Color.white, "ico_crate");
+            r1.anchoredPosition = new Vector2(-134f, 26f);
+            var btnKeep = UIStyleHelper.CreateButton(mc.body, "BtnKeep", "Simpan", Tone.Ocean, () => ResolveSort(true), new Vector2(246, 52), Color.white, "ico_crate");
             var r2 = (RectTransform)btnKeep.transform;
             r2.anchorMin = r2.anchorMax = new Vector2(0.5f, 0f);
-            r2.anchoredPosition = new Vector2(132f, 30f);
+            r2.anchoredPosition = new Vector2(134f, 26f);
 
             catchPanel.SetActive(false);
         }
@@ -600,10 +603,10 @@ namespace DermagaLestari
             t.rectTransform.anchorMin = new Vector2(0f, 0.5f); t.rectTransform.anchorMax = new Vector2(1f, 1f);
             t.rectTransform.offsetMin = t.rectTransform.offsetMax = Vector2.zero;
 
-            var b1 = UIStyleHelper.CreateButton(mc.body, "Store", "Simpan ke Tong", Tone.Emerald, () => ResolveWrapper(true), new Vector2(210, 52), Color.white, "ico_trash");
-            var r1 = (RectTransform)b1.transform; r1.anchorMin = r1.anchorMax = new Vector2(0.5f, 0.3f); r1.anchoredPosition = new Vector2(-114f, 0f);
-            var b2 = UIStyleHelper.CreateButton(mc.body, "Throw", "Buang ke Laut", Tone.Crimson, () => ResolveWrapper(false), new Vector2(210, 52), Color.white, "ico_siren");
-            var r2 = (RectTransform)b2.transform; r2.anchorMin = r2.anchorMax = new Vector2(0.5f, 0.3f); r2.anchoredPosition = new Vector2(114f, 0f);
+            var b1 = UIStyleHelper.CreateButton(mc.body, "Store", "Simpan ke tong", Tone.Emerald, () => ResolveWrapper(true), new Vector2(220, 52), Color.white, "ico_trash");
+            var r1 = (RectTransform)b1.transform; r1.anchorMin = r1.anchorMax = new Vector2(0.5f, 0.3f); r1.anchoredPosition = new Vector2(-118f, 0f);
+            var b2 = UIStyleHelper.CreateButton(mc.body, "Throw", "Buang ke laut", Tone.Crimson, () => ResolveWrapper(false), new Vector2(220, 52), Color.white, "ico_siren");
+            var r2 = (RectTransform)b2.transform; r2.anchorMin = r2.anchorMax = new Vector2(0.5f, 0.3f); r2.anchoredPosition = new Vector2(118f, 0f);
             wrapperPanel.SetActive(false);
         }
 
@@ -634,7 +637,7 @@ namespace DermagaLestari
             UIStyleHelper.SetBadgeTone(badgeHold, s.storage.Count >= maxStore ? Tone.Amber : Tone.Slate);
 
             bool ecolabel = EconomyManager.HasEcolabelBonus(s);
-            badgeRep.value.text = ecolabel ? $"{s.reputation} EKO" : $"{s.reputation}";
+            badgeRep.value.text = ecolabel ? $"{s.reputation} Eko" : $"{s.reputation}";
             UIStyleHelper.SetBadgeTone(badgeRep, ecolabel ? Tone.Emerald : Tone.Amber);
 
             badgeSus.value.text = $"{s.suspicion}%";
@@ -658,8 +661,8 @@ namespace DermagaLestari
                 btnDisposeTrash.gameObject.SetActive(trash);
                 // the wooden bar grows with the number of buttons so it never has empty gaps
                 int n = 3 + (work ? 1 : 0) + (trash ? 1 : 0);
-                float barW = 80f + n * 88f + n * 7f + 150f;
-                dockWoodRt.sizeDelta = new Vector2(barW, 80f);
+                float barW = 80f + n * 96f + n * 7f + 160f;
+                dockWoodRt.sizeDelta = new Vector2(barW, 84f);
                 orbEnergyDock.root.anchoredPosition = new Vector2(-(barW * 0.5f + 58f), 4f); // orbs hug the bar
                 orbFuelDock.root.anchoredPosition = new Vector2(barW * 0.5f + 58f, 4f);
             }
@@ -922,10 +925,10 @@ namespace DermagaLestari
         {
             pendingSortFish = fish;
             var spec = GameDatabase.GetSpecies(fish.speciesId);
-            catchTitleTxt.text = fish.speciesName.ToUpperInvariant();
+            catchTitleTxt.text = fish.speciesName;
             catchThumbImg.sprite = UIStyleHelper.GetThumbnail(spec != null ? spec.modelId : "", "ico_fish");
             catchGradeStar.gameObject.SetActive(fish.isGradeA);
-            catchSizeTxt.text = $"<b>Panjang terukur: {measured} cm</b>\nCek batas ukuran dan status perlindungan di Buku Saku, lalu putuskan.";
+            catchSizeTxt.text = $"<color=#F0C04E>Panjang terukur: {measured} cm</color>\nCek batas ukuran dan status perlindungan di Buku Saku, lalu putuskan.";
             catchPanel.SetActive(true);
         }
 
@@ -1029,7 +1032,7 @@ namespace DermagaLestari
                 lines = new[]
                 {
                     new DialogueLine("sabar", who, "Bubu itu tanam lalu panen. Cari tanda ikan: gelembung yang naik ke permukaan. Gerombolannya ada di sekitar gelembung, bukan persis di bawahnya."),
-                    new DialogueLine("sabar", who, "Lihat bintik plankton yang hanyut, itu arah arus. Bau umpan terbawa ke hilir, jadi pasang bubu di HULU gerombolan, kira-kira 5 sampai 15 meter."),
+                    new DialogueLine("sabar", who, "Lihat bintik plankton yang hanyut, itu arah arus. Bau umpan terbawa ke hilir, jadi pasang bubu di hulu gerombolan, kira-kira 5 sampai 15 meter."),
                     new DialogueLine("sabar", who, "Pasang di pasir atau lamun, jangan di atas karang. Rendam sekitar 8 jam: pakai tombol Tunggu, atau tinggal semalam, tapi jangan lebih dari sehari."),
                     new DialogueLine("sabar", who, "Celah pelolosan membuat ikan kecil keluar sendiri. Lobster dan rajungan yang bertelur atau di bawah ukuran minimum legal tetap wajib dilepas.")
                 },
@@ -1054,7 +1057,7 @@ namespace DermagaLestari
             }
             bool onCoral, nearCoral;
             TrapLogic.ClassifySeabed(new Vector2(drop.x, drop.z), out onCoral, out nearCoral);
-            string seabed = onCoral ? "<color=#F87171>KARANG HIDUP (bubu akan merusaknya)</color>"
+            string seabed = onCoral ? "<color=#F87171>Karang hidup (bubu akan merusaknya)</color>"
                 : nearCoral ? "<color=#FACC15>pasir dekat karang (tali bisa tersangkut)</color>"
                 : "<color=#34D399>pasir / lamun (aman)</color>";
             string bait = s.activeBaitId == "cons_bait_udang" ? "udang (menarik kerapu, lobster)"
