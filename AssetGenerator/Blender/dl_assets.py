@@ -17,6 +17,7 @@ from mathutils import Matrix, Vector, Euler
 import dl_lib as L
 import dl_assets_docs as D
 import dl_assets_gear as G
+import dl_assets_people as P
 import dl_assets_species as S2
 from dl_lib import Builder, TILE
 
@@ -119,7 +120,7 @@ MATS = {
     "M_BatikRed": ("T_BatikRed", (1, 1, 1), 0, 0.2, 0.6, None),
     "M_Plaid": ("T_Plaid", (1, 1, 1), 0, 0.2, 0.6, None),
     "M_Straw": ("T_Straw", (1, 1, 1), 0, 0.15, 0.4, None),
-    "M_Skin": (None, (0.56, 0.35, 0.23), 0, 0.35, 1.0, None),
+    "M_Skin": (None, P.SKIN_LINEAR, 0, 0.35, 1.0, None),
     "M_ClothNavy": ("T_Noise", (0.12, 0.16, 0.30), 0, 0.2, 1.0, None),
     "M_ClothKhaki": ("T_Noise", (0.62, 0.56, 0.40), 0, 0.2, 1.0, None),
     "M_ClothDark": ("T_Noise", (0.12, 0.12, 0.13), 0, 0.2, 1.0, None),
@@ -190,6 +191,7 @@ MATS = {
     "M_Mud": ("T_Sand", (0.55, 0.45, 0.35), 0, 0.3, 3.0, None),
 }
 MATS.update(S2.MATS)   # priority-A species + handheld gear (dl_assets_species.py)
+MATS.update(P.MATS)    # painted heads, eyes and clothes of the story NPCs (dl_assets_people.py)
 
 def build_materials():
     L.MATERIALS.clear()
@@ -1249,6 +1251,7 @@ ASSETS = {
     **D.ASSETS,
     **G.ASSETS,
     **S2.ASSETS,
+    **P.ASSETS,
 }
 # per-asset-group source .blend files (MASTER doc: Blender/<group>.blend)
 BLEND_GROUPS = {
@@ -1345,6 +1348,7 @@ def run(names):
     bpy.context.preferences.filepaths.save_version = 0  # no .blend1 copies in Blender/
     if "textures" in names or "all" in names:
         log.append(("textures", build_textures()))
+    P.ensure_textures()
     build_materials()
     root = L.get_collection("DL_Assets")
     todo = list(ASSETS) if "all" in names else [n for n in names if n in ASSETS]
