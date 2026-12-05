@@ -1921,12 +1921,12 @@
   },
   {
    "name": "M_Skin",
-   "albedo": "T_Noise_A",
-   "normal": "T_Noise_N",
+   "albedo": "",
+   "normal": "",
    "color": [
-    0.62,
-    0.42,
-    0.3
+    0.56,
+    0.35,
+    0.23
    ],
    "metallic": 0,
    "smoothness": 0.35,

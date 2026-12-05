@@ -119,7 +119,7 @@ MATS = {
     "M_BatikRed": ("T_BatikRed", (1, 1, 1), 0, 0.2, 0.6, None),
     "M_Plaid": ("T_Plaid", (1, 1, 1), 0, 0.2, 0.6, None),
     "M_Straw": ("T_Straw", (1, 1, 1), 0, 0.15, 0.4, None),
-    "M_Skin": ("T_Noise", (0.62, 0.42, 0.30), 0, 0.35, 1.0, None),
+    "M_Skin": (None, (0.56, 0.35, 0.23), 0, 0.35, 1.0, None),
     "M_ClothNavy": ("T_Noise", (0.12, 0.16, 0.30), 0, 0.2, 1.0, None),
     "M_ClothKhaki": ("T_Noise", (0.62, 0.56, 0.40), 0, 0.2, 1.0, None),
     "M_ClothDark": ("T_Noise", (0.12, 0.12, 0.13), 0, 0.2, 1.0, None),

@@ -389,63 +389,166 @@ NPC_SPEC = {
 }
 
 
+def _ring(x, y, z, rx, ry, seg):
+    return [Vector((x + math.cos(2 * math.pi * k / seg) * rx, y + math.sin(2 * math.pi * k / seg) * ry, z)) for k in range(seg)]
+
+
+def _skin(b, rows, mat, seg=12):
+    """Closed tube through horizontal ellipse rings (x, y, z, rx, ry): one continuous limb or body, no ball joints."""
+    return b.loft([_ring(*r, seg) for r in rows], mat, smooth=True, uv_custom=False)
+
+
+def _open_wrap(b, rows, mat, seg=18):
+    """Ellipse rings (z, rx, ry, cy, gap) left open toward the face (-Y); gap = half angle of the opening in degrees."""
+    secs = []
+    for z, rx, ry, cy, gap in rows:
+        a0 = math.radians(270 + gap); a1 = math.radians(270 + 360 - gap)
+        secs.append([Vector((math.cos(a) * rx, cy + math.sin(a) * ry, z))
+                     for a in (a0 + (a1 - a0) * k / seg for k in range(seg + 1))])
+    faces = b.loft(secs, mat, smooth=True, uv_custom=False, closed=False)
+    for f in faces: f.normal_update()
+    # loft winds inward for rings listed counter-clockwise and rows going up: flip so the cloth faces outward
+    up = rows[-1][0] > rows[0][0]
+    if up:
+        import bmesh
+        bmesh.ops.reverse_faces(b.bm, faces=faces)
+    return faces
+
+
 def asset_npc2(col, kind):
+    """Story NPCs, rebuilt 2026-12-05 (user: the people looked odd): continuous torso, limbs and hips, shaped head,
+    hands with thumbs and a wrapped kerudung instead of stacked cylinders and balls. Front = -Y, feet at z 0."""
     A = _h(); T = A.T
     sp = NPC_SPEC[kind]; pre = sp["pre"]; belly = sp["belly"]; fem = sp["female"]
-    sw = 0.9 if fem else 1.0
+    sw = 0.9 if fem else 1.0          # shoulder / hip width
+    shirt, lower, skirt = sp["shirt"], sp["lower"], sp["skirt"]
     b = Builder(pre + "_Body")
+
+    # ---- legs and feet
+    shorts = kind == "raka"
     for s in (1, -1):
-        b.cyl((s * 0.1 * sw, 0, 0.08), (s * 0.1 * sw, 0, 0.75), 0.06, 0.07, sp["legs"], seg=8)
-        b.box((0.1, 0.22, 0.06), "M_ClothDark", loc=(s * 0.1 * sw, -0.04, 0.03), bevel=0.02)
-    if sp["skirt"] == "sarung":
-        b.lathe([(0.0, 0.35), (0.2, 0.35), (0.2, 0.6), (0.19, 0.9), (0, 0.95)], sp["lower"], seg=14)
-    elif sp["skirt"] == "long":
-        b.lathe([(0.0, 0.06), (0.24, 0.06), (0.2, 0.5), (0.17, 0.9), (0, 0.95)], sp["lower"], seg=14)
-        b.box((0.26, 0.02, 0.45), "M_ClothWhite", loc=(0, -0.19, 0.68))         # apron
+        x = s * 0.095 * sw
+        if skirt is None:
+            if shorts:
+                _skin(b, [(x, 0, 0.47, 0.072, 0.078), (x, 0, 0.66, 0.084, 0.09), (x * 0.92, 0, 0.90, 0.094, 0.10)], lower)
+                _skin(b, [(x, 0.005, 0.09, 0.037, 0.04), (x, 0.012, 0.31, 0.058, 0.064), (x, 0, 0.50, 0.054, 0.058)], "M_Skin")
+            else:
+                _skin(b, [(x, 0.005, 0.09, 0.052, 0.056), (x, 0.008, 0.31, 0.062, 0.068), (x, 0, 0.50, 0.068, 0.072),
+                          (x, 0, 0.68, 0.082, 0.087), (x * 0.92, 0, 0.90, 0.095, 0.10)], lower)
+        else:
+            _skin(b, [(x, 0.005, 0.07, 0.036, 0.04), (x, 0.005, 0.36, 0.05, 0.054)], "M_Skin")
+        if kind in ("larasati", "darma"):     # closed shoes
+            b.sphere((0.058, 0.125, 0.05), "M_ClothDark", loc=(x, -0.035, 0.048), seg=12, rings=8)
+        else:                                  # sandals: bare foot on a sole
+            b.sphere((0.047, 0.11, 0.036), "M_Skin", loc=(x, -0.032, 0.054), seg=12, rings=8)
+            b.box((0.105, 0.24, 0.022), "M_ClothDark", loc=(x, -0.03, 0.013), bevel=0.01, smooth=True)
+            b.box((0.1, 0.022, 0.012), "M_ClothDark", loc=(x, -0.055, 0.09), bevel=0.004)
+
+    # ---- hips, sarung or long kain
+    bw = 1.0 + max(0.0, belly - 1.0) * 0.4     # hips grow far less than the belly
+    if skirt == "sarung":
+        _skin(b, [(0, 0, 0.23, 0.17, 0.122), (0, 0, 0.55, 0.168, 0.12), (0, 0, 0.90, 0.176 * bw, 0.132 * bw),
+                  (0, 0, 1.00, 0.165 * bw, 0.128 * bw)], lower, seg=18)
+        _skin(b, [(0, -0.002, 0.945, 0.183 * bw, 0.14 * bw), (0, -0.002, 1.005, 0.174 * bw, 0.137 * bw)], lower, seg=18)  # roll
+    elif skirt == "long":
+        _skin(b, [(0, 0, 0.09, 0.2, 0.15), (0, 0, 0.45, 0.17, 0.128), (0, 0, 0.82, 0.18, 0.132), (0, 0, 1.00, 0.148, 0.11)],
+              lower, seg=20)
+        # apron: a curved panel lying on the front of the kain
+        secs = []
+        for z, rx, ry in ((0.45, 0.17, 0.128), (0.82, 0.18, 0.132), (1.00, 0.148, 0.11), (1.03, 0.148, 0.11)):
+            secs.append([Vector((math.cos(a) * (rx + 0.012), math.sin(a) * (ry + 0.012), z))
+                         for a in (math.radians(228 + 84 * k / 8) for k in range(9))])
+        apron = b.loft(secs, "M_ClothWhite", smooth=True, uv_custom=False, closed=False)
+        import bmesh
+        bmesh.ops.reverse_faces(b.bm, faces=apron)
     else:
-        b.lathe([(0, 0.7), (0.2 * sw, 0.7), (0.19 * belly * sw, 0.9), (0, 0.95)], sp["lower"], seg=14)
-    secs = []
-    for z, rx, ry in ((0.88, 0.19, 0.13), (1.0, 0.2 * belly, 0.15 * belly), (1.15, 0.21 * belly, 0.15 * belly),
-                      (1.3, 0.22, 0.13), (1.42, 0.2, 0.12), (1.47, 0.08, 0.07)):
-        secs.append([Vector((math.cos(a) * rx * sw, math.sin(a) * ry, z)) for a in (2 * math.pi * k / 14 for k in range(14))])
-    b.loft(secs, sp["shirt"], smooth=True, uv_custom=False)
-    b.cyl((0, 0, 1.44), (0, 0, 1.56), 0.05, 0.05, "M_Skin", seg=8)
-    for s in (1, -1):
-        sh = Vector((s * 0.24 * sw, 0, 1.4)); el = Vector((s * 0.3 * sw, -0.03, 1.12)); wr = Vector((s * 0.27 * sw, -0.12, 0.9))
-        b.cyl(sh, el, 0.055, 0.05, sp["shirt"], seg=8)
-        b.sphere(0.055, sp["shirt"], loc=sh, seg=8, rings=6)
-        b.cyl(el, wr, 0.045, 0.038, sp["shirt"] if fem else "M_Skin", seg=8)
-        b.sphere(0.05, "M_Skin", loc=wr + Vector((0, -0.02, -0.04)), seg=8, rings=6)
-    if kind == "larasati":
+        _skin(b, [(0, 0, 0.80, 0.15 * sw, 0.10), (0, 0, 0.87, 0.18 * sw * bw, 0.125 * bw),
+                  (0, 0, 0.99, 0.162 * sw * bw, 0.118 * bw)], lower, seg=18)
+
+    # ---- torso: waist, chest, sloping shoulders
+    waist = 0.152 * belly
+    _skin(b, [(0, -0.012 * (belly - 1) * 4, 0.96, waist * sw, 0.11 * belly),
+              (0, -0.02 * max(0.0, belly - 1) * 4, 1.09, 0.16 * belly * sw, 0.115 * belly * (1.1 if belly > 1.1 else 1.0)),
+              (0, -0.004, 1.24, 0.188 * sw * (1 + (belly - 1) * 0.3), 0.122),
+              (0, 0, 1.34, 0.205 * sw, 0.112),
+              (0, 0.004, 1.41, 0.175 * sw, 0.092),
+              (0, 0.006, 1.455, 0.085, 0.07)], shirt, seg=18)
+    if not skirt:      # belt
+        _skin(b, [(0, -0.005, 0.965, 0.158 * sw * bw, 0.117 * bw), (0, -0.005, 1.0, 0.158 * sw * bw, 0.117 * bw)],
+              "M_Wood" if kind == "raka" else "M_ClothDark", seg=18)
+    _skin(b, [(0, 0.004, 1.43, 0.05, 0.05), (0, 0.0, 1.53, 0.044, 0.046), (0, 0.0, 1.60, 0.046, 0.05)], "M_Skin")   # neck
+    if not fem:        # collar flaps
         for s in (1, -1):
-            b.box((0.12, 0.13, 0.025), "M_PlasticOrange", loc=(s * 0.2, 0, 1.44))
-        b.box((0.07, 0.02, 0.05), "M_PaintYellow", loc=(0.09, -0.125, 1.3))
-        b.box((0.4, 0.02, 0.04), "M_ClothDark", loc=(0, -0.14, 0.93))
-    b.finish(col)
-    h = Builder(pre + "_Head"); hz = 1.56
-    h.sphere((0.11, 0.12, 0.13), "M_Skin", loc=(0, 0, hz + 0.11), seg=14, rings=10)
-    h.sphere(0.022, "M_Skin", loc=(0, -0.12, hz + 0.1))
+            b.box((0.062, 0.01, 0.022), shirt, loc=(s * 0.036, -0.074, 1.437), rot=(math.radians(-24), s * math.radians(38), 0),
+                  bevel=0.003, smooth=True)
+
+    # ---- arms: one piece from the shoulder to the wrist, hands with a thumb
+    long_sleeve = fem
+    reach = 1.0 + max(0.0, belly - 1.0) * 0.55
     for s in (1, -1):
-        h.sphere(0.014, "M_Eye", loc=(s * 0.04, -0.105, hz + 0.135))
-        h.box((0.04, 0.01, 0.01), "M_Hair", loc=(s * 0.04, -0.11, hz + 0.165))
-        h.sphere((0.02, 0.012, 0.03), "M_Skin", loc=(s * 0.11, 0, hz + 0.11))
-    h.box((0.05, 0.01, 0.008), "M_PaintRed", loc=(0, -0.118, hz + 0.055))
+        w = s * sw * reach
+        upper = [(w * 0.262, -0.004, 1.12, 0.043, 0.045), (w * 0.238, 0.0, 1.25, 0.05, 0.053),
+                 (w * 0.205, 0.002, 1.35, 0.063, 0.062), (w * 0.155, 0.004, 1.40, 0.052, 0.05)]
+        fore = [(w * 0.285, -0.06, 0.875, 0.027, 0.029), (w * 0.278, -0.03, 0.99, 0.038, 0.041),
+                (w * 0.262, -0.004, 1.12, 0.043, 0.045)]
+        _skin(b, upper, shirt)
+        _skin(b, fore, shirt if long_sleeve else "M_Skin")
+        if not long_sleeve:     # sleeve hem
+            _skin(b, [(w * 0.264, -0.006, 1.108, 0.05, 0.052), (w * 0.26, -0.003, 1.145, 0.05, 0.052)], shirt)
+        b.sphere((0.026, 0.037, 0.058), "M_Skin", loc=(w * 0.288, -0.07, 0.825), seg=10, rings=8)
+        b.cyl((w * 0.28, -0.083, 0.855), (w * 0.268, -0.108, 0.815), 0.014, 0.01, "M_Skin", seg=6)
+
+    if kind == "larasati":     # PSDKP uniform: epaulettes, chest badge, pocket flaps, button line
+        for s in (1, -1):
+            b.box((0.09, 0.055, 0.012), "M_ClothDark", loc=(s * 0.135, 0, 1.425), rot=(0, s * math.radians(24), 0), bevel=0.004)
+            b.box((0.022, 0.057, 0.014), "M_PaintYellow", loc=(s * 0.135, 0, 1.427), rot=(0, s * math.radians(24), 0))
+            b.box((0.075, 0.012, 0.018), "M_ClothDark", loc=(s * 0.075, -0.121, 1.27), bevel=0.003)
+        b.box((0.042, 0.012, 0.03), "M_PaintYellow", loc=(0.085, -0.122, 1.31), bevel=0.006)
+        b.box((0.014, 0.01, 0.3), "M_ClothDark", loc=(0, -0.121, 1.15))
+        b.box((0.055, 0.012, 0.035), "M_PaintYellow", loc=(0, -0.122, 0.982), bevel=0.004)
+    b.finish(col)
+
+    # ---- head
+    h = Builder(pre + "_Head"); hz = 1.56
+    _skin(h, [(0, -0.028, 1.562, 0.03, 0.028), (0, -0.016, 1.585, 0.064, 0.07), (0, -0.004, 1.63, 0.09, 0.096),
+              (0, 0.0, 1.68, 0.102, 0.108), (0, 0.003, 1.735, 0.1, 0.108), (0, 0.006, 1.78, 0.079, 0.087),
+              (0, 0.006, 1.802, 0.04, 0.044)], "M_Skin", seg=18)
+    _skin(h, [(0, -0.115, 1.636, 0.017, 0.012), (0, -0.112, 1.652, 0.019, 0.018), (0, -0.103, 1.70, 0.008, 0.009)],
+          "M_Skin", seg=8)   # nose
+    for s in (1, -1):
+        h.sphere((0.015, 0.007, 0.01), "M_ClothWhite", loc=(s * 0.038, -0.1035, 1.69), seg=10, rings=6)
+        h.sphere((0.009, 0.006, 0.0095), "M_Eye", loc=(s * 0.037, -0.109, 1.69), seg=8, rings=6)
+        h.box((0.042, 0.01, 0.0085), "M_Hair", loc=(s * 0.039, -0.1065, 1.713), rot=(0, -s * math.radians(3), 0), bevel=0.003)
+        h.sphere((0.014, 0.024, 0.03), "M_Skin", loc=(s * 0.101, 0.006, 1.672), seg=8, rings=6)
+    h.sphere((0.027, 0.007, 0.0065), "M_PaintRed" if fem else "M_Wood", loc=(0, -0.1015, 1.612), seg=10, rings=6)   # mouth
+
     hat = sp["hat"]
+    if hat in ("caping", "peci", "peci_putih"):
+        hair = "M_PlasticWhite" if hat == "peci_putih" else "M_Hair"
+        _open_wrap(h, [(1.64, 0.099, 0.107, 0.004, 100), (1.70, 0.108, 0.115, 0.004, 78),
+                       (1.745, 0.107, 0.116, 0.004, 52)], hair)
+        _skin(h, [(0, 0.004, 1.745, 0.107, 0.116), (0, 0.008, 1.79, 0.086, 0.094), (0, 0.008, 1.815, 0.04, 0.045)], hair, seg=18)
     if hat == "caping":
-        h.sphere((0.112, 0.122, 0.09), "M_Hair", loc=(0, 0.01, hz + 0.16), seg=12, rings=8)
-        h.lathe([(0, 0), (0.34, 0), (0.3, 0.02), (0.06, 0.16), (0, 0.18)], "M_Straw", seg=20, M=T((0, 0, hz + 0.19)))
+        h.lathe([(0, 0.012), (0.30, 0.0), (0.29, 0.016), (0.16, 0.09), (0.045, 0.155), (0, 0.168)], "M_Straw", seg=24,
+                M=T((0, 0.008, 1.763)))
     elif hat in ("peci", "peci_putih"):
-        h.cyl((0, 0, hz + 0.18), (0, 0, hz + 0.27), 0.115, 0.1, "M_ClothDark" if hat == "peci" else "M_ClothWhite", seg=16)
-        h.box((0.16, 0.012, 0.035), "M_Hair" if hat == "peci" else "M_PlasticWhite", loc=(0, -0.105, hz + 0.065))
-        if hat == "peci_putih":
-            h.sphere((0.07, 0.03, 0.05), "M_PlasticWhite", loc=(0, -0.09, hz + 0.01))
+        cap = "M_ClothDark" if hat == "peci" else "M_ClothWhite"
+        _skin(h, [(0, 0.004, 1.752, 0.112, 0.12), (0, 0.006, 1.826, 0.104, 0.112), (0, 0.006, 1.84, 0.085, 0.092)], cap, seg=20)
+        beard = "M_Hair" if hat == "peci" else "M_PlasticWhite"
+        for s in (1, -1):     # moustache
+            h.sphere((0.026, 0.01, 0.0085), beard, loc=(s * 0.022, -0.108, 1.627), rot=(0, s * math.radians(14), 0), seg=8, rings=6)
+        if hat == "peci_putih":    # short white beard around the chin
+            _skin(h, [(0, -0.054, 1.535, 0.03, 0.026), (0, -0.045, 1.565, 0.06, 0.052), (0, -0.044, 1.595, 0.07, 0.056)],
+                  beard, seg=14)
     else:
         m = "M_HijabNavy" if hat == "hijab_navy" else "M_Hijab"
-        h.sphere((0.13, 0.14, 0.15), m, loc=(0, 0.015, hz + 0.115), seg=14, rings=10)
-        h.lathe([(0.0, -0.14), (0.24, -0.14), (0.14, 0.0), (0.0, 0.02)], m, seg=14, M=T((0, 0, hz)))
-        h.sphere((0.085, 0.05, 0.1), "M_Skin", loc=(0, -0.095, hz + 0.1), seg=12, rings=8)
-        for s in (1, -1):
-            h.sphere(0.013, "M_Eye", loc=(s * 0.035, -0.138, hz + 0.13))
+        # crown, then the wrap with an oval face opening, closed again under the chin and draped over the shoulders
+        _skin(h, [(0, 0.008, 1.742, 0.121, 0.128), (0, 0.012, 1.795, 0.104, 0.11), (0, 0.014, 1.828, 0.06, 0.066),
+                  (0, 0.014, 1.84, 0.02, 0.022)], m, seg=20)
+        _open_wrap(h, [(1.578, 0.098, 0.108, 0.004, 22), (1.61, 0.11, 0.12, 0.006, 45), (1.66, 0.12, 0.128, 0.008, 54),
+                       (1.71, 0.123, 0.13, 0.008, 52), (1.742, 0.121, 0.128, 0.008, 40)], m)
+        _skin(h, [(0, -0.004, 1.30, 0.19 if not fem else 0.2, 0.135), (0, 0.0, 1.38, 0.205, 0.13),
+                  (0, 0.004, 1.45, 0.14, 0.108), (0, 0.004, 1.52, 0.09, 0.098), (0, 0.004, 1.578, 0.098, 0.108)], m, seg=22)
     h.finish(col, origin=(0, 0, hz))
     return sp["file"]
 

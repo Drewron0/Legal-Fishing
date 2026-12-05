@@ -49,6 +49,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Skin
     second: {fileID: 2100000, guid: 7357629d615a7ac45a0b287982693ea4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Wood
+    second: {fileID: 2100000, guid: d3fc066fd7e3aa64c80c82e4c15cd5a8, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
