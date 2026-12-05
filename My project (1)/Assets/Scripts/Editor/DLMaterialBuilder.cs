@@ -72,6 +72,16 @@ namespace DermagaLestari.EditorTools
             m.SetFloat("_Smoothness", e.smoothness);
             m.SetFloat("_WorkflowMode", 1f);
 
+            // The pastel manifest tints washed out to grey-blue under the reef water (and read as bleached coral).
+            // ReefHealthVisual still fades these toward white as the eco health drops.
+            switch (e.name)
+            {
+                case "M_CoralPink": m.SetColor("_BaseColor", new Color(1f, 0.42f, 0.55f)); break;
+                case "M_CoralOrange": m.SetColor("_BaseColor", new Color(1f, 0.52f, 0.18f)); break;
+                case "M_CoralPurple": m.SetColor("_BaseColor", new Color(0.78f, 0.36f, 0.9f)); break;
+                case "M_CoralYellow": m.SetColor("_BaseColor", new Color(0.95f, 0.7f, 0.16f)); break;
+            }
+
             var albedo = LoadTex(e.albedo);
             m.SetTexture("_BaseMap", albedo);
             var normal = LoadTex(e.normal);
