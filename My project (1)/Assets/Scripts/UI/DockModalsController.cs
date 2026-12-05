@@ -352,15 +352,15 @@ namespace DermagaLestari
             var portraitFrame = UIStyleHelper.CreatePanel(bg, "PortraitCard", UIStyleHelper.NavyCard,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-345f, 160f), new Vector2(190f, 210f));
             UIStyleHelper.StyleCard(portraitFrame);
-            // head-and-shoulders crop of the full-body render (audit 2026-12-01: a tiny whole figure in a big frame)
+            // the NPC_ thumbnails are rendered as head-and-shoulders portraits (DLThumbnailRenderer)
             var pMask = UIStyleHelper.CreatePanel(portraitFrame, "PortraitMask", new Color(0.10f, 0.15f, 0.21f, 1f),
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             pMask.offsetMin = new Vector2(16f, 16f); pMask.offsetMax = new Vector2(-16f, -16f);
             pMask.GetComponent<Image>().raycastTarget = false;
             pMask.gameObject.AddComponent<RectMask2D>();
-            dlgPortraitImg = UIStyleHelper.CreateThumbnailImage(pMask, "NpcThumb", "NPC_PakSabar", "ico_anchor", 330f);
+            dlgPortraitImg = UIStyleHelper.CreateThumbnailImage(pMask, "NpcThumb", "NPC_PakSabar", "ico_anchor", 182f);
             dlgPortraitImg.rectTransform.anchorMin = dlgPortraitImg.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            dlgPortraitImg.rectTransform.anchoredPosition = new Vector2(0f, -78f);
+            dlgPortraitImg.rectTransform.anchoredPosition = Vector2.zero;
 
             var speechCard = UIStyleHelper.CreatePanel(bg, "SpeechBox", UIStyleHelper.NavyCard,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 132f), new Vector2(940f, 214f));

@@ -16,6 +16,7 @@ namespace DermagaLestari.EditorTools
         const string MarkerFile = "Assets/Resources/UI/Thumbnails/.thumbnails_v1";
         const int CaptureSize = 512;
         const int OutSize = 256;
+        const float PortraitHalfHeight = 0.33f;
 
         [MenuItem("Dermaga Lestari/UI/Render 3D Thumbnails")]
         public static void RenderAllThumbnails()
@@ -110,8 +111,17 @@ namespace DermagaLestari.EditorTools
                     float maxHalfSpan = Mathf.Max(0.08f, Mathf.Max(bounds.extents.x, bounds.extents.y));
                     float halfTan = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
                     float dist = (maxHalfSpan / (fillFraction * halfTan)) + bounds.extents.z;
-                    cam.transform.position = bounds.center + new Vector3(0f, maxHalfSpan * 0.04f, -dist);
-                    cam.transform.LookAt(bounds.center);
+                    var focus = bounds.center;
+                    var camLift = maxHalfSpan * 0.04f;
+                    // NPC_ thumbnails are dialogue portraits: frame head and shoulders (metres below the top of the model)
+                    if (outName.StartsWith("NPC_"))
+                    {
+                        focus.y = bounds.max.y - PortraitHalfHeight;
+                        camLift = 0f;
+                        dist = PortraitHalfHeight / halfTan;
+                    }
+                    cam.transform.position = focus + new Vector3(0f, camLift, -dist);
+                    cam.transform.LookAt(focus);
 
                     cam.backgroundColor = Color.black;
                     cam.targetTexture = rtBlack;
