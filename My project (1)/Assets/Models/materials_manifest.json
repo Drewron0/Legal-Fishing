@@ -115,6 +115,44 @@
    "alpha": 1.0
   },
   {
+   "name": "M_Black",
+   "albedo": "T_Noise_A",
+   "normal": "T_Noise_N",
+   "color": [
+    0.018,
+    0.017,
+    0.02
+   ],
+   "metallic": 0,
+   "smoothness": 0.3,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_Blouse",
+   "albedo": "T_Noise_A",
+   "normal": "T_Noise_N",
+   "color": [
+    0.66,
+    0.22,
+    0.17
+   ],
+   "metallic": 0,
+   "smoothness": 0.2,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
    "name": "M_BoardBlack",
    "albedo": "T_Noise_A",
    "normal": "T_Noise_N",
@@ -486,6 +524,25 @@
    ],
    "metallic": 0,
    "smoothness": 0.95,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_EyeNpc",
+   "albedo": "T_EyeNpc_A",
+   "normal": "T_EyeNpc_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.85,
    "emission": [
     0,
     0,
@@ -1046,6 +1103,120 @@
    "alpha": 1.0
   },
   {
+   "name": "M_HairWhite",
+   "albedo": "T_Noise_A",
+   "normal": "T_Noise_N",
+   "color": [
+    0.7,
+    0.69,
+    0.66
+   ],
+   "metallic": 0,
+   "smoothness": 0.3,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_HeadDarma",
+   "albedo": "T_HeadDarma_A",
+   "normal": "T_HeadDarma_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.36,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_HeadLarasati",
+   "albedo": "T_HeadLarasati_A",
+   "normal": "T_HeadLarasati_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.38,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_HeadRaka",
+   "albedo": "T_HeadRaka_A",
+   "normal": "T_HeadRaka_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.33,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_HeadSabar",
+   "albedo": "T_HeadSabar_A",
+   "normal": "T_HeadSabar_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.28,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_HeadSari",
+   "albedo": "T_HeadSari_A",
+   "normal": "T_HeadSari_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "smoothness": 0.38,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
    "name": "M_Hijab",
    "albedo": "T_Noise_A",
    "normal": "T_Noise_N",
@@ -1136,6 +1307,25 @@
     1.0,
     0.8,
     0.45
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_Leather",
+   "albedo": "T_Noise_A",
+   "normal": "T_Noise_N",
+   "color": [
+    0.1,
+    0.055,
+    0.03
+   ],
+   "metallic": 0,
+   "smoothness": 0.45,
+   "emission": [
+    0,
+    0,
+    0
    ],
    "normalScale": 1.0,
    "alpha": 1.0
@@ -1924,9 +2114,9 @@
    "albedo": "",
    "normal": "",
    "color": [
-    0.56,
-    0.35,
-    0.23
+    0.5,
+    0.265,
+    0.15
    ],
    "metallic": 0,
    "smoothness": 0.35,
@@ -2063,6 +2253,25 @@
    ],
    "metallic": 0,
    "smoothness": 0.4,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "normalScale": 1.0,
+   "alpha": 1.0
+  },
+  {
+   "name": "M_Uniform",
+   "albedo": "T_Noise_A",
+   "normal": "T_Noise_N",
+   "color": [
+    0.03,
+    0.055,
+    0.145
+   ],
+   "metallic": 0,
+   "smoothness": 0.2,
    "emission": [
     0,
     0,

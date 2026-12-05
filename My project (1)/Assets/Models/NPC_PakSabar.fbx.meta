@@ -27,8 +27,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_EyeNpc
+    second: {fileID: 2100000, guid: 04e22906bc0842347ab2d26bbc6c27cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Hair
     second: {fileID: 2100000, guid: 2bea44d9fbaf0744f92e5cc1d2099fda, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HairWhite
+    second: {fileID: 2100000, guid: 495e9f57ca6736542a6ecb9b44c7aa18, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HeadSabar
+    second: {fileID: 2100000, guid: 237fc1718e1a4d24da5bf51d07561ead, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Leather
+    second: {fileID: 2100000, guid: 7246ed7b105aff247bc2510576d41a26, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -44,6 +64,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_PlasticWhite
     second: {fileID: 2100000, guid: 29552a5f83b0a464a8ae3a38bdcda999, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Rubber
+    second: {fileID: 2100000, guid: 40f76ce56963f9843ad4dc11538bfa98, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
