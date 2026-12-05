@@ -270,19 +270,23 @@ namespace DermagaLestari.EditorTools
         {
             var c = NewScene("DockScene", new SceneLook
             {
-                shallow = new Color(0.32f, 0.93f, 0.86f), deep = new Color(0.02f, 0.26f, 0.42f), clarity = 3.2f, amp = 0.38f,
+                shallow = new Color(0.32f, 0.93f, 0.86f), deep = new Color(0.02f, 0.26f, 0.42f), clarity = 2.4f, amp = 0.38f,
                 fadeStart = 90f, foamDepth = 0.35f, refraction = 0.02f,
                 hour = 7.8f, weather = Weather.Calm, fogMul = 1f,
                 saturation = 14f, contrast = 8f, exposure = 0.25f, bloom = 0.45f, colorFilter = new Color(1f, 0.98f, 0.94f)
             });
 
             NoShadowCast(Place("Dock_Shore", c.env, Vector3.zero));
-            Seabed(c, "Seabed_Dock", new Vector3(0, -4.4f, 210f), 420f, 400f, 0.3f, 21);
+            Seabed(c, "Seabed_Dock", new Vector3(0, -4.4f, 150f), 600f, 600f, 0.3f, 21);   // reaches under the shore apron: no straight edge
             Place("Dock_Pier", c.env, Vector3.zero);
             var hillRng = new System.Random(3);
-            Island(c, "Hinterland_Dock", new Vector3(0, 0, -112), 80f, 15f, 9, hillRng, true);
-            Island(c, "Island_Dock_East", new Vector3(260, 0, 260), 45f, 8f, 3, hillRng);
-            Island(c, "Island_Dock_West", new Vector3(-320, 0, 180), 60f, 11f, 3, hillRng);
+            Island(c, "Hinterland_Dock", new Vector3(0, 0, -112), 80f, 15f, 9, hillRng, true, canopy: 130);
+            // mainland behind the village: without it the harbour read as a tiny island floating in the sea (user 2026-12-05)
+            Island(c, "Mainland_Dock_Mid", new Vector3(30, 0, -330), 240f, 62f, 0, hillRng, green: 0.93f, canopy: 420);
+            Island(c, "Mainland_Dock_West", new Vector3(-240, 0, -200), 160f, 36f, 0, hillRng, green: 0.9f, canopy: 260);
+            Island(c, "Mainland_Dock_East", new Vector3(250, 0, -215), 150f, 30f, 0, hillRng, green: 0.9f, canopy: 240);
+            Island(c, "Island_Dock_East", new Vector3(260, 0, 260), 45f, 12f, 0, hillRng, canopy: 70);
+            Island(c, "Island_Dock_West", new Vector3(-320, 0, 180), 60f, 16f, 0, hillRng, canopy: 100);
 
             // village row on the flat shore (fronts face the sea, +Z). Seen from the sea: TPI left (+X), shop, inn right.
             Place("Bldg_TPI", c.env, new Vector3(11f, 1.02f, -17f));
@@ -407,18 +411,38 @@ namespace DermagaLestari.EditorTools
 
         // ------------------------------------------------------------------ CoralReefScene
 
+        const float ReefFloorY = -6f;
+        static readonly Vector2 ReefIslet = new Vector2(-70f, 55f);
+
+        /// <summary>Reef floor (user 2026-12-05: the water looked ankle deep): a lagoon about 6 m deep, every coral cluster
+        /// on its own mound, a drop-off to open water around it (which also hides the square edge of the mesh) and a
+        /// bank under the islet.</summary>
+        static float ReefShape(float x, float z, float h)
+        {
+            float mound = 0f;
+            foreach (var cl in ReefLayout.CoralClusters)
+            {
+                float d = new Vector2(x - cl.x, z - cl.z).magnitude;
+                mound = Mathf.Max(mound, 2.6f * Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(3.5f, 10f, d)));
+            }
+            float away = new Vector2(x, z - 16f).magnitude + (Mathf.PerlinNoise(x * 0.04f + 40f, z * 0.04f) - 0.5f) * 22f;
+            h += mound - 13f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(42f, 105f, away));
+            float isle = new Vector2(x - ReefIslet.x, z - ReefIslet.y).magnitude;
+            return Mathf.Lerp(h, -3.4f, Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(30f, 55f, isle)));
+        }
+
         static void BuildReef()
         {
             var c = NewScene("CoralReefScene", new SceneLook
             {
-                shallow = new Color(0.3f, 0.95f, 0.9f), deep = new Color(0.0f, 0.36f, 0.52f), clarity = 14f, amp = 0.5f, tint = 0.4f, shallowFade = 4f,
+                shallow = new Color(0.3f, 0.95f, 0.9f), deep = new Color(0.0f, 0.36f, 0.52f), clarity = 8.5f, amp = 0.5f, tint = 0.42f, shallowFade = 4f,
                 fadeStart = 110f, foamDepth = 0.28f, refraction = 0.03f,
                 hour = 11f, weather = Weather.Calm, fogMul = 0.9f,
                 saturation = 18f, contrast = 8f, exposure = 0.2f, bloom = 0.45f, colorFilter = new Color(0.97f, 1f, 1f)
             });
             var rng = new System.Random(11);
 
-            Seabed(c, "Seabed_Reef", new Vector3(0, -3.2f, 0), 260f, 260f, 1.1f, 5, island: new Vector4(-70f, 55f, 26f, 4.2f));
+            Seabed(c, "Seabed_Reef", new Vector3(0, ReefFloorY, 0), 280f, 280f, 0.7f, 5, ReefShape);
             var reef = Child(c.env, "Reef");
 
             // coral clusters around a central lagoon (keep the boat lane at x≈0 clear)
@@ -426,7 +450,7 @@ namespace DermagaLestari.EditorTools
             Vector3[] clusters = ReefLayout.CoralClusters; // shared with gameplay (bubu on/near coral)
             foreach (var cl in clusters)
             {
-                int n = 7;
+                int n = 11;
                 for (int i = 0; i < n; i++)
                 {
                     var off = new Vector3((float)(rng.NextDouble() * 2 - 1) * 4.5f, 0, (float)(rng.NextDouble() * 2 - 1) * 4.5f);
@@ -443,6 +467,18 @@ namespace DermagaLestari.EditorTools
                     var p = cl + new Vector3((float)(rng.NextDouble() * 2 - 1) * 6f, 0, (float)(rng.NextDouble() * 2 - 1) * 6f); p.y = SeabedY(c, p);
                     Place("Seaweed", reef, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.7f);
                 }
+            }
+            // rubble and weed between the mounds so the lagoon floor is not a bare sheet (no live coral outside the clusters:
+            // the bubu rules read ReefLayout)
+            var rubble = new System.Random(31);
+            for (int i = 0; i < 90; i++)
+            {
+                var p = new Vector3(-36f + (float)rubble.NextDouble() * 72f, 0, -24f + (float)rubble.NextDouble() * 80f);
+                if (Mathf.Abs(p.x) < 4f && p.z < 4f) continue;
+                p.y = SeabedY(c, p) - 0.12f;
+                bool rock = i % 3 == 0;
+                Place(rock ? "Reef_Rock" : "Seaweed", reef, p, (float)rubble.NextDouble() * 360f,
+                      (rock ? 0.3f : 0.6f) + (float)rubble.NextDouble() * 0.6f);
             }
             var bio1 = new Vector3(2, 0, 20); bio1.y = SeabedY(c, bio1);
             var bio2 = new Vector3(-7, 0, 31); bio2.y = SeabedY(c, bio2);
@@ -461,26 +497,24 @@ namespace DermagaLestari.EditorTools
             }
             Trash(c, new[] { new Vector3(-6, 0, 3), new Vector3(10, 0, 8), new Vector3(-12, 0, 20), new Vector3(15, 0, 30), new Vector3(0, 0, 40) }, rng);
 
-            // the island's palms
-            for (int i = 0; i < 7; i++)
-            {
-                var p = new Vector3(-70f + (float)(rng.NextDouble() * 2 - 1) * 12f, 0, 55f + (float)(rng.NextDouble() * 2 - 1) * 12f);
-                p.y = SeabedY(c, p) - 0.1f;
-                if (p.y > 0.6f) Place("Palm", c.env, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.4f);
-            }
+            // the islet beside the reef and two islands on the horizon
+            Island(c, "Islet_Reef", new Vector3(ReefIslet.x, 0, ReefIslet.y), 26f, 5f, 7, rng, palmScale: 1.1f, green: 0.62f, canopy: 40);
+            Island(c, "Island_Reef_North", new Vector3(120, 0, 380), 90f, 20f, 0, rng, canopy: 150);
+            Island(c, "Island_Reef_West", new Vector3(-360, 0, 140), 110f, 26f, 0, rng, canopy: 170);
 
             // fauna: 40 swimmers budget covering all 12 Coral Reef species in their micro-habitats
             School(c, "Fish_Kembung", new Vector3(-9, -1.5f, 12), new Vector3(7, 0.6f, 6), 6, new Vector2(0.2f, 0.28f));
             School(c, "Fish_EkorKuning", new Vector3(9, -1.6f, 16), new Vector3(6, 0.6f, 6), 6, new Vector2(0.2f, 0.3f));
             School(c, "Fish_Kakap", new Vector3(-3, -1.8f, 26), new Vector3(6, 0.5f, 5), 4, new Vector2(0.35f, 0.55f));
-            School(c, "Fish_Kerapu", new Vector3(13, -2f, 0), new Vector3(4, 0.4f, 4), 3, new Vector2(0.4f, 0.6f), speed: new Vector2(0.5f, 0.8f));
-            School(c, "Fish_Napoleon", new Vector3(-14, -1.8f, -2), new Vector3(5, 0.4f, 5), 2, new Vector2(0.8f, 1.0f), speed: new Vector2(0.4f, 0.6f));
+            Vector3 Floor(float x, float z, float above) => new Vector3(x, SeabedY(c, new Vector3(x, 0, z)) + above, z);
+            School(c, "Fish_Kerapu", Floor(13, 0, 1.4f), new Vector3(4, 0.4f, 4), 3, new Vector2(0.4f, 0.6f), speed: new Vector2(0.5f, 0.8f));
+            School(c, "Fish_Napoleon", Floor(-14, -2, 1.6f), new Vector3(5, 0.4f, 5), 2, new Vector2(0.8f, 1.0f), speed: new Vector2(0.4f, 0.6f));
             School(c, "Fish_Cumi", new Vector3(4, -1.2f, 33), new Vector3(4, 0.4f, 3), 3, new Vector2(0.25f, 0.35f));
             School(c, "Fish_Baronang", new Vector3(-20, -1.2f, 18), new Vector3(5, 0.4f, 5), 3, new Vector2(0.24f, 0.34f));
             School(c, "Fish_Kakatua", new Vector3(20, -1.4f, 10), new Vector3(5, 0.4f, 5), 3, new Vector2(0.30f, 0.42f));
             School(c, "Fish_Kuwe", new Vector3(16, -1.3f, 28), new Vector3(6, 0.5f, 5), 2, new Vector2(0.55f, 0.78f), speed: new Vector2(1.4f, 1.9f));
-            School(c, "Fish_Rajungan", new Vector3(-12, -2.1f, 8), new Vector3(4, 0.2f, 4), 3, new Vector2(0.28f, 0.38f), speed: new Vector2(0.35f, 0.55f));
-            School(c, "Fish_LobsterPasir", new Vector3(8, -2.2f, 24), new Vector3(4, 0.2f, 4), 3, new Vector2(0.32f, 0.44f), speed: new Vector2(0.30f, 0.50f));
+            School(c, "Fish_Rajungan", Floor(-12, 8, 0.7f), new Vector3(4, 0.2f, 4), 3, new Vector2(0.28f, 0.38f), speed: new Vector2(0.35f, 0.55f));
+            School(c, "Fish_LobsterPasir", Floor(8, 24, 0.7f), new Vector3(4, 0.2f, 4), 3, new Vector2(0.32f, 0.44f), speed: new Vector2(0.30f, 0.50f));
             Solo(c, "Fish_Penyu", new Vector3(0, -1.4f, 18), 0.7f, new Vector3(12, 0.5f, 12), 0.6f, 25f);
             Solo(c, "Fish_Penyu", new Vector3(-16, -1.6f, 30), 0.6f, new Vector3(10, 0.5f, 10), 0.5f, 25f);
 
@@ -526,9 +560,9 @@ namespace DermagaLestari.EditorTools
             var rng = new System.Random(23);
 
             // distant islands on the horizon
-            Island(c, "Island_A", new Vector3(-260, 0, 320), 55f, 9f, 3, rng);
-            Island(c, "Island_B", new Vector3(180, 0, 420), 80f, 14f, 4, rng);
-            Island(c, "Island_C", new Vector3(380, 0, 160), 40f, 7f, 2, rng);
+            Island(c, "Island_A", new Vector3(-260, 0, 320), 55f, 14f, 0, rng, canopy: 90);
+            Island(c, "Island_B", new Vector3(180, 0, 420), 80f, 22f, 0, rng, canopy: 150);
+            Island(c, "Island_C", new Vector3(380, 0, 160), 40f, 11f, 0, rng, canopy: 60);
 
             School(c, "Fish_Tuna", new Vector3(12, -1.4f, 22), new Vector3(10, 0.5f, 8), 6, new Vector2(0.9f, 1.3f), speed: new Vector2(2f, 2.8f), minDepth: 0.6f);
             School(c, "Fish_Tongkol", new Vector3(-14, -1.0f, 16), new Vector3(9, 0.4f, 7), 8, new Vector2(0.4f, 0.55f), speed: new Vector2(1.8f, 2.4f), minDepth: 0.5f);
@@ -764,8 +798,9 @@ namespace DermagaLestari.EditorTools
 
         static readonly Dictionary<string, MeshCollider> _seabeds = new Dictionary<string, MeshCollider>();
 
-        /// <summary>Sand seabed heightfield. island = (x, z, radius, height) raises a sandbank above water.</summary>
-        static void Seabed(Ctx c, string name, Vector3 center, float sizeX, float sizeZ, float bumps, int seed, Vector4? island = null)
+        /// <summary>Sand seabed heightfield. shape(worldX, worldZ, height) may reshape it (coral mounds, drop-off).</summary>
+        static void Seabed(Ctx c, string name, Vector3 center, float sizeX, float sizeZ, float bumps, int seed,
+                           System.Func<float, float, float, float> shape = null)
         {
             int res = 96;
             var path = $"{GenRoot}/{name}.asset";
@@ -780,12 +815,7 @@ namespace DermagaLestari.EditorTools
                 float px = (x / (float)res - 0.5f) * sizeX, pz = (z / (float)res - 0.5f) * sizeZ;
                 float h = (Mathf.PerlinNoise((px + ox) * 0.035f, (pz + oz) * 0.035f) - 0.5f) * 2f * bumps
                         + (Mathf.PerlinNoise((px + ox) * 0.15f, (pz + oz) * 0.15f) - 0.5f) * 0.35f;
-                if (island.HasValue)
-                {
-                    var isl = island.Value;
-                    float d = new Vector2(px + center.x - isl.x, pz + center.z - isl.y).magnitude / isl.z;
-                    h += isl.w * Mathf.Clamp01(1f - d * d) * (0.85f + 0.3f * Mathf.PerlinNoise(px * 0.2f, pz * 0.2f));
-                }
+                if (shape != null) h = shape(px + center.x, pz + center.z, h + center.y) - center.y;
                 // edges fall away so the plane never shows a lip
                 float ex = Mathf.Abs(x / (float)res - 0.5f) * 2f, ez = Mathf.Abs(z / (float)res - 0.5f) * 2f;
                 h -= Mathf.Pow(Mathf.Max(ex, ez), 6f) * 6f;
@@ -825,7 +855,9 @@ namespace DermagaLestari.EditorTools
             return -3f;
         }
 
-        static void Island(Ctx c, string name, Vector3 center, float radius, float height, int palms, System.Random rng, bool beachSkirt = false)
+        /// <summary>Sand dome with a green cap, forest clumps and palms. green = share of the radius that is vegetated.</summary>
+        static void Island(Ctx c, string name, Vector3 center, float radius, float height, int palms, System.Random rng,
+                           bool beachSkirt = false, float palmScale = 2.2f, float green = 0.72f, int canopy = 0)
         {
             int rings = 20, segs = 40;
             var path = $"{GenRoot}/{name}.asset";
@@ -873,7 +905,7 @@ namespace DermagaLestari.EditorTools
             imr.shadowCastingMode = ShadowCastingMode.Off;
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
 
-            // green cap + palms so the islands read as tropical at distance
+            // green cap, forest clumps and palms so the islands read as tropical at distance
             var cap = Object.Instantiate(mesh); cap.name = name + "_Cap";
             var cv = cap.vertices;
             // Same footprint as the sand; the inner part sits 0.25 m above it and the rim sinks under the sand, so the green
@@ -882,22 +914,112 @@ namespace DermagaLestari.EditorTools
             {
                 float tt = i == 0 ? 0f : ((i - 1) / segs + 1) / (float)rings;
                 float edge = tt + 0.08f * (Mathf.PerlinNoise(cv[i].x * 0.08f + seed, cv[i].z * 0.08f) - 0.5f);
-                cv[i].y += Mathf.Lerp(0.25f, -1.2f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.56f, 0.66f, edge)));
+                cv[i].y += Mathf.Lerp(0.25f, -1.2f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(green - 0.05f, green + 0.05f, edge)));
             }
             cap.vertices = cv; cap.RecalculateNormals(); cap.RecalculateBounds();
             cap = SaveMesh(cap, $"{GenRoot}/{name}_Cap.asset");
             var capGo = new GameObject(name + "_Vegetation");
             capGo.transform.SetParent(go.transform, false);
             capGo.AddComponent<MeshFilter>().sharedMesh = cap;
-            capGo.AddComponent<MeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{DLMaterialBuilder.MaterialsRoot}/M_Bush.mat");
+            capGo.AddComponent<MeshRenderer>().sharedMaterial = ForestMaterial("DL_ForestFloor", new Color(0.27f, 0.47f, 0.2f));
             GameObjectUtility.SetStaticEditorFlags(capGo, StaticEditorFlags.BatchingStatic);
-            for (int i = 0; i < palms; i++)
+
+            // plant everything on the real surface (a formula ignored the noise, so palms floated above the hills)
+            var sandCol = go.AddComponent<MeshCollider>(); sandCol.sharedMesh = mesh;
+            var capCol = capGo.AddComponent<MeshCollider>(); capCol.sharedMesh = cap;
+            Physics.SyncTransforms();
+            float Ground(float x, float z)
             {
-                float a = (float)rng.NextDouble() * Mathf.PI * 2f, rr = radius * (0.45f + 0.25f * (float)rng.NextDouble());
-                float t = rr / radius;
-                float h = height * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(t * Mathf.PI * 0.5f)), 1.6f) - t * t * 4f;
-                Place("Palm", go.transform, center + new Vector3(Mathf.Cos(a) * rr, h - 0.3f, Mathf.Sin(a) * rr), (float)rng.NextDouble() * 360f, 2.2f);
+                var ray = new Ray(new Vector3(x, 300f, z), Vector3.down);
+                float y = float.MinValue;
+                if (sandCol.Raycast(ray, out var hit, 600f)) y = hit.point.y;
+                if (capCol.Raycast(ray, out var hit2, 600f)) y = Mathf.Max(y, hit2.point.y);
+                return y;
             }
+
+            var leafDark = ForestMaterial("DL_ForestDark", new Color(0.13f, 0.34f, 0.16f));
+            var leafLight = ForestMaterial("DL_ForestLight", new Color(0.24f, 0.46f, 0.18f));
+            var clump = CanopyMesh();
+            float clumpSize = Mathf.Clamp(radius * 0.075f, 2.2f, 9f);
+            for (int i = 0; i < canopy; i++)
+            {
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f;
+                float rr = radius * (green - 0.04f) * Mathf.Sqrt((float)rng.NextDouble());
+                float x = center.x + Mathf.Cos(a) * rr, z = center.z + Mathf.Sin(a) * rr;
+                float y = Ground(x, z);
+                if (y < 0.5f) continue;
+                float s = clumpSize * (0.6f + 0.8f * (float)rng.NextDouble());
+                var tree = new GameObject("Canopy");
+                tree.transform.SetParent(go.transform, false);
+                tree.transform.SetPositionAndRotation(new Vector3(x, y + s * 0.1f, z), Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
+                tree.transform.localScale = new Vector3(s, s * (0.65f + 0.3f * (float)rng.NextDouble()), s);
+                tree.AddComponent<MeshFilter>().sharedMesh = clump;
+                var tr = tree.AddComponent<MeshRenderer>();
+                tr.sharedMaterial = i % 3 == 0 ? leafLight : leafDark;
+                tr.shadowCastingMode = ShadowCastingMode.Off;
+                GameObjectUtility.SetStaticEditorFlags(tree, StaticEditorFlags.BatchingStatic);
+            }
+            for (int i = 0, placed = 0; i < palms * 8 && placed < palms; i++)
+            {
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f, rr = radius * (0.35f + 0.4f * (float)rng.NextDouble());
+                float x = center.x + Mathf.Cos(a) * rr, z = center.z + Mathf.Sin(a) * rr;
+                float y = Ground(x, z);
+                if (y < 0.4f) continue;
+                Place("Palm", go.transform, new Vector3(x, y - 0.2f, z), (float)rng.NextDouble() * 360f, palmScale);
+                placed++;
+            }
+            Object.DestroyImmediate(sandCol);
+            Object.DestroyImmediate(capCol);
+        }
+
+        static Material ForestMaterial(string name, Color color)
+        {
+            var source = AssetDatabase.LoadAssetAtPath<Material>($"{DLMaterialBuilder.MaterialsRoot}/M_Bush.mat");
+            var m = LoadOrCreate($"{EnvRoot}/{name}.mat", () => new Material(source));
+            m.SetColor("_BaseColor", color);
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>Lumpy 42-vertex blob for distant tree crowns (hundreds are merged, so it stays tiny).</summary>
+        static Mesh CanopyMesh()
+        {
+            float p = (1f + Mathf.Sqrt(5f)) / 2f;
+            var v = new List<Vector3>
+            {
+                new Vector3(-1, p, 0), new Vector3(1, p, 0), new Vector3(-1, -p, 0), new Vector3(1, -p, 0),
+                new Vector3(0, -1, p), new Vector3(0, 1, p), new Vector3(0, -1, -p), new Vector3(0, 1, -p),
+                new Vector3(p, 0, -1), new Vector3(p, 0, 1), new Vector3(-p, 0, -1), new Vector3(-p, 0, 1)
+            };
+            for (int i = 0; i < v.Count; i++) v[i] = v[i].normalized;
+            int[] faces =
+            {
+                0,11,5, 0,5,1, 0,1,7, 0,7,10, 0,10,11, 1,5,9, 5,11,4, 11,10,2, 10,7,6, 7,1,8,
+                3,9,4, 3,4,2, 3,2,6, 3,6,8, 3,8,9, 4,9,5, 2,4,11, 6,2,10, 8,6,7, 9,8,1
+            };
+            var mids = new Dictionary<long, int>();
+            int Mid(int a, int b)
+            {
+                long key = a < b ? a * 1000L + b : b * 1000L + a;
+                if (mids.TryGetValue(key, out int m)) return m;
+                v.Add(((v[a] + v[b]) * 0.5f).normalized);
+                return mids[key] = v.Count - 1;
+            }
+            var tris = new List<int>();
+            for (int i = 0; i < faces.Length; i += 3)
+            {
+                int a = faces[i], b = faces[i + 1], cc = faces[i + 2];
+                int ab = Mid(a, b), bc = Mid(b, cc), ca = Mid(cc, a);
+                tris.AddRange(new[] { a, ab, ca, b, bc, ab, cc, ca, bc, ab, bc, ca });
+            }
+            var r = new System.Random(9);
+            var uv = new Vector2[v.Count];
+            for (int i = 0; i < v.Count; i++) { v[i] *= 0.5f * (0.75f + 0.5f * (float)r.NextDouble()); uv[i] = new Vector2(v[i].x, v[i].z); }
+            var mesh = new Mesh { name = "Canopy_Blob" };
+            mesh.SetVertices(v); mesh.SetTriangles(tris, 0); mesh.uv = uv;
+            mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+            return SaveMesh(mesh, $"{GenRoot}/Canopy_Blob.asset");
         }
 
         /// <summary>Height of the generated ground at (x, z), through temporary mesh colliders removed again by Dispose.</summary>

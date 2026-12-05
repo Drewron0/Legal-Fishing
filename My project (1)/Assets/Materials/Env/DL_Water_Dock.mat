@@ -25,7 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Clarity: 3.2
+    - _Clarity: 2.4
     - _FoamCrest: 0.55
     - _FoamDepth: 0.35
     - _FoamScale: 1.6
