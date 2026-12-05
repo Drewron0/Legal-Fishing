@@ -48,7 +48,7 @@ Shader "DermagaLestari/DL_Water"
             Blend Off
 
             HLSLPROGRAM
-            #pragma target 3.0
+            #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
@@ -82,10 +82,11 @@ Shader "DermagaLestari/DL_Water"
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
-                float3 normalWS   : TEXCOORD1;
+                float2 restXZ     : TEXCOORD1;   // undisplaced position, the input of the wave functions
                 float4 screenPos  : TEXCOORD2;
                 float  waveHeight : TEXCOORD3;
                 float  fogFactor  : TEXCOORD4;
+                float  ampMul     : TEXCOORD5;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -124,9 +125,10 @@ Shader "DermagaLestari/DL_Water"
                 Gerstner(_WaveC, wp.xz, t, ampMul, disp, tangent, binormal);
                 Gerstner(_WaveD, wp.xz, t, ampMul, disp, tangent, binormal);
 
+                o.restXZ = wp.xz;
+                o.ampMul = ampMul;
                 wp += disp;
                 o.positionWS = wp;
-                o.normalWS = normalize(cross(binormal, tangent));
                 o.waveHeight = disp.y;
                 o.positionCS = TransformWorldToHClip(wp);
                 o.screenPos = ComputeScreenPos(o.positionCS);
@@ -134,36 +136,69 @@ Shader "DermagaLestari/DL_Water"
                 return o;
             }
 
-            // cheap analytic ripples for fine normal detail (no textures)
-            float3 Ripples(float2 p, float t)
+            // The wave normal is evaluated per pixel: the grid cells are several metres wide away from the centre, so
+            // vertex normals of the short waves drew a checker pattern. Waves too small for the pixel are faded out.
+            float3 WaveNormal(float2 p, float t, float ampMul, float footprint)
             {
-                float3 n = 0;
-                const float2 dirs[4] = { float2(0.89, 0.45), float2(-0.55, 0.83), float2(0.26, -0.97), float2(-0.98, -0.2) };
-                const float freqs[4] = { 0.83, 1.47, 2.71, 4.37 };
-                [unroll] for (int i = 0; i < 4; i++)
-                {
-                    float ph = dot(dirs[i], p) * freqs[i] + t * (1.3 + i * 0.7);
-                    float s = cos(ph) * 0.5 / freqs[i];
-                    n.xz += dirs[i] * s * freqs[i];
-                }
-                return n;
+                float3 disp = 0, tangent = float3(1, 0, 0), binormal = float3(0, 0, 1);
+                Gerstner(_WaveA, p, t, ampMul * saturate(_WaveA.w / (footprint * 6.0) - 0.5), disp, tangent, binormal);
+                Gerstner(_WaveB, p, t, ampMul * saturate(_WaveB.w / (footprint * 6.0) - 0.5), disp, tangent, binormal);
+                Gerstner(_WaveC, p, t, ampMul * saturate(_WaveC.w / (footprint * 6.0) - 0.5), disp, tangent, binormal);
+                Gerstner(_WaveD, p, t, ampMul * saturate(_WaveD.w / (footprint * 6.0) - 0.5), disp, tangent, binormal);
+                return normalize(cross(binormal, tangent));
             }
 
+            float Hash(float2 p)
+            {
+                float3 q = frac(p.xyx * 0.1031);
+                q += dot(q, q.yzx + 33.33);
+                return frac((q.x + q.y) * q.z);
+            }
+
+            // slope of value noise
+            float2 NoiseSlope(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                float2 u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
+                float a = Hash(i), b = Hash(i + float2(1, 0)), c = Hash(i + float2(0, 1)), d = Hash(i + float2(1, 1));
+                return du * (float2(b - a, c - a) + (a - b - c + d) * u.yx);
+            }
+
+            // fine ripple detail (no textures): three drifting noise layers, which never repeat as stripes or a grid
+            float3 Ripples(float2 p, float t)
+            {
+                float2 r = float2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8);
+                float2 s = NoiseSlope(p * 0.55 + float2(0.42, 0.23) * t) * 0.55
+                         + NoiseSlope(r * 1.25 - float2(0.31, -0.58) * t) * 0.4
+                         + NoiseSlope(p.yx * 2.7 + float2(-0.9, 0.7) * t) * 0.25;
+                return float3(s.x, 0, s.y);
+            }
+
+            // smooth random value 0..1
+            float ValueNoise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                float2 u = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), u.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), u.x), u.y);
+            }
+
+            // broken-up foam edge (products of sines drew a checker pattern on the wave crests)
             float FoamNoise(float2 p, float t)
             {
-                float n = sin(p.x * 1.7 + t * 0.6) * sin(p.y * 1.3 - t * 0.5);
-                n += 0.5 * sin(p.x * 3.9 - p.y * 2.7 + t * 1.1);
-                n += 0.25 * sin(p.x * 7.3 + p.y * 6.1 - t * 1.7);
-                return n * 0.35 + 0.5;
+                float n = ValueNoise(p * 0.8 + float2(0.25, -0.19) * t) * 0.65
+                        + ValueNoise(float2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) * 2.1 - float2(0.4, 0.3) * t) * 0.35;
+                return saturate((n - 0.5) * 1.8 + 0.5);
             }
 
             half4 frag(Varyings i, bool isFront : SV_IsFrontFace) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float t = _DLWaterTime;
-                float3 N = normalize(i.normalWS);
+                float footprint = max(max(length(ddx(i.positionWS.xz)), length(ddy(i.positionWS.xz))), 0.001);
+                float3 N = WaveNormal(i.restXZ, t, i.ampMul, footprint);
                 float camDist = distance(_WorldSpaceCameraPos.xyz, i.positionWS);
-                float rippleFade = saturate(1.0 - camDist / 90.0);
+                float rippleFade = saturate(1.0 - camDist / 70.0);
+                rippleFade *= rippleFade;
                 N = normalize(N - Ripples(i.positionWS.xz, t) * _RippleStrength * rippleFade);
                 if (!isFront) N = -N;
                 float3 V = normalize(GetWorldSpaceViewDir(i.positionWS));
