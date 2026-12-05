@@ -22,6 +22,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Eye
+    second: {fileID: 2100000, guid: a1f7d785f20e10e488abefb88485d431, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_PaintBlue
     second: {fileID: 2100000, guid: 534a73b6390ad7a49a725e791f7092fc, type: 2}
   - first:

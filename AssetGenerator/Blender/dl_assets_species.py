@@ -338,24 +338,44 @@ def asset_ganco(col):
 
 # ================================================================ OTHER FISHERMEN'S BOATS (ambient traffic, 2026-11-29)
 def _fisher(b, loc, yaw, shirt, sitting=True, arms_to=None):
-    """Low-poly fisherman with a caping (conical straw hat). loc = seat point; faces -Y rotated by yaw."""
+    """Low-poly fisherman with a caping (conical straw hat). loc = seat point; faces -Y rotated by yaw.
+    Rounded torso, tapered limbs and a face (2026-12-05: the old box figure looked like a stack of crates)."""
     A = _h(); T = A.T
     M = T(loc, (0, 0, yaw))
     hip = 0.0 if sitting else 0.45
-    if sitting:
-        for s in (1, -1):   # thighs forward + shins down
-            b.box((0.11, 0.36, 0.11), "M_ClothNavy", M=M @ T((s * 0.09, -0.16, 0.06)))
-            b.box((0.1, 0.1, 0.34), "M_ClothNavy", M=M @ T((s * 0.09, -0.34, -0.1)))
-    else:
-        for s in (1, -1):
-            b.box((0.11, 0.12, 0.5), "M_ClothNavy", M=M @ T((s * 0.09, 0, 0.2)))
-    b.box((0.34, 0.22, 0.46), shirt, M=M @ T((0, 0, hip + 0.33)), bevel=0.04)
-    b.sphere(0.1, "M_Skin", loc=(0, 0, 0), M=M @ T((0, -0.02, hip + 0.68)))
-    b.lathe([(0.0, 0.0), (0.27, 0.0), (0.0, 0.16)], "M_Straw", seg=14, M=M @ T((0, -0.02, hip + 0.72)))
+
+    def tube(pts, radii, mat, seg=8):
+        for i in range(len(pts) - 1):
+            b.cyl(M @ Vector(pts[i]), M @ Vector(pts[i + 1]), radii[i], radii[i + 1], mat, seg=seg, caps=False)
+        for p, r in zip(pts[1:-1], radii[1:-1]):
+            b.sphere(r, mat, loc=M @ Vector(p), seg=seg, rings=5)
+
     for s in (1, -1):
-        sh = Vector((s * 0.2, 0, hip + 0.5))
+        x = s * 0.085
+        if sitting:     # thighs forward, shins down
+            tube([(x, 0.02, 0.07), (x, -0.32, 0.09), (x, -0.36, -0.24)], [0.08, 0.062, 0.042], "M_ClothNavy")
+            b.sphere((0.045, 0.09, 0.035), "M_Skin", M=M @ T((x, -0.4, -0.25)), seg=8, rings=5)
+        else:
+            tube([(x, 0, 0.47), (x, -0.01, 0.22), (x, 0, -0.02)], [0.082, 0.058, 0.044], "M_ClothNavy")
+            b.sphere((0.048, 0.1, 0.04), "M_Skin", M=M @ T((x, -0.04, -0.02)), seg=8, rings=5)
+    rings = ((hip + 0.04, 0.14, 0.10), (hip + 0.20, 0.135, 0.095), (hip + 0.40, 0.17, 0.11), (hip + 0.52, 0.175, 0.095),
+             (hip + 0.575, 0.07, 0.06))
+    b.loft([[Vector((math.cos(a) * rx, math.sin(a) * ry, z)) for a in (2 * math.pi * k / 12 for k in range(12))]
+            for z, rx, ry in rings], shirt, smooth=True, uv_custom=False, M=M)
+    tube([(0, 0, hip + 0.55), (0, -0.01, hip + 0.63)], [0.04, 0.04], "M_Skin")
+    b.sphere((0.088, 0.095, 0.11), "M_Skin", M=M @ T((0, -0.015, hip + 0.70)), seg=12, rings=8)
+    b.sphere(0.016, "M_Skin", M=M @ T((0, -0.108, hip + 0.69)), seg=6, rings=4)
+    for s in (1, -1):
+        b.sphere(0.011, "M_Eye", M=M @ T((s * 0.032, -0.1, hip + 0.715)), seg=6, rings=4)
+    b.lathe([(0.0, 0.01), (0.26, 0.0), (0.25, 0.012), (0.035, 0.13), (0.0, 0.14)], "M_Straw", seg=16,
+            M=M @ T((0, -0.015, hip + 0.765)))
+    for s in (1, -1):
+        sh = Vector((s * 0.17, 0, hip + 0.49))
         hand = Vector(arms_to) if arms_to is not None else Vector((s * 0.12, -0.3, hip + 0.3))
-        A.polyline_cyl(b, [M @ sh, M @ ((sh + hand) * 0.5 + Vector((0, 0, -0.05))), M @ hand], 0.045, shirt, seg=6)
+        elbow = (sh + hand) * 0.5 + Vector((s * 0.06, 0.02, -0.07))
+        tube([sh, elbow, hand], [0.055, 0.04, 0.028], shirt)
+        b.sphere(0.055, shirt, loc=M @ sh, seg=8, rings=5)
+        b.sphere((0.032, 0.038, 0.032), "M_Skin", loc=M @ hand, seg=8, rings=5)
 
 
 def _perahu_hull(b, L_, W, paint, outrigger):
