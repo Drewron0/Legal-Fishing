@@ -58,6 +58,12 @@ The teammate can keep improving their file; re-run `dl_assets.run(["gear_bubu", 
 `asset_bubu_procedural` if the file is missing. Can run headless:
 `blender -b Blender/DermagaLestari_Assets.blend --python <script that imports dl_assets and calls run>`.
 
+## Story NPCs (`dl_assets_people.py`)
+Keys `npc_raka`, `npc_sabar`, `npc_larasati`, `npc_darma`, `npc_sari`. The bodies come from
+`base/human_base_stylized.blend` (two bodies and four eyeballs cut out of the Blender Studio bundle, face sets kept: garments
+select faces by face set). Per character: `SPEC` (sex, scale, belly, head turn) and `outfit()`. Face paint is rasterised in
+3D by `paint_head()`. After export run material builder + prefab builder, then `Dermaga Lestari/UI/Render 3D Thumbnails`.
+
 ## Adding an asset
 1. Write `asset_xxx(col)` (in `dl_assets_docs.py`), build with `Builder`, return the FBX filename.
 2. Register it in that file's `ASSETS` and in a `BLEND_GROUPS` entry in `dl_assets.py`.
@@ -66,4 +72,4 @@ The teammate can keep improving their file; re-run `dl_assets.run(["gear_bubu", 
 
 ## Polycount (tris)
 Gear: bubu 13.5k (teammate model, wireframe strands), net 1.5k, bomb 2.3k, bobber 0.3k, flare 0.1k, Boat 11.8k, Pier 15k, TPI 6.4k, Shop 4.2k, Inn 3.8k, Fuel 4.2k, Trawler 3.8k, Patrol 5.6k, Penadah 2.9k ,
-fish 1.0-1.5k, NPC 2.2-2.9k, Coral branching 3.8k (others <=1.3k), Sorting table 7.9k (text numerals).
+fish 1.0-1.5k, NPC 34-41k (CC0 base mesh), Coral branching 3.8k (others <=1.3k), Sorting table 7.9k (text numerals).

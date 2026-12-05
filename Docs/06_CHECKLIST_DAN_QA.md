@@ -510,3 +510,11 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] Impor FBX tanpa peringatan poligon, EditMode 24/24, build Windows 0 error.
 - [x] Screenshot Dermaga, Terumbu Karang, Laut Lepas, NPC, dan perahu nelayan dicek.
 - [ ] Dicek pemain di build: kedalaman Terumbu Karang, pasang/angkat bubu di dasar yang lebih dalam, NPC di dermaga.
+
+### NPC di atas base mesh 2026-12-05
+
+- [x] Lima NPC diekspor, material dan prefab dibangun ulang, thumbnail dan potret dialog dicek.
+- [x] EditMode 24/24, audit Play Mode 91 lulus, 0 gagal, 0 error.
+- [x] Build `-perflog -perfscenes` 1080p: Dermaga 115, Terumbu 80, Laut Lepas 126-128 fps, 0 Exception (semua di atas 60).
+- [ ] Kredit "Human Base Meshes, Blender Studio (CC0)" masuk daftar sumber tugas.
+- [ ] Dosen mengizinkan base mesh pihak ketiga.

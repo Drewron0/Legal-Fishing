@@ -1,5 +1,12 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-05 (NPC di atas base mesh)
+- Lima NPC cerita dibangun ulang di atas badan bergaya CC0 Human Base Meshes (Blender Studio) lewat `dl_assets_people.py`: anatomi, wajah dilukis, mata beriris, jari, pakaian berlapis, pose santai. Cantumkan kreditnya (`AssetGenerator/Blender/base/CREDITS.md`).
+- Potret dialog kini render kepala-bahu tersendiri (thumbnail `NPC_*`).
+- Segitiga naik dari sekitar 2 ribu menjadi 34-41 ribu per orang. Belum ada rig/animasi. Nelayan di perahu latar tidak berubah.
+- Uji: EditMode 24/24, audit Play Mode 91 lulus 0 gagal, build 0 error, perflog 1080p Dermaga 115, Terumbu 80, Laut Lepas 126-128 fps, 0 Exception.
+- Perlu dipastikan tim: dosen mengizinkan base mesh pihak ketiga.
+
 ## 2026-12-05 (dunia 3D, air, orang)
 - Branch `Assets-fixing` (Skozil45, aset ikan) digabung. 6 poligon bolong di Napoleon dan lumba-lumba diperbaiki saat ekspor; `Fish_Species_Pack.blend` sengaja tidak disimpan ulang (dibuat Blender 5.3), jadi pemilik file perlu triangulasi poligon itu bila mengekspor lagi. Perlu dicek tim: ekor hiu martil kini simetris (aslinya cuping atas lebih panjang).
 - Terumbu Karang: dasar sekitar 6 m, karang di gundukan, tepi jatuh ke laut dalam, pulau kecil berhutan, warna karang lebih pekat.

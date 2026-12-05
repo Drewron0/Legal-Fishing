@@ -95,7 +95,7 @@ by the FBX import; numerals read correctly when viewed from the +Z side). To mea
 scale `sizeCm/100`, put its snout at local x = +0.5 (pivot x ~ 0.5 - 0.5,scale), y ~ 0.6; the tail then lands on the right cm mark.
 On the jukung, `Boat_SortPoint` is where the table goes.
 
-## NPCs (1.75 m tall, face +Z)
+## NPCs (about 1.65-1.88 m with headwear, face +Z)
 | FBX | Children | Character |
 |---|---|---|
 | `NPC_Raka.fbx` | `NPCRaka_Body`, `NPCRaka_Head` | Raka (player avatar on boat), caping |
@@ -104,6 +104,12 @@ On the jukung, `Boat_SortPoint` is where the table goes.
 | `NPC_Darma.fbx` | `NPCDarma_*` | Juragan Darma, batik merah, peci |
 | `NPC_MbakSari.fbx` | `NPCSari_*` | Mbak Sari, hijab, apron |
 `*_Head` pivot is at the neck -> nod/turn by rotating it.
+
+Since 2026-12-05 the five NPCs are built by `dl_assets_people.py` on the CC0 stylized bodies of **Human Base Meshes,
+Blender Studio** (`AssetGenerator/Blender/base/`, credit in `base/CREDITS.md`). 34k-41k tris each. Clothes, headwear, hair,
+footwear and pose are generated; faces are painted into `T_Head<Name>_A.png` (1024 px) and `T_EyeNpc_A.png`.
+Materials added: `M_Head<Name>`, `M_EyeNpc`, `M_Blouse`, `M_Leather`, `M_HairWhite`, `M_Black`, `M_Uniform`. No rig.
+`NPC_*` thumbnails are head-and-shoulders portraits (dialogue box); `Menu_Raka` stays full body.
 
 ## Verified in Unity (2026-11-28, screenshots in `My project (1)/Captures/Verify_*.png`)
 - **Sign text not mirrored**: "TPI LESTARI / TEMPAT PELELANGAN IKAN", "KM HARAPAN II" hull, shop/SPBUN signs read left-to-right.
