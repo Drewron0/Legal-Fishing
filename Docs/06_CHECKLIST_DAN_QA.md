@@ -504,3 +504,9 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] Build Windows QA berhasil.
 - [x] EditMode 24 lulus, 0 gagal. Uji klik 1280x720 6 lulus, 0 gagal.
 - [ ] Preset QA dan alur pancing/bubu lewat kontrol pemain. Ikuti [alur uji manual](07_ALUR_UJI_MANUAL.md).
+
+### Dunia 3D, air, dan orang 2026-12-05
+
+- [x] Impor FBX tanpa peringatan poligon, EditMode 24/24, build Windows 0 error.
+- [x] Screenshot Dermaga, Terumbu Karang, Laut Lepas, NPC, dan perahu nelayan dicek.
+- [ ] Dicek pemain di build: kedalaman Terumbu Karang, pasang/angkat bubu di dasar yang lebih dalam, NPC di dermaga.

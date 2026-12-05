@@ -1,5 +1,13 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-05 (dunia 3D, air, orang)
+- Branch `Assets-fixing` (Skozil45, aset ikan) digabung. 6 poligon bolong di Napoleon dan lumba-lumba diperbaiki saat ekspor; `Fish_Species_Pack.blend` sengaja tidak disimpan ulang (dibuat Blender 5.3), jadi pemilik file perlu triangulasi poligon itu bila mengekspor lagi. Perlu dicek tim: ekor hiu martil kini simetris (aslinya cuping atas lebih panjang).
+- Terumbu Karang: dasar sekitar 6 m, karang di gundukan, tepi jatuh ke laut dalam, pulau kecil berhutan, warna karang lebih pekat.
+- Latar: daratan berhutan di belakang kampung, pulau jauh berhutan, palem menempel di permukaan, tepi lurus dasar laut dermaga hilang.
+- Air: normal gelombang per piksel dan noise untuk riak/buih (garis dan kotak-kotak hilang).
+- Orang: 5 NPC dan nelayan latar dibentuk ulang lewat generator (grup Characters_NPC dan perahu nelayan), thumbnail NPC dirender ulang.
+- Uji: EditMode 24/24, build Windows 0 error. Perflog 1080p (sebelum perubahan orang): Dermaga 147, Terumbu 94-95, Laut Lepas 167-179 fps, 0 Exception.
+
 ## 2026-12-04 (audit QA lengkap)
 - `DLQaRunner` (menu `Dermaga Lestari/QA/Jalankan Audit Play Mode`) menjalankan 92 langkah checklist `14_QA_AUDIT_2026-12-03.md` di Play Mode dengan screenshot per langkah. Run akhir 91 lulus, 0 gagal, 0 error.
 - Diperbaiki: laporan harian tertimpa cerita pagi, event acak hilang saat BBM/Energi kurang, laporan tidak tampil di mode bebas, toast tergelapkan jendela, badge BBM toko meluap, petunjuk hentak meluap, volume tidak tersimpan.
