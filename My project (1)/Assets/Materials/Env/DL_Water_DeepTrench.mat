@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: DL_Water_DeepTrench
+  m_Shader: {fileID: 4800000, guid: d21e2c72c9c1d2041b4f52d36c3cd4a3, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Clarity: 1.8
+    - _FoamCrest: 0.55
+    - _FoamDepth: 0.2
+    - _FoamScale: 1.6
+    - _Gloss: 600
+    - _ReflectionStrength: 0.6
+    - _Refraction: 0.03
+    - _RippleStrength: 0.18
+    - _ShallowFade: 1.5
+    - _SpecularStrength: 2.5
+    - _TintStrength: 0.6
+    - _WaveAmp: 1.45
+    - _WaveFadeEnd: 665
+    - _WaveFadeStart: 190
+    m_Colors:
+    - _DeepColor: {r: 0, g: 0.1, b: 0.28, a: 1}
+    - _FoamColor: {r: 1, g: 1, b: 1, a: 1}
+    - _ShallowColor: {r: 0.08, g: 0.46, b: 0.74, a: 1}
+    - _WaveA: {r: 1, g: 0.3, b: 0.18, a: 22}
+    - _WaveB: {r: 0.4, g: 1, b: 0.14, a: 13}
+    - _WaveC: {r: -0.7, g: 0.5, b: 0.1, a: 7}
+    - _WaveD: {r: 0.2, g: -0.9, b: 0.06, a: 4}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

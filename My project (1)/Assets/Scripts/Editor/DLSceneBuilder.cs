@@ -46,14 +46,18 @@ namespace DermagaLestari.EditorTools
             BuildDock();
             BuildReef();
             BuildOpenSea();
+            BuildSeagrass();
+            BuildDeepTrench();
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene($"{ScenesRoot}/DockScene.unity", true),
                 new EditorBuildSettingsScene($"{ScenesRoot}/CoralReefScene.unity", true),
                 new EditorBuildSettingsScene($"{ScenesRoot}/OpenSeaScene.unity", true),
+                new EditorBuildSettingsScene($"{ScenesRoot}/SeagrassBayScene.unity", true),
+                new EditorBuildSettingsScene($"{ScenesRoot}/DeepTrenchScene.unity", true),
             };
             EditorSceneManager.OpenScene($"{ScenesRoot}/DockScene.unity");
-            Debug.Log("[DL] Scenes built: DockScene, CoralReefScene, OpenSeaScene (added to Build Settings)");
+            Debug.Log("[DL] Scenes built: DockScene, CoralReefScene, OpenSeaScene, SeagrassBayScene, DeepTrenchScene (added to Build Settings)");
         }
 
         [MenuItem("Dermaga Lestari/Build Scene/Dock", priority = 20)] static void MenuDock() { ConfigurePipeline(); BuildDock(); }
@@ -61,6 +65,8 @@ namespace DermagaLestari.EditorTools
         public static void BatchBuildDock() { ConfigurePipeline(); BuildDock(); AssetDatabase.SaveAssets(); }
         [MenuItem("Dermaga Lestari/Build Scene/Coral Reef", priority = 21)] static void MenuReef() { ConfigurePipeline(); BuildReef(); }
         [MenuItem("Dermaga Lestari/Build Scene/Open Sea", priority = 22)] static void MenuSea() { ConfigurePipeline(); BuildOpenSea(); }
+        [MenuItem("Dermaga Lestari/Build Scene/Seagrass Bay", priority = 23)] static void MenuSeagrass() { ConfigurePipeline(); BuildSeagrass(); }
+        [MenuItem("Dermaga Lestari/Build Scene/Deep Trench", priority = 24)] static void MenuTrench() { ConfigurePipeline(); BuildDeepTrench(); }
 
         static void ConfigurePipeline()
         {
@@ -600,6 +606,139 @@ namespace DermagaLestari.EditorTools
             Marker(c, "EventSpot_Trawler", new Vector3(-110, 0, 140), 150f);
             Marker(c, "FishingSpot_Tuna", new Vector3(12, 0, 22), 0f);
             Marker(c, "FishingSpot_Tongkol", new Vector3(-14, 0, 16), 0f);
+            Marker(c, "Exit_ToDock", new Vector3(0, 0, -60f), 0f);
+
+            Cam(c, new Vector3(-7f, 6.5f, -17f), new Vector3(2f, 0f, 22f));
+            Finish(c, 0.8f);
+        }
+
+
+        // ------------------------------------------------------------------ SeagrassBayScene (Padang Lamun)
+
+        const float BayFloorY = -3.4f;
+        static readonly Vector2 BayIslet = new Vector2(60f, 70f);
+
+        static float BayShape(float x, float z, float h)
+        {
+            float away = new Vector2(x, z - 20f).magnitude + (Mathf.PerlinNoise(x * 0.05f + 12f, z * 0.05f) - 0.5f) * 18f;
+            h -= 8f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(55f, 110f, away));
+            float isle = new Vector2(x - BayIslet.x, z - BayIslet.y).magnitude;
+            return Mathf.Lerp(h, -2.2f, Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(26f, 48f, isle)));
+        }
+
+        static void BuildSeagrass()
+        {
+            var c = NewScene("SeagrassBayScene", new SceneLook
+            {
+                shallow = new Color(0.45f, 0.92f, 0.62f), deep = new Color(0.02f, 0.38f, 0.40f), clarity = 6.5f, amp = 0.28f, tint = 0.5f, shallowFade = 5f,
+                fadeStart = 120f, foamDepth = 0.30f, refraction = 0.03f,
+                hour = 8.5f, weather = Weather.Calm, fogMul = 1.0f,
+                saturation = 16f, contrast = 6f, exposure = 0.25f, bloom = 0.4f, colorFilter = new Color(1f, 1f, 0.97f)
+            });
+            var rng = new System.Random(41);
+
+            Seabed(c, "Seabed_Bay", new Vector3(0, BayFloorY, 0), 280f, 280f, 0.45f, 8, BayShape);
+            var meadow = Child(c.env, "SeagrassMeadow");
+            // a meadow of weed with a few rocks; the boat lane (x near 0, z < 4) stays clear
+            for (int i = 0; i < 230; i++)
+            {
+                var p = new Vector3(-55f + (float)rng.NextDouble() * 110f, 0, -14f + (float)rng.NextDouble() * 95f);
+                if (Mathf.Abs(p.x) < 4f && p.z < 4f) continue;
+                p.y = SeabedY(c, p) - 0.05f;
+                bool rock = i % 11 == 0;
+                Place(rock ? "Reef_Rock" : "Seaweed", meadow, p, (float)rng.NextDouble() * 360f,
+                      rock ? 0.4f + (float)rng.NextDouble() * 0.7f : 0.8f + (float)rng.NextDouble() * 0.9f);
+            }
+            Island(c, "Islet_Bay", new Vector3(BayIslet.x, 0, BayIslet.y), 30f, 5.5f, 9, rng, palmScale: 1.2f, green: 0.7f, canopy: 55);
+            Island(c, "Island_Bay_North", new Vector3(-90, 0, 360), 100f, 22f, 0, rng, canopy: 160);
+            Island(c, "Island_Bay_East", new Vector3(340, 0, 200), 80f, 17f, 0, rng, canopy: 120);
+            for (int i = 0; i < 6; i++)
+            {
+                var p = new Vector3(BayIslet.x - 28f + i * 9f, 0, BayIslet.y - 32f + (i % 2) * 5f); p.y = Mathf.Min(SeabedY(c, p), 0.05f) - 0.04f;
+                Place("Prop_Mangrove", c.env, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.4f);
+            }
+            Trash(c, new[] { new Vector3(-8, 0, 8), new Vector3(12, 0, 20), new Vector3(-16, 0, 30) }, rng);
+
+            School(c, "Fish_Baronang", new Vector3(-12, -1.2f, 14), new Vector3(7, 0.4f, 6), 8, new Vector2(0.24f, 0.34f));
+            School(c, "Fish_Kembung", new Vector3(10, -1.3f, 20), new Vector3(7, 0.5f, 6), 7, new Vector2(0.2f, 0.28f));
+            School(c, "Fish_EkorKuning", new Vector3(-4, -1.5f, 30), new Vector3(6, 0.5f, 5), 5, new Vector2(0.2f, 0.3f));
+            School(c, "Fish_Cumi", new Vector3(14, -1.1f, 32), new Vector3(4, 0.4f, 3), 3, new Vector2(0.25f, 0.35f));
+            School(c, "Fish_Kakap", new Vector3(-16, -1.6f, 26), new Vector3(5, 0.5f, 5), 3, new Vector2(0.35f, 0.5f));
+            Vector3 Floor(float x, float z, float above) => new Vector3(x, SeabedY(c, new Vector3(x, 0, z)) + above, z);
+            School(c, "Fish_Kerapu", Floor(8, 10, 1.0f), new Vector3(4, 0.3f, 4), 2, new Vector2(0.4f, 0.55f), speed: new Vector2(0.5f, 0.8f));
+            School(c, "Fish_Rajungan", Floor(-8, 6, 0.5f), new Vector3(4, 0.2f, 4), 3, new Vector2(0.28f, 0.38f), speed: new Vector2(0.35f, 0.55f));
+            Solo(c, "Fish_Penyu", new Vector3(-2, -1.3f, 24), 0.7f, new Vector3(12, 0.5f, 12), 0.6f, 25f);
+
+            var jukung = Boat(c, "Boat_Jukung", new Vector3(0, 0, -4), 10f, 3.4f, 2.2f);
+            jukung.name = "KM_HARAPAN_II";
+            FishingRigSetup(jukung);
+            var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(-48, 0, 24), 90f, 3.8f, 1.2f);
+            var mover = patrol.AddComponent<PatrolBoatMover>();
+            mover.ringMaterial = RingMaterial();
+            PatrolLights(mover);
+            NavLight(c, jukung);
+            mover.detectionRadius = 22f;
+            mover.waypoints = Circle(new Vector3(0, 0, 22), 42f, 8);
+            mover.periodicVisits = true; mover.offstagePoint = new Vector3(0, 0, 190);
+            Traffic(c, new[] { new Vector3(30, 0, 26), new Vector3(-30, 0, 38) }, new Vector3(-160, 0, 90), 2, 0.4f);
+            var trawler = Boat(c, "Trawler_Pukat", new Vector3(80, 0, 40), -120f, 6.5f, 3f);
+            trawler.SetActive(false);
+
+            Marker(c, "Spawn_Boat", jukung.transform.position, 10f);
+            Marker(c, "EventSpot_Trawler", new Vector3(80, 0, 40), -120f);
+            Marker(c, "FishingSpot_Bay_A", new Vector3(-12, 0, 14), 0f);
+            Marker(c, "FishingSpot_Bay_B", new Vector3(10, 0, 20), 0f);
+            Marker(c, "Exit_ToDock", new Vector3(0, 0, -40f), 0f);
+
+            Cam(c, new Vector3(-4f, 8f, -18f), new Vector3(0f, -2f, 16f));
+            Finish(c, 0.8f);
+        }
+
+        // ------------------------------------------------------------------ DeepTrenchScene (Palung Dalam)
+
+        static void BuildDeepTrench()
+        {
+            var c = NewScene("DeepTrenchScene", new SceneLook
+            {
+                shallow = new Color(0.08f, 0.46f, 0.74f), deep = new Color(0.0f, 0.10f, 0.28f), clarity = 1.8f, amp = 1.45f,
+                fadeStart = 190f, foamDepth = 0.2f, refraction = 0.03f,
+                hour = 17.0f, weather = Weather.Windy, fogMul = 0.4f,
+                saturation = 18f, contrast = 10f, exposure = 0.55f, bloom = 0.5f, colorFilter = new Color(1f, 0.97f, 0.93f)
+            });
+            var rng = new System.Random(57);
+
+            Island(c, "Island_Trench_A", new Vector3(300, 0, 300), 70f, 20f, 0, rng, canopy: 110);
+            Island(c, "Island_Trench_B", new Vector3(-320, 0, 220), 60f, 16f, 0, rng, canopy: 90);
+            Island(c, "Spire_Trench_A", new Vector3(70, 0, 120), 16f, 22f, 0, rng, canopy: 0);   // sea stacks: the trench is marked by rock spires
+            Island(c, "Spire_Trench_B", new Vector3(-85, 0, 150), 12f, 18f, 0, rng, canopy: 0);
+
+            School(c, "Fish_Tuna", new Vector3(10, -2.4f, 26), new Vector3(10, 0.8f, 8), 6, new Vector2(1.0f, 1.4f), speed: new Vector2(2.2f, 3.0f), minDepth: 0.8f);
+            School(c, "Fish_Tenggiri", new Vector3(-12, -1.8f, 20), new Vector3(9, 0.6f, 7), 5, new Vector2(0.65f, 0.95f), speed: new Vector2(1.8f, 2.4f), minDepth: 0.6f);
+            School(c, "Fish_Cakalang", new Vector3(6, -1.6f, 8), new Vector3(8, 0.5f, 6), 6, new Vector2(0.45f, 0.65f), speed: new Vector2(1.9f, 2.5f), minDepth: 0.5f);
+            School(c, "Fish_Tongkol", new Vector3(-16, -1.4f, 36), new Vector3(9, 0.5f, 7), 6, new Vector2(0.4f, 0.55f), speed: new Vector2(1.8f, 2.4f), minDepth: 0.5f);
+            School(c, "Fish_Kuwe", new Vector3(20, -1.8f, 40), new Vector3(7, 0.6f, 6), 3, new Vector2(0.6f, 0.85f), speed: new Vector2(1.5f, 2.1f), minDepth: 0.6f);
+            Solo(c, "Fauna_PariManta", new Vector3(24, -2.2f, 14), 2.4f, new Vector3(16, 0.6f, 16), 0.9f, 22f);
+            Solo(c, "Fish_HiuMartil", new Vector3(-22, -4.0f, 50), 2.6f, new Vector3(18, 0.8f, 16), 1.0f, 14f);
+
+            var jukung = Boat(c, "Boat_Jukung", new Vector3(0, 0, 0), 5f, 3.4f, 2.2f);
+            jukung.name = "KM_HARAPAN_II";
+            FishingRigSetup(jukung);
+            var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(-70, 0, 40), 90f, 3.8f, 1.2f);
+            var mover = patrol.AddComponent<PatrolBoatMover>();
+            mover.ringMaterial = RingMaterial();
+            PatrolLights(mover);
+            NavLight(c, jukung);
+            mover.detectionRadius = 38f;
+            mover.speed = 6.5f;
+            mover.waypoints = Circle(new Vector3(0, 0, 36), 95f, 10);
+            mover.periodicVisits = true; mover.offstagePoint = new Vector3(240, 0, 170);
+            var trawler = Boat(c, "Trawler_Pukat", new Vector3(-120, 0, 150), 150f, 6.5f, 3f);
+            trawler.SetActive(false);
+
+            Marker(c, "Spawn_Boat", jukung.transform.position, 5f);
+            Marker(c, "EventSpot_Trawler", new Vector3(-120, 0, 150), 150f);
+            Marker(c, "FishingSpot_Trench_A", new Vector3(10, 0, 26), 0f);
+            Marker(c, "FishingSpot_Trench_B", new Vector3(-12, 0, 20), 0f);
             Marker(c, "Exit_ToDock", new Vector3(0, 0, -60f), 0f);
 
             Cam(c, new Vector3(-7f, 6.5f, -17f), new Vector3(2f, 0f, 22f));

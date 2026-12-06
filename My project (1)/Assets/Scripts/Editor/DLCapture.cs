@@ -12,7 +12,7 @@ namespace DermagaLestari.EditorTools
         [MenuItem("Dermaga Lestari/Capture Main Camera (1600x900)", priority = 40)]
         public static void CaptureMenu() => Debug.Log("[DL] Captured " + Capture(null, 1600, 900, null));
 
-        static readonly string[] Scenes = { "DockScene", "CoralReefScene", "OpenSeaScene" };
+        static readonly string[] Scenes = { "DockScene", "CoralReefScene", "OpenSeaScene", "SeagrassBayScene", "DeepTrenchScene" };
 
         [MenuItem("Dermaga Lestari/Capture All Scenes", priority = 41)]
         public static void CaptureAllMenu() => Debug.Log("[DL] Captured:\n" + CaptureAll());
