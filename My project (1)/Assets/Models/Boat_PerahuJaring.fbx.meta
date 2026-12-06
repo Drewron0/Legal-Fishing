@@ -27,6 +27,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_HeadRaka
+    second: {fileID: 2100000, guid: 0fe049c916e667441b6d8974f8d99099, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Net
     second: {fileID: 2100000, guid: 80bc21564ed9f26479b4b4085dafe7db, type: 2}
   - first:
@@ -44,6 +49,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_PlasticOrange
     second: {fileID: 2100000, guid: 3b8f20dc28309814794d08c65ebdcdae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PlasticWhite
+    second: {fileID: 2100000, guid: 29552a5f83b0a464a8ae3a38bdcda999, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

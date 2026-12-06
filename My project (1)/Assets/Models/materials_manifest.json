@@ -135,8 +135,8 @@
   },
   {
    "name": "M_Blouse",
-   "albedo": "T_Noise_A",
-   "normal": "T_Noise_N",
+   "albedo": "T_Cloth_A",
+   "normal": "T_Cloth_N",
    "color": [
     0.66,
     0.22,
@@ -230,8 +230,8 @@
   },
   {
    "name": "M_ClothDark",
-   "albedo": "T_Noise_A",
-   "normal": "T_Noise_N",
+   "albedo": "T_Cloth_A",
+   "normal": "T_Cloth_N",
    "color": [
     0.12,
     0.12,
@@ -249,8 +249,8 @@
   },
   {
    "name": "M_ClothKhaki",
-   "albedo": "T_Noise_A",
-   "normal": "T_Noise_N",
+   "albedo": "T_Cloth_A",
+   "normal": "T_Cloth_N",
    "color": [
     0.62,
     0.56,
@@ -287,8 +287,8 @@
   },
   {
    "name": "M_ClothTeal",
-   "albedo": "T_Noise_A",
-   "normal": "T_Noise_N",
+   "albedo": "T_Cloth_A",
+   "normal": "T_Cloth_N",
    "color": [
     0.12,
     0.55,
@@ -306,8 +306,8 @@
   },
   {
    "name": "M_ClothWhite",
-   "albedo": "T_Noise_A",
-   "normal": "T_Noise_N",
+   "albedo": "T_Cloth_A",
+   "normal": "T_Cloth_N",
    "color": [
     0.95,
     0.95,
@@ -1218,8 +1218,8 @@
   },
   {
    "name": "M_Hijab",
-   "albedo": "T_Noise_A",
-   "normal": "T_Noise_N",
+   "albedo": "T_Cloth_A",
+   "normal": "T_Cloth_N",
    "color": [
     0.3,
     0.62,
@@ -2263,8 +2263,8 @@
   },
   {
    "name": "M_Uniform",
-   "albedo": "T_Noise_A",
-   "normal": "T_Noise_N",
+   "albedo": "T_Cloth_A",
+   "normal": "T_Cloth_N",
    "color": [
     0.03,
     0.055,

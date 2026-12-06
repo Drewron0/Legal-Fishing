@@ -62,6 +62,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_PaintYellow
+    second: {fileID: 2100000, guid: 16fe7af0108e31741a68a287250d9a8c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Rubber
     second: {fileID: 2100000, guid: 40f76ce56963f9843ad4dc11538bfa98, type: 2}
   - first:
