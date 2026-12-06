@@ -46,7 +46,12 @@ namespace DermagaLestari
         readonly Queue<FishItem> sortQueue = new Queue<FishItem>();
 
         // Minigame UI
-        GameObject minigamePanel, mgTrackRoot, mgTimingRoot;
+        GameObject minigamePanel, mgTrackRoot, mgTimingRoot, mgChaseRoot;
+        RawImage mgChaseShot;
+        RectTransform mgChaseProg;
+        Image mgChaseProgImg;
+        TextMeshProUGUI mgChaseCue, btnReelLabel;
+        bool steerLeftHeld, steerRightHeld;
         TextMeshProUGUI mgTitleTxt, mgHintTxt;
         RectTransform mgFish, mgNeedle;
         Image mgArc, mgProgress, mgYellowArc, mgGreenArc, mgCenterFish;
@@ -54,6 +59,7 @@ namespace DermagaLestari
         bool reelHeld;
         const float RingD = 236f, RingSpan = 300f, DialD = 320f;
         const float BobberW = 184f, BobberH = 220f, BobberPad = 14f; // Hentak water column
+        const float ChaseW = 372f, ChaseH = 286f;                    // Kejar 3D shot
         RectTransform mgLine;
         RawImage mgBobberShot;
 
@@ -203,6 +209,8 @@ namespace DermagaLestari
             var toastCanvas = toastBox.AddComponent<Canvas>();
             toastCanvas.overrideSorting = true;
             toastCanvas.sortingOrder = 40;
+            toastBox.AddComponent<CanvasGroup>().blocksRaycasts = false;
+            toastBox.AddComponent<RiseFadeIn>();
             toastBox.SetActive(false);
 
             // Tutorial board. Margins (user 2026-12-06): 40 px left and right, 28 px top and bottom, the title is the biggest
@@ -449,6 +457,40 @@ namespace DermagaLestari
             fishIco.rectTransform.anchorMin = fishIco.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             mgFish = fishDot;
 
+
+            // ---- Kejar (troll line): a real 3D shot from behind the boat (ChaseStage). Steer the lure under the fish with the
+            //      two round buttons (or A/D, arrows) and strike with Sentak when the red ring closes in on the fish.
+            mgChaseRoot = new GameObject("Chase").AddComponent<RectTransform>().gameObject;
+            var chRoot = (RectTransform)mgChaseRoot.transform;
+            chRoot.SetParent(rt, false);
+            chRoot.anchorMin = chRoot.anchorMax = new Vector2(0.5f, 0.5f);
+            chRoot.anchoredPosition = new Vector2(0f, -27f);
+            chRoot.sizeDelta = new Vector2(ChaseW, ChaseH);
+            var chFrame = UIStyleHelper.CreatePanel(chRoot, "Frame", UIStyleHelper.GoldBrass, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(8f, 8f));
+            UIStyleHelper.ApplySprite(chFrame.GetComponent<Image>(), UIStyleHelper.PillSprite);
+            chFrame.GetComponent<Image>().raycastTarget = false;
+            var chShot = new GameObject("Shot").AddComponent<RawImage>();
+            chShot.transform.SetParent(chRoot, false);
+            chShot.raycastTarget = false;
+            chShot.rectTransform.anchorMin = Vector2.zero; chShot.rectTransform.anchorMax = Vector2.one;
+            chShot.rectTransform.offsetMin = Vector2.zero; chShot.rectTransform.offsetMax = Vector2.zero;
+            mgChaseShot = chShot;
+            var chBack = UIStyleHelper.CreatePanel(chRoot, "ProgBack", new Color(0.04f, 0.07f, 0.10f, 0.78f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(ChaseW - 70f, 14f));
+            UIStyleHelper.ApplySprite(chBack.GetComponent<Image>(), UIStyleHelper.PillSprite);
+            chBack.GetComponent<Image>().raycastTarget = false;
+            var chFill = UIStyleHelper.CreatePanel(chBack, "ProgFill", UIStyleHelper.GoldBrass, Vector2.zero, new Vector2(0.3f, 1f), Vector2.zero, Vector2.zero);
+            UIStyleHelper.ApplySprite(chFill.GetComponent<Image>(), UIStyleHelper.PillSprite);
+            chFill.GetComponent<Image>().raycastTarget = false;
+            chFill.offsetMin = new Vector2(2f, 2f); chFill.offsetMax = new Vector2(-2f, -2f);
+            mgChaseProg = chFill; mgChaseProgImg = chFill.GetComponent<Image>();
+            mgChaseCue = UIStyleHelper.CreateHeaderText(chRoot, "Cue", "SENTAK!", TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.30f));
+            mgChaseCue.rectTransform.anchorMin = new Vector2(0.5f, 0.5f); mgChaseCue.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            mgChaseCue.rectTransform.sizeDelta = new Vector2(220f, 44f);
+            mgChaseCue.rectTransform.anchoredPosition = new Vector2(0f, 62f);
+            mgChaseCue.gameObject.SetActive(false);
+            MakeSteerButton(chRoot, "BtnLeft", "<", new Vector2(-(ChaseW * 0.5f - 52f), 52f), true);
+            MakeSteerButton(chRoot, "BtnRight", ">", new Vector2(ChaseW * 0.5f - 52f, 52f), false);
+
             // ---- Hentak (pancing ulur): a column of water with a float that the fish pulls up and down. Strike when the
             // float is inside the yellow band, best in the green one (user 2026-12-01: the half-round needle dial looked
             // like a car speedometer, "ini mancing, kenapa kayak game balap").
@@ -485,6 +527,7 @@ namespace DermagaLestari
 
             // ---- Buttons: Tarik (hold or press) and Potong tali
             var btnReel = UIStyleHelper.CreateButton(rt, "BtnReel", "Tarik (Spasi)", Tone.Emerald, OnReelPressed, new Vector2(204, 50), Color.white, "ico_rod");
+            btnReelLabel = btnReel.GetComponentInChildren<TextMeshProUGUI>();
             var rr = (RectTransform)btnReel.transform;
             rr.anchorMin = rr.anchorMax = new Vector2(0.5f, 0f);
             rr.anchoredPosition = new Vector2(-96f, 58f);
@@ -501,6 +544,28 @@ namespace DermagaLestari
             cr.anchoredPosition = new Vector2(112f, 58f);
 
             minigamePanel.SetActive(false);
+        }
+
+
+        void MakeSteerButton(RectTransform parent, string name, string glyph, Vector2 pos, bool left)
+        {
+            var b = UIStyleHelper.CreateDomeButton(parent, name, Tone.Ocean, () => { }, 64f, 8f);
+            var brt = (RectTransform)b.transform;
+            brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f);
+            brt.anchoredPosition = pos - new Vector2(0f, ChaseH * 0.5f);
+            var face = brt.Find("Face") ?? brt;
+            var t = UIStyleHelper.CreateHeaderText(face, "Glyph", glyph, TextAnchor.MiddleCenter, Color.white);
+            t.rectTransform.anchorMin = Vector2.zero; t.rectTransform.anchorMax = Vector2.one;
+            t.rectTransform.offsetMin = Vector2.zero; t.rectTransform.offsetMax = Vector2.zero;
+            t.raycastTarget = false;
+            var et = b.gameObject.AddComponent<EventTrigger>();
+            var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
+            down.callback.AddListener(_ => { if (left) steerLeftHeld = true; else steerRightHeld = true; });
+            var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
+            up.callback.AddListener(_ => { if (left) steerLeftHeld = false; else steerRightHeld = false; });
+            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            exit.callback.AddListener(_ => { if (left) steerLeftHeld = false; else steerRightHeld = false; });
+            et.triggers.Add(down); et.triggers.Add(up); et.triggers.Add(exit);
         }
 
         // ================================================================== Measuring step (3D fish + tape measure)
@@ -784,6 +849,13 @@ namespace DermagaLestari
                 {
                     f.Holding = reelHeld || spaceHeld;
                     if (f.Kind == MinigameKind.Timing && kb != null && kb.spaceKey.wasPressedThisFrame) f.PressTiming();
+                    if (f.Kind == MinigameKind.Chase)
+                    {
+                        bool l = steerLeftHeld || (kb != null && (kb.aKey.isPressed || kb.leftArrowKey.isPressed));
+                        bool r = steerRightHeld || (kb != null && (kb.dKey.isPressed || kb.rightArrowKey.isPressed));
+                        f.Steer = (r ? 1f : 0f) - (l ? 1f : 0f);
+                        if (kb != null && kb.spaceKey.wasPressedThisFrame) f.Sentak();
+                    }
                     f.Tick(Time.deltaTime);
                 }
                 UpdateMinigameVisuals(f);
@@ -822,14 +894,18 @@ namespace DermagaLestari
             {
                 var f = gm.ActiveFishing;
                 reelHeld = false;
-                bool tracking = f.Kind == MinigameKind.Tracking;
+                bool tracking = f.Kind == MinigameKind.Tracking, chase = f.Kind == MinigameKind.Chase;
+                steerLeftHeld = steerRightHeld = false;
                 mgTrackRoot.SetActive(tracking);
-                mgTimingRoot.SetActive(!tracking);
-                mgTitleTxt.text = tracking ? "Joran: Putar Gulungan" : "Pancing Ulur: Hentak 3 Kali"; // the gear picks the minigame
+                mgTimingRoot.SetActive(f.Kind == MinigameKind.Timing);
+                mgChaseRoot.SetActive(chase);
+                if (btnReelLabel != null) btnReelLabel.text = chase ? "Sentak (Spasi)" : "Tarik (Spasi)";
+                mgTitleTxt.text = tracking ? "Joran: Putar Gulungan" : chase ? "Tali Troll: Kejar Ikan" : "Pancing Ulur: Hentak 3 Kali"; // the gear picks the minigame
                 var spc = f.PendingFish != null ? GameDatabase.GetSpecies(f.PendingFish.speciesId) : null;
                 mgCenterFish.sprite = UIStyleHelper.GetThumbnail(spc != null ? spc.modelId : "", "ico_fish");
                 mgHintTxt.text = (tracking
                     ? "Tahan Spasi: jaga ikan di dalam busur hijau."
+                    : chase ? "A/D atau tombol panah: geser umpan ke bawah ikan. Spasi saat cincin merah menutup."
                     : "Spasi saat pelampung di kuning atau hijau, 3 kali. Meleset -1.") // fits two lines with the pull style (QA 2026-12-04)
                     + "\n" + DescribePullStyle(f.CurrentPullStyle)
                     + (f.BaitCalm < 0.9f ? "  |  umpan favorit" : f.BaitCalm > 1f ? "  |  tanpa umpan: liar" : "")
@@ -851,6 +927,18 @@ namespace DermagaLestari
                 SetArc(mgProgress, 0f, f.Progress01 * 360f);
                 mgProgress.color = f.Progress01 < 0.25f ? UIStyleHelper.ToneColor(Tone.Crimson) : UIStyleHelper.GoldBrass;
             }
+            else if (f.Kind == MinigameKind.Chase)
+            {
+                var cs = ChaseStage.Ensure();
+                var spC = f.PendingFish != null ? GameDatabase.GetSpecies(f.PendingFish.speciesId) : null;
+                cs.Feed(f, spC != null ? spC.modelId : "");
+                if (mgChaseShot.texture != cs.Texture) mgChaseShot.texture = cs.Texture;
+                mgChaseProg.anchorMax = new Vector2(Mathf.Clamp01(f.Progress01), 1f);
+                mgChaseProgImg.color = f.Progress01 < 0.25f ? UIStyleHelper.ToneColor(Tone.Crimson) : UIStyleHelper.GoldBrass;
+                bool cue = f.SurgeActive;
+                if (mgChaseCue.gameObject.activeSelf != cue) mgChaseCue.gameObject.SetActive(cue);
+                if (cue) mgChaseCue.transform.localScale = Vector3.one * (1f + 0.12f * Mathf.Sin(Time.unscaledTime * 18f));
+            }
             else
             {
                 var stage = BobberStage.Ensure();
@@ -869,7 +957,9 @@ namespace DermagaLestari
         void OnReelPressed()
         {
             var f = GameManager.Instance.ActiveFishing;
-            if (f != null && f.IsActive && f.Kind == MinigameKind.Timing) f.PressTiming();
+            if (f == null || !f.IsActive) return;
+            if (f.Kind == MinigameKind.Timing) f.PressTiming();
+            else if (f.Kind == MinigameKind.Chase) f.Sentak();
         }
 
         void CutLineEarly()
@@ -1011,6 +1101,17 @@ namespace DermagaLestari
                     new DialogueLine("sabar", who, "Tiga hentakan yang kena, ikan naik. Hentakan meleset mengurangi satu hentakan, dan ikan baru lepas setelah tiga kali meleset.")
                 };
             }
+            else if (gear.method == FishingMethod.Troll && !st.trollTutorialSeen)
+            {
+                node = "TUTORIAL_TROLL";
+                lines = new[]
+                {
+                    new DialogueLine("sabar", who, "Tali troll diseret di belakang perahu. Ikan menyambar umpan buatan, lalu berenang ke kiri dan kanan."),
+                    new DialogueLine("sabar", who, "Geser umpan ke bawah ikan dengan A dan D, atau dua tombol bulat di layar. Arus laut ikut mendorong umpanmu."),
+                    new DialogueLine("sabar", who, "Kadang ikan melesat dan cincin merah muncul di sekelilingnya. Tekan Spasi sebelum cincin menutup, saat umpan tepat di bawah ikan."),
+                    new DialogueLine("sabar", who, "Sentakan yang kena mengisi tali dengan cepat. Sentakan sia-sia mengunci tombol sebentar, dan kalau umpan lepas dari ikan terlalu lama, ia kabur.")
+                };
+            }
             else return false;
 
             GameEvents.RaiseDialogue(new DialogueRequest
@@ -1020,7 +1121,7 @@ namespace DermagaLestari
                 onComplete = () =>
                 {
                     var s = GameManager.Instance.State;
-                    if (node == "TUTORIAL_JORAN") s.rodTutorialSeen = true; else s.handlineTutorialSeen = true;
+                    if (node == "TUTORIAL_JORAN") s.rodTutorialSeen = true; else if (node == "TUTORIAL_TROLL") s.trollTutorialSeen = true; else s.handlineTutorialSeen = true;
                     SaveManager.Save(s);
                     fightEndFrame = Time.frameCount; // the key that closed the dialogue must not cast as well
                 }
@@ -1065,8 +1166,8 @@ namespace DermagaLestari
             string seabed = onCoral ? "<color=#F87171>Karang hidup (bubu akan merusaknya)</color>"
                 : nearCoral ? "<color=#FACC15>pasir dekat karang (tali bisa tersangkut)</color>"
                 : "<color=#34D399>pasir / lamun (aman)</color>";
-            string bait = s.activeBaitId == "cons_bait_udang" ? "udang (menarik kerapu, lobster)"
-                : s.activeBaitId == "cons_bait_cumi" ? "potongan cumi (menarik kakap, rajungan)" : "tanpa umpan (hasil kecil)";
+            var baitDef = GameDatabase.IsBait(s.activeBaitId) ? GameDatabase.GetShopItem(s.activeBaitId) : null;
+            string bait = baitDef != null ? $"{baitDef.name.Replace("Umpan ", "").ToLowerInvariant()} ({baitDef.pickerNote.ToLowerInvariant().Replace("disukai", "menarik")})" : "tanpa umpan (hasil kecil)";
             string text = $"Arus mengalir ke {TrapLogic.CompassName(TrapLogic.CurrentDir(s.day, TrapLogic.MapId))}.\n" +
                           $"Dasar laut: {seabed}.\nUmpan: {bait}.\nBubu terpasang {s.traps.Count}/{gm.TrapCapacity}.";
             bool patrolNear = WorldVisualBridge.Instance != null && WorldVisualBridge.Instance.IsPlayerDetectedByPatrol(false);
@@ -1104,28 +1205,31 @@ namespace DermagaLestari
         void OpenBaitPicker()
         {
             var s = GameManager.Instance.State;
-            var rows = new List<DockModalsController.PickRow>
+            var rows = new List<DockModalsController.PickRow>();
+            foreach (var b in GameDatabase.ItemsOf("bait"))
             {
-                new DockModalsController.PickRow("Umpan Udang Segar", "Disukai kakap, kerapu, lobster", $"Punya {s.baitUdangPacks}", "item_bait_shrimp",
-                    s.activeBaitId == "cons_bait_udang", s.baitUdangPacks > 0, () => GameManager.Instance.SetActiveBait("cons_bait_udang")),
-                new DockModalsController.PickRow("Umpan Potongan Cumi", "Disukai tuna, tenggiri, rajungan", $"Punya {s.baitCumiPacks}", "item_bait_squid",
-                    s.activeBaitId == "cons_bait_cumi", s.baitCumiPacks > 0, () => GameManager.Instance.SetActiveBait("cons_bait_cumi")),
-                new DockModalsController.PickRow("Tanpa umpan", "Ikan lebih lama menyambar", "", "ico_close",
-                    string.IsNullOrEmpty(s.activeBaitId), true, () => GameManager.Instance.SetActiveBait(""))
-            };
+                var bait = b;
+                int have = s.GetStock(bait.id);
+                // every bait stays listed so the player sees what the shop sells; the ones not owned show as "Habis"
+                rows.Add(new DockModalsController.PickRow(bait.name, bait.pickerNote, $"Punya {have}", GameDatabase.IconOfItem(bait.id),
+                    s.activeBaitId == bait.id, have > 0, () => GameManager.Instance.SetActiveBait(bait.id)));
+            }
+            rows.Add(new DockModalsController.PickRow("Tanpa umpan", "Ikan lebih lama menyambar", "", "ico_close",
+                string.IsNullOrEmpty(s.activeBaitId), true, () => GameManager.Instance.SetActiveBait("")));
             modals.OpenPicker("Pilih Umpan", "Umpan dipakai 1 setiap lemparan dan setiap bubu dipasang.", rows, "ico_bait");
         }
 
         void OpenMealPicker()
         {
             var s = GameManager.Instance.State;
-            var rows = new List<DockModalsController.PickRow>
+            var rows = new List<DockModalsController.PickRow>();
+            foreach (var m in GameDatabase.ItemsOf("meal"))
             {
-                new DockModalsController.PickRow("Bekal Kertas Zero-Waste", "+3 Energi, tanpa sampah", $"Punya {s.bekalKertasPacks}", "item_meal_paper",
-                    false, s.bekalKertasPacks > 0, () => EatMeal(true)),
-                new DockModalsController.PickRow("Nasi Bungkus Plastik", "+2 Energi, sisa 1 bungkus plastik", $"Punya {s.nasiBungkusPacks}", "item_meal_nasi",
-                    false, s.nasiBungkusPacks > 0, () => EatMeal(false))
-            };
+                var meal = m;
+                int have = s.GetStock(meal.id);
+                rows.Add(new DockModalsController.PickRow(meal.name, meal.pickerNote, $"Punya {have}", GameDatabase.IconOfItem(meal.id),
+                    false, have > 0, () => EatMeal(meal.id)));
+            }
             modals.OpenPicker("Makan", $"Energi {s.energy}/{GameConfig.MaxEnergy}. Makan agar bisa terus melaut sampai malam.", rows, "ico_meal");
         }
 
@@ -1148,14 +1252,19 @@ namespace DermagaLestari
             var s = gm.State;
             var rows = new List<DockModalsController.PickRow>
             {
-                new DockModalsController.PickRow("Makan Bekal Kertas", "+3 Energi, tanpa sampah", $"Punya {s.bekalKertasPacks}", "item_meal_paper",
-                    false, s.bekalKertasPacks > 0, () => EatMeal(true)),
-                new DockModalsController.PickRow("Makan Nasi Bungkus", "+2 Energi, bungkus ke tong dermaga", $"Punya {s.nasiBungkusPacks}", "item_meal_nasi",
-                    false, s.nasiBungkusPacks > 0, () => EatMeal(false)),
                 new DockModalsController.PickRow("Tunggu 1 jam", "Waktu berjalan tanpa energi", "", "ico_clock", false, true, () => gm.WaitHours(1f, false)),
                 new DockModalsController.PickRow("Tidur siang 2 jam", "+1 Energi", "", "ico_energy", false, true, () => gm.WaitHours(2f, true)),
                 new DockModalsController.PickRow("Tidur malam di Penginapan", "Akhiri hari, energi pulih", "", "ico_inn", false, true, () => modals.OpenSleep())
             };
+            var meals = new List<DockModalsController.PickRow>();
+            foreach (var m in GameDatabase.ItemsOf("meal"))
+            {
+                var meal = m;
+                int have = s.GetStock(meal.id);
+                if (have > 0) meals.Add(new DockModalsController.PickRow("Makan " + meal.name, meal.pickerNote, $"Punya {have}", GameDatabase.IconOfItem(meal.id),
+                    false, true, () => EatMeal(meal.id)));
+            }
+            rows.InsertRange(0, meals);
             modals.OpenPicker("Istirahat", $"Pukul {Mathf.FloorToInt(s.ClockHour):00}:00  |  Energi {s.energy}/{GameConfig.MaxEnergy}", rows, "ico_inn");
         }
 
@@ -1173,9 +1282,9 @@ namespace DermagaLestari
             modals.OpenPicker("Tunggu", $"Sekarang pukul {Mathf.FloorToInt(s.ClockHour):00}:00. Memancing setelah 18:00 butuh Lampu Navigasi.", rows, "ico_clock");
         }
 
-        void EatMeal(bool kertas)
+        void EatMeal(string mealId)
         {
-            if (GameManager.Instance.UseMealPack(kertas)) wrapperPanel.SetActive(true);
+            if (GameManager.Instance.UseMeal(mealId)) wrapperPanel.SetActive(true);
         }
 
         void ResolveWrapper(bool storeOnBoat)
@@ -1194,7 +1303,9 @@ namespace DermagaLestari
                 : UIStyleHelper.NavyCard;
             c.a = 1f;
             toastBox.GetComponent<Image>().color = c;
+            bool wasOn = toastBox.activeSelf;
             toastBox.SetActive(true);
+            if (wasOn) toastBox.GetComponent<RiseFadeIn>().Replay(); // a new message while one is showing slides up again
             toastTimer = 4f;
         }
 

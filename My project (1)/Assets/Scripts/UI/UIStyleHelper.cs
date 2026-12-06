@@ -264,14 +264,23 @@ namespace DermagaLestari
             return GetIcon(fallbackIcon);
         }
 
-        public static Sprite GetGearSprite(string gearId)
+        public static Sprite GetGearSprite(string gearId, string iconKey = null)
         {
+            if (!string.IsNullOrEmpty(iconKey))
+            {
+                var own = GetIcon(iconKey);
+                if (own != null) return own; // new gear with its own rendered icon
+            }
             string icon = gearId switch
             {
                 "gear_rod_bamboo"        => "item_rod_bamboo",
                 "gear_rod_carbon_pro"    => "item_rod_carbon",
                 "gear_circle_hook_rig"   => "item_hook",
                 "gear_handline"          => "ico_hook",
+                "gear_handline_nylon"    => "ico_hook",
+                "gear_rod_fiber"         => "item_rod_bamboo",
+                "gear_troll_basic"       => "item_rod_carbon",
+                "gear_troll_jig"         => "item_rod_carbon",
                 "gear_bubu_fold"         => "item_bubu",
                 "gear_net_fine_illegal"  => "item_net",
                 "gear_bomb_potas_illegal"=> "item_bomb",
@@ -1478,8 +1487,6 @@ namespace DermagaLestari
                 c.rectTransform.anchoredPosition = new Vector2(14f, 0f);
                 pill.rectTransform.offsetMin = new Vector2(26f, 0f);
             }
-            if (!owned && badgeText.StartsWith("Rp")) FlattenToReadout(pRt.GetComponent<Image>(), pill); // a price is a label, not a second button
-
             if (onClick != null)
             {
                 go.AddComponent<PressBounce>();
@@ -2107,6 +2114,7 @@ namespace DermagaLestari
         public RectTransform target, shadow;
         public Image targetImg, shadowImg;
         public float spread = 0f, drop = 4f;
+        CanvasGroup _cg;
         public void Sync()
         {
             if (target == null || shadow == null) return;
@@ -2115,6 +2123,8 @@ namespace DermagaLestari
                 shadowImg.sprite = targetImg.sprite; shadowImg.type = targetImg.type;
                 shadowImg.pixelsPerUnitMultiplier = targetImg.pixelsPerUnitMultiplier;
             }
+            if (_cg == null) _cg = target.GetComponent<CanvasGroup>();
+            if (_cg != null && shadowImg != null) shadowImg.canvasRenderer.SetAlpha(_cg.alpha); // fades with its panel
             shadow.anchorMin = target.anchorMin; shadow.anchorMax = target.anchorMax; shadow.pivot = target.pivot;
             shadow.sizeDelta = target.sizeDelta + new Vector2(spread * 2f, spread * 2f);
             var p = target.pivot;
@@ -2124,6 +2134,50 @@ namespace DermagaLestari
         void OnDisable() { if (shadow) shadow.gameObject.SetActive(false); }
         void LateUpdate() => Sync();
         void OnDestroy() { if (shadow) Destroy(shadow.gameObject); }
+    }
+
+    /// <summary>Pointer enter/exit callbacks that do NOT swallow other events. An EventTrigger implements every handler, so it ate the
+    /// mouse wheel and a shop list stopped scrolling while the cursor was over a tile (user 2026-12-06).</summary>
+    public class HoverCallback : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        public System.Action onEnter, onExit;
+        public void OnPointerEnter(PointerEventData e) => onEnter?.Invoke();
+        public void OnPointerExit(PointerEventData e) => onExit?.Invoke();
+    }
+
+    /// <summary>Whenever it is enabled (or <see cref="Replay"/> is called) the element fades in while sliding up from below, then
+    /// rests where it was laid out. Used by the action toast (sell, fine, ...) (user 2026-12-06: "fade scroll up").</summary>
+    [RequireComponent(typeof(CanvasGroup))]
+    public class RiseFadeIn : MonoBehaviour
+    {
+        public float rise = 30f, duration = 0.38f;
+        RectTransform _rt; CanvasGroup _cg; Vector2 _rest; bool _hasRest; float _t = 1f;
+
+        void Init()
+        {
+            if (_hasRest) return;
+            _rt = (RectTransform)transform; _cg = GetComponent<CanvasGroup>();
+            _rest = _rt.anchoredPosition; _hasRest = true;
+        }
+        void OnEnable() => Replay();
+        public void Replay()
+        {
+            Init();
+            _t = 0f; Apply();
+        }
+        void Update()
+        {
+            if (_t >= 1f) return;
+            _t = Mathf.Min(1f, _t + Time.unscaledDeltaTime / Mathf.Max(0.01f, duration));
+            Apply();
+        }
+        void Apply()
+        {
+            float e = 1f - Mathf.Pow(1f - _t, 3f);   // ease out
+            _cg.alpha = e;
+            _rt.anchoredPosition = _rest + new Vector2(0f, -rise * (1f - e));
+        }
+        void OnDisable() { if (_hasRest) { _rt.anchoredPosition = _rest; _cg.alpha = 1f; } }
     }
 
     public class ShadowLink : MonoBehaviour

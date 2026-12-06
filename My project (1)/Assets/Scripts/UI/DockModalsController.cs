@@ -317,7 +317,12 @@ namespace DermagaLestari
             UIStyleHelper.ApplySprite(chartMap.GetComponent<Image>(), UIStyleHelper.SeaChartSprite, Image.Type.Simple);
             chartMap.GetComponent<Image>().raycastTarget = false;
             chartCardsRow = Box(chartMap, "ZonesRow", Vector2.zero, Vector2.one, new Vector2(30f, 20f), new Vector2(-30f, -20f));
-            UIStyleHelper.AddHorizontalLayout(chartCardsRow.gameObject, 34, 0).childAlignment = TextAnchor.MiddleCenter;
+            var chartGrid = chartCardsRow.gameObject.AddComponent<GridLayoutGroup>(); // four seas: a 2 x 2 grid of cards
+            chartGrid.cellSize = new Vector2(450f, 236f);
+            chartGrid.spacing = new Vector2(20f, 16f);
+            chartGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            chartGrid.constraintCount = 2;
+            chartGrid.childAlignment = TextAnchor.MiddleCenter;
 
             panelRoot.SetActive(false);
         }
@@ -561,7 +566,7 @@ namespace DermagaLestari
                 if (!row.enabled) card.gameObject.AddComponent<CanvasGroup>().alpha = 0.55f;
             }
             float h = 62f + 22f + 58f + rows.Count * 82f + 44f;
-            pickerCard.sizeDelta = new Vector2(660f, Mathf.Max(310f, h));
+            pickerCard.sizeDelta = new Vector2(660f, Mathf.Clamp(h, 310f, 960f));
             pickerRoot.SetActive(true);
         }
 
@@ -575,16 +580,22 @@ namespace DermagaLestari
             ClearChildren(chartStatusRow);
             Header("Peta Pelayaran", "ico_compass");
 
-            // icons instead of words (tester 2026-11-30: "kenapa tidak pakai logo")
-            var e = UIStyleHelper.CreateIconBadge(chartStatusRow, "Energy", "ico_energy", Tone.Amber, new Vector2(142f, 44f));
-            e.value.text = $"{s.energy}/{GameConfig.MaxEnergy}";
-            UIStyleHelper.AddTooltip(e.root.gameObject, "Energi");
-            var f = UIStyleHelper.CreateIconBadge(chartStatusRow, "Fuel", "ico_fuel", Tone.Ocean, new Vector2(142f, 44f));
-            f.value.text = $"{s.fuel}/{GameConfig.MaxFuel}";
-            UIStyleHelper.AddTooltip(f.root.gameObject, "BBM");
-            var g = UIStyleHelper.CreateIconBadge(chartStatusRow, "Gear", "ico_rod", Tone.Emerald, new Vector2(320f, 44f));
-            g.value.text = GameDatabase.GetGear(s.equippedGearId)?.name ?? "";
-            UIStyleHelper.AddTooltip(g.root.gameObject, "Alat yang terpasang");
+            // Read-only readouts: dark flat pills (no plank, no rivets) so nobody takes them for buttons (user 2026-12-06)
+            Image InfoBadge(Transform parent, string name, string icon, Vector2 size, string value, string tip, out RectTransform root)
+            {
+                var bd = UIStyleHelper.CreateIconBadge(parent, name, icon, Tone.Slate, size);
+                var bg = bd.root.GetComponent<Image>();
+                UIStyleHelper.FlattenToReadout(bg, bd.value);
+                bd.value.text = value;
+                bd.root.GetComponent<Image>().raycastTarget = true; // keep the tooltip working
+                UIStyleHelper.AddTooltip(bd.root.gameObject, tip);
+                root = bd.root;
+                return bg;
+            }
+            RectTransform rr;
+            InfoBadge(chartStatusRow, "Energy", "ico_energy", new Vector2(142f, 44f), $"{s.energy}/{GameConfig.MaxEnergy}", "Energi", out rr);
+            InfoBadge(chartStatusRow, "Fuel", "ico_fuel", new Vector2(142f, 44f), $"{s.fuel}/{GameConfig.MaxFuel}", "BBM", out rr);
+            InfoBadge(chartStatusRow, "Gear", "ico_rod", new Vector2(320f, 44f), GameDatabase.GetGear(s.equippedGearId)?.name ?? "", "Alat yang terpasang", out rr);
 
             foreach (var kv in GameDatabase.Maps)
             {
@@ -592,49 +603,58 @@ namespace DermagaLestari
                 var mState = s.GetMap(def.id);
                 int fuel = gm.GetMapFuelCost(def.id);
                 bool closed = EcoPopulationManager.IsMapClosed(s, def.id);
-                bool locked = def.id == "open_sea" && !s.HasUpgrade("upg_engine_efficient") && !(s.day >= 5 && s.reputation >= 50);
+                string lockWhy = gm.MapLockReason(def);
+                bool locked = lockWhy != null;
 
                 var card = UIStyleHelper.CreatePanel(chartCardsRow, "Zone_" + def.id, UIStyleHelper.NavyCard,
-                    Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(400f, 368f));
+                    Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(450f, 236f));
                 UIStyleHelper.StyleBoard(card);
                 card.GetComponent<Image>().color = new Color(0.50f, 0.42f, 0.36f, 1f); // darker than its wooden strip
-                var strip = UIStyleHelper.AddHeaderStrip(card, 56f);
+                var strip = UIStyleHelper.AddHeaderStrip(card, 46f);
                 var title = UIStyleHelper.CreateHeaderText(strip, "Title", def.name);
                 title.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 2f);
                 title.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -2f);
 
-                var well = UIStyleHelper.CreatePanel(card, "Well", new Color(0.10f, 0.17f, 0.24f, 1f),
-                    new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -138f), new Vector2(300f, 128f));
+                // a photo of the sea itself (captured from its scene), in a dark well
+                var well = UIStyleHelper.CreatePanel(card, "Well", new Color(0.06f, 0.10f, 0.14f, 1f),
+                    new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f + 98f, -58f - 56f), new Vector2(196f, 112f));
                 UIStyleHelper.ApplySprite(well.GetComponent<Image>(), UIStyleHelper.RoundedSprite);
-                string thumbKey = def.id == "coral_reef" ? "Fish_Kembung" : "Fish_Tuna";
-                var thumb = UIStyleHelper.CreateThumbnailImage(well, "Fish", thumbKey, "ico_sail", 120f);
-                thumb.rectTransform.anchorMin = thumb.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-                thumb.rectTransform.sizeDelta = new Vector2(220f, 114f);
+                var photo = UIStyleHelper.CreatePanel(well, "Photo", Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                photo.offsetMin = new Vector2(3f, 3f); photo.offsetMax = new Vector2(-3f, -3f);
+                var photoImg = photo.GetComponent<Image>();
+                photoImg.raycastTarget = false;
+                var photoSprite = Resources.Load<Sprite>("UI/Maps/map_" + def.id);
+                if (photoSprite != null) { photoImg.sprite = photoSprite; photoImg.type = Image.Type.Simple; photoImg.preserveAspect = false; }
+                else photoImg.color = new Color(0.12f, 0.30f, 0.42f, 1f);
+                if (locked || closed) photoImg.color = new Color(0.45f, 0.47f, 0.50f, 1f); // dimmed: not available now
 
-                var fuelBadge = UIStyleHelper.CreateIconBadge(card, "FuelCost", "ico_fuel", Tone.Ocean, new Vector2(118f, 38f));
-                fuelBadge.root.anchorMin = fuelBadge.root.anchorMax = new Vector2(0.5f, 1f);
-                fuelBadge.root.anchoredPosition = new Vector2(-66f, -228f);
-                fuelBadge.value.text = $"-{fuel}";
-                UIStyleHelper.AddTooltip(fuelBadge.root.gameObject, "BBM pulang-pergi");
-                var popBadge = UIStyleHelper.CreateIconBadge(card, "Pop", "ico_fish", Tone.Emerald, new Vector2(134f, 38f));
-                popBadge.root.anchorMin = popBadge.root.anchorMax = new Vector2(0.5f, 1f);
-                popBadge.root.anchoredPosition = new Vector2(64f, -228f);
-                popBadge.value.text = $"{mState.population}/{def.maxPopulation}";
-                UIStyleHelper.AddTooltip(popBadge.root.gameObject, $"Populasi ikan. Kuota PIT {def.sustainableLimit} ekor per hari");
+                // right column: read-only facts
+                Vector2 colSize = new Vector2(206f, 34f);
+                InfoBadge(card, "FuelCost", "ico_fuel", colSize, $"-{fuel}", "BBM pulang-pergi", out var fuelRt);
+                fuelRt.anchorMin = fuelRt.anchorMax = new Vector2(1f, 1f);
+                fuelRt.anchoredPosition = new Vector2(-16f - 103f, -58f - 17f);
+                InfoBadge(card, "Pop", "ico_fish", colSize, $"{mState.population}/{def.maxPopulation}", $"Populasi ikan. Kuota PIT {def.sustainableLimit} ekor per hari", out var popRt);
+                popRt.anchorMin = popRt.anchorMax = new Vector2(1f, 1f);
+                popRt.anchoredPosition = new Vector2(-16f - 103f, -58f - 17f - 40f);
 
-                var cap = UIStyleHelper.CreateCaptionText(card, "Cap", $"Kuota PIT: {def.sustainableLimit} ekor per hari");
-                SetTopBand(cap.rectTransform, -252f, 28f, UIStyleHelper.CardPad);
+                var cap = UIStyleHelper.CreateCaptionText(card, "Cap", def.shortNote);
+                cap.rectTransform.anchorMin = cap.rectTransform.anchorMax = new Vector2(1f, 1f);
+                cap.rectTransform.pivot = new Vector2(1f, 1f);
+                cap.rectTransform.sizeDelta = new Vector2(206f, 44f);
+                cap.rectTransform.anchoredPosition = new Vector2(-16f, -58f - 80f);
+                cap.alignment = TextAlignmentOptions.TopLeft;
+                cap.enableAutoSizing = true; cap.fontSizeMin = UIStyleHelper.MinFontFit; cap.fontSizeMax = UIStyleHelper.CaptionSize;
 
-                string btnLbl = closed ? $"Tutup (Hari {mState.closedUntilDay})" : locked ? "Butuh mesin hemat" : "Berlayar";
+                string btnLbl = closed ? $"Tutup (Hari {mState.closedUntilDay})" : locked ? lockWhy : "Berlayar";
                 Tone btnTone = (closed || locked) ? Tone.Crimson : Tone.Emerald;
                 var mapId = def.id;
                 var btn = UIStyleHelper.CreateButton(card, "Depart_" + def.id, btnLbl, btnTone, () =>
                 {
                     if (gm.TryDepartToMap(mapId, GameHUDController.LoadUnityScene)) Close();
-                }, new Vector2(300f, 52f), Color.white, "ico_sail");
+                }, new Vector2(418f, 44f), Color.white, "ico_sail");
                 var brt = (RectTransform)btn.transform;
                 brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0f);
-                brt.anchoredPosition = new Vector2(0f, 58f);
+                brt.anchoredPosition = new Vector2(0f, 38f);
             }
             panelRoot.SetActive(true);
         }
@@ -757,13 +777,9 @@ namespace DermagaLestari
         void AttachShopHint(RectTransform tile, string text)
         {
             if (tile == null || shopDescTxt == null) return;
-            var et = tile.gameObject.GetComponent<EventTrigger>() ?? tile.gameObject.AddComponent<EventTrigger>();
-            var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-            enter.callback.AddListener(_ => shopDescTxt.text = text);
-            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-            exit.callback.AddListener(_ => shopDescTxt.text = ShopDescDefault);
-            et.triggers.Add(enter);
-            et.triggers.Add(exit);
+            var hc = tile.gameObject.GetComponent<HoverCallback>() ?? tile.gameObject.AddComponent<HoverCallback>();
+            hc.onEnter = () => shopDescTxt.text = text;
+            hc.onExit = () => shopDescTxt.text = ShopDescDefault;
         }
 
         void AddConsumableTile(GameState s, string itemId, int owned)
@@ -774,7 +790,7 @@ namespace DermagaLestari
             bool done = isGuide && s.hasPocketGuide;
             string title = owned > 0 ? $"{it.name} ({owned})" : it.name;
             var tile = UIStyleHelper.CreateItemTile(shopGridContent, "Item_" + it.id, title,
-                UIStyleHelper.GetIcon(UIStyleHelper.GetShopItemIconName(it.id)),
+                UIStyleHelper.GetIcon(!string.IsNullOrEmpty(it.iconKey) ? it.iconKey : UIStyleHelper.GetShopItemIconName(it.id)),
                 done ? "Dimiliki" : $"Rp{it.price:N0}", done ? Tone.Emerald : Tone.Amber, done, done,
                 done ? (UnityEngine.Events.UnityAction)null : () => { EconomyManager.BuyShopItem(s, it.id); PopulateShopGrid(); });
             AttachShopHint(tile, it.description + (owned > 0 ? $" Kamu punya {owned}." : ""));
@@ -815,22 +831,20 @@ namespace DermagaLestari
                     Tone bt = equipped ? Tone.Emerald : owned ? Tone.Ocean : (illegal ? Tone.Crimson : Tone.Amber);
                     var gear = g;
                     var gearTile = UIStyleHelper.CreateItemTile(shopGridContent, "Gear_" + gear.id, gear.name,
-                        UIStyleHelper.GetGearSprite(gear.id), badge, bt, equipped, owned,
+                        UIStyleHelper.GetGearSprite(gear.id, gear.iconKey), badge, bt, equipped, owned,
                         () => { EconomyManager.BuyGear(s, gear.id); PopulateShopGrid(); });
                     AttachShopHint(gearTile, gear.description);
                 }
-                AddConsumableTile(s, "cons_ice_block", s.iceBlocks);
+                AddConsumableTile(s, "cons_ice_block", s.GetStock("cons_ice_block"));
                 AddConsumableTile(s, "cons_guide_kkp", 0);
             }
             else if (activeShopTab == 1)
             {
-                AddConsumableTile(s, "cons_bait_udang", s.baitUdangPacks);
-                AddConsumableTile(s, "cons_bait_cumi", s.baitCumiPacks);
+                foreach (var b in GameDatabase.ItemsOf("bait")) AddConsumableTile(s, b.id, s.GetStock(b.id));
             }
             else if (activeShopTab == 2)
             {
-                AddConsumableTile(s, "cons_meal_kotak_kertas", s.bekalKertasPacks);
-                AddConsumableTile(s, "cons_meal_nasi", s.nasiBungkusPacks);
+                foreach (var m in GameDatabase.ItemsOf("meal")) AddConsumableTile(s, m.id, s.GetStock(m.id));
             }
             else
             {

@@ -86,7 +86,7 @@ namespace DermagaLestari
             if (s == null || s.HasFlag(DoneFlag) || s.story.endingShown || s.day > 1) return false;
             bool Active(string n) { var g = GameObject.Find(n); return g != null && g.activeInHierarchy; }
             bool caught = s.storage.Count > 0 || s.dailyLedger.fishReleasedCount > 0 || s.dailyLedger.fishKeptCount > 0;
-            bool hasBait = s.baitUdangPacks > 0 || s.baitCumiPacks > 0 || !string.IsNullOrEmpty(s.activeBaitId);
+            bool hasBait = s.baitUdangPacks > 0 || s.baitCumiPacks > 0 || s.GetStock("cons_bait_teri") > 0 || s.GetStock("cons_bait_cacing") > 0 || s.GetStock("cons_bait_layang") > 0 || !string.IsNullOrEmpty(s.activeBaitId);
 
             // fight, measuring and sorting come first wherever they happen
             if (Active("MeasurePanel")) { text = "Seret pita kuning sampai ujung ekor, lalu klik Catat ukuran."; target = "BtnRecord"; return true; }
@@ -103,6 +103,7 @@ namespace DermagaLestari
             if (Active("MinigamePanel"))
             {
                 text = Active("ReelRing") ? "Tahan Spasi supaya busur hijau terus menutupi ikan."
+                     : Active("Chase") ? "Geser umpan ke bawah ikan (A D). Spasi saat cincin merah menutup."
                                           : "Hentak (Spasi) saat pelampung masuk zona hijau atau kuning.";
                 target = "BtnReel"; return true;
             }
@@ -187,7 +188,9 @@ namespace DermagaLestari
             }
             else scrolledTo = "";
             var corners = new Vector3[4];
-            rt.GetWorldCorners(corners);
+            // 3D buttons keep their lip below the lit face: ring the face, or the ring sits lower than the button (user 2026-12-06)
+            var shape = rt.Find("Face") as RectTransform ?? rt;
+            shape.GetWorldCorners(corners);
             var srcCanvas = rt.GetComponentInParent<Canvas>();
             Camera cam = srcCanvas != null && srcCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? srcCanvas.worldCamera : null;
             Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
