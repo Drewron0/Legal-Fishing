@@ -2,6 +2,7 @@
 
 ## 2026-12-07 (pencuri bubu malam)
 - Bubu yang dipasang jauh dari dermaga (> 20 m dari titik awal) dan ditinggal lewat malam bisa dikosongkan pencuri: 8% per jam antara 00:00 dan 06:00 (pemain tidur), maks 50%, pelampung bertanda nama x0.6. Isi tangkapan hilang, bubunya tetap ada (`TrapLogic.NightTheftChance`, `TrapHaulResult.stolenAtNight`). Dialog Pasang Bubu memberi peringatan bila titiknya jauh. EditMode 34/34 (+3 tes), compile 0/0.
+- Build ulang `Build/Windows/LegalFishing.exe` (5 scene, 70 dtk, 0 error): `-perflog` 1080p Dock 172 / Reef 106 / Open Sea 191-195 / Padang Lamun 112 / Palung Dalam 175-187 fps, `-uiclicktest` 6/6, 0 Exception di Player.log. Satu-satunya lonjakan: sampel pertama Dock worst 4030 ms (muat scene awal, sampel kedua 12,5 ms).
 - Rapikan: font TMP dinamis dan `UnityConnectSettings` dikembalikan (bukan perubahan sungguhan). Branch `feat/ui-refinement` dinyatakan usang, diabaikan.
 
 ## 2026-12-07 (toko diperluas, minigame Kejar, 4 laut)

@@ -76,6 +76,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Energi, BBM, perpindahan zona (Reef -5 BBM, scene termuat), Open Sea terkunci tanpa Efficient Engine (terbuka di Hari 5 bila Rep >= 50)
 - [x] Event acak **8/8** (DOCS_CERITA bagian 6): + `EVT_DOLPHIN_GUIDE` (eco >= 70, ikan dewasa +40% hari itu) & `EVT_FIN_COLLECTOR_OFFER` (curiga >= 25); syarat via `minEcoPercent` / `minSuspicion`
 - [x] Fishdex: progres "X/18 tercatat", toast + SFX saat spesies baru, baris status hukum per spesies
+- [x] Build 2026-12-07: `.exe` lima scene lulus -perflog 1080p (terendah Padang Lamun 112 fps), -uiclicktest 6/6, 0 Exception
 - [x] Pencuri bubu malam: bubu > 20 m dari dermaga yang ditinggal semalam bisa kosong (peringatan di dialog Pasang, EditMode 34/34; uji main manual belum)
 - [x] Bubu lipat v2 (Docs/08 5.7): tombol **Bubu** di Terumbu Karang (Pasang / Angkat), 3 gerombolan tersembunyi per hari
   dengan tanda gelembung, arus harian + jejak bau ke hilir, waktu rendam (8 jam terbaik, > 24 jam bubu hantu), karang
