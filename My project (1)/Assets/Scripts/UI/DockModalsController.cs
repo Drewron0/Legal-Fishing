@@ -472,6 +472,39 @@ namespace DermagaLestari
         public bool IsPanelOpen => (panelRoot != null && panelRoot.activeSelf) || (pickerRoot != null && pickerRoot.activeSelf);
         public bool IsDialogueOpen => dialogueRoot != null && dialogueRoot.activeSelf;
 
+        // ---- windows hidden while the main menu is open (they come back when the menu is left)
+        bool susDialogue, susPanel, susPicker;
+        readonly Queue<DialogueRequest> dialogueQueue = new Queue<DialogueRequest>();
+
+        public void SuspendForMenu()
+        {
+            susDialogue = IsDialogueOpen;
+            susPanel = panelRoot != null && panelRoot.activeSelf;
+            susPicker = pickerRoot != null && pickerRoot.activeSelf;
+            if (susPanel) panelRoot.SetActive(false);
+            if (susPicker) pickerRoot.SetActive(false);
+            if (susDialogue) dialogueRoot.SetActive(false);
+        }
+
+        public void ResumeAfterMenu()
+        {
+            if (susDialogue && activeDialogue != null && !IsDialogueOpen) RenderDialogueLine();
+            else if (!IsDialogueOpen)
+            {
+                if (susPanel && !IsPanelOpen) panelRoot.SetActive(true);
+                else if (susPicker && !IsPanelOpen) pickerRoot.SetActive(true);
+            }
+            susDialogue = susPanel = susPicker = false;
+        }
+
+        public void DiscardSuspended()
+        {
+            susDialogue = susPanel = susPicker = false;
+            activeDialogue = null;
+            dialogueQueue.Clear();
+            Close();
+        }
+
         public void Close()
         {
             panelRoot.SetActive(false);
@@ -1016,6 +1049,9 @@ namespace DermagaLestari
         void OpenDialogue(DialogueRequest req)
         {
             if (holdMorning) { heldDialogue = req; return; }
+            // a second dialogue waits for the first one instead of replacing it (its choices would be lost for good)
+            if (IsDialogueOpen && activeDialogue != null && activeDialogue != req) { dialogueQueue.Enqueue(req); return; }
+            susDialogue = false;
             activeDialogue = req;
             dialogueLineIdx = 0;
             RenderDialogueLine();
@@ -1043,7 +1079,7 @@ namespace DermagaLestari
                 {
                     var choice = c;
                     UIStyleHelper.CreateButton(dlgChoicesCol, "Choice", choice.label, Tone.Emerald,
-                        () => { Close(); choice.onPick?.Invoke(); }, new Vector2(560, 48), Color.white, "ico_check");
+                        () => { Close(); choice.onPick?.Invoke(); ShowQueuedDialogue(); }, new Vector2(560, 48), Color.white, "ico_check");
                 }
 
             dialogueRoot.SetActive(true);
@@ -1058,6 +1094,17 @@ namespace DermagaLestari
             var cb = activeDialogue.onComplete;
             Close();
             cb?.Invoke();
+            ShowQueuedDialogue();
+        }
+
+        void ShowQueuedDialogue()
+        {
+            if (IsDialogueOpen || IsPanelOpen || holdMorning) return;
+            while (dialogueQueue.Count > 0)
+            {
+                var next = dialogueQueue.Dequeue();
+                if (next != null && next.lines != null && next.lines.Length > 0) { OpenDialogue(next); return; }
+            }
         }
 
         void OpenRandomEvent(RandomEventData evt)

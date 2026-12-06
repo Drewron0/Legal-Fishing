@@ -54,10 +54,12 @@ namespace DermagaLestari
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (ShowOnFirstDockLoad && scene.name == "DockScene")
+            if (ShowOnFirstDockLoad)
             {
+                // the very first scene decides: pressing Play in the Editor with a sea scene open must not open the main menu
+                // later, on the first trip home (tester 2026-12-06: menu and Darma's dialogue at the same time)
                 ShowOnFirstDockLoad = false;
-                OpenMainMenu();
+                if (scene.name == "DockScene") OpenMainMenu();
             }
             else if (mainMenuPanel != null && mainMenuPanel.activeSelf)
             {
@@ -111,6 +113,8 @@ namespace DermagaLestari
             continueTitleTxt = bCont.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
             var bNew = UIStyleHelper.CreateMenuItem(list, "BtnNew", "Permainan baru", () =>
             {
+                var hud = GameHUDController.Instance;
+                if (hud != null && hud.modals != null) hud.modals.DiscardSuspended(); // a window of the old game must not come back
                 GameManager.Instance.StartNewGame();
                 LeaveMainMenu();
             }, 60f, UIStyleHelper.H1Size);
@@ -211,6 +215,9 @@ namespace DermagaLestari
             }
             if (btnNewRt != null) btnNewRt.gameObject.SetActive(hasSave);
 
+            // a dialogue or window that is open (pause -> Menu utama) waits behind the menu instead of showing on top of it
+            if (GameHUDController.Instance != null && GameHUDController.Instance.modals != null)
+                GameHUDController.Instance.modals.SuspendForMenu();
             SetHudVisible(false);
             mainMenuPanel.SetActive(true);
             if (EventSystem.current != null && btnContinueRt != null)
@@ -221,6 +228,8 @@ namespace DermagaLestari
         {
             mainMenuPanel.SetActive(false);
             SetHudVisible(true);
+            if (GameHUDController.Instance != null && GameHUDController.Instance.modals != null)
+                GameHUDController.Instance.modals.ResumeAfterMenu();
             var gm = GameManager.Instance;
             if (gm != null && gm.State != null) GameEvents.RaiseStateChanged();
         }
