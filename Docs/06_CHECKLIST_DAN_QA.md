@@ -77,6 +77,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Event acak **8/8** (DOCS_CERITA bagian 6): + `EVT_DOLPHIN_GUIDE` (eco >= 70, ikan dewasa +40% hari itu) & `EVT_FIN_COLLECTOR_OFFER` (curiga >= 25); syarat via `minEcoPercent` / `minSuspicion`
 - [x] Fishdex: progres "X/18 tercatat", toast + SFX saat spesies baru, baris status hukum per spesies
 - [x] Build 2026-12-07: `.exe` lima scene lulus -perflog 1080p (terendah Padang Lamun 112 fps), -uiclicktest 6/6, 0 Exception
+- [x] Play Mode 2026-12-07 (Claude, lewat kode): pasang 2 bubu, `EndDayAndSleep`, bubu tetap ada; peluang curi 0,48 untuk bubu di (0,36) dan 0 untuk bubu dekat dermaga; 101/300 diambil (0,7 x 0,48 karena sebagian disita lebih dulu); `deep_trench` ditolak tanpa syarat (lockRule 2)
 - [x] Pencuri bubu malam: bubu > 20 m dari dermaga yang ditinggal semalam bisa kosong (peringatan di dialog Pasang, EditMode 34/34; uji main manual belum)
 - [x] Bubu lipat v2 (Docs/08 5.7): tombol **Bubu** di Terumbu Karang (Pasang / Angkat), 3 gerombolan tersembunyi per hari
   dengan tanda gelembung, arus harian + jejak bau ke hilir, waktu rendam (8 jam terbaik, > 24 jam bubu hantu), karang
@@ -134,8 +135,8 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Repo Git + LFS di root `Legal_Fishing` (lihat baris status di bagian 0); lanjutkan commit berkala
 - [x] Dokumen desain (MASTER, Cerita, Katalog, Hukum) + docs teknis 01-05 + ini
 - [~] Bukti proses Blender -> FBX -> Unity: contoh bubu teammate di `Docs/Bukti_Proses/` (5 gambar + README); video rekaman belum
-- [ ] Latihan demo 4-5 menit sesuai DOCS_CERITA Bab 9, siapkan save-state per babak
-- [ ] Jawaban tanya-jawab dosen (cara modelling prosedural, shader air, validator hukum) - tiap anggota paham bagiannya
+- [~] (tim, diproses 2026-12-07) Latihan demo 4-5 menit sesuai DOCS_CERITA Bab 9, siapkan save-state per babak
+- [~] (tim, diproses 2026-12-07) Jawaban tanya-jawab dosen (cara modelling prosedural, shader air, validator hukum) - tiap anggota paham bagiannya
 
 ---
 
