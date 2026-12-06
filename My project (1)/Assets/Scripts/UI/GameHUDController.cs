@@ -1245,6 +1245,8 @@ namespace DermagaLestari
         {
             var gm = GameManager.Instance;
             bool snagged;
+            // a full bubu (3+ fish) is winched up with the derek minigame; its quality decides how many fish slip out
+            gm.TrapWinchHandler = (res, done) => TrapWinchUI.Open(hudCanvas.transform, res.fish.Count, done);
             if (!gm.BeginTrapHaul(t, out snagged) || !snagged) return;
             GameEvents.RaiseDialogue(new DialogueRequest
             {

@@ -510,6 +510,27 @@ namespace DermagaLestari
             }
 
             var res = TrapLogic.ResolveHaul(State, t, mode, rng);
+            if (TrapLogic.IsHeavy(res) && TrapWinchHandler != null)
+            {
+                // a full bubu is too heavy to pull by hand: the HUD runs the derek minigame, then calls back with its quality
+                TrapWinchHandler(res, quality => ApplyTrapHaul(t, res, quality));
+                return res;
+            }
+            ApplyTrapHaul(t, res, 1f);
+            return res;
+        }
+
+        /// <summary>Set by the HUD: shows the derek minigame for a heavy bubu and reports a quality 0..1 (1 = clean winch).</summary>
+        public System.Action<TrapHaulResult, System.Action<float>> TrapWinchHandler;
+
+        void ApplyTrapHaul(TrapState t, TrapHaulResult res, float winchQuality)
+        {
+            if (t == null || !State.traps.Contains(t)) return;
+            float drop = TrapLogic.WinchDropChance(winchQuality);
+            if (drop > 0f)
+                for (int i = res.fish.Count - 1; i >= 0; i--)
+                    if (rng.NextDouble() < drop) { res.fish.RemoveAt(i); res.winchLost++; }
+            if (res.winchLost > 0) res.notes.Add($"{res.winchLost} ikan lepas saat bubu diderek terlalu kasar.");
             State.traps.Remove(t);
             var mapState = State.GetMap(t.mapId);
 
@@ -540,6 +561,7 @@ namespace DermagaLestari
                 GameEvents.RaiseSfx(SfxType.Splash);
                 GameEvents.RaiseVfx(VfxType.Splash, new Vector3(t.x, 0f, t.z));
                 if (res.stolenAtNight) { } // the theft note above already explained the empty trap
+                else if (res.fish.Count == 0 && res.winchLost > 0) { } // the note above says the catch slipped out
                 else if (res.fish.Count == 0)
                     GameEvents.RaiseToast($"Bubu kosong setelah {res.soakHours:0} jam. Pasang di hulu arus dari tanda ikan, rendam sekitar 8 jam.", ToastType.Warn);
                 else
@@ -549,7 +571,6 @@ namespace DermagaLestari
             SaveManager.Save(State);
             GameEvents.RaiseStateChanged();
             foreach (var f in res.fish) GameEvents.RaiseFishCaught(f);
-            return res;
         }
 
         // ------------------------------------------------------------------ Meals & Ocean Pollution
