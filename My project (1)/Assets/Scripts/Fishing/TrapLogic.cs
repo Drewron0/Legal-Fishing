@@ -51,6 +51,10 @@ namespace DermagaLestari
         public const float ForceLineBreakChance = 0.20f;
         public const float UntaggedSeizeChance = 0.30f;
         public const float EscapeGapRatio = 0.85f;     // fish below 85% of Lm swim out
+        public const float SchoolYield = 3.0f;         // expected fish per group the scent reaches (was 2.4)
+        public const float StrayYield = 1.2f;          // expected fish when the scent missed every group (was 0.55)
+        public const float MinSoakForSureCatch = 4f;   // from this soak on a bubu that is not stolen or lost gets at least one try
+        public const float SureCatchChance = 0.75f;
         public const float FarFromDock = 20f;          // beyond this distance from the dock (scene origin) a trap is easy prey at night
         public const float SleepStartHour = 0f;        // thieves work while the player sleeps: midnight to dawn
         public const float SleepEndHour = GameConfig.DayStartHour;
@@ -66,12 +70,13 @@ namespace DermagaLestari
         public static float SoakHours(GameState s, TrapState t) =>
             Mathf.Max(0f, (s.day - t.placedDay) * 24f + ClockHour(s) - t.placedHour);
 
-        /// <summary>4 h x0.45, 8-10 h x1.0, 24 h x0.9 (bait used up); nothing before the first hour.</summary>
+        /// <summary>4 h x0.6, 8-10 h x1.0, 24 h x0.9 (bait used up); nothing before the first hour. Raised 2026-12-07
+        /// (tester: bubu almost always came back empty).</summary>
         public static float SoakFactor(float hours)
         {
             if (hours < 1f) return 0f;
-            if (hours < 4f) return Mathf.Lerp(0.1f, 0.45f, (hours - 1f) / 3f);
-            if (hours < 8f) return Mathf.Lerp(0.45f, 1f, (hours - 4f) / 4f);
+            if (hours < 4f) return Mathf.Lerp(0.2f, 0.6f, (hours - 1f) / 3f);
+            if (hours < 8f) return Mathf.Lerp(0.6f, 1f, (hours - 4f) / 4f);
             if (hours <= 10f) return 1f;
             if (hours <= 24f) return Mathf.Lerp(1f, 0.9f, (hours - 10f) / 14f);
             return 0.9f;
@@ -252,26 +257,31 @@ namespace DermagaLestari
             {
                 float str = ScentStrength(trapPos, sc.pos, dir);
                 if (str <= 0f) continue;
-                expected += 2.4f * str;
+                expected += SchoolYield * str;
                 foreach (var sid in sc.speciesIds) pool.Add(new KeyValuePair<string, float>(sid, str * BaitWeight(t.baitId, sid)));
             }
             if (pool.Count == 0)
             {
                 // scent missed every group: only a stray small fish now and then
-                expected = 0.55f;
+                expected = StrayYield;
                 pool.Add(new KeyValuePair<string, float>("fish_kembung", 1f));
                 pool.Add(new KeyValuePair<string, float>("fish_baronang", 1f));
+                pool.Add(new KeyValuePair<string, float>("crus_rajungan", 0.5f));
             }
 
             float e = expected * soak * place * bait;
             int count = Mathf.FloorToInt(e) + (rng.NextDouble() < e - Mathf.Floor(e) ? 1 : 0);
+            bool sureCatch = false;
+            if (count == 0 && res.soakHours >= MinSoakForSureCatch && rng.NextDouble() < SureCatchChance) { count = 1; sureCatch = true; }
             count = Mathf.Min(count, 4);
 
             for (int i = 0; i < count; i++)
             {
                 var sp = GameDatabase.GetSpecies(PickWeighted(pool, rng));
                 if (sp == null) continue;
-                int size = rng.Next(sp.sizeMinCm, sp.sizeMaxCm + 1);
+                // the mesh keeps the bigger fish: take the larger of two rolls (the small ones were slipping out and the trap came back empty)
+                int size = Mathf.Max(rng.Next(sp.sizeMinCm, sp.sizeMaxCm + 1), rng.Next(sp.sizeMinCm, sp.sizeMaxCm + 1));
+                if (sureCatch && sp.minLegalSizeCm > 0) size = Mathf.Min(sp.sizeMaxCm, Mathf.Max(size, Mathf.CeilToInt(sp.minLegalSizeCm * EscapeGapRatio))); // the sure catch does not slip out
                 if (sp.minLegalSizeCm > 0 && size < sp.minLegalSizeCm * EscapeGapRatio) { res.escapedSmall++; continue; }
                 if (res.soakHours > 24f && rng.NextDouble() < 0.35) { res.diedInside++; continue; }
                 res.fish.Add(MakeFish(s, sp, size, rng));

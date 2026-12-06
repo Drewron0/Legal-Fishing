@@ -11,7 +11,7 @@ namespace DermagaLestari.Tests
         public void SoakFactor_Peaks_At_8_To_10_Hours()
         {
             Assert.AreEqual(0f, TrapLogic.SoakFactor(0.5f));
-            Assert.AreEqual(0.45f, TrapLogic.SoakFactor(4f), 0.01f);
+            Assert.AreEqual(0.6f, TrapLogic.SoakFactor(4f), 0.01f);
             Assert.AreEqual(1f, TrapLogic.SoakFactor(8f), 0.001f);
             Assert.AreEqual(1f, TrapLogic.SoakFactor(10f), 0.001f);
             Assert.AreEqual(0.9f, TrapLogic.SoakFactor(24f), 0.01f);
@@ -53,7 +53,22 @@ namespace DermagaLestari.Tests
                     if (sp.minLegalSizeCm > 0) Assert.GreaterOrEqual(f.sizeCm, sp.minLegalSizeCm * TrapLogic.EscapeGapRatio, "escape gap");
                 }
             }
-            Assert.Greater(goodFish, badFish * 3, $"upstream {goodFish} vs downstream {badFish}");
+            Assert.Greater(goodFish, badFish * 1.4f, $"upstream {goodFish} vs downstream {badFish}"); // placement still matters, but a miss is no longer empty
+        }
+
+        [Test]
+        public void A_Trap_Soaked_Eight_Hours_Rarely_Comes_Back_Empty()
+        {
+            var s = GameState.CreateNew();
+            s.day = 2;
+            var rng = new System.Random(11);
+            int empty = 0, n = 400;
+            for (int i = 0; i < n; i++)
+            {
+                var pos = new Vector2(Mathf.Lerp(-28f, 28f, (float)rng.NextDouble()), Mathf.Lerp(-10f, 40f, (float)rng.NextDouble())); // anywhere on the reef
+                if (Haul(s, pos, rng, out _) == 0) empty++;
+            }
+            Assert.Less(empty, n * 0.30f, $"empty after 8 h: {empty}/{n}");
         }
 
         static System.Collections.Generic.List<FishItem> lastFish = new System.Collections.Generic.List<FishItem>();
