@@ -1,6 +1,6 @@
 # NEXT - mulai sesi baru di sini (baca ini dulu, ~3 menit)
 
-Diperbarui 2026-12-07. Ringkasan keadaan + apa yang dikerjakan berikutnya + cara kerja yang terbukti di proyek ini.
+Diperbarui 2026-12-07 (malam). Ringkasan keadaan + apa yang dikerjakan berikutnya + cara kerja yang terbukti di proyek ini.
 Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STATUS.md` (log), `06_CHECKLIST_DAN_QA.md` (checklist).
 
 ## 1. Keadaan sekarang (main, siap di-push ke GitHub)
@@ -26,8 +26,9 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
    1080p Dock 172 / Reef 106 / Open Sea 191-195 / Padang Lamun 112 / Palung Dalam 175-187 fps, 0 Exception.
 7. Bubu v2 sudah di game (tombol Bubu di Terumbu Karang). Tutorial joran dan pancing ulur (dialog Pak Haji Sabar sebelum
    lemparan pertama) sudah ada. Latihan per alat + tombol Cara main sudah ada (2026-12-06), pencuri bubu malam sudah ada (2026-12-07).
-   Belum: bubu NPC pesaing yang ikut memakai gerombolan (sekarang hanya pelampung rintangan di `RivalTraps`), gerombolan
-   bergeser per jam, minigame derek untuk bubu berat. Thumbnail lobster pasir kecil dan kepalanya tampak terpisah.
+   Sudah (2026-12-07): bubu NPC pesaing ikut mengambil bagian gerombolan (`TrapLogic.RivalSpots`, 30% per bubu), gerombolan bergeser
+   mengikuti pasang 12 jam (`TrapLogic.SchoolPosAt`, tanda gelembung ikut), derek untuk bubu berat 3+ ikan (`TrapWinchLogic` + `UI/TrapWinchUI.cs`),
+   badan lobster pasir disambung (thorax) di `Fish_Species_Pack.blend`. Belum: derek belum dicek pemain di build, `.exe` belum dibuild ulang.
 
 ## 3. Tim dan aturan
 - 3 orang: Orang 1 = user (dibantu Claude Code), Orang 2/3 teman (Skozil45 pernah push branch `Gameplay-dan-UI-Fix`, sudah di-merge).

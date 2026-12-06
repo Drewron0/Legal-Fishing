@@ -1,7 +1,8 @@
 // Other fishermen's bubu on the reef (user 2026-12-01: "kalau kena bubu lain gitu bubunya rusak kan harus ganti rugi").
 // Each day a few buoys with an owner's name float over the sand patches of CoralReefScene. Running one over with the boat
 // tears the bubu: GameManager.RegisterBoatCollision charges compensation, and the buoy stays wrecked for the rest of the day.
-// Spawns itself whenever CoralReefScene loads; positions come from the day number, so they are the same after a reload.
+// Spawns itself whenever CoralReefScene loads; positions come from TrapLogic.RivalSpots (day number), so they are the same after a reload.
+// The same bubu also share the fish groups with the player's own bubu (TrapLogic.ResolveHaul).
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -12,7 +13,7 @@ namespace DermagaLestari
     public class RivalTraps : MonoBehaviour
     {
         public static RivalTraps Active { get; private set; }
-        public static readonly string[] Owners = { "Pak Usman", "Bu Ani", "Pak Yusuf", "Pak Made", "Bu Rina" };
+        public static string[] Owners => TrapLogic.RivalOwners;
 
         sealed class Rival { public Vector3 pos; public string owner; public string key; public Transform buoy; public bool wrecked; }
         readonly List<Rival> _rivals = new List<Rival>();
@@ -57,14 +58,10 @@ namespace DermagaLestari
             foreach (var r in _rivals) if (r.buoy != null) Destroy(r.buoy.gameObject);
             _rivals.Clear();
             _day = s.day;
-            var rng = new System.Random(s.day * 4421 + 7);
-            int n = 4 + rng.Next(0, 2);
-            for (int i = 0; i < n; i++)
+            // the same spots TrapLogic uses when a bubu is hauled: these buoys really take a share of the fish groups
+            foreach (var spot in TrapLogic.RivalSpots(s.day))
             {
-                // sand patches of the reef between the drop-off and the open water, away from the spawn point
-                var p = new Vector3(-26f + (float)rng.NextDouble() * 52f, 0f, -2f + (float)rng.NextDouble() * 40f);
-                if (p.sqrMagnitude < 64f) p += p.normalized * 9f;
-                var r = new Rival { pos = p, owner = Owners[(i + s.day) % Owners.Length], key = s.day + ":" + i };
+                var r = new Rival { pos = new Vector3(spot.pos.x, 0f, spot.pos.y), owner = spot.owner, key = spot.key };
                 r.wrecked = s.damagedRivalTraps != null && s.damagedRivalTraps.Contains(r.key);
                 r.buoy = MakeBuoy(r);
                 _rivals.Add(r);

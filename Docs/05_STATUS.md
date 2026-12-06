@@ -1,5 +1,13 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (bubu pesaing, gerombolan pasang, derek, lobster)
+- Bubu nelayan lain (`RivalTraps`) kini memakai titik yang sama dengan `TrapLogic.RivalSpots(day)`. Saat bubu pemain diangkat, tiap bubu pesaing yang baunya mencapai gerombolan yang sama mengurangi bagiannya (`1/(1+0.3 x jumlah)`), dan toast menyebut nama pemilik. Bubu pesaing yang sudah dirusak pemain tidak mengambil apa pun.
+- Gerombolan bergeser mengikuti arus tiap jam (pasang 12 jam, amplitudo 6 m, `SchoolPosAt`). Hasil bubu dirata-rata per jam rendaman (maks 12 sampel); gelembung tanda ikut bergeser (`TrapFieldVisuals`). Hulu arus tetap lebih baik (tes 300 kali).
+- Derek: bubu dengan 3+ ikan membuka kartu "Derek Bubu" (tahan Putar atau Spasi, jarum tegangan harus di zona hijau, merah membuat ikan lepas hingga 50% per ikan). `GameManager.FinishTrapHaul` dipecah jadi hitung + `ApplyTrapHaul`; tanpa handler (QA, tes) hasilnya langsung tanpa derek.
+- Lobster pasir: ditambah thorax penyambung kepala dan perut (`Fish_Species_Pack.blend`, FBX dan thumbnail diekspor ulang hanya untuk lobster; generator ikut diubah).
+- `.gitignore`: `.codex/`, `AGENTS.md`, dan `My project (1)/Captures/` tidak ikut di-push (57 PNG lama dilepas dari git, file lokal tetap). Branch `feat/ui-refinement` diabaikan.
+- EditMode 41/41. Belum dibuild ulang ke `.exe`, derek belum dicoba di Play Mode.
+
 ## 2026-12-07 (revisi Kejar, bubu, istirahat, toko)
 - Kejar: Sentak diganti **bar yang diisi dengan menekan berulang**. Saat ikan menyambar (jendela 2,6 dtk) tekan Spasi/tombol Sentak sampai bar penuh: jumlah tekanan = `GearDef.sentakTaps` x kekuatan ikan (tonda biasa 10, Tonda Jig Pro 7). Penuh -> progres +0,22; tidak penuh saat sambaran berakhir -> progres turun 0,06 + 0,16 x bagian bar yang kosong. Tekan di luar sambaran tidak berpengaruh. Progres hanya +0,10/dtk saat umpan di bawah ikan, jadi sambaran menentukan hasil. Bulatan hijau dan cincin merah (quad bertekstur, tampil seperti kotak di build) diganti piringan silinder pipih; cincin dihapus, diganti teks "Sentak terus! n/N" dan bar di bawah gambar. Tes baru: bar penuh, setengah bar, tekanan di luar sambaran, alat lebih bagus butuh lebih sedikit tekanan.
 - Bubu: hasil dinaikkan karena sering kosong. Rendam 4 jam x0,6 (dulu x0,45), 3,0 ikan per gerombolan (dulu 2,4), 1,2 bila bau meleset (dulu 0,55) dan ikut rajungan, bubu >= 4 jam yang tidak dicuri atau hilang punya 75% peluang minimal 1 ikan yang tidak lolos, ukuran = yang lebih besar dari dua undian (celah pelolosan tidak lagi mengosongkan bubu). Tes: bubu 8 jam di titik acak kosong < 30% (sebelumnya 33%).

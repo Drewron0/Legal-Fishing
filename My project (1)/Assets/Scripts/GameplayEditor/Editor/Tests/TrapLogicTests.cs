@@ -155,6 +155,76 @@ namespace DermagaLestari.Tests
             TrapLogic.ClassifySeabed(new Vector2(0f, -30f), out on, out near);
             Assert.IsFalse(on || near);
         }
+
+        [Test]
+        public void Schools_Drift_With_The_Tide_But_Stay_Close_To_Their_Spot()
+        {
+            var schools = TrapLogic.Schools(3, TrapLogic.MapId);
+            var dir = TrapLogic.CurrentDir(3, TrapLogic.MapId);
+            float maxMoved = 0f, minMoved = float.MaxValue;
+            foreach (var sc in schools)
+                for (float h = 0f; h < 24f; h += 1f)
+                {
+                    float d = Vector2.Distance(TrapLogic.SchoolPosAt(sc, dir, 72f + h), sc.pos);
+                    maxMoved = Mathf.Max(maxMoved, d);
+                    minMoved = Mathf.Min(minMoved, d);
+                }
+            Assert.LessOrEqual(maxMoved, TrapLogic.DriftAmplitude + 0.01f, "never beyond the tide amplitude");
+            Assert.Greater(maxMoved, TrapLogic.DriftAmplitude * 0.5f, "groups really move over a day");
+        }
+
+        [Test]
+        public void Rival_Spots_Are_Stable_Per_Day_And_Share_The_Fish()
+        {
+            var a = TrapLogic.RivalSpots(4); var b = TrapLogic.RivalSpots(4);
+            Assert.That(a.Count, Is.InRange(4, 5));
+            Assert.AreEqual(a.Count, b.Count);
+            for (int i = 0; i < a.Count; i++) { Assert.AreEqual(a[i].pos, b[i].pos); Assert.AreEqual(a[i].key, b[i].key); }
+
+            // a trap parked right next to a rival catches less than the same trap with that rival wrecked
+            var s = GameState.CreateNew();
+            s.day = 4;
+            var dir = TrapLogic.CurrentDir(4, TrapLogic.MapId);
+            var rival = a[0];
+            Vector2 pos = rival.pos;
+            int shared = 0, alone = 0;
+            var rng = new System.Random(3);
+            for (int i = 0; i < 400; i++) shared += Haul(s, pos, rng, out _);
+            foreach (var r in a) s.damagedRivalTraps.Add(r.key);
+            rng = new System.Random(3);
+            for (int i = 0; i < 400; i++) alone += Haul(s, pos, rng, out _);
+            Assert.GreaterOrEqual(alone, shared, $"wrecked rivals take nothing: alone {alone}, shared {shared}");
+        }
+
+        [Test]
+        public void Winch_Clean_Play_Gets_Full_Quality_And_Mashing_Does_Not()
+        {
+            var careful = new TrapWinchLogic(3);
+            float t = 0f;
+            while (!careful.Done && t < 60f) { careful.Tick(0.02f, careful.Tension01 < 0.5f); t += 0.02f; }
+            Assert.IsTrue(careful.Done, "a careful player finishes");
+            Assert.Greater(careful.Quality01, 0.95f);
+
+            // holding the crank the whole time drives the tension into the red: the rope strains and the bubu sinks back
+            var mash = new TrapWinchLogic(4);
+            for (float k = 0f; k < 4f; k += 0.02f) mash.Tick(0.02f, true);
+            Assert.IsFalse(mash.Done, "holding the crank never finishes");
+            Assert.Less(mash.Quality01, 0.6f, "holding the crank strains the rope");
+            t = 0f;
+            while (!mash.Done && t < 60f) { mash.Tick(0.02f, mash.Tension01 < 0.5f); t += 0.02f; }
+            Assert.IsTrue(mash.Done, "letting go of the crank lets the player recover and finish");
+        }
+
+        [Test]
+        public void Heavy_Means_Three_Fish_And_Rough_Winching_Loses_Fish()
+        {
+            var res = new TrapHaulResult();
+            Assert.IsFalse(TrapLogic.IsHeavy(res));
+            for (int i = 0; i < TrapLogic.HeavyFishCount; i++) res.fish.Add(new FishItem());
+            Assert.IsTrue(TrapLogic.IsHeavy(res));
+            Assert.AreEqual(0f, TrapLogic.WinchDropChance(1f), 0.0001f);
+            Assert.AreEqual(TrapLogic.WinchMaxDrop, TrapLogic.WinchDropChance(0f), 0.0001f);
+        }
     }
 }
 #endif

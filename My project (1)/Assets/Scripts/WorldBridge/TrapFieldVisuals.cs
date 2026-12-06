@@ -212,7 +212,9 @@ namespace DermagaLestari
             {
                 _signTimer = 0.9f + Random.value * 0.6f;
                 var sc = _schools[_signIdx % _schools.Count];
-                var p = sc.signs[(_signIdx / _schools.Count) % sc.signs.Length] + Random.insideUnitCircle * 0.8f;
+                // the groups drift with the tide hour by hour, so their bubbles drift with them
+                var shift = TrapLogic.SchoolPosAt(sc, _dir, s.day * 24f + s.ClockHour) - sc.pos;
+                var p = sc.signs[(_signIdx / _schools.Count) % sc.signs.Length] + shift + Random.insideUnitCircle * 0.8f;
                 VfxLibrary.Play(VfxId.Bubbles, new Vector3(p.x, -0.6f, p.y), 0.9f);
                 _signIdx++;
             }

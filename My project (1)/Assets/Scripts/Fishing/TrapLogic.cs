@@ -16,6 +16,15 @@ namespace DermagaLestari
         public string label;         // "karang", "pasir", "lamun"
         public string[] speciesIds;
         public Vector2[] signs;      // where bubbles / shadows show (offset from the centre)
+        public float phase;          // where this group is in its tide cycle (radians)
+    }
+
+    /// <summary>Another fisherman's bubu on the reef for one day (same spots RivalTraps draws as buoys).</summary>
+    public class RivalSpot
+    {
+        public Vector2 pos;
+        public string owner;
+        public string key;           // "day:index", same key GameState.damagedRivalTraps stores
     }
 
     public class TrapHaulResult
@@ -28,6 +37,7 @@ namespace DermagaLestari
         public bool lostAsGhost;     // drifted away after > 24 h
         public bool coralBroken;     // forced pull broke coral
         public bool stolenAtNight;   // thieves emptied the trap while the player slept (the trap itself stays)
+        public int winchLost;        // fish that slipped out while the heavy bubu was winched up too roughly
         public float soakHours;
         public readonly List<string> notes = new List<string>();
     }
@@ -61,6 +71,14 @@ namespace DermagaLestari
         public const float NightTheftPerHour = 0.08f;  // chance per hour left alone in the dark
         public const float NightTheftMax = 0.5f;
         public const float TaggedTheftFactor = 0.6f;   // a named buoy makes thieves think twice
+
+        public const float DriftAmplitude = 2f * Petak;   // groups follow the tide this far up and down the current
+        public const float DriftPeriodHours = 12f;        // one tide cycle
+        public const int MaxSoakSamples = 12;             // the soak is checked hour by hour, at most this many times
+        public const float RivalShare = 0.3f;             // each rival bubu in the same scent takes this share of a group
+        public const int HeavyFishCount = 3;              // a bubu with this many fish or more is too heavy to pull by hand: derek minigame
+        public const float WinchMaxDrop = 0.5f;           // chance per fish to slip out after the roughest possible winching
+        public static readonly string[] RivalOwners = { "Pak Usman", "Bu Ani", "Pak Yusuf", "Pak Made", "Bu Rina" };
 
         static readonly Vector2 AreaMin = new Vector2(-30f, -12f), AreaMax = new Vector2(30f, 44f);
 
@@ -144,6 +162,35 @@ namespace DermagaLestari
             return list;
         }
 
+        /// <summary>A full bubu (3+ fish) is winched up with the derek minigame instead of pulled by hand.</summary>
+        public static bool IsHeavy(TrapHaulResult res) => res != null && res.fish.Count >= HeavyFishCount;
+
+        /// <summary>Chance that one fish slips out of a heavy bubu: 0 after a clean winch (quality 1), up to <see cref="WinchMaxDrop"/>.</summary>
+        public static float WinchDropChance(float quality) => (1f - Mathf.Clamp01(quality)) * WinchMaxDrop;
+
+        /// <summary>Where a group is at an absolute hour (day*24 + clock hour): it slides up and down the current with the tide.</summary>
+        public static Vector2 SchoolPosAt(TrapSchool sc, Vector2 currentDir, float absHour)
+        {
+            float wave = Mathf.Sin(absHour / DriftPeriodHours * Mathf.PI * 2f + sc.phase);
+            return sc.pos + currentDir * (DriftAmplitude * wave);
+        }
+
+        /// <summary>The 4-5 bubu of other fishermen on a day. Positions are the same every time for the same day.</summary>
+        public static List<RivalSpot> RivalSpots(int day)
+        {
+            var list = new List<RivalSpot>();
+            var rng = new System.Random(day * 4421 + 7);
+            int n = 4 + rng.Next(0, 2);
+            for (int i = 0; i < n; i++)
+            {
+                // sand patches of the reef between the drop-off and the open water, away from the spawn point
+                var p = new Vector2(-26f + (float)rng.NextDouble() * 52f, -2f + (float)rng.NextDouble() * 40f);
+                if (p.sqrMagnitude < 64f) p += p.normalized * 9f;
+                list.Add(new RivalSpot { pos = p, owner = RivalOwners[(i + day) % RivalOwners.Length], key = day + ":" + i });
+            }
+            return list;
+        }
+
         static TrapSchool MakeSchool(System.Random rng, Vector2 pos, string label, params string[] species)
         {
             var signs = new Vector2[2];
@@ -153,7 +200,8 @@ namespace DermagaLestari
                 float r = 2f + (float)rng.NextDouble() * 2.5f; // signs show around the group, not on top of it
                 signs[i] = pos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
             }
-            return new TrapSchool { pos = pos, label = label, speciesIds = species, signs = signs };
+            float phase = Mathf.Repeat(pos.x * 0.37f + pos.y * 0.71f, Mathf.PI * 2f); // from the position, so the rng order stays as it was
+            return new TrapSchool { pos = pos, label = label, speciesIds = species, signs = signs, phase = phase };
         }
 
         static Vector2 OpenSandPoint(System.Random rng, List<TrapSchool> others)
@@ -253,13 +301,36 @@ namespace DermagaLestari
 
             var pool = new List<KeyValuePair<string, float>>();
             float expected = 0f;
-            foreach (var sc in Schools(t.placedDay, t.mapId))
+            var schools = Schools(t.placedDay, t.mapId);
+            var rivals = RivalSpots(t.placedDay);
+            float absStart = t.placedDay * 24f + t.placedHour;
+            int samples = Mathf.Clamp(Mathf.CeilToInt(res.soakHours), 1, MaxSoakSamples);
+            var sharedWith = new List<string>();
+            foreach (var sc in schools)
             {
-                float str = ScentStrength(trapPos, sc.pos, dir);
+                // the group drifts with the tide while the bubu soaks: average the scent over the soak, hour by hour
+                float str = 0f;
+                for (int k = 0; k < samples; k++)
+                {
+                    Vector2 at = SchoolPosAt(sc, dir, absStart + res.soakHours * (k + 0.5f) / samples);
+                    float one = ScentStrength(trapPos, at, dir);
+                    if (one <= 0f) continue;
+                    int taking = 0;
+                    foreach (var rv in rivals)
+                    {
+                        if (s.damagedRivalTraps != null && s.damagedRivalTraps.Contains(rv.key)) continue; // wrecked, takes nothing
+                        if (ScentStrength(rv.pos, at, dir) <= 0f) continue;
+                        taking++;
+                        if (!sharedWith.Contains(rv.owner)) sharedWith.Add(rv.owner);
+                    }
+                    str += one / (1f + RivalShare * taking) / samples;
+                }
                 if (str <= 0f) continue;
                 expected += SchoolYield * str;
                 foreach (var sid in sc.speciesIds) pool.Add(new KeyValuePair<string, float>(sid, str * BaitWeight(t.baitId, sid)));
             }
+            if (pool.Count > 0 && sharedWith.Count > 0)
+                res.notes.Add("Bubu " + string.Join(" dan ", sharedWith.GetRange(0, Mathf.Min(2, sharedWith.Count))) + " di dekat gerombolan ikut mengambil sebagian ikan.");
             if (pool.Count == 0)
             {
                 // scent missed every group: only a stray small fish now and then
