@@ -3,6 +3,7 @@
 ## 2026-12-06 (komentar docs 12/5)
 - Dicek satu per satu dari tab 12/5 di Google Docs "Jermy's Professional Critics": run pertama ke menu utama, pertama kali pulang tidak balik ke menu, dan hitbox Melaut hanya kapal sudah selesai sebelumnya.
 - Tombol "Jual legal"/"Jual semua" dipersempit (240 -> 216) supaya kotak kuning petunjuk tidak menimpa pil dompet saat uangnya besar.
+- Panel Ukur Ikan: kartu ditinggikan (650 -> 704) dan papan digeser supaya teks petunjuk "Seret ujung meteran..." tidak tertutup papan dan tombol Catat ukuran tidak menempel (komentar "kata-katanya kena halang").
 - Kotak kuning petunjuk (`TutorialGuide.PointAt`): bila targetnya di dalam daftar scroll, daftar digulir sekali ke target, dan kotak disembunyikan saat target tergulir keluar jendela.
 
 ## 2026-12-06 (plakat hari)

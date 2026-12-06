@@ -510,7 +510,7 @@ namespace DermagaLestari
         // ================================================================== Measuring step (3D fish + tape measure)
         void BuildMeasurePanel()
         {
-            var mc = UIStyleHelper.CreateModalCard(hudCanvas.transform, "MeasurePanel", new Vector2(960f, 650f), "Ukur Ikan", null, false, 64f, "ico_ruler");
+            var mc = UIStyleHelper.CreateModalCard(hudCanvas.transform, "MeasurePanel", new Vector2(960f, 704f), "Ukur Ikan", null, false, 64f, "ico_ruler");
             mc.backdrop.GetComponent<Image>().color = new Color(0.02f, 0.03f, 0.05f, 0.45f);
             measurePanel = mc.backdrop.gameObject;
             measureTitleTxt = mc.title;
@@ -518,11 +518,11 @@ namespace DermagaLestari
             var hint = UIStyleHelper.CreateBodyText(mc.body, "Hint", "Seret ujung meteran sampai ujung ekor. Tunggu ikan diam, lalu klik Catat ukuran.", TextAnchor.MiddleCenter);
             hint.rectTransform.anchorMin = new Vector2(0f, 1f); hint.rectTransform.anchorMax = new Vector2(1f, 1f);
             hint.rectTransform.pivot = new Vector2(0.5f, 1f);
-            hint.rectTransform.sizeDelta = new Vector2(0f, 48f);
+            hint.rectTransform.sizeDelta = new Vector2(0f, 44f);
             hint.rectTransform.anchoredPosition = Vector2.zero;
 
             float w = 840f, h = w * MeasureStage.TexH / MeasureStage.TexW;
-            var well = UIStyleHelper.CreatePanel(mc.body, "Well", UIStyleHelper.NavyInset, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 16f), new Vector2(w + 16f, h + 16f));
+            var well = UIStyleHelper.CreatePanel(mc.body, "Well", UIStyleHelper.NavyInset, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(w + 16f, h + 16f));
             UIStyleHelper.StyleCard(well, false, UIStyleHelper.NavyInset); // dark well: deck planks on a wooden board would blend
             var imgGo = new GameObject("Board");
             imgGo.transform.SetParent(mc.body, false);
@@ -530,7 +530,7 @@ namespace DermagaLestari
             var irt = measureImg.rectTransform;
             irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f);
             irt.sizeDelta = new Vector2(w, h);
-            irt.anchoredPosition = new Vector2(0f, 16f); // clear of the hint above and the button below
+            irt.anchoredPosition = new Vector2(0f, 18f); // 7 px under the hint and 16 px above the button
             var drag = imgGo.AddComponent<MeasureDrag>();
             drag.onMoveUV = uv => { var st = MeasureStage.Instance; if (st != null) st.SetTapeFromViewport(uv); };
 
