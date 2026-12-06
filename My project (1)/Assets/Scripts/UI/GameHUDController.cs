@@ -669,8 +669,11 @@ namespace DermagaLestari
                 int n = 3 + (work ? 1 : 0) + (trash ? 1 : 0);
                 float barW = 80f + n * 96f + n * 7f + 160f;
                 dockWoodRt.sizeDelta = new Vector2(barW, 84f);
-                orbEnergyDock.root.anchoredPosition = new Vector2(-(barW * 0.5f + 58f), 4f); // orbs hug the bar
-                orbFuelDock.root.anchoredPosition = new Vector2(barW * 0.5f + 58f, 4f);
+                // the left edge stays put: Jual / Toko / Istirahat never jump when Kerja or Sampah appears (tester 2026-12-05)
+                float baseW = 80f + 3 * 96f + 3 * 7f + 160f, grow = (barW - baseW) * 0.5f;
+                dockWoodRt.anchoredPosition = new Vector2(grow, 0f);
+                orbEnergyDock.root.anchoredPosition = new Vector2(grow - (barW * 0.5f + 58f), 4f); // orbs hug the bar
+                orbFuelDock.root.anchoredPosition = new Vector2(grow + barW * 0.5f + 58f, 4f);
             }
             else
             {

@@ -1,5 +1,9 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-06 (audit semua komentar Google Docs)
+- Seluruh butir Tab 1, Maverick (Gameplay), Maverick (UI), dan 12/5 dicek ulang; semua selesai dan sudah ditandai Solved di dokumen (dua butir "by design": Emergency Rest Energi 5/10 dan satu umpan aktif per saat).
+- Bar dermaga: sisi kiri bar tetap saat Kerja/Sampah muncul, jadi Jual/Toko/Istirahat tidak bergeser (komentar "tombol berpindah tempat"). Pil orb Energi/BBM ikut menempel ke bar.
+
 ## 2026-12-06 (komentar docs 12/5)
 - Dicek satu per satu dari tab 12/5 di Google Docs "Jermy's Professional Critics": run pertama ke menu utama, pertama kali pulang tidak balik ke menu, dan hitbox Melaut hanya kapal sudah selesai sebelumnya.
 - Tombol "Jual legal"/"Jual semua" dipersempit (240 -> 216) supaya kotak kuning petunjuk tidak menimpa pil dompet saat uangnya besar.
