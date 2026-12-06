@@ -138,7 +138,7 @@ namespace DermagaLestari
                 wProtected = 3,
                 minigameDifficulty = 1.0f,
                 alwaysInEco = true,
-                shortNote = "Karang dangkal, bubu boleh dipasang"
+                shortNote = "Karang dangkal, boleh bubu"
             },
             ["open_sea"] = new MapDef
             {
@@ -179,7 +179,7 @@ namespace DermagaLestari
                 wProtected = 3,
                 minigameDifficulty = 0.9f,
                 extraSpeciesIds = new[] { "fish_kembung", "fish_ekor_kuning", "fish_baronang", "moll_cumi", "fish_kakap_merah", "fish_kerapu_macan", "fauna_penyu_sisik" },
-                shortNote = "Teluk tenang, ikan muda banyak"
+                shortNote = "Teluk tenang, ikan muda"
             },
             ["deep_trench"] = new MapDef
             {

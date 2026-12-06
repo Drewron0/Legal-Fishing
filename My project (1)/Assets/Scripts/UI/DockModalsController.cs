@@ -640,9 +640,10 @@ namespace DermagaLestari
                 var cap = UIStyleHelper.CreateCaptionText(card, "Cap", def.shortNote);
                 cap.rectTransform.anchorMin = cap.rectTransform.anchorMax = new Vector2(1f, 1f);
                 cap.rectTransform.pivot = new Vector2(1f, 1f);
-                cap.rectTransform.sizeDelta = new Vector2(206f, 44f);
-                cap.rectTransform.anchoredPosition = new Vector2(-16f, -58f - 80f);
-                cap.alignment = TextAlignmentOptions.TopLeft;
+                cap.rectTransform.sizeDelta = new Vector2(206f, 28f);
+                cap.rectTransform.anchoredPosition = new Vector2(-16f, -58f - 84f);
+                cap.alignment = TextAlignmentOptions.MidlineLeft;
+                cap.textWrappingMode = TextWrappingModes.NoWrap; // one line, never touching the depart button
                 cap.enableAutoSizing = true; cap.fontSizeMin = UIStyleHelper.MinFontFit; cap.fontSizeMax = UIStyleHelper.CaptionSize;
 
                 string btnLbl = closed ? $"Tutup (Hari {mState.closedUntilDay})" : locked ? lockWhy : "Berlayar";

@@ -7,6 +7,8 @@
 - Modal Peta Pelayaran: 4 kartu (grid 2x2) dengan foto laut (`Resources/UI/Maps/map_<id>.png`, diambil `DLCapture`), pil Energi/BBM/Gear/Populasi datar tanpa papan (hanya info). Picker umpan/makan dan tab toko membaca data.
 - Toko bisa digulir meski kursor di atas kartu barang (`HoverCallback`, bukan `EventTrigger`); kotak kuning tutorial kini mengelilingi wajah tombol, bukan bayangannya (hitbox terlalu rendah); toast naik sambil memudar saat muncul (`RiseFadeIn`).
 - Hitbox dermaga ikut label: tombol label yang menggantung (pil) dan jalur di antara label dan bangunan kini dihitung sebagai tempat itu (`DockInteractionController`: `Marker.stem`, `LabelUnderMouse`); kursor di label menyalakan tempat milik label itu, dan tempat yang lebih dekat kamera menang atas rumah jauh yang kotaknya menjangkau di belakang label (Penginapan tidak lagi mengambil Papan KKP). Tombol Cast jadi oranye (`Tone.Amber`).
+- Buritan KM Harapan II tidak lagi kosong: objek baru `Boat_SternRail` di `Blender/Boat_KMHarapanII.blend` (papan belakang biru dengan strip putih, balok kayu di atasnya, tiang sudut, celah untuk tuas mesin) dan bidang transom dicat biru. Diedit langsung di file Blender (bukan lewat generator) lalu diekspor dengan `ekspor_ke_unity.py`, scene dibangun ulang.
+- Keterangan kartu laut dipendekkan jadi satu baris (`MapDef.shortNote`) dan tidak membungkus lagi.
 - EditMode 29/29. Catatan: tes membeli barang memanggil `SaveManager.Save`, jadi menimpa save pengembangan.
 
 ## 2026-12-06 (Cast 3D, bayangan, penunjuk uang toko)
