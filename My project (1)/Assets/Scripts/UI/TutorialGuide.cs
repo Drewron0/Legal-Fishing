@@ -21,6 +21,7 @@ namespace DermagaLestari
         RectTransform ring, arrow, bubble;
         TextMeshProUGUI bubbleTxt;
         float t;
+        string scrolledTo = "";
 
         void Awake()
         {
@@ -130,6 +131,22 @@ namespace DermagaLestari
             var go = string.IsNullOrEmpty(target) ? null : GameObject.Find(target);
             var rt = go != null ? go.transform as RectTransform : null;
             if (rt == null || !go.activeInHierarchy) { Show(false); return; }
+            // a target inside a scroll list: scroll it into view once per step, and hide the ring while it is scrolled
+            // out of the window, so the ring never floats over empty space (tester 2026-12-05: the yellow box stayed put)
+            var scroll = rt.GetComponentInParent<ScrollRect>();
+            if (scroll != null && scroll.viewport != null && scroll.content != null && rt != scroll.content)
+            {
+                var view = scroll.viewport;
+                var tb = RectTransformUtility.CalculateRelativeRectTransformBounds(view, rt);
+                if (target != scrolledTo)
+                {
+                    scrolledTo = target;
+                    float dy = tb.min.y < view.rect.yMin ? view.rect.yMin - tb.min.y + 8f : (tb.max.y > view.rect.yMax ? view.rect.yMax - tb.max.y - 8f : 0f);
+                    if (dy != 0f) { scroll.StopMovement(); scroll.content.anchoredPosition += new Vector2(0f, dy); tb = RectTransformUtility.CalculateRelativeRectTransformBounds(view, rt); }
+                }
+                if (tb.center.y < view.rect.yMin || tb.center.y > view.rect.yMax) { Show(false); return; }
+            }
+            else scrolledTo = "";
             var corners = new Vector3[4];
             rt.GetWorldCorners(corners);
             var srcCanvas = rt.GetComponentInParent<Canvas>();

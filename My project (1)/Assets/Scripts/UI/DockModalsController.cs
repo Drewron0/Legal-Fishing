@@ -681,13 +681,13 @@ namespace DermagaLestari
                 {
                     EconomyManager.SellAllAtBlackMarket(s);
                     OpenMarket(true);
-                }, new Vector2(240, 50), Color.white, "ico_coin");
+                }, new Vector2(216, 50), Color.white, "ico_coin");
             else
                 UIStyleHelper.CreateButton(splitActionBar, "SellAllTPI", $"Jual legal (+Rp{estTotal:N0})", Tone.Emerald, () =>
                 {
                     EconomyManager.SellAllLegalAtTpi(s);
                     OpenMarket(false);
-                }, new Vector2(240, 50), Color.white, "ico_coin");
+                }, new Vector2(216, 50), Color.white, "ico_coin");
 
             panelRoot.SetActive(true);
         }

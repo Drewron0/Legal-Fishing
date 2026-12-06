@@ -1,5 +1,10 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-06 (komentar docs 12/5)
+- Dicek satu per satu dari tab 12/5 di Google Docs "Jermy's Professional Critics": run pertama ke menu utama, pertama kali pulang tidak balik ke menu, dan hitbox Melaut hanya kapal sudah selesai sebelumnya.
+- Tombol "Jual legal"/"Jual semua" dipersempit (240 -> 216) supaya kotak kuning petunjuk tidak menimpa pil dompet saat uangnya besar.
+- Kotak kuning petunjuk (`TutorialGuide.PointAt`): bila targetnya di dalam daftar scroll, daftar digulir sekali ke target, dan kotak disembunyikan saat target tergulir keluar jendela.
+
 ## 2026-12-06 (plakat hari)
 - Teks "Hari 1/7 - 06:00" dan nama lokasi di plakat hari dinaikkan supaya celah atas dan bawah seimbang.
 
