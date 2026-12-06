@@ -518,5 +518,6 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] Build `-perflog -perfscenes` 1080p: Dermaga 115, Terumbu 80, Laut Lepas 126-128 fps, 0 Exception (semua di atas 60).
 - [x] 2026-12-06: wajah wanita lebih dewasa, kerudung/celemek, kain halus, nelayan perahu latar, `NpcIdle`; EditMode 24/24, audit 91 lulus, perflog Dermaga 138, Terumbu 91, Laut Lepas 135 fps.
 - [x] Pohon bakau Dermaga berdiri di dasar laut (tidak melayang).
+- [x] Pulang pertama kali tidak membuka menu utama; dialog tidak menumpuk di atas menu utama dan tidak saling menimpa.
 - [ ] Kredit "Human Base Meshes, Blender Studio (CC0)" masuk daftar sumber tugas.
 - [ ] Dosen mengizinkan base mesh pihak ketiga.

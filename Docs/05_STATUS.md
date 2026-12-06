@@ -1,5 +1,11 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-06 (dialog dan menu utama)
+- Bug: pulang pertama kali setelah Play (mis. Play dari scene laut di Editor) membuka menu utama bersamaan dengan dialog Juragan Darma. Penyebab: `ShowOnFirstDockLoad` baru terpakai saat DockScene pertama dimuat, jadi menu muncul di kepulangan pertama. Kini scene pertama yang menentukan (`MainMenuAndPauseUI.OnSceneLoaded`).
+- Jeda -> Menu utama saat dialog/jendela terbuka: jendela disembunyikan (`DockModalsController.SuspendForMenu`) dan kembali setelah Lanjutkan; Permainan baru membuangnya (`DiscardSuspended`).
+- Dialog kedua yang datang saat dialog pertama masih terbuka mengantre, tidak lagi menimpa (pilihan tidak hilang).
+- Diuji Play Mode (mulai dari scene laut, dua dialog beruntun, Menu utama lalu Lanjutkan), audit 91 lulus 0 gagal, EditMode 24/24.
+
 ## 2026-12-06 (penyempurnaan NPC, UI, nelayan latar)
 - UI: jarak dan ukuran elemen mengikuti `feat/ui-refinement` (font tetap Domine/New Rocker/Special Elite; skala 40/27/20/18/16). Slider volume tidak lagi lonjong. Detail di `13_PRINSIP_DESAIN_UI.md`.
 - NPC: wanita lebih dewasa (mata/kepala lebih kecil, rahang, lipatan, bibir), kerudung berlipat dengan ciput dan bros, celemek berbentuk dengan saku dan pita, perut Darma dikecilkan, tekstur kain halus (`T_Cloth`), pose bertumpu satu kaki. `NpcIdle` (`Scripts/World`) memberi napas dan gerak kepala pelan tanpa rig.
