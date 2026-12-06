@@ -150,6 +150,7 @@ namespace DermagaLestari
             UIStyleHelper.ApplySprite(dayPlaque.GetComponent<Image>(), UIStyleHelper.HeaderSprite);
             UIStyleHelper.AddFasteners(dayPlaque, UIStyleHelper.PlateKind.Modal, 10f, 13f);
             dayPlaque.GetComponent<Image>().raycastTarget = false;
+            UIStyleHelper.AddSoftShadow(dayPlaque, 14f, 4f, 0.40f);
 
             // text keeps clear of the plaque's bolts (tester 2026-11-30)
             dayClockTxt = UIStyleHelper.CreateText(dayPlaque, "DayClock", "Hari 1/7  -  06:00", UIStyleHelper.TextRole.Body, Color.white, TextAnchor.LowerLeft);
@@ -191,6 +192,7 @@ namespace DermagaLestari
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f), new Vector2(780f, 52f));
             UIStyleHelper.ApplySprite(tRt.GetComponent<Image>(), UIStyleHelper.PillSprite);
             tRt.GetComponent<Image>().raycastTarget = false;
+            UIStyleHelper.AddSoftShadow(tRt, 14f, 4f, 0.40f);
             toastTxt = UIStyleHelper.CreateText(tRt, "ToastText", "", UIStyleHelper.TextRole.Body, Color.white, TextAnchor.MiddleCenter);
             toastTxt.rectTransform.offsetMin = new Vector2(34, 4);
             toastTxt.rectTransform.offsetMax = new Vector2(-34, -4);
@@ -203,32 +205,36 @@ namespace DermagaLestari
             toastCanvas.sortingOrder = 40;
             toastBox.SetActive(false);
 
+            // Tutorial board. Margins (user 2026-12-06): 40 px left and right, 28 px top and bottom, the title is the biggest
+            // text (H2) so it leads the button and the body, and the board clears the Eco label and the day plaque by 24 px.
             var hRt = UIStyleHelper.CreatePanel(hudCanvas.transform, "TutorialHint", Color.white,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -114f), new Vector2(500f, 156f));
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -150f), new Vector2(540f, 168f));
             hRt.pivot = new Vector2(0f, 1f);
             UIStyleHelper.StyleBoard(hRt); // solid board, no hollow centre (tester 2026-11-30)
             hRt.GetComponent<Image>().color = new Color(0.84f, 0.78f, 0.72f, 1f);
             hRt.GetComponent<Image>().raycastTarget = false;
-            var tutCap = UIStyleHelper.CreateCaptionText(hRt, "Cap", "Panduan hari pertama", TextAnchor.UpperLeft, UIStyleHelper.GoldBrass);
+            UIStyleHelper.AddSoftShadow(hRt, 16f, 5f, 0.45f);
+            var tutCap = UIStyleHelper.CreateText(hRt, "Cap", "Panduan hari pertama", UIStyleHelper.TextRole.H2, UIStyleHelper.GoldBrass, TextAnchor.MiddleLeft);
             tutCap.rectTransform.anchorMin = new Vector2(0f, 1f); tutCap.rectTransform.anchorMax = new Vector2(1f, 1f);
             tutCap.rectTransform.pivot = new Vector2(0.5f, 1f);
-            tutCap.rectTransform.offsetMin = new Vector2(32f, -64f);
-            tutCap.rectTransform.offsetMax = new Vector2(-172f, -28f);
-            tutCap.alignment = TextAlignmentOptions.MidlineLeft;
+            tutCap.rectTransform.offsetMin = new Vector2(40f, -76f);
+            tutCap.rectTransform.offsetMax = new Vector2(-180f, -28f);
+            tutCap.textWrappingMode = TextWrappingModes.NoWrap;
+            tutCap.enableAutoSizing = true; tutCap.fontSizeMin = UIStyleHelper.H3Size; tutCap.fontSizeMax = UIStyleHelper.H2Size;
             tutorialTxt = UIStyleHelper.CreateBodyText(hRt, "Hint", "", TextAnchor.UpperLeft, UIStyleHelper.TextBody);
-            tutorialTxt.rectTransform.offsetMin = new Vector2(32f, 26f);
-            tutorialTxt.rectTransform.offsetMax = new Vector2(-32f, -72f);
+            tutorialTxt.rectTransform.offsetMin = new Vector2(40f, 26f);
+            tutorialTxt.rectTransform.offsetMax = new Vector2(-40f, -84f);
             tutorialTxt.enableAutoSizing = true; tutorialTxt.fontSizeMin = UIStyleHelper.MinFontFit; tutorialTxt.fontSizeMax = UIStyleHelper.BodySize;
             var skip = UIStyleHelper.CreateButton(hRt, "BtnSkipTutorial", "Lewati", Tone.Slate, () =>
             {
                 var st = GameManager.Instance.State;
                 if (!st.story.storyFlags.Contains(TutorialGuide.DoneFlag)) st.story.storyFlags.Add(TutorialGuide.DoneFlag);
                 SaveManager.Save(st);
-            }, new Vector2(124f, 38f), Color.white);
+            }, new Vector2(124f, 40f), Color.white);
             var sk = (RectTransform)skip.transform;
-            sk.anchorMin = sk.anchorMax = new Vector2(1f, 1f); // top row, beside the caption: the body gets the full width
-            sk.pivot = new Vector2(1f, 1f);
-            sk.anchoredPosition = new Vector2(-32f, -28f);
+            sk.anchorMin = sk.anchorMax = new Vector2(1f, 1f); // top row, beside the title: the body gets the full width
+            sk.pivot = new Vector2(1f, 0.5f);
+            sk.anchoredPosition = new Vector2(-40f, -52f);
             tutorialBox = hRt.gameObject;
             tutorialBox.SetActive(false);
 

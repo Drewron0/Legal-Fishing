@@ -349,30 +349,34 @@ namespace DermagaLestari
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             dialogueRoot = bg.gameObject;
 
-            var portraitFrame = UIStyleHelper.CreatePanel(bg, "PortraitCard", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-345f, 160f), new Vector2(190f, 210f));
-            UIStyleHelper.StyleCard(portraitFrame);
-            // the NPC_ thumbnails are rendered as head-and-shoulders portraits (DLThumbnailRenderer)
-            var pMask = UIStyleHelper.CreatePanel(portraitFrame, "PortraitMask", new Color(0.10f, 0.15f, 0.21f, 1f),
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            pMask.offsetMin = new Vector2(16f, 16f); pMask.offsetMax = new Vector2(-16f, -16f);
-            pMask.GetComponent<Image>().raycastTarget = false;
-            pMask.gameObject.AddComponent<RectMask2D>();
-            dlgPortraitImg = UIStyleHelper.CreateThumbnailImage(pMask, "NpcThumb", "NPC_PakSabar", "ico_anchor", 182f);
-            dlgPortraitImg.rectTransform.anchorMin = dlgPortraitImg.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            dlgPortraitImg.rectTransform.anchoredPosition = Vector2.zero;
-
+            // One dialogue box: the portrait sits inside it, in its own recessed frame, not as a card poking out of the side
+            // (user 2026-12-06). Frame 36 px + 14 px air on every side.
             var speechCard = UIStyleHelper.CreatePanel(bg, "SpeechBox", UIStyleHelper.NavyCard,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 132f), new Vector2(940f, 224f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(980f, 260f));
             UIStyleHelper.StyleCard(speechCard);
-            portraitFrame.SetAsLastSibling();
+            UIStyleHelper.AddSoftShadow(speechCard, 18f, 6f, 0.5f);
             // clicking anywhere on the speech box goes to the next line (tester 2026-12-01: "Lanjut" belongs in the box)
             var boxBtn = speechCard.gameObject.AddComponent<Button>();
             boxBtn.transition = Selectable.Transition.None;
             boxBtn.onClick.AddListener(AdvanceDialogue);
 
+            var portraitFrame = UIStyleHelper.CreatePanel(speechCard, "PortraitFrame", UIStyleHelper.NavyInset,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(52f, 0f), new Vector2(164f, 164f));
+            portraitFrame.pivot = new Vector2(0f, 0.5f);
+            UIStyleHelper.StyleCard(portraitFrame, false, UIStyleHelper.NavyInset);
+            portraitFrame.GetComponent<Image>().raycastTarget = false;
+            // the NPC_ thumbnails are rendered as head-and-shoulders portraits (DLThumbnailRenderer)
+            var pMask = UIStyleHelper.CreatePanel(portraitFrame, "PortraitMask", new Color(0.10f, 0.15f, 0.21f, 1f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            pMask.offsetMin = new Vector2(8f, 8f); pMask.offsetMax = new Vector2(-8f, -8f);
+            pMask.GetComponent<Image>().raycastTarget = false;
+            pMask.gameObject.AddComponent<RectMask2D>();
+            dlgPortraitImg = UIStyleHelper.CreateThumbnailImage(pMask, "NpcThumb", "NPC_PakSabar", "ico_anchor", 148f);
+            dlgPortraitImg.rectTransform.anchorMin = dlgPortraitImg.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            dlgPortraitImg.rectTransform.anchoredPosition = Vector2.zero;
+
             var namePlaque = UIStyleHelper.CreatePanel(speechCard, "SpeakerPlaque", Color.white,
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(232f, 4f), new Vector2(360f, 48f));
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(240f, 4f), new Vector2(360f, 48f));
             namePlaque.pivot = new Vector2(0f, 0.5f);
             UIStyleHelper.ApplySprite(namePlaque.GetComponent<Image>(), UIStyleHelper.HeaderSprite);
             UIStyleHelper.AddFasteners((RectTransform)namePlaque.transform, UIStyleHelper.PlateKind.Modal, 9f, 12f);
@@ -383,19 +387,19 @@ namespace DermagaLestari
             dlgSpeakerTxt.enableAutoSizing = true; dlgSpeakerTxt.fontSizeMin = UIStyleHelper.MinFontFit; dlgSpeakerTxt.fontSizeMax = UIStyleHelper.H3Size;
 
             dlgLineTxt = UIStyleHelper.CreateBodyText(speechCard, "Line", "", TextAnchor.UpperLeft);
-            dlgLineTxt.rectTransform.offsetMin = new Vector2(252f, 80f);   // room for the Lanjut button below the text
-            dlgLineTxt.rectTransform.offsetMax = new Vector2(-64f, -48f);  // clear of the frame, the bolts and the name plaque
+            dlgLineTxt.rectTransform.offsetMin = new Vector2(252f, 100f);  // room for the Lanjut button below the text
+            dlgLineTxt.rectTransform.offsetMax = new Vector2(-52f, -52f);  // clear of the frame, the bolts and the name plaque
             dlgLineTxt.enableAutoSizing = true; dlgLineTxt.fontSizeMin = UIStyleHelper.MinFontFit; dlgLineTxt.fontSizeMax = UIStyleHelper.BodySize;
 
             dlgNextBtn = UIStyleHelper.CreateButton(speechCard, "Next", "Lanjut", Tone.Ocean, AdvanceDialogue, new Vector2(180f, 44f), Color.white, "ico_arrow_right");
             var nrt = (RectTransform)dlgNextBtn.transform;
             nrt.anchorMin = nrt.anchorMax = new Vector2(1f, 0f);
             nrt.pivot = new Vector2(1f, 0f);
-            nrt.anchoredPosition = new Vector2(-58f, 26f);
+            nrt.anchoredPosition = new Vector2(-52f, 50f);
             dlgNextLbl = dlgNextBtn.transform.Find("Face/Label")?.GetComponent<TextMeshProUGUI>();
 
             dlgChoicesCol = UIStyleHelper.CreatePanel(bg, "ChoicesCol", Color.clear,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 294f), new Vector2(600f, 230f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 308f), new Vector2(600f, 230f));
             dlgChoicesCol.pivot = new Vector2(0.5f, 0f);
             dlgChoicesCol.GetComponent<Image>().raycastTarget = false;
             var vlg = UIStyleHelper.AddVerticalLayout(dlgChoicesCol.gameObject, 8, 0);

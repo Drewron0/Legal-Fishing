@@ -349,6 +349,102 @@ namespace DermagaLestari
                 SpriteMeshType.FullRect, new Vector4(20, 20, 20, 20));
         }
 
+        // ---- soft contact shadow + orb shading (user 2026-12-06: the tutorial board had none, the Eco ring looked flat)
+        static Sprite _softCircle, _orbShade;
+
+        /// <summary>Round, feathered blob: the shadow under a ring or orb.</summary>
+        public static Sprite SoftCircleSprite
+        {
+            get
+            {
+                if (_softCircle != null) return _softCircle;
+                const int S = 64;
+                var tex = new Texture2D(S, S, TextureFormat.ARGB32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float r = Mathf.Sqrt(Mathf.Pow((x + 0.5f) / S - 0.5f, 2f) + Mathf.Pow((y + 0.5f) / S - 0.5f, 2f)) * 2f;
+                    float a = 1f - Mathf.SmoothStep(0.55f, 1f, r);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+                tex.Apply();
+                return _softCircle = Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100f);
+            }
+        }
+
+        /// <summary>Light and dark painted over a ring gauge (same geometry as ui_ring_progress: ring from 0.72 to 0.94 of the
+        /// radius): a rounded tube lit from the top left, a glassy dome with a highlight above and a dark crescent below.</summary>
+        public static Sprite OrbShadeSprite
+        {
+            get
+            {
+                if (_orbShade != null) return _orbShade;
+                const int S = 192;
+                var tex = new Texture2D(S, S, TextureFormat.ARGB32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var px = new Color[S * S];
+                var light = new Vector2(-0.5f, 0.86f).normalized;
+                for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float nx = ((x + 0.5f) / S - 0.5f) * 2f, ny = ((y + 0.5f) / S - 0.5f) * 2f;
+                    float r = Mathf.Sqrt(nx * nx + ny * ny);
+                    Color c = new Color(1f, 1f, 1f, 0f);
+                    if (r >= 0.70f && r <= 0.96f)
+                    {
+                        // ring: tube cross-section u 0..1, lit side by the angle to the light
+                        float u = Mathf.Clamp01((r - 0.72f) / 0.22f);
+                        float tube = 1f - Mathf.Pow(Mathf.Abs(2f * u - 1f), 2f);
+                        float t = (nx * light.x + ny * light.y) / Mathf.Max(r, 0.001f);
+                        float edge = Mathf.Clamp01((r - 0.70f) / 0.03f) * Mathf.Clamp01((0.96f - r) / 0.03f);
+                        if (t > 0f) c = new Color(1f, 1f, 1f, 0.55f * Mathf.Pow(t, 1.4f) * Mathf.Lerp(0.35f, 1f, tube) * edge);
+                        else c = new Color(0f, 0f, 0f, 0.45f * Mathf.Pow(-t, 1.2f) * edge);
+                        // thin dark seam on the outside edge, light seam on the inside edge: a raised lip
+                        if (u > 0.9f) c = Color.Lerp(c, new Color(0f, 0f, 0f, 0.35f), (u - 0.9f) * 6f * edge);
+                    }
+                    else if (r < 0.70f)
+                    {
+                        // dome: highlight ellipse in the upper half, dark crescent at the bottom edge, soft rim shade all round
+                        float ex = nx / 0.50f, ey = (ny - 0.36f) / 0.22f;
+                        float hi = Mathf.Clamp01(1f - Mathf.Sqrt(ex * ex + ey * ey));
+                        float low = Mathf.Clamp01((-ny - 0.15f) / 0.55f) * Mathf.Clamp01((r - 0.25f) / 0.45f);
+                        float rim = Mathf.Clamp01((r - 0.56f) / 0.14f);
+                        float a = hi * hi * (3f - 2f * hi) * 0.42f;
+                        if (a > 0.001f) c = new Color(1f, 1f, 1f, a);
+                        float d = Mathf.Clamp01(low * 0.24f + rim * 0.10f);
+                        if (d > 0.001f)
+                        {   // dark over the highlight: straight-alpha 'over', so the colour fades to black as the dark wins
+                            float outA = d + c.a * (1f - d);
+                            float k = c.a * (1f - d) / Mathf.Max(outA, 0.001f);
+                            c = new Color(k, k, k, outA);
+                        }
+                    }
+                    px[y * S + x] = c;
+                }
+                tex.SetPixels(px);
+                tex.Apply();
+                return _orbShade = Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100f);
+            }
+        }
+
+        /// <summary>A feathered contact shadow just under a board, plaque or card. It follows the card's size and position every
+        /// frame and shows and hides with it. Tight on purpose (small spread and drop): the old global shadows read as too far
+        /// (tester 2026-11-30), but a few panels with none looked flat next to the rest (user 2026-12-06).</summary>
+        public static void AddSoftShadow(RectTransform rt, float spread = 16f, float drop = 5f, float alpha = 0.42f)
+        {
+            if (rt == null || rt.parent == null || rt.parent.Find(rt.name + "_Shadow") != null) return;
+            var sh = new GameObject(rt.name + "_Shadow").AddComponent<RectTransform>();
+            sh.SetParent(rt.parent, false);
+            sh.SetSiblingIndex(rt.GetSiblingIndex());
+            var si = sh.gameObject.AddComponent<Image>();
+            ApplySprite(si, ShadowSprite);
+            si.color = new Color(0.02f, 0.015f, 0.01f, alpha);
+            si.raycastTarget = false;
+            sh.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var f = rt.gameObject.AddComponent<ShadowFollow>();
+            f.target = rt; f.shadow = sh; f.spread = spread; f.drop = drop;
+            f.Sync();
+        }
+
         public static void ApplySprite(Image img, Sprite sp, Image.Type type = Image.Type.Sliced)
         {
             img.sprite = sp;
@@ -1064,7 +1160,10 @@ namespace DermagaLestari
             root.SetParent(parent, false);
             root.sizeDelta = new Vector2(diameter, diameter);
 
-            var track = AddDecor(root, "Track", CircleWoodSprite, new Color(0.18f, 0.13f, 0.09f, 0.96f));
+            var drop = AddDecor(root, "DropShadow", SoftCircleSprite, new Color(0.02f, 0.015f, 0.01f, 0.6f));
+            drop.GetComponent<Image>().type = Image.Type.Simple;
+            drop.offsetMin = new Vector2(-9f, -15f); drop.offsetMax = new Vector2(9f, 3f);   // a little larger, lower: sits on the board
+            var track = AddDecor(root, "Track", CircleWoodSprite, new Color(0.10f, 0.24f, 0.22f, 0.98f));   // deep sea glass under the dome
             track.GetComponent<Image>().type = Image.Type.Simple;
 
             var fillRt = AddDecor(root, "RingFill", RadialRingSprite, ToneTop[(int)Tone.Emerald]);
@@ -1074,6 +1173,9 @@ namespace DermagaLestari
             ring.fillOrigin = (int)Image.Origin360.Top;
             ring.fillClockwise = true;
             ring.fillAmount = 1f;
+
+            var shade = AddDecor(root, "Shading", OrbShadeSprite, Color.white);   // lit tube and glass dome over the ring
+            shade.GetComponent<Image>().type = Image.Type.Simple;
 
             var ic = CreateIcon(root, "Icon", "ico_leaf", diameter * 0.28f, new Color(0.75f, 1f, 0.85f));
             ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0.5f, 0.68f);
@@ -1945,6 +2047,24 @@ namespace DermagaLestari
 
         public void OnPointerExit(PointerEventData e) { if (_box != null) _box.SetActive(false); }
         void OnDisable() { if (_box != null) _box.SetActive(false); }
+    }
+
+    public class ShadowFollow : MonoBehaviour
+    {
+        public RectTransform target, shadow;
+        public float spread = 16f, drop = 5f;
+        public void Sync()
+        {
+            if (target == null || shadow == null) return;
+            shadow.anchorMin = target.anchorMin; shadow.anchorMax = target.anchorMax; shadow.pivot = target.pivot;
+            shadow.sizeDelta = target.sizeDelta + new Vector2(spread * 2f, spread * 2f);
+            var p = target.pivot;
+            shadow.anchoredPosition = target.anchoredPosition + new Vector2(spread * (2f * p.x - 1f), spread * (2f * p.y - 1f) - drop);
+        }
+        void OnEnable() { if (shadow) { shadow.gameObject.SetActive(true); Sync(); } }
+        void OnDisable() { if (shadow) shadow.gameObject.SetActive(false); }
+        void LateUpdate() => Sync();
+        void OnDestroy() { if (shadow) Destroy(shadow.gameObject); }
     }
 
     public class ShadowLink : MonoBehaviour
