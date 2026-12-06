@@ -316,8 +316,12 @@ namespace DermagaLestari.EditorTools
                     float x = 22f * side;
                     while (probe.Y(x, z) > -0.15f && Mathf.Abs(x) < 50f) x += side * 0.5f;   // first wet spot
                     x += side * (0.6f + (float)rng.NextDouble() * 1.2f);
-                    if (probe.Y(x, z) < -1.6f) continue;   // too deep here
-                    Place("Prop_Mangrove", c.env, new Vector3(x, 0.05f, z + (float)rng.NextDouble() - 0.5f), (float)rng.NextDouble() * 360f, 0.75f + (float)rng.NextDouble() * 0.4f);
+                    float zz = z + (float)rng.NextDouble() - 0.5f;
+                    float bed = probe.Y(x, zz);
+                    if (bed < -1.2f) continue;   // too deep here
+                    // the prop's origin is where the stilt roots end: stand it on the sea bed, not on the water surface
+                    // (tester 2026-12-06: "pohon melayang di air")
+                    Place("Prop_Mangrove", c.env, new Vector3(x, Mathf.Min(bed, 0.05f) - 0.04f, zz), (float)rng.NextDouble() * 360f, 0.75f + (float)rng.NextDouble() * 0.4f);
                 }
 
             // beach detail (tester 2026-12-01: "kurang detail"): rock clusters at the waterline and at the foot of the hill,
