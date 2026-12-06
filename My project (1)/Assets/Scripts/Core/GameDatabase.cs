@@ -11,8 +11,9 @@ namespace DermagaLestari
     public enum PullStyle { Steady, Darting, HeavyBottom, ThrashingGiant, SlowSteadyProtected }
     public enum GearCategory { Rod, Trap, NetIllegal, Destructive }
     /// <summary>How the gear catches fish; it picks the minigame (user 2026-12-01: "minigamenya berganti berdasarkan JENIS
-    /// alat pancing"). Rod = reel (Tracking), Handline = strike (Timing), Trap = bubu, Net / Bomb = no fight.</summary>
-    public enum FishingMethod { Rod, Handline, Trap, Net, Bomb }
+    /// alat pancing"). Rod = reel (Tracking), Handline = strike (Timing), Troll = tonda (Chase: steer the lure after the fish),
+    /// Trap = bubu, Net / Bomb = no fight.</summary>
+    public enum FishingMethod { Rod, Handline, Troll, Trap, Net, Bomb }
     public enum GearLegalClass { LegalAllZones, LegalZoneRestricted, IllegalDestructive }
     public enum ShopItemCategory { Consumable, Upgrade, Decoration }
 
@@ -31,6 +32,12 @@ namespace DermagaLestari
         public int baseRecovery;
         public int wCommon, wMedium, wHigh, wProtected;
         public float minigameDifficulty;
+        /// <summary>Species that also live here besides those whose home map this is (the sea rotation: the same fish, other waters).</summary>
+        public string[] extraSpeciesIds = new string[0];
+        /// <summary>0 = open from the start; 1 = efficient engine, or day 5 with reputation 50 (open sea); 2 = efficient engine and the safety kit.</summary>
+        public int lockRule;
+        public bool alwaysInEco;   // counted in the Eco percentage even before the first trip there
+        public string shortNote;   // one line on the map card
     }
 
     [Serializable]
@@ -83,6 +90,7 @@ namespace DermagaLestari
         public int maxYield = 1;
         public int energyCost = 1;
         public bool requiresBlackMarket;
+        public string iconKey = "";
         public ContentTier tier = ContentTier.Tier1Core;
     }
 
@@ -96,6 +104,16 @@ namespace DermagaLestari
         public ShopItemCategory category;
         public bool isPermanent;
         public ContentTier tier = ContentTier.Tier1Core;
+        // own configuration per consumable (the shop lists every item that has a subtype, so adding one is one entry here)
+        public string subtype = "";          // "bait" | "meal" | "ice" | "guide" | ""
+        public string iconKey = "";          // Resources/UI/Icons/<iconKey>
+        public string pickerNote = "";       // one line under the name in the bait / meal picker
+        public int baitShift = 18;           // bait: weight moved from common to high-value fish
+        public float baitBonus = 0.04f;      // bait: widens the minigame zone (doubled for a favourite species)
+        public float trapAttract = 0.9f;     // bait: how well it works in a bubu (1 = udang, 0.5 = none)
+        public string[] favSpecies = new string[0]; // bait: species that bite it best (calmer, bigger zone)
+        public int energy;                   // meal: energy restored
+        public bool leavesWrapper;           // meal: leaves a plastic wrapper
     }
 
     public static class GameDatabase
@@ -118,7 +136,9 @@ namespace DermagaLestari
                 wMedium = 30,
                 wHigh = 17,
                 wProtected = 3,
-                minigameDifficulty = 1.0f
+                minigameDifficulty = 1.0f,
+                alwaysInEco = true,
+                shortNote = "Karang dangkal, bubu boleh dipasang"
             },
             ["open_sea"] = new MapDef
             {
@@ -136,7 +156,51 @@ namespace DermagaLestari
                 wMedium = 30,
                 wHigh = 22,
                 wProtected = 4,
-                minigameDifficulty = 1.3f
+                minigameDifficulty = 1.3f,
+                lockRule = 1,
+                alwaysInEco = true,
+                shortNote = "Ikan pelagis, ombak besar"
+            },
+            ["seagrass_bay"] = new MapDef
+            {
+                id = "seagrass_bay",
+                name = "Padang Lamun",
+                localName = "Seagrass Bay (Jalur IA)",
+                sceneName = "SeagrassBayScene",
+                description = "Teluk dangkal berlamun (0-1 mil). BBM paling murah, kuota PIT 4 ekor/hari. Padang lamun adalah tempat penyu merumput dan ikan muda bertumbuh: jangan diperas.",
+                fuelCostBase = 4,
+                fuelCostUpgraded = 3,
+                maxPopulation = 18,
+                sustainableLimit = 4,
+                baseRecovery = 4,
+                wCommon = 55,
+                wMedium = 28,
+                wHigh = 14,
+                wProtected = 3,
+                minigameDifficulty = 0.9f,
+                extraSpeciesIds = new[] { "fish_kembung", "fish_ekor_kuning", "fish_baronang", "moll_cumi", "fish_kakap_merah", "fish_kerapu_macan", "fauna_penyu_sisik" },
+                shortNote = "Teluk tenang, ikan muda banyak"
+            },
+            ["deep_trench"] = new MapDef
+            {
+                id = "deep_trench",
+                name = "Palung Dalam",
+                localName = "Deep Trench (Jalur III)",
+                sceneName = "DeepTrenchScene",
+                description = "Perairan dalam di tepi palung (>8 mil), arus dan angin kencang. Butuh Mesin Hemat dan Pelampung & Kotak P3K. Tuna besar bernilai tinggi, kuota PIT hanya 2 ekor/hari.",
+                fuelCostBase = 16,
+                fuelCostUpgraded = 14,
+                maxPopulation = 12,
+                sustainableLimit = 2,
+                baseRecovery = 2,
+                wCommon = 38,
+                wMedium = 30,
+                wHigh = 26,
+                wProtected = 6,
+                minigameDifficulty = 1.5f,
+                lockRule = 2,
+                extraSpeciesIds = new[] { "fish_tongkol", "fish_cakalang", "fish_tenggiri", "fish_tuna_sirip_kuning", "fish_kuwe", "fauna_pari_manta", "fauna_hiu_martil" },
+                shortNote = "Tuna besar, angin kencang"
             }
         };
 
@@ -327,6 +391,34 @@ namespace DermagaLestari
             },
             new GearDef
             {
+                id = "gear_rod_fiber", name = "Joran Fiberglass Lentur", price = 22000,
+                category = GearCategory.Rod, legalClass = GearLegalClass.LegalAllZones,
+                greenZoneBonus = 0.08f, needleSpeedMultiplier = 0.95f, iconKey = "item_rod_fiber",
+                description = "Lebih lentur dari bambu: busur hijau +8%. Pilihan tengah sebelum Carbon Pro."
+            },
+            new GearDef
+            {
+                id = "gear_handline_nylon", name = "Pancing Ulur Senar Nilon", price = 26000,
+                category = GearCategory.Rod, method = FishingMethod.Handline, legalClass = GearLegalClass.LegalAllZones,
+                greenZoneBonus = 0.06f, juvenileAvoidance = 0.05f, iconKey = "item_handline_nylon",
+                description = "Senar nilon halus di gulungan kayu: zona hentak +6% dan sedikit lebih sering mendapat ikan dewasa."
+            },
+            new GearDef
+            {
+                id = "gear_troll_basic", name = "Pancing Tonda", price = 38000,
+                category = GearCategory.Rod, method = FishingMethod.Troll, legalClass = GearLegalClass.LegalAllZones,
+                greenZoneBonus = 0.04f, iconKey = "item_troll",
+                description = "Umpan buatan ditarik di belakang kapal. Minigame Kejar: geser umpan ke kiri dan kanan mengikuti ikan (A D atau panah), Spasi untuk menyentak saat sejajar. Cocok untuk pelagis."
+            },
+            new GearDef
+            {
+                id = "gear_troll_jig", name = "Tonda Jig Besi Pro", price = 72000,
+                category = GearCategory.Rod, method = FishingMethod.Troll, legalClass = GearLegalClass.LegalAllZones,
+                greenZoneBonus = 0.12f, needleSpeedMultiplier = 0.90f, juvenileAvoidance = 0.10f, iconKey = "item_troll_pro",
+                description = "Jig besi berat dan senar kuat: zona sejajar lebih lebar, ikan lebih lambat menjauh. Sedikit memilih ukuran dewasa."
+            },
+            new GearDef
+            {
                 id = "gear_bubu_fold", name = "Bubu Lipat Ramah Karang", price = 40000,
                 category = GearCategory.Trap, method = FishingMethod.Trap, legalClass = GearLegalClass.LegalAllZones,
                 juvenileAvoidance = 0.25f, protectedBycatchMod = 0.20f, minYield = 1, maxYield = 2,
@@ -351,18 +443,45 @@ namespace DermagaLestari
         // Tier 1: Core Consumables, Upgrades, & Functional Decorations
         public static readonly List<ShopItemDef> ShopItems = new List<ShopItemDef>
         {
-            // Consumables
+            // Consumables (every item with a subtype is listed by the shop and the pickers; its own numbers are its config)
             new ShopItemDef { id = "cons_bait_udang", name = "Umpan Udang Segar", price = 3000, category = ShopItemCategory.Consumable, isPermanent = false,
+                subtype = "bait", iconKey = "item_bait_shrimp", pickerNote = "Disukai kakap, kerapu, lobster", baitShift = 18, baitBonus = 0.04f, trapAttract = 1f,
                 description = "Ikan lebih cepat menyambar, +25% peluang kakap dan kerapu, zona tarik lebih lebar. Terurai alami." },
             new ShopItemDef { id = "cons_bait_cumi", name = "Umpan Potongan Cumi", price = 4500, category = ShopItemCategory.Consumable, isPermanent = false,
+                subtype = "bait", iconKey = "item_bait_squid", pickerNote = "Disukai tuna, tenggiri, rajungan", baitShift = 18, baitBonus = 0.04f, trapAttract = 0.85f,
                 description = "Ikan lebih cepat menyambar, +30% peluang tuna dan tenggiri di Laut Lepas. Terurai alami." },
+            new ShopItemDef { id = "cons_bait_teri", name = "Umpan Ikan Teri Segar", price = 2500, category = ShopItemCategory.Consumable, isPermanent = false,
+                subtype = "bait", iconKey = "item_bait_teri", pickerNote = "Disukai kembung, ekor kuning, cakalang, tongkol", baitShift = 12, baitBonus = 0.04f, trapAttract = 0.8f,
+                favSpecies = new[] { "fish_kembung", "fish_ekor_kuning", "fish_cakalang", "fish_tongkol" },
+                description = "Murah dan menarik gerombolan pelagis kecil: kembung, ekor kuning, cakalang, tongkol. Daya pikatnya ke ikan bernilai tinggi lebih kecil dari udang. Terurai alami." },
+            new ShopItemDef { id = "cons_bait_cacing", name = "Umpan Cacing Laut", price = 3500, category = ShopItemCategory.Consumable, isPermanent = false,
+                subtype = "bait", iconKey = "item_bait_cacing", pickerNote = "Disukai baronang, kakap, kerapu", baitShift = 18, baitBonus = 0.04f, trapAttract = 0.95f,
+                favSpecies = new[] { "fish_baronang", "fish_kakap_merah", "fish_kerapu_macan" },
+                description = "Cacing laut berpasir wangi bagi ikan dasar: baronang, kakap, kerapu. Cocok untuk Padang Lamun dan Terumbu Karang. Terurai alami." },
+            new ShopItemDef { id = "cons_bait_layang", name = "Umpan Ikan Layang Utuh", price = 6500, category = ShopItemCategory.Consumable, isPermanent = false,
+                subtype = "bait", iconKey = "item_bait_layang", pickerNote = "Disukai tuna, tenggiri, kuwe, kerapu", baitShift = 26, baitBonus = 0.05f, trapAttract = 0.9f,
+                favSpecies = new[] { "fish_tuna_sirip_kuning", "fish_tenggiri", "fish_kuwe", "fish_kerapu_macan" },
+                description = "Ikan layang utuh untuk pemangsa besar. Peluang ikan bernilai tinggi paling naik, tetapi mahal. Terurai alami." },
             new ShopItemDef { id = "cons_meal_nasi", name = "Nasi Bungkus Plastik", price = 3000, category = ShopItemCategory.Consumable, isPermanent = false,
+                subtype = "meal", iconKey = "item_meal_nasi", pickerNote = "+2 Energi, sisa 1 bungkus plastik", energy = 2, leavesWrapper = true,
                 description = "+2 Energi. Menyisakan 1 bungkus plastik: simpan dan buang di tong dermaga, jangan ke laut." },
             new ShopItemDef { id = "cons_meal_kotak_kertas", name = "Bekal Kertas Zero-Waste", price = 4500, category = ShopItemCategory.Consumable, isPermanent = false,
+                subtype = "meal", iconKey = "item_meal_paper", pickerNote = "+3 Energi, tanpa sampah", energy = 3,
                 description = "+3 Energi tanpa sampah plastik." },
+            new ShopItemDef { id = "cons_meal_pisang", name = "Pisang Rebus & Kelapa Muda", price = 3500, category = ShopItemCategory.Consumable, isPermanent = false,
+                subtype = "meal", iconKey = "item_meal_pisang", pickerNote = "+2 Energi, tanpa sampah", energy = 2,
+                description = "+2 Energi. Kulit pisang dan tempurung kelapa terurai alami, tidak ada sampah plastik." },
+            new ShopItemDef { id = "cons_meal_ikan", name = "Nasi Ikan Bakar Daun Pisang", price = 6500, category = ShopItemCategory.Consumable, isPermanent = false,
+                subtype = "meal", iconKey = "item_meal_ikan", pickerNote = "+4 Energi, dibungkus daun pisang", energy = 4,
+                description = "+4 Energi, bekal paling mengenyangkan. Dibungkus daun pisang, jadi tidak meninggalkan sampah plastik." },
+            new ShopItemDef { id = "cons_meal_kopi", name = "Kopi Tubruk & Singkong Goreng", price = 2500, category = ShopItemCategory.Consumable, isPermanent = false,
+                subtype = "meal", iconKey = "item_meal_kopi", pickerNote = "+1 Energi, murah, tanpa sampah", energy = 1,
+                description = "+1 Energi, camilan murah untuk menambal sisa tenaga. Gelas bambu dibawa pulang, tanpa sampah." },
             new ShopItemDef { id = "cons_ice_block", name = "Es Batu Balok Palka", price = 4000, category = ShopItemCategory.Consumable, isPermanent = false,
+                subtype = "ice", iconKey = "item_ice",
                 description = "Menjaga seluruh tangkapan trip ini tetap segar Grade-A (+15% harga TPI)." },
             new ShopItemDef { id = "cons_guide_kkp", name = "Buku Saku & Penggaris KKP", price = 10000, category = ShopItemCategory.Consumable, isPermanent = true,
+                subtype = "guide", iconKey = "item_book_kkp",
                 description = "Menampilkan garis batas ukuran legal langsung di penggaris kayu Meja Sortir 3D." },
 
             // Upgrades
@@ -382,22 +501,36 @@ namespace DermagaLestari
                 description = "Radius deteksi patroli PSDKP -20%. Lambung kapal dicat abu gelap." }
         };
 
+        public static string IconOfItem(string id) { var i = GetShopItem(id); return i != null && !string.IsNullOrEmpty(i.iconKey) ? i.iconKey : "ico_crate"; }
+
         public static MapDef GetMap(string id) => Maps.TryGetValue(id, out var m) ? m : null;
         public static SpeciesDef GetSpecies(string id) => Species.Find(s => s.id == id);
         public static GearDef GetGear(string id) => Gears.Find(g => g.id == id);
         public static ShopItemDef GetShopItem(string id) => ShopItems.Find(i => i.id == id);
+
+        /// <summary>Species that can bite in this sea: its own, plus the ones listed in <see cref="MapDef.extraSpeciesIds"/>.</summary>
+        public static bool LivesIn(SpeciesDef sp, string mapId)
+        {
+            if (sp.mapId == mapId) return true;
+            var m = GetMap(mapId);
+            return m != null && m.extraSpeciesIds != null && System.Array.IndexOf(m.extraSpeciesIds, sp.id) >= 0;
+        }
+
+        public static bool IsBait(string id) => !string.IsNullOrEmpty(id) && GetShopItem(id)?.subtype == "bait";
+
+        public static List<ShopItemDef> ItemsOf(string subtype) => ShopItems.FindAll(i => i.subtype == subtype);
 
         // trapGear = alat yang dipakai bubu: krustasea (trapOnly) hanya bisa keluar dari bubu, dan bubu condong ke krustasea.
         public static SpeciesDef RollSpeciesFor(string mapId, Rarity rarity, System.Random rng = null, string preferredSpeciesId = "", bool trapGear = false)
         {
             if (!string.IsNullOrEmpty(preferredSpeciesId))
             {
-                var pref = Species.Find(s => s.id == preferredSpeciesId && s.mapId == mapId && (trapGear || !s.trapOnly));
+                var pref = Species.Find(s => s.id == preferredSpeciesId && LivesIn(s, mapId) && (trapGear || !s.trapOnly));
                 if (pref != null && (!pref.isProtected && !pref.isCitesRestricted) && (rng == null || rng.NextDouble() < 0.60))
                     return pref;
             }
 
-            var matches = Species.FindAll(s => s.mapId == mapId && s.rarity == rarity && (trapGear || !s.trapOnly));
+            var matches = Species.FindAll(s => LivesIn(s, mapId) && s.rarity == rarity && (trapGear || !s.trapOnly));
             if (trapGear)
             {
                 var crustacea = matches.FindAll(s => s.trapOnly);
@@ -409,7 +542,7 @@ namespace DermagaLestari
                 int idx = rng != null ? rng.Next(0, matches.Count) : UnityEngine.Random.Range(0, matches.Count);
                 return matches[idx];
             }
-            return Species.Find(s => s.mapId == mapId && !s.trapOnly);
+            return Species.Find(s => LivesIn(s, mapId) && !s.trapOnly);
         }
     }
 }

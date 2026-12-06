@@ -103,6 +103,9 @@ namespace DermagaLestari
     }
 
     [Serializable]
+    public class StockEntry { public string id; public int count; }
+
+    [Serializable]
     public class GameState
     {
         public int version = 4;
@@ -134,6 +137,7 @@ namespace DermagaLestari
         public int nasiBungkusPacks;
         public int bekalKertasPacks;
         public int iceBlocks;
+        public List<StockEntry> stock = new List<StockEntry>(); // every consumable added after the first five (bait, meals: GameDatabase.ShopItems)
         public int bombPacks;
         public int wrappersOnBoat;
         public bool iceActiveThisTrip;
@@ -158,7 +162,7 @@ namespace DermagaLestari
         public int hullDamage;                                              // 0..100 %, slows the boat, repaired at the shop
         public List<string> damagedRivalTraps = new List<string>();         // "day:index" of other fishermen's bubu we wrecked
         public bool trapTutorialSeen;
-        public bool rodTutorialSeen, handlineTutorialSeen; // Pak Haji Sabar explains the minigame before the first cast (08 bagian 12)
+        public bool rodTutorialSeen, handlineTutorialSeen, trollTutorialSeen; // Pak Haji Sabar explains the minigame before the first cast (08 bagian 12)
         public int trapsLost; // bubu lost as ghost traps or seized; reduces how many can be set until bought again
 
         public static GameState CreateNew()
@@ -180,7 +184,39 @@ namespace DermagaLestari
         public bool IsAtSea => currentLocation != "dock";
         /// <summary>In-game clock hour: 06:00 + energy spent today + hours waited (HUD, lighting, bubu soak time).</summary>
         public float ClockHour => GameConfig.DayStartHour + energyUsedToday * GameConfig.HoursPerEnergy + hoursWaitedToday;
-        public int ActiveBaitCount => activeBaitId == "cons_bait_udang" ? baitUdangPacks : activeBaitId == "cons_bait_cumi" ? baitCumiPacks : 0;
+        public int ActiveBaitCount => GetStock(activeBaitId);
+
+        /// <summary>How many of a consumable the player holds. The first five keep their old fields (old saves, tests); the rest live in <see cref="stock"/>.</summary>
+        public int GetStock(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return 0;
+            switch (id)
+            {
+                case "cons_bait_udang": return baitUdangPacks;
+                case "cons_bait_cumi": return baitCumiPacks;
+                case "cons_meal_nasi": return nasiBungkusPacks;
+                case "cons_meal_kotak_kertas": return bekalKertasPacks;
+                case "cons_ice_block": return iceBlocks;
+            }
+            var e = stock.Find(x => x.id == id);
+            return e != null ? e.count : 0;
+        }
+
+        public void AddStock(string id, int n)
+        {
+            if (string.IsNullOrEmpty(id) || n == 0) return;
+            switch (id)
+            {
+                case "cons_bait_udang": baitUdangPacks = Math.Max(0, baitUdangPacks + n); return;
+                case "cons_bait_cumi": baitCumiPacks = Math.Max(0, baitCumiPacks + n); return;
+                case "cons_meal_nasi": nasiBungkusPacks = Math.Max(0, nasiBungkusPacks + n); return;
+                case "cons_meal_kotak_kertas": bekalKertasPacks = Math.Max(0, bekalKertasPacks + n); return;
+                case "cons_ice_block": iceBlocks = Math.Max(0, iceBlocks + n); return;
+            }
+            var e = stock.Find(x => x.id == id);
+            if (e == null) { e = new StockEntry { id = id }; stock.Add(e); }
+            e.count = Math.Max(0, e.count + n);
+        }
         public bool HasGear(string id) => ownedGearIds.Contains(id);
         public bool HasUpgrade(string id) => ownedUpgradeIds.Contains(id);
         public bool HasDecoration(string id) => ownedDecorationIds.Contains(id);

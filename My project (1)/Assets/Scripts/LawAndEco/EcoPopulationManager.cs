@@ -23,13 +23,16 @@ namespace DermagaLestari
         {
             if (state == null || state.maps.Count == 0) return 100;
             float sumRatio = 0f;
+            int counted = 0;
             foreach (var m in state.maps)
             {
                 var def = GameDatabase.GetMap(m.id);
-                if (def != null && def.maxPopulation > 0)
-                    sumRatio += Mathf.Clamp01((float)m.population / def.maxPopulation);
+                if (def == null || def.maxPopulation <= 0) continue;
+                if (!def.alwaysInEco && !m.unlocked) continue; // newer seas only count once the player has been there
+                sumRatio += Mathf.Clamp01((float)m.population / def.maxPopulation);
+                counted++;
             }
-            return Mathf.RoundToInt(100f * (sumRatio / state.maps.Count));
+            return counted == 0 ? 100 : Mathf.RoundToInt(100f * (sumRatio / counted));
         }
 
         public static bool IsMapClosed(GameState state, string mapId)

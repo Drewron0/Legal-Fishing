@@ -50,7 +50,7 @@ namespace DermagaLestari
 
         void ApplySceneTrack(string sceneName, bool immediate)
         {
-            bool atSea = sceneName == "CoralReefScene" || sceneName == "OpenSeaScene";
+            bool atSea = sceneName == "CoralReefScene" || sceneName == "OpenSeaScene" || sceneName == "SeagrassBayScene" || sceneName == "DeepTrenchScene";
             if (!immediate && atSea == playingSea && (usingA ? srcA.isPlaying : srcB.isPlaying)) return;
 
             playingSea = atSea;

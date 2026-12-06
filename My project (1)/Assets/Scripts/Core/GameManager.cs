@@ -63,6 +63,30 @@ namespace DermagaLestari
             return State.HasUpgrade("upg_engine_efficient") ? def.fuelCostUpgraded : def.fuelCostBase;
         }
 
+        /// <summary>Uses one of the armed bait (if any is left) and returns its id; "" when none was used.</summary>
+        string TakeActiveBait()
+        {
+            string id = State.activeBaitId;
+            if (string.IsNullOrEmpty(id) || State.GetStock(id) <= 0) return "";
+            State.AddStock(id, -1);
+            if (State.GetStock(id) == 0) State.activeBaitId = "";
+            return id;
+        }
+
+        /// <summary>Why this sea cannot be entered yet, or null when it is open (see <see cref="MapDef.lockRule"/>).</summary>
+        public string MapLockReason(MapDef def)
+        {
+            if (def == null || State == null) return null;
+            bool engine = State.HasUpgrade("upg_engine_efficient");
+            if (def.lockRule == 1 && !engine && !(State.day >= 5 && State.reputation >= 50)) return "Butuh mesin hemat";
+            if (def.lockRule == 2)
+            {
+                if (!engine) return "Butuh mesin hemat";
+                if (!State.HasDecoration("dec_lifejacket_kit")) return "Butuh pelampung dan P3K";
+            }
+            return null;
+        }
+
         public enum BoatHit { Obstacle, Boat, RivalTrap }
 
         /// <summary>The boat hit something at sea (BoatMovementAndScouting). impact01 = speed at the moment of the hit
@@ -113,10 +137,12 @@ namespace DermagaLestari
             var mapState = State.GetMap(mapId);
             if (mapDef == null || mapState == null) return false;
 
-            bool canOpenSeaByCoop = State.day >= 5 && State.reputation >= 50;
-            if (mapId == "open_sea" && !State.HasUpgrade("upg_engine_efficient") && !canOpenSeaByCoop)
+            string lockWhy = MapLockReason(mapDef);
+            if (lockWhy != null)
             {
-                GameEvents.RaiseToast("Laut Lepas terkunci! Beli Mesin Hemat (Rp80.000) atau capai Reputasi >= 50 di Hari 5.", ToastType.Warn);
+                GameEvents.RaiseToast(mapDef.lockRule == 2
+                    ? $"{mapDef.name} terkunci! Butuh Mesin Hemat (Rp80.000) dan Pelampung & Kotak P3K (Rp15.000): laut dalam jauh dari pantai."
+                    : $"{mapDef.name} terkunci! Beli Mesin Hemat (Rp80.000) atau capai Reputasi >= 50 di Hari 5.", ToastType.Warn);
                 return false;
             }
 
@@ -142,6 +168,7 @@ namespace DermagaLestari
 
             State.fuel -= reqFuel;
             State.currentLocation = mapId;
+            mapState.unlocked = true; // visited: from now on it counts in the Eco percentage
             SaveManager.Save(State);
             GameEvents.RaiseSfx(SfxType.Engine);
             GameEvents.RaiseLocationChanged(mapId);
@@ -250,22 +277,7 @@ namespace DermagaLestari
             }
 
             // Consume bait if armed
-            string usedBait = "";
-            if (!string.IsNullOrEmpty(State.activeBaitId))
-            {
-                if (State.activeBaitId == "cons_bait_udang" && State.baitUdangPacks > 0)
-                {
-                    State.baitUdangPacks--;
-                    usedBait = State.activeBaitId;
-                    if (State.baitUdangPacks == 0) State.activeBaitId = "";
-                }
-                else if (State.activeBaitId == "cons_bait_cumi" && State.baitCumiPacks > 0)
-                {
-                    State.baitCumiPacks--;
-                    usedBait = State.activeBaitId;
-                    if (State.baitCumiPacks == 0) State.activeBaitId = "";
-                }
-            }
+            string usedBait = TakeActiveBait();
 
             // Evaluate Illegal Gear Usage immediately (Bomb / Fine Net)
             if (gear.legalClass == GearLegalClass.IllegalDestructive)
@@ -431,9 +443,7 @@ namespace DermagaLestari
                 State.dailyLedger.itemExpenses += TrapLogic.TagCost;
             }
 
-            string bait = "";
-            if (State.activeBaitId == "cons_bait_udang" && State.baitUdangPacks > 0) { State.baitUdangPacks--; bait = State.activeBaitId; if (State.baitUdangPacks == 0) State.activeBaitId = ""; }
-            else if (State.activeBaitId == "cons_bait_cumi" && State.baitCumiPacks > 0) { State.baitCumiPacks--; bait = State.activeBaitId; if (State.baitCumiPacks == 0) State.activeBaitId = ""; }
+            string bait = TakeActiveBait();
 
             var pos2 = new Vector2(worldPos.x, worldPos.z);
             bool onCoral, nearCoral;
@@ -544,33 +554,29 @@ namespace DermagaLestari
         // ------------------------------------------------------------------ Meals & Ocean Pollution
         /// <summary>Eats one meal pack, at sea or at the dock. Energy stays within 10 (the orb showed 12/10 before, tester
         /// 2026-11-30). Returns true only when a plastic wrapper is left at sea and the UI must ask what to do with it.</summary>
-        public bool UseMealPack(bool useZeroWasteKertas)
+        public bool UseMealPack(bool useZeroWasteKertas) => UseMeal(useZeroWasteKertas ? "cons_meal_kotak_kertas" : "cons_meal_nasi");
+
+        /// <summary>Eats one pack of any meal in the shop (its own energy and wrapper come from <see cref="ShopItemDef"/>).</summary>
+        public bool UseMeal(string mealId)
         {
+            var meal = GameDatabase.GetShopItem(mealId);
+            if (meal == null || meal.subtype != "meal") return false;
             if (State.energy >= GameConfig.MaxEnergy)
             {
                 GameEvents.RaiseToast($"Energi sudah penuh ({GameConfig.MaxEnergy}/{GameConfig.MaxEnergy}).", ToastType.Info);
                 return false;
             }
+            if (State.GetStock(mealId) <= 0) { GameEvents.RaiseToast($"{meal.name} habis. Beli di Toko (Makanan).", ToastType.Warn); return false; }
 
-            if (useZeroWasteKertas)
-            {
-                if (State.bekalKertasPacks <= 0) { GameEvents.RaiseToast("Bekal Kertas habis. Beli di Toko (Makanan).", ToastType.Warn); return false; }
-                State.bekalKertasPacks--;
-                State.energy = Mathf.Min(GameConfig.MaxEnergy, State.energy + 3);
-                GameEvents.RaiseToast("Makan Bekal Kertas: +3 Energi, tanpa sampah plastik.", ToastType.Success);
-                SaveManager.Save(State);
-                GameEvents.RaiseStateChanged();
-                return false;
-            }
-
-            if (State.nasiBungkusPacks <= 0) { GameEvents.RaiseToast("Nasi Bungkus habis. Beli di Toko (Makanan).", ToastType.Warn); return false; }
-            State.nasiBungkusPacks--;
-            State.energy = Mathf.Min(GameConfig.MaxEnergy, State.energy + 2);
-            if (!State.IsAtSea)
-                GameEvents.RaiseToast("Makan Nasi Bungkus: +2 Energi. Bungkusnya dibuang ke tong sampah dermaga.", ToastType.Success);
+            State.AddStock(mealId, -1);
+            State.energy = Mathf.Min(GameConfig.MaxEnergy, State.energy + meal.energy);
+            if (!meal.leavesWrapper)
+                GameEvents.RaiseToast($"Makan {meal.name}: +{meal.energy} Energi, tanpa sampah plastik.", ToastType.Success);
+            else if (!State.IsAtSea)
+                GameEvents.RaiseToast($"Makan {meal.name}: +{meal.energy} Energi. Bungkusnya dibuang ke tong sampah dermaga.", ToastType.Success);
             SaveManager.Save(State);
             GameEvents.RaiseStateChanged();
-            return State.IsAtSea; // at sea the UI asks: keep the wrapper on board or throw it into the sea
+            return meal.leavesWrapper && State.IsAtSea; // at sea the UI asks: keep the wrapper on board or throw it into the sea
         }
 
         /// <summary>Passes time without spending energy (wait for the trap to soak, for night...). A nap at the dock
@@ -604,7 +610,7 @@ namespace DermagaLestari
         {
             if (!string.IsNullOrEmpty(baitId))
             {
-                int packs = baitId == "cons_bait_udang" ? State.baitUdangPacks : baitId == "cons_bait_cumi" ? State.baitCumiPacks : 0;
+                int packs = GameDatabase.IsBait(baitId) ? State.GetStock(baitId) : 0;
                 if (packs <= 0) { GameEvents.RaiseToast("Umpan itu habis. Beli di Toko (Umpan).", ToastType.Warn); return false; }
             }
             State.activeBaitId = baitId ?? "";

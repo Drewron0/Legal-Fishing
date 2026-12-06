@@ -152,11 +152,16 @@ namespace DermagaLestari
             nearCoral = d < ReefLayout.NearCoralRadius;
         }
 
-        public static float BaitFactor(string baitId) =>
-            baitId == "cons_bait_udang" ? 1f : baitId == "cons_bait_cumi" ? 0.85f : 0.5f;
+        public static float BaitFactor(string baitId)
+        {
+            var def = GameDatabase.IsBait(baitId) ? GameDatabase.GetShopItem(baitId) : null;
+            return def != null ? def.trapAttract : 0.5f;
+        }
 
         static float BaitWeight(string baitId, string speciesId)
         {
+            var def = GameDatabase.IsBait(baitId) ? GameDatabase.GetShopItem(baitId) : null;
+            if (def != null && System.Array.IndexOf(def.favSpecies, speciesId) >= 0) return 2f;
             if (baitId == "cons_bait_udang" && (speciesId == "fish_kerapu_macan" || speciesId == "crus_lobster_pasir")) return 2f;
             if (baitId == "cons_bait_cumi" && (speciesId == "fish_kakap_merah" || speciesId == "crus_rajungan")) return 2f;
             return 1f;

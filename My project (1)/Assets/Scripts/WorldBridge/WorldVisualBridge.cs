@@ -146,7 +146,7 @@ namespace DermagaLestari
             }
 
             // 3. Player boat equipment visuals per 03_ASSET_CONTRACT
-            bool usePro = s.equippedGearId == "gear_rod_carbon_pro" || s.equippedGearId == "gear_circle_hook_rig";
+            bool usePro = s.equippedGearId == "gear_rod_carbon_pro" || s.equippedGearId == "gear_circle_hook_rig" || s.equippedGearId == "gear_rod_fiber" || s.equippedGearId == "gear_troll_jig";
             if (rodBasic != null) rodBasic.gameObject.SetActive(!usePro);
             if (rodPro != null) rodPro.gameObject.SetActive(usePro);
             if (navLight != null) navLight.gameObject.SetActive(s.HasDecoration("dec_nav_lights"));
@@ -348,7 +348,7 @@ namespace DermagaLestari
                     _rigFighting = true; _rigCaught = false; _rigSnapped = false;
                     var st = GameManager.Instance.State;
                     string gId = f.ActiveGearId ?? (st != null ? st.equippedGearId : "gear_rod_bamboo");
-                    bool pro = gId == "gear_rod_carbon_pro";
+                    bool pro = gId == "gear_rod_carbon_pro" || gId == "gear_troll_jig";
                     bool handline = GameDatabase.GetGear(gId)?.method == FishingMethod.Handline;
                     rig.SetGear(handline ? RigGear.Handline : RigGear.Rod, pro);
 

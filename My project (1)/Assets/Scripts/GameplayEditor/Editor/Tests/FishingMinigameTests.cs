@@ -129,6 +129,73 @@ namespace DermagaLestari.Tests
             Assert.AreEqual(GameConfig.DayStartHour + 2 * GameConfig.HoursPerEnergy + 3f, s.ClockHour, 0.001f);
             Assert.AreEqual(s.ClockHour, TrapLogic.ClockHour(s), 0.001f);
         }
+
+        [Test]
+        public void Troll_Uses_Chase_And_A_Careful_Player_Lands_The_Fish()
+        {
+            var f = Start("fish_kerapu_macan", 7, "gear_troll_basic", "cons_bait_cacing");
+            Assert.AreEqual(MinigameKind.Chase, f.Kind);
+            float t = 0f;
+            while (f.IsActive && t < 90f)
+            {
+                float d = f.FishPos - (f.BarPos + f.BarSize * 0.5f);
+                f.Steer = d > 0.03f ? 1f : d < -0.03f ? -1f : 0f;
+                if (f.SurgeActive && f.InZone) f.Sentak();
+                f.Tick(0.02f); t += 0.02f;
+            }
+            Assert.IsFalse(f.IsActive, "the fight must end");
+            Assert.IsTrue(f.LastCaught, "following the fish and striking on every surge lands it");
+            Assert.GreaterOrEqual(f.SentakHits, 1);
+        }
+
+        [Test]
+        public void Troll_Chase_Is_Lost_When_Nobody_Steers()
+        {
+            var f = Start("fish_tuna_sirip_kuning", 7, "gear_troll_basic");
+            float t = 0f;
+            while (f.IsActive && t < 90f) { f.Steer = 0f; f.Tick(0.02f); t += 0.02f; }
+            Assert.IsFalse(f.IsActive);
+            Assert.IsFalse(f.LastCaught, "a lure left alone loses the fish");
+        }
+
+        [Test]
+        public void Wasted_Sentak_Locks_The_Button_For_A_Moment()
+        {
+            var f = Start("fish_kerapu_macan", 7, "gear_troll_basic");
+            Assert.IsFalse(f.Sentak(), "no surge yet");
+            Assert.Greater(f.SentakCooldown, 0.5f);
+        }
+
+        [Test]
+        public void Every_Shop_Bait_And_Meal_Is_Stocked_And_Used_Through_The_Same_Rules()
+        {
+            var s = GameState.CreateNew();
+            s.money = 100000;
+            foreach (var item in GameDatabase.ItemsOf("bait"))
+            {
+                Assert.IsTrue(EconomyManager.BuyShopItem(s, item.id), item.id);
+                Assert.AreEqual(1, s.GetStock(item.id), item.id);
+            }
+            foreach (var item in GameDatabase.ItemsOf("meal"))
+            {
+                Assert.IsTrue(EconomyManager.BuyShopItem(s, item.id), item.id);
+                Assert.AreEqual(1, s.GetStock(item.id), item.id);
+                Assert.Greater(item.energy, 0);
+            }
+            Assert.GreaterOrEqual(GameDatabase.ItemsOf("bait").Count, 5);
+            Assert.GreaterOrEqual(GameDatabase.ItemsOf("meal").Count, 5);
+        }
+
+        [Test]
+        public void Four_Seas_Exist_And_Deep_Trench_Needs_Engine_And_Lifejacket()
+        {
+            Assert.AreEqual(4, GameDatabase.Maps.Count);
+            var s = GameState.CreateNew();
+            Assert.AreEqual(100, EcoPopulationManager.CalculateEcoPercent(s));
+            Assert.IsNotNull(GameDatabase.GetMap("seagrass_bay"));
+            Assert.IsNotNull(GameDatabase.GetMap("deep_trench"));
+            Assert.IsTrue(GameDatabase.LivesIn(GameDatabase.GetSpecies("fish_baronang"), "seagrass_bay"));
+        }
     }
 }
 #endif

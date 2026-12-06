@@ -23,8 +23,14 @@ namespace DermagaLestari
                 {
                     string json = File.ReadAllText(SavePath);
                     var loaded = JsonUtility.FromJson<GameState>(json);
-                    if (loaded != null && loaded.version == new GameState().version && loaded.maps.Count == GameDatabase.Maps.Count)
+                    if (loaded != null && loaded.version == new GameState().version)
+                    {
+                        // seas added after the save was made (Padang Lamun, Palung Dalam) join with a full population
+                        foreach (var def in GameDatabase.Maps.Values)
+                            if (loaded.GetMap(def.id) == null)
+                                loaded.maps.Add(new MapState { id = def.id, unlocked = false, population = def.maxPopulation });
                         return loaded;
+                    }
                 }
             }
             catch (Exception e)

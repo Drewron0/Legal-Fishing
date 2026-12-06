@@ -198,15 +198,8 @@ namespace DermagaLestari
             }
             else
             {
-                switch (item.id)
-                {
-                    case "cons_bait_udang": state.baitUdangPacks++; break;
-                    case "cons_bait_cumi": state.baitCumiPacks++; break;
-                    case "cons_meal_nasi": state.nasiBungkusPacks++; break;
-                    case "cons_meal_kotak_kertas": state.bekalKertasPacks++; break;
-                    case "cons_ice_block": state.iceBlocks++; break;
-                    case "cons_guide_kkp": state.hasPocketGuide = true; break;
-                }
+                if (item.id == "cons_guide_kkp") state.hasPocketGuide = true;
+                else state.AddStock(item.id, 1); // bait, meals, ice: every consumable counts in the stock (GameState.GetStock)
             }
 
             GameEvents.RaiseSfx(SfxType.Purchase);
