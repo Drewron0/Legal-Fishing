@@ -1,5 +1,13 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (toko diperluas, minigame Kejar, 4 laut)
+- Toko berbasis data: umpan dan makanan didaftar dari `GameDatabase.ShopItems` lewat `subtype` ("bait", "meal"), tiap item punya angka sendiri (`baitShift`, `baitBonus`, `trapAttract`, `favSpecies`, `energy`, `leavesWrapper`, `iconKey`). Stok semua barang lewat `GameState.GetStock/AddStock` (lima barang lama tetap di field lama, sisanya di `stock`). Baru: 3 umpan (teri, cacing laut, layang), 3 makanan (pisang+kelapa, nasi ikan bakar, kopi+singkong), 4 alat (joran fiberglass, pancing ulur nilon, tonda, tonda jig pro). Ikon 3D baru lewat `dl_icons.py`; ikon nasi/bekal diperbaiki (telur kini di atas nasi di dalam kotak terbuka).
+- Minigame ketiga "Kejar" (alat `FishingMethod.Troll`): `FishingSession` Kind Chase, `ChaseStage` (RenderTexture 3D dari belakang kapal). Geser umpan dengan A/D atau dua tombol bulat, Spasi (Sentak) saat cincin merah menutup di sekitar ikan; arus laut ikut mendorong umpan. Tutorial Pak Haji Sabar (`trollTutorialSeen`).
+- Empat laut: Terumbu Karang, Laut Lepas, Padang Lamun (`seagrass_bay`, `SeagrassBayScene`), Palung Dalam (`deep_trench`, `DeepTrenchScene`; butuh mesin hemat dan pelampung+P3K, `MapDef.lockRule`). Spesies bisa hidup di beberapa laut (`MapDef.extraSpeciesIds`, `GameDatabase.LivesIn`). Eco hanya menghitung laut baru setelah pernah dikunjungi (`alwaysInEco`); `SaveManager` menambah laut yang belum ada di save lama.
+- Modal Peta Pelayaran: 4 kartu (grid 2x2) dengan foto laut (`Resources/UI/Maps/map_<id>.png`, diambil `DLCapture`), pil Energi/BBM/Gear/Populasi datar tanpa papan (hanya info). Picker umpan/makan dan tab toko membaca data.
+- Toko bisa digulir meski kursor di atas kartu barang (`HoverCallback`, bukan `EventTrigger`); kotak kuning tutorial kini mengelilingi wajah tombol, bukan bayangannya (hitbox terlalu rendah); toast naik sambil memudar saat muncul (`RiseFadeIn`).
+- EditMode 29/29. Catatan: tes membeli barang memanggil `SaveManager.Save`, jadi menimpa save pengembangan.
+
 ## 2026-12-06 (Cast 3D, bayangan, penunjuk uang toko)
 - Tombol Cast kini kubah 3D (`UIStyleHelper.CreateDomeButton`: dasar kuningan gelap, wajah enamel bergradasi, cincin, kilap, bayangan lembut; ikon dan teks ikut turun saat ditekan).
 - Bayangan lip keras seperti plakat Hari ditambahkan ke: gelembung teks tutorial, panah dan kotak kuning tutorial, kartu kompas "Cari gerombolan ikan" (`SeaHabitatCard`), dan cincin Eco.

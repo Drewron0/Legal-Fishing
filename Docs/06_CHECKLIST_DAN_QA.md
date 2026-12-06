@@ -522,3 +522,11 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] Pulang pertama kali tidak membuka menu utama; dialog tidak menumpuk di atas menu utama dan tidak saling menimpa.
 - [ ] Kredit "Human Base Meshes, Blender Studio (CC0)" masuk daftar sumber tugas.
 - [ ] Dosen mengizinkan base mesh pihak ketiga.
+
+### Toko, Kejar, 4 laut 2026-12-07
+
+- [x] EditMode 29/29 (Kejar menang/kalah, Sentak sia-sia, semua umpan dan makanan terbeli, 4 laut).
+- [x] Play Mode: modal peta 4 kartu dengan foto, toko tab Makanan, minigame Kejar di Padang Lamun diperiksa lewat screenshot.
+- [ ] Dicek pemain: rasa minigame Kejar (kecepatan ikan, jendela Sentak), keseimbangan harga umpan/makanan baru, Palung Dalam terkunci sampai mesin hemat + pelampung.
+- [ ] Foto laut Palung Dalam bisa diganti bila ingin lebih cerah (`DLCapture`, 800x450).
+
