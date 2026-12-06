@@ -1,5 +1,8 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-06 (plakat hari)
+- Teks "Hari 1/7 - 06:00" dan nama lokasi di plakat hari dinaikkan supaya celah atas dan bawah seimbang.
+
 ## 2026-12-06 (wajah wanita NPC lebih dewasa)
 - Larasati dan Mbak Sari: mata dikecilkan lagi (0.79), rahang lebih panjang, dilukis kantung mata, garis senyum, lipatan sudut bibir, bibir lebih tipis. Kerudung: lipatan lebih dalam dan ada lapisan kain kedua di tepi wajah (`dl_assets_people.hijab`). Pria tidak diubah.
 - Belum ada rig/skeleton NPC (hanya `NpcIdle` lewat kode). Kredit "Human Base Meshes, Blender Studio (CC0)" tetap perlu dicantumkan di daftar sumber tugas.

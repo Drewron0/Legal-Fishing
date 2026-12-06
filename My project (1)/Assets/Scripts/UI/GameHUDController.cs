@@ -154,13 +154,13 @@ namespace DermagaLestari
 
             // text keeps clear of the plaque's bolts (tester 2026-11-30)
             dayClockTxt = UIStyleHelper.CreateText(dayPlaque, "DayClock", "Hari 1/7  -  06:00", UIStyleHelper.TextRole.Body, Color.white, TextAnchor.LowerLeft);
-            dayClockTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 34f);
-            dayClockTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -8f);
+            dayClockTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 38f);
+            dayClockTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -4f);
             dayClockTxt.textWrappingMode = TextWrappingModes.NoWrap; dayClockTxt.enableAutoSizing = true; dayClockTxt.fontSizeMin = UIStyleHelper.MinFontFit; dayClockTxt.fontSizeMax = UIStyleHelper.BodySize;
 
             locTxt = UIStyleHelper.CreateCaptionText(dayPlaque, "Loc", "Dermaga", TextAnchor.UpperLeft, UIStyleHelper.GoldBrass);
-            locTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 8f);
-            locTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -40f);
+            locTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 12f);
+            locTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -36f);
             locTxt.textWrappingMode = TextWrappingModes.NoWrap; locTxt.enableAutoSizing = true; locTxt.fontSizeMin = UIStyleHelper.MinFontFit; locTxt.fontSizeMax = UIStyleHelper.CaptionSize;
 
             // ================================================================== Top-Right: badges (hover = what they mean) + book/pause
