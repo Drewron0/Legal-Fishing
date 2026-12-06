@@ -1,5 +1,10 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-06 (kotak kuning tutorial dan tombol X)
+- Kotak kuning tutorial (`TutorialGuide.PointAt`) berada di kanvas paling atas, jadi sebelumnya tetap melayang di atas jendela lain (contoh: Buku Saku dibuka di atas kartu tangkapan, kotak menunjuk tombol Simpan yang tertutup). Kini `IsCovered` memeriksa lewat raycast UI: bila target tertutup jendela lain, kotak dan panah disembunyikan dan teks petunjuk tetap tampil dengan tambahan "Tutup jendela ini dulu."
+- Diuji bila pemain tidak mengikuti petunjuk: kartu tangkapan lalu buka Buku Saku (kotak hilang), target di dalam daftar scroll (digulir ke target, kotak hilang bila keluar jendela), menu jeda terbuka (kotak hilang).
+- Ikon `ico_close` (tombol X) dibuat lebih putih dan tebal: `generate_ui_icons3d.py ico_close` (parameter `LIFT` dan `BOLD`; bisa dijalankan untuk satu ikon saja).
+
 ## 2026-12-06 (audit semua komentar Google Docs)
 - Seluruh butir Tab 1, Maverick (Gameplay), Maverick (UI), dan 12/5 dicek ulang; semua selesai dan sudah ditandai Solved di dokumen (dua butir "by design": Emergency Rest Energi 5/10 dan satu umpan aktif per saat).
 - Bar dermaga: sisi kiri bar tetap saat Kerja/Sampah muncul, jadi Jual/Toko/Istirahat tidak bergeser (komentar "tombol berpindah tempat"). Pil orb Energi/BBM ikut menempel ke bar.

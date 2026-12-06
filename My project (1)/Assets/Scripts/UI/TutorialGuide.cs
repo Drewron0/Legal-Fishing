@@ -3,8 +3,10 @@
 // above every panel (so it can also point inside the shop, the map or the catch card). It never blocks input.
 // Steps: buy bait -> MELAUT -> BERLAYAR -> choose bait -> CAST -> fight -> measure -> check the book -> release/keep ->
 // go home -> sell at TPI -> rest. "Lewati" on the board ends it for good (story flag "tutorial_done").
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace DermagaLestari
@@ -124,6 +126,26 @@ namespace DermagaLestari
             text = "Kemudikan dengan W A S D ke gerombolan ikan, lalu tekan Spasi."; target = "BtnCast"; return true;
         }
 
+        static readonly List<RaycastResult> hitBuffer = new List<RaycastResult>();
+
+        /// <summary>True when the topmost UI under the target's centre belongs to something else (a window opened over it).
+        /// The ring lives on the topmost canvas, so without this test it floated over the Fishdex pointing at buttons
+        /// hidden behind it (tester 2026-12-06).</summary>
+        static bool IsCovered(RectTransform target, Vector2 screenPoint)
+        {
+            var es = EventSystem.current;
+            if (es == null) return false;
+            hitBuffer.Clear();
+            es.RaycastAll(new PointerEventData(es) { position = screenPoint }, hitBuffer);
+            foreach (var h in hitBuffer)
+            {
+                if (!(h.module is GraphicRaycaster) || h.gameObject == null) continue;
+                var t = h.gameObject.transform;
+                return !(t.IsChildOf(target) || target.IsChildOf(t));
+            }
+            return false;
+        }
+
         /// <summary>Points at target (by GameObject name) or hides the pointer.</summary>
         public void PointAt(string target, string text = "", bool bubbleOn = false)
         {
@@ -157,6 +179,7 @@ namespace DermagaLestari
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, a, null, out var la);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, b, null, out var lb);
             Vector2 centre = (la + lb) * 0.5f, size = lb - la;
+            bool covered = IsCovered(rt, (a + b) * 0.5f);   // another window lies over the target: never ring a hidden button
             float pulse = 1f + 0.08f * Mathf.Sin(t * 6f);
             ring.anchoredPosition = centre;
             ring.sizeDelta = new Vector2(Mathf.Abs(size.x) + 22f, Mathf.Abs(size.y) + 22f) * pulse;
@@ -167,6 +190,7 @@ namespace DermagaLestari
             arrow.localEulerAngles = new Vector3(0f, 0f, below ? 90f : -90f);
             arrow.anchoredPosition = centre + new Vector2(0f, dir * (Mathf.Abs(size.y) * 0.5f + 40f + 8f * Mathf.Sin(t * 5f)));
             string plain = System.Text.RegularExpressions.Regex.Replace(text ?? "", "<.*?>", "");
+            if (covered) plain += " Tutup jendela ini dulu.";
             if (bubbleTxt.text != plain)
             {
                 bubbleTxt.text = plain;
@@ -179,6 +203,7 @@ namespace DermagaLestari
             Show(true);
             if (!bubbleOn) bubble.gameObject.SetActive(false); // only when a panel hides the tutorial board
             else arrow.gameObject.SetActive(false);
+            if (covered) { ring.gameObject.SetActive(false); arrow.gameObject.SetActive(false); } // the step text stays
         }
     }
 }

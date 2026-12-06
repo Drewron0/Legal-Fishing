@@ -21,8 +21,16 @@ def blur(a, r):
     return np.asarray(im.filter(ImageFilter.GaussianBlur(r)), dtype=np.float32) / 255.0
 
 
-def relief(path):
+# icons that sit on a coloured button and must read as bright white (tester 2026-12-06: the X looked too dark)
+LIFT = {"ico_close": 0.24}
+BOLD = {"ico_close": 7}      # max-filter size: thicker strokes, the X is tiny on the 42 px button
+
+
+def relief(path, lift=0.0, bold=0):
     im = Image.open(path).convert("RGBA")
+    if bold:
+        al = im.getchannel("A").filter(ImageFilter.MaxFilter(bold))
+        im = Image.merge("RGBA", (al, al, al, al))             # the source is flat white: colour follows the thicker alpha
     S = im.width
     a = np.asarray(im, dtype=np.float32) / 255.0
     alpha = a[..., 3]
@@ -39,10 +47,10 @@ def relief(path):
     diff = np.clip(nx * L[0] + ny * L[1] + nz * L[2], 0, 1)
     H = L + np.array([0, 0, 1.0]); H /= np.linalg.norm(H)
     spec = np.clip(nx * H[0] + ny * H[1] + nz * H[2], 0, 1) ** 38 * 0.32
-    base = 0.76 + 0.30 * diff + spec
+    base = 0.76 + lift + (0.30 - lift * 0.8) * diff + spec
     # a dark rim on the far side: where the height falls toward the bottom right
     rim = np.clip(blur(alpha, S * 0.012) - blur(np.roll(np.roll(alpha, -2, 0), -2, 1), S * 0.012), 0, 1)
-    base = base * (1.0 - 0.38 * rim)
+    base = base * (1.0 - (0.38 - lift * 0.9) * rim)
     base = np.clip(base, 0, 1) * (1.0 - detail * 0.18)
     rgb = np.stack([base, base, base * 0.985], axis=-1)
 
@@ -56,6 +64,11 @@ def relief(path):
 
 if __name__ == "__main__":
     os.makedirs(DST, exist_ok=True)
+    import sys
+    only = set(sys.argv[1:])                                    # optional: names without .png, e.g. ico_close
     for f in sorted(glob.glob(os.path.join(SRC, "ico_*.png"))):
-        relief(f).save(os.path.join(DST, os.path.basename(f)))
+        name = os.path.splitext(os.path.basename(f))[0]
+        if only and name not in only:
+            continue
+        relief(f, LIFT.get(name, 0.0), BOLD.get(name, 0)).save(os.path.join(DST, os.path.basename(f)))
         print("OK", os.path.basename(f))
