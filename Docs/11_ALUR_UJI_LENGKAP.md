@@ -221,7 +221,7 @@ Urutan prioritas ending: **D lalu C lalu A lalu B** (yang syaratnya terpenuhi le
 | S9 | Uang < Rp10.000 | Tombol Kerja muncul; pilih tugas: +Rp12.000, +3 Reputasi, sekali per hari | [ ] |
 | S10 | Tidur dengan uang < biaya harian | Pilihan Emergency Rest: Energi hanya 5/10, tanpa biaya | [ ] |
 | S11 | Beli BBM | +5 unit per klik, berhenti di 20/20 | [ ] |
-| S12 | Cicil utang (ada di Toko > Alat & BBM bila punya utang) | Utang -Rp20.000 per klik | [ ] |
+| S12 | Cicil utang (ada di Toko > BBM bila punya utang) | Utang -Rp20.000 per klik | [ ] |
 
 ### 5.3 Toko lengkap
 | Barang | Harga | Hasil yang diharapkan | Lulus |

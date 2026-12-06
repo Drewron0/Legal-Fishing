@@ -433,7 +433,7 @@ cari konstanta dengan nama yang sama). Orang 2 bisa memakainya langsung sebagai 
 | Pancing ulur: mengulur (tahan S) | tensi -1.3 per dtk, progres -0.045 per dtk |
 | Pancing ulur: sentak | getar 0.55 dtk, lalu 0.6-0.9 dtk sentakan dengan tensi +(0.65 + kekuatan x 0.15) per dtk |
 | Bubu: jejak bau | sampai 6 petak ke hilir, lebar sekitar 1.8 petak; gerombolan dalam 1.5 petak juga ikut |
-| Bubu: waktu rendam | 4 jam x0.45, 8 jam x1.0, 24 jam x0.9 + risiko mati / hilang |
+| Bubu: waktu rendam | 4 jam x0.6, 8 jam x1.0, 24 jam x0.9 + risiko mati / hilang (dinaikkan 2026-12-07) |
 | Bubu: tersangkut | 40% bila di atas atau di sebelah karang hidup; tarik paksa: 50% karang patah |
 | Bubu tanpa tanda pemilik | 30% disita per bubu |
 

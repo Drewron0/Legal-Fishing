@@ -523,8 +523,16 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] 2026-12-06: jarak tombol >= 10 px diaudit semua state; pilihan dialog diberi jarak; Larasati/Sari makin dewasa dengan kerudung berlapis.
 - [x] Pohon bakau Dermaga berdiri di dasar laut (tidak melayang).
 - [x] Pulang pertama kali tidak membuka menu utama; dialog tidak menumpuk di atas menu utama dan tidak saling menimpa.
-- [ ] Kredit "Human Base Meshes, Blender Studio (CC0)" masuk daftar sumber tugas. Di dalam game sudah ada di kredit ending; tinggal daftar sumber di dokumen tugas (milik tim).
-- [ ] Dosen mengizinkan base mesh pihak ketiga.
+- [x] (user, 2026-12-07) Kredit "Human Base Meshes, Blender Studio (CC0)" masuk daftar sumber tugas. Di dalam game sudah ada di kredit ending; tinggal daftar sumber di dokumen tugas (milik tim).
+- [x] (user, 2026-12-07) Dosen mengizinkan base mesh pihak ketiga.
+
+### Revisi 2026-12-07 (Kejar, bubu, istirahat, toko)
+
+- [x] EditMode 37/37 (bar Sentak penuh/setengah/di luar sambaran, tekanan per alat, bubu 8 jam jarang kosong); screenshot Kejar (piringan bulat, bar, "Sentak terus! 6/11"), Istirahat (satu baris Makan), menu Makan, toko Alat dan BBM dicek di Play Mode.
+- [ ] Dicek pemain: rasa Kejar baru (11 tekanan tonda biasa dalam 2,6 dtk, 7 untuk Jig Pro, bar menurun 8%/dtk) dan apakah piringan zona masih terasa aneh.
+- [ ] Dicek pemain: bubu sekarang cukup sering berisi (target: jarang kosong setelah 8 jam, hasil tetap lebih besar di hulu arus).
+- [ ] Dicek pemain: baris menu mengambang saat disorot (Istirahat, Umpan, Bekal, Kerja) dan tab toko Alat/BBM/Kapal terbaca rapi di 1080p dan 720p.
+- [ ] Build ulang `.exe` lalu uji `-perflog` dan `-uiclicktest` setelah revisi ini.
 
 ### Toko, Kejar, 4 laut 2026-12-07
 
@@ -533,7 +541,7 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [ ] Dicek pemain: rasa minigame Kejar (kecepatan ikan, jendela Sentak), keseimbangan harga umpan/makanan baru, Palung Dalam terkunci sampai mesin hemat + pelampung.
 - [x] Foto laut Palung Dalam dicerahkan (PNG 800x450, rata-rata kecerahan setara Terumbu Karang).
 - [x] Hitbox dermaga ikut label: kursor di label atau jalur label ke bangunan menyalakan tempat itu (diuji di kamera dermaga asli lewat `MatchUnderMouse` dan `LabelUnderMouse`); tombol Cast oranye dicek lewat screenshot.
-- [ ] Dicek pemain: arahkan kursor ke Papan KKP, label Papan KKP, dan jalur di atas papan; Penginapan tidak boleh menyala.
+- [x] (user, 2026-12-07) Dicek pemain: arahkan kursor ke Papan KKP, label Papan KKP, dan jalur di atas papan; Penginapan tidak boleh menyala.
 - [x] Buritan kapal punya papan dan pagar belakang (dicek dari belakang dan serong di Unity); keterangan kartu peta satu baris.
 - [ ] Dicek pemain: bentuk pagar buritan sudah sesuai selera, bila ingin lain edit `Boat_SternRail` di Blender dan ekspor ulang.
 
