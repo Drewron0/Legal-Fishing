@@ -89,6 +89,7 @@ namespace DermagaLestari
         public int minYield = 1;
         public int maxYield = 1;
         public int energyCost = 1;
+        public int sentakTaps = 10;          // Kejar: taps of Sentak that fill the bar on one surge (stronger line = fewer)
         public bool requiresBlackMarket;
         public string iconKey = "";
         public ContentTier tier = ContentTier.Tier1Core;
@@ -408,14 +409,14 @@ namespace DermagaLestari
                 id = "gear_troll_basic", name = "Pancing Tonda", price = 38000,
                 category = GearCategory.Rod, method = FishingMethod.Troll, legalClass = GearLegalClass.LegalAllZones,
                 greenZoneBonus = 0.04f, iconKey = "item_troll",
-                description = "Umpan buatan ditarik di belakang kapal. Minigame Kejar: geser umpan ke kiri dan kanan mengikuti ikan (A D atau panah), Spasi untuk menyentak saat sejajar. Cocok untuk pelagis."
+                description = "Umpan buatan ditarik di belakang kapal. Minigame Kejar: geser umpan ke kiri dan kanan mengikuti ikan (A D atau panah), Spasi ditekan berulang saat ikan menyambar sampai bar Sentak penuh (10 kali). Cocok untuk pelagis."
             },
             new GearDef
             {
                 id = "gear_troll_jig", name = "Tonda Jig Besi Pro", price = 72000,
                 category = GearCategory.Rod, method = FishingMethod.Troll, legalClass = GearLegalClass.LegalAllZones,
-                greenZoneBonus = 0.12f, needleSpeedMultiplier = 0.90f, juvenileAvoidance = 0.10f, iconKey = "item_troll_pro",
-                description = "Jig besi berat dan senar kuat: zona sejajar lebih lebar, ikan lebih lambat menjauh. Sedikit memilih ukuran dewasa."
+                greenZoneBonus = 0.12f, needleSpeedMultiplier = 0.90f, juvenileAvoidance = 0.10f, sentakTaps = 7, iconKey = "item_troll_pro",
+                description = "Jig besi berat dan senar kuat: zona sejajar lebih lebar, ikan lebih lambat menjauh, bar Sentak penuh hanya dengan 7 tekanan. Sedikit memilih ukuran dewasa."
             },
             new GearDef
             {

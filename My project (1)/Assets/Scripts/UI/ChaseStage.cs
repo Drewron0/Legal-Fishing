@@ -1,7 +1,8 @@
 // 3D scene for the Kejar (troll line) minigame (user 2026-12-06: a new gear type with a skill-based, somewhat 3D minigame).
 // Same idea as BobberStage: a small set far below the world, filmed by its own camera into a RenderTexture the HUD shows.
 // View from behind and above the stern: the lure trails on the line over a stretch of sea, the hooked fish swims left and
-// right ahead of it. The glowing disc under the lure is the strike window; when the fish surges a red ring pulses under it.
+// right ahead of it. The soft green disc under the lure is the zone to keep under the fish (a flat cylinder, so it is a true circle).
+// Surges and the Sentak tap bar are shown by the HUD, not in this scene.
 // The HUD feeds it every frame (Feed); when nobody feeds it for a moment it switches its camera off.
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -22,9 +23,9 @@ namespace DermagaLestari
 
         Camera cam;
         RenderTexture rt;
-        Transform lureT, fishT, windowT, ringT, boatT;
+        Transform lureT, fishT, windowT, boatT;
         LineRenderer line;
-        Material windowMat, ringMat;
+        Material windowMat;
         Transform[] foam = new Transform[10];
         GameObject fishModel;
         string fishKey = "";
@@ -100,22 +101,6 @@ namespace DermagaLestari
             return tex;
         }
 
-        /// <summary>Soft disc (ring = false) or annulus (ring = true), white with alpha, tinted by the material colour.</summary>
-        static Texture2D DiscTexture(bool ring)
-        {
-            const int n = 128;
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp };
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f)) / (n * 0.5f);
-                    float a = ring ? Mathf.Clamp01(1f - Mathf.Abs(d - 0.86f) / 0.10f) : Mathf.Clamp01((1f - d) / 0.12f) * (0.55f + 0.45f * d);
-                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
-                }
-            tex.Apply();
-            return tex;
-        }
-
         void Build()
         {
             transform.position = StagePos;
@@ -144,15 +129,10 @@ namespace DermagaLestari
                 foam[i] = f.transform;
             }
 
-            // strike window (disc under the lure) and the surge ring
-            windowMat = Unlit(new Color(0.30f, 0.95f, 0.50f, 0.75f), true, DiscTexture(false));
-            var win = Prim(PrimitiveType.Quad, "Window", transform, Vector3.zero, new Vector3(1f, 1f, 1f), windowMat);
-            win.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            // the zone under the lure: a thin flat cylinder (a quad with an alpha texture showed up as a square in the build)
+            windowMat = Unlit(new Color(0.30f, 0.95f, 0.50f, 0.40f), true);
+            var win = Prim(PrimitiveType.Cylinder, "Window", transform, Vector3.zero, new Vector3(1f, 0.003f, 1f), windowMat);
             windowT = win.transform;
-            ringMat = Unlit(new Color(1f, 0.25f, 0.20f, 0.95f), true, DiscTexture(true));
-            var ring = Prim(PrimitiveType.Quad, "SurgeRing", transform, Vector3.zero, new Vector3(1f, 1f, 1f), ringMat);
-            ring.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            ringT = ring.transform;
 
             // the stern of the boat at the bottom of the picture and the line to the lure
             boatT = new GameObject("Boat").transform;
@@ -224,21 +204,12 @@ namespace DermagaLestari
             float lureX = X(f.BarPos + f.BarSize * 0.5f);
             float fishX = X(f.FishPos);
 
-            // strike window: a disc of the window's width under the lure; green while on target, amber when the fish is off
+            // zone: a disc of the window's width under the lure; green while the fish is over it, amber when it is off
             float w = f.BarSize * Lane;
             windowT.localPosition = new Vector3(lureX, 0.012f, LureZ + 0.25f);
-            windowT.localScale = new Vector3(w, w, 1f);
-            windowMat.color = f.InZone ? new Color(0.30f, 0.95f, 0.50f, 0.80f) : new Color(0.95f, 0.65f, 0.20f, 0.60f);
+            windowT.localScale = new Vector3(w, 0.003f, w);
+            windowMat.color = f.InZone ? new Color(0.30f, 0.95f, 0.50f, 0.42f) : new Color(0.95f, 0.65f, 0.20f, 0.34f);
             if (windowMat.HasProperty("_BaseColor")) windowMat.SetColor("_BaseColor", windowMat.color);
-
-            // surge: a red ring around the fish that shrinks as the strike window closes
-            ringT.gameObject.SetActive(f.SurgeActive);
-            if (f.SurgeActive)
-            {
-                float s = Mathf.Lerp(0.9f, 2.4f, f.SurgeLeft01);
-                ringT.localPosition = new Vector3(fishX, 0.014f, FishZ);
-                ringT.localScale = new Vector3(s, s, 1f);
-            }
 
             lureT.localPosition = new Vector3(lureX, 0.04f + Mathf.Sin(t * 5f) * 0.01f, LureZ);
             lureT.localRotation = Quaternion.Euler(0f, Mathf.Sin(t * 3f) * 8f, 0f);

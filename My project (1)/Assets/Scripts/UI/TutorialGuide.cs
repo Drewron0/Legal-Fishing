@@ -103,7 +103,7 @@ namespace DermagaLestari
             if (Active("MinigamePanel"))
             {
                 text = Active("ReelRing") ? "Tahan Spasi supaya busur hijau terus menutupi ikan."
-                     : Active("Chase") ? "Geser umpan ke bawah ikan (A D). Spasi saat cincin merah menutup."
+                     : Active("Chase") ? "Geser umpan ke bawah ikan (A D). Saat ikan menyambar, tekan Spasi berkali-kali sampai bar penuh."
                                           : "Hentak (Spasi) saat pelampung masuk zona hijau atau kuning.";
                 target = "BtnReel"; return true;
             }
@@ -126,7 +126,7 @@ namespace DermagaLestari
                     if (Active("SellAllTPI")) { text = "Klik Jual legal. TPI hanya membeli ikan legal."; target = "SellAllTPI"; return true; }
                     text = "Jual tangkapanmu. Klik Jual."; target = "BtnSell"; return true;
                 }
-                if (Active("Pick_4")) { text = "Klik Tidur Malam untuk mengakhiri hari pertama."; target = "Pick_4"; return true; }
+                if (Active("Pick_3")) { text = "Klik Tidur Malam untuk mengakhiri hari pertama."; target = "Pick_3"; return true; }
                 text = "Terakhir, klik Istirahat lalu tidur untuk menutup hari."; target = "BtnRest"; return true;
             }
 

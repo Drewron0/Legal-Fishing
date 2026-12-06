@@ -48,8 +48,8 @@ namespace DermagaLestari
         // Minigame UI
         GameObject minigamePanel, mgTrackRoot, mgTimingRoot, mgChaseRoot;
         RawImage mgChaseShot;
-        RectTransform mgChaseProg;
-        Image mgChaseProgImg;
+        RectTransform mgChaseProg, mgChaseSentak;
+        Image mgChaseProgImg, mgChaseSentakImg, mgChaseSentakBack;
         TextMeshProUGUI mgChaseCue, btnReelLabel;
         bool steerLeftHeld, steerRightHeld;
         TextMeshProUGUI mgTitleTxt, mgHintTxt;
@@ -459,7 +459,7 @@ namespace DermagaLestari
 
 
             // ---- Kejar (troll line): a real 3D shot from behind the boat (ChaseStage). Steer the lure under the fish with the
-            //      two round buttons (or A/D, arrows) and strike with Sentak when the red ring closes in on the fish.
+            //      two round buttons (or A/D, arrows); when the fish surges, tap Sentak until the bar under the picture is full.
             mgChaseRoot = new GameObject("Chase").AddComponent<RectTransform>().gameObject;
             var chRoot = (RectTransform)mgChaseRoot.transform;
             chRoot.SetParent(rt, false);
@@ -483,11 +483,21 @@ namespace DermagaLestari
             chFill.GetComponent<Image>().raycastTarget = false;
             chFill.offsetMin = new Vector2(2f, 2f); chFill.offsetMax = new Vector2(-2f, -2f);
             mgChaseProg = chFill; mgChaseProgImg = chFill.GetComponent<Image>();
-            mgChaseCue = UIStyleHelper.CreateHeaderText(chRoot, "Cue", "SENTAK!", TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.30f));
+            mgChaseCue = UIStyleHelper.CreateHeaderText(chRoot, "Cue", "Sentak terus!", TextAnchor.MiddleCenter, new Color(1f, 0.86f, 0.30f));
             mgChaseCue.rectTransform.anchorMin = new Vector2(0.5f, 0.5f); mgChaseCue.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            mgChaseCue.rectTransform.sizeDelta = new Vector2(220f, 44f);
-            mgChaseCue.rectTransform.anchoredPosition = new Vector2(0f, 62f);
+            mgChaseCue.rectTransform.sizeDelta = new Vector2(300f, 44f);
+            mgChaseCue.rectTransform.anchoredPosition = new Vector2(0f, 8f);
             mgChaseCue.gameObject.SetActive(false);
+            // Sentak bar: fills tap by tap while the fish surges (taps needed depend on the gear)
+            var skBack = UIStyleHelper.CreatePanel(chRoot, "SentakBack", new Color(0.04f, 0.07f, 0.10f, 0.82f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 34f), new Vector2(188f, 24f));
+            UIStyleHelper.ApplySprite(skBack.GetComponent<Image>(), UIStyleHelper.PillSprite);
+            skBack.GetComponent<Image>().raycastTarget = false;
+            mgChaseSentakBack = skBack.GetComponent<Image>();
+            var skFill = UIStyleHelper.CreatePanel(skBack, "SentakFill", new Color(0.32f, 0.92f, 0.52f, 1f), Vector2.zero, new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+            UIStyleHelper.ApplySprite(skFill.GetComponent<Image>(), UIStyleHelper.PillSprite);
+            skFill.GetComponent<Image>().raycastTarget = false;
+            skFill.offsetMin = new Vector2(3f, 3f); skFill.offsetMax = new Vector2(-3f, -3f);
+            mgChaseSentak = skFill; mgChaseSentakImg = skFill.GetComponent<Image>();
             MakeSteerButton(chRoot, "BtnLeft", "<", new Vector2(-(ChaseW * 0.5f - 52f), 52f), true);
             MakeSteerButton(chRoot, "BtnRight", ">", new Vector2(ChaseW * 0.5f - 52f, 52f), false);
 
@@ -911,7 +921,7 @@ namespace DermagaLestari
                 mgCenterFish.sprite = UIStyleHelper.GetThumbnail(spc != null ? spc.modelId : "", "ico_fish");
                 mgHintTxt.text = (tracking
                     ? "Tahan Spasi: jaga ikan di dalam busur hijau."
-                    : chase ? "A/D atau tombol panah: geser umpan ke bawah ikan. Spasi saat cincin merah menutup."
+                    : chase ? "A/D atau panah: ikuti ikan. Saat ikan menyambar, tekan Spasi berkali-kali sampai bar penuh."
                     : "Spasi saat pelampung di kuning atau hijau, 3 kali. Meleset -1.") // fits two lines with the pull style (QA 2026-12-04)
                     + "\n" + DescribePullStyle(f.CurrentPullStyle)
                     + (f.Practice ? "  |  latihan, tidak bisa gagal" : f.BaitCalm < 0.9f ? "  |  umpan favorit" : f.BaitCalm > 1f ? "  |  tanpa umpan: liar" : "")
@@ -943,7 +953,14 @@ namespace DermagaLestari
                 mgChaseProgImg.color = f.Progress01 < 0.25f ? UIStyleHelper.ToneColor(Tone.Crimson) : UIStyleHelper.GoldBrass;
                 bool cue = f.SurgeActive;
                 if (mgChaseCue.gameObject.activeSelf != cue) mgChaseCue.gameObject.SetActive(cue);
-                if (cue) mgChaseCue.transform.localScale = Vector3.one * (1f + 0.12f * Mathf.Sin(Time.unscaledTime * 18f));
+                mgChaseSentak.anchorMax = new Vector2(Mathf.Clamp01(f.SentakFill01), 1f);
+                mgChaseSentakBack.color = cue ? new Color(0.22f, 0.16f, 0.05f, 0.92f) : new Color(0.04f, 0.07f, 0.10f, 0.55f);
+                mgChaseSentakImg.color = f.SentakFill01 > 0.8f ? new Color(0.32f, 0.92f, 0.52f, 1f) : UIStyleHelper.GoldBrass;
+                if (cue)
+                {
+                    mgChaseCue.text = $"Sentak terus!  {Mathf.RoundToInt(f.SentakFill01 * f.SentakNeeded)}/{f.SentakNeeded}";
+                    mgChaseCue.transform.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(Time.unscaledTime * 18f));
+                }
             }
             else
             {
@@ -1102,8 +1119,8 @@ namespace DermagaLestari
                     {
                         new DialogueLine("sabar", who, "Tali troll diseret di belakang perahu. Ikan menyambar umpan buatan, lalu berenang ke kiri dan kanan."),
                         new DialogueLine("sabar", who, "Geser umpan ke bawah ikan dengan A dan D, atau dua tombol bulat di layar. Arus laut ikut mendorong umpanmu."),
-                        new DialogueLine("sabar", who, "Kadang ikan melesat dan cincin merah muncul di sekelilingnya. Tekan Spasi sebelum cincin menutup, saat umpan tepat di bawah ikan."),
-                        new DialogueLine("sabar", who, "Sentakan yang kena mengisi tali dengan cepat. Sentakan sia-sia mengunci tombol sebentar, dan kalau umpan lepas dari ikan terlalu lama, ia kabur.")
+                        new DialogueLine("sabar", who, "Kadang ikan menyambar keras. Saat itu tekan Spasi atau tombol Sentak berkali-kali sampai bar di bawah gambar penuh. Alat yang lebih bagus butuh tekanan lebih sedikit."),
+                        new DialogueLine("sabar", who, "Kalau bar belum penuh saat ikan berhenti menyambar, tali kendur dan progres berkurang. Kalau umpan lepas dari ikan terlalu lama, ia kabur.")
                     };
             }
             return null;
@@ -1296,15 +1313,11 @@ namespace DermagaLestari
                 new DockModalsController.PickRow("Tidur siang 2 jam", "+1 Energi", "", "ico_energy", false, true, () => gm.WaitHours(2f, true)),
                 new DockModalsController.PickRow("Tidur malam di Penginapan", "Akhiri hari, energi pulih", "", "ico_inn", false, true, () => modals.OpenSleep())
             };
-            var meals = new List<DockModalsController.PickRow>();
-            foreach (var m in GameDatabase.ItemsOf("meal"))
-            {
-                var meal = m;
-                int have = s.GetStock(meal.id);
-                if (have > 0) meals.Add(new DockModalsController.PickRow("Makan " + meal.name, meal.pickerNote, $"Punya {have}", GameDatabase.IconOfItem(meal.id),
-                    false, true, () => EatMeal(meal.id)));
-            }
-            rows.InsertRange(0, meals);
+            // one Makan row that opens the same meal menu as Bekal on the boat (was one row per meal pack)
+            int meals = 0;
+            foreach (var m in GameDatabase.ItemsOf("meal")) meals += s.GetStock(m.id);
+            rows.Insert(0, new DockModalsController.PickRow("Makan", "Pilih bekal untuk memulihkan energi", $"Punya {meals}", "ico_meal",
+                false, meals > 0, OpenMealPicker));
             modals.OpenPicker("Istirahat", $"Pukul {Mathf.FloorToInt(s.ClockHour):00}:00  |  Energi {s.energy}/{GameConfig.MaxEnergy}", rows, "ico_inn");
         }
 

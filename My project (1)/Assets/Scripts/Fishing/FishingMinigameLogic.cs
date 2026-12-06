@@ -8,7 +8,8 @@
 //    the rod and the bait. Three greens = Grade-A.
 //  - Chase ("Kejar", troll line behind the moving boat, user 2026-12-06): top-down view, the fish swims left and right
 //    behind the lure. The player steers the lure (A/D or the two arrow buttons) to stay under the fish and strikes
-//    (SPACE / Sentak) when the fish surges. Staying on it fills the progress, a surge struck in time fills it fast.
+//    (SPACE / Sentak) over and over while the fish surges: a bar fills tap by tap (taps needed depend on the gear) and must
+//    be full before the surge ends, otherwise the progress drops by what is missing. Staying under the fish fills the progress.
 // The GEAR picks the minigame (user 2026-12-01): every rod = Tracking, every handline = Timing, every troll line = Chase.
 // The FISH and the BAIT change the controls inside it: pull style sets the movement (darting dashes, heavy fish sink and
 // drag, giants surge, protected animals are slow and heavy), the size of this fish makes it faster and stronger, and the
@@ -60,9 +61,12 @@ namespace DermagaLestari
         public bool SurgeActive { get; private set; }        // the fish is surging: strike now
         public float SurgeLeft01 { get; private set; }      // 1 → 0 while the strike window closes
         public int SentakHits { get; private set; }
-        public float SentakCooldown { get; private set; }    // a wasted strike locks the button for a moment
+        public float SentakFill01 { get; private set; }      // the Sentak bar: 0 -> 1 while the surge lasts
+        public int SentakNeeded { get; private set; }        // taps that fill the bar (gear sentakTaps x fish strength)
         float lureVel, surgeTimer, surgeLeft, nextSurgeIn;
-        const float SurgeWindow = 0.9f;
+        const float SurgeWindow = 2.6f;
+        const float SentakDecayPerSec = 0.08f;
+        const float ChaseGainPerSec = 0.10f;           // progress per second while the lure is under the fish (the Sentak bar does the rest)
         public bool LastCaught { get; private set; }         // result of the last finished fight
         public bool InZone => PointerPos >= GreenZoneStart && PointerPos <= GreenZoneStart + GreenZoneWidth;
 
@@ -199,8 +203,9 @@ namespace DermagaLestari
                             * (openSea ? 1.1f : 1f) * Mathf.Sqrt(Mathf.Max(0.5f, mapDef.minigameDifficulty)) * FightStrength * BaitCalm * gear.needleSpeedMultiplier;
                 Progress01 = 0.30f;
                 Steer = 0f;
-                SurgeActive = false; SurgeLeft01 = 0f; surgeLeft = 0f; SentakHits = 0; SentakCooldown = 0f;
-                nextSurgeIn = 2.2f;
+                SurgeActive = false; SurgeLeft01 = 0f; surgeLeft = 0f; SentakHits = 0; SentakFill01 = 0f;
+                SentakNeeded = Mathf.Max(3, Mathf.RoundToInt(gear.sentakTaps * FightStrength));
+                nextSurgeIn = 1.5f;
                 SyncTrackingView();
             }
             else
@@ -360,30 +365,31 @@ namespace DermagaLestari
             if (BarPos > 1f - BarSize) { BarPos = 1f - BarSize; lureVel = -Mathf.Abs(lureVel) * 0.2f; }
             SyncTrackingView();
 
-            // surges: now and then the fish bolts; a strike in that moment (and on target) drives the hook in
-            if (SentakCooldown > 0f) SentakCooldown -= dt;
+            // surges: now and then the fish bolts; tap Sentak until the bar is full before the surge ends
             if (SurgeActive)
             {
                 surgeLeft -= dt;
                 SurgeLeft01 = Mathf.Clamp01(surgeLeft / SurgeWindow);
+                SentakFill01 = Mathf.Max(0f, SentakFill01 - SentakDecayPerSec * dt);
                 if (surgeLeft <= 0f)
                 {
                     SurgeActive = false; SurgeLeft01 = 0f;
-                    Progress01 = Mathf.Clamp01(Progress01 - 0.10f); // the fish ran with the slack
+                    Progress01 = Mathf.Clamp01(Progress01 - (0.06f + 0.16f * (1f - SentakFill01))); // the fish ran with the slack: the emptier the bar, the more it takes
+                    SentakFill01 = 0f;
                     slipped = true;
                     nextSurgeIn = (2.4f + (float)rng.NextDouble() * 1.8f) / BaitCalm;
                 }
             }
             else if ((nextSurgeIn -= dt) <= 0f)
             {
-                SurgeActive = true; surgeLeft = SurgeWindow; SurgeLeft01 = 1f;
+                SurgeActive = true; surgeLeft = SurgeWindow; SurgeLeft01 = 1f; SentakFill01 = 0f;
                 fishTarget = Mathf.Clamp01(FishPos + (rng.NextDouble() < 0.5 ? -0.3f : 0.3f)); // it bolts sideways
                 fishTimer = 0.6f;
             }
 
             bool inside = InZone;
             bool grace = dashTimer < 1.2f;
-            Progress01 = Mathf.Clamp01(Progress01 + (inside ? 0.20f : (grace ? 0f : -0.14f)) * dt);
+            Progress01 = Mathf.Clamp01(Progress01 + (inside ? ChaseGainPerSec : (grace ? 0f : -0.14f)) * dt);
             if (Practice) Progress01 = Mathf.Max(Progress01, 0.2f);
             if (!inside) slipped = true;
             Tension01 = Mathf.MoveTowards(Tension01, inside ? 0.3f : 0.85f, dt * 1.5f);
@@ -392,24 +398,20 @@ namespace DermagaLestari
             else if (Progress01 <= 0f) Complete(false, false, "Ikan lolos! Gerakkan umpan agar tetap di bawah ikan, lalu sentak saat ikan menyambar.");
         }
 
-        /// <summary>Chase: strike. Right on a surge = big progress; a wasted strike locks the button for a moment.</summary>
+        /// <summary>Chase: one tap of Sentak. Only counts while the fish surges; the surge ends in a big gain when the bar
+        /// fills. Returns true when the tap counted (taps between surges do nothing and cost nothing).</summary>
         public bool Sentak()
         {
-            if (!IsActive || Kind != MinigameKind.Chase || SentakCooldown > 0f) return false;
-            if (SurgeActive && InZone)
-            {
-                SurgeActive = false; SurgeLeft01 = 0f;
-                SentakHits++;
-                Progress01 = Mathf.Clamp01(Progress01 + 0.22f);
-                nextSurgeIn = (2.4f + (float)rng.NextDouble() * 1.8f) / BaitCalm;
-                GameEvents.RaiseSfx(SfxType.Success);
-                if (Progress01 >= 1f) Complete(true, !slipped && SentakHits >= 2);
-                return true;
-            }
-            SentakCooldown = 1.0f;
-            Progress01 = Mathf.Clamp01(Progress01 - 0.05f);
-            GameEvents.RaiseSfx(SfxType.LineSnap);
-            return false;
+            if (!IsActive || Kind != MinigameKind.Chase || !SurgeActive) return false;
+            SentakFill01 = Mathf.Min(1f, SentakFill01 + 1f / Mathf.Max(1, SentakNeeded));
+            if (SentakFill01 < 0.999f) { GameEvents.RaiseSfx(SfxType.Click); return true; }
+            SurgeActive = false; SurgeLeft01 = 0f; SentakFill01 = 0f;
+            SentakHits++;
+            Progress01 = Mathf.Clamp01(Progress01 + 0.22f);
+            nextSurgeIn = (2.4f + (float)rng.NextDouble() * 1.8f) / BaitCalm;
+            GameEvents.RaiseSfx(SfxType.Success);
+            if (Progress01 >= 1f) Complete(true, !slipped && SentakHits >= 2);
+            return true;
         }
 
         /// <summary>Timing: one press of SPACE / the button. Returns 1 miss, 2 yellow, 3 green (0 if not Timing).</summary>

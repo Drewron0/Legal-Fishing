@@ -135,12 +135,13 @@ namespace DermagaLestari.Tests
         {
             var f = Start("fish_kerapu_macan", 7, "gear_troll_basic", "cons_bait_cacing");
             Assert.AreEqual(MinigameKind.Chase, f.Kind);
-            float t = 0f;
+            float t = 0f, tapIn = 0f;
+            // a mashing player: 7 taps a second while the fish surges
             while (f.IsActive && t < 90f)
             {
                 float d = f.FishPos - (f.BarPos + f.BarSize * 0.5f);
                 f.Steer = d > 0.03f ? 1f : d < -0.03f ? -1f : 0f;
-                if (f.SurgeActive && f.InZone) f.Sentak();
+                if (f.SurgeActive && (tapIn -= 0.02f) <= 0f) { f.Sentak(); tapIn = 0.14f; }
                 f.Tick(0.02f); t += 0.02f;
             }
             Assert.IsFalse(f.IsActive, "the fight must end");
@@ -158,12 +159,64 @@ namespace DermagaLestari.Tests
             Assert.IsFalse(f.LastCaught, "a lure left alone loses the fish");
         }
 
+        static void RunToSurge(FishingSession f)
+        {
+            float t = 0f;
+            while (f.IsActive && !f.SurgeActive && t < 30f)
+            {
+                float d = f.FishPos - (f.BarPos + f.BarSize * 0.5f);
+                f.Steer = d > 0.03f ? 1f : d < -0.03f ? -1f : 0f;
+                f.Tick(0.02f); t += 0.02f;
+            }
+            Assert.IsTrue(f.SurgeActive, "a surge must come");
+        }
+
         [Test]
-        public void Wasted_Sentak_Locks_The_Button_For_A_Moment()
+        public void Sentak_Between_Surges_Does_Nothing()
         {
             var f = Start("fish_kerapu_macan", 7, "gear_troll_basic");
             Assert.IsFalse(f.Sentak(), "no surge yet");
-            Assert.Greater(f.SentakCooldown, 0.5f);
+            Assert.AreEqual(0f, f.SentakFill01);
+        }
+
+        [Test]
+        public void Better_Troll_Line_Needs_Fewer_Taps_To_Fill_The_Bar()
+        {
+            var basic = Start("fish_kerapu_macan", 7, "gear_troll_basic");
+            var jig = Start("fish_kerapu_macan", 7, "gear_troll_jig");
+            Assert.Greater(basic.SentakNeeded, jig.SentakNeeded);
+        }
+
+        [Test]
+        public void Full_Sentak_Bar_Lands_A_Strike_And_Half_A_Bar_Costs_Progress()
+        {
+            var f = Start("fish_kerapu_macan", 7, "gear_troll_basic");
+            RunToSurge(f);
+            float before = f.Progress01;
+            for (int i = 0; i < f.SentakNeeded; i++) f.Sentak();
+            Assert.IsFalse(f.SurgeActive, "a full bar ends the surge");
+            Assert.AreEqual(1, f.SentakHits);
+            Assert.Greater(f.Progress01, before);
+
+            // same fish, same surge: half a bar loses less progress than an empty one, and both lose some
+            float EndSurge(int taps)
+            {
+                var g = Start("fish_kerapu_macan", 7, "gear_troll_basic");
+                RunToSurge(g);
+                for (int i = 0; i < taps; i++) g.Sentak();
+                float gained = 0f; int guard = 0;
+                while (g.SurgeActive && g.IsActive && guard++ < 1000)
+                {
+                    float d = g.FishPos - (g.BarPos + g.BarSize * 0.5f);
+                    g.Steer = d > 0.03f ? 1f : d < -0.03f ? -1f : 0f;
+                    g.Tick(0.02f);
+                }
+                Assert.AreEqual(0, g.SentakHits);
+                return g.Progress01 + gained;
+            }
+            float half = EndSurge(Start("fish_kerapu_macan", 7, "gear_troll_basic").SentakNeeded / 2);
+            float none = EndSurge(0);
+            Assert.Greater(half, none + 0.02f, "a half-full bar when the surge ends takes less progress away than an empty one");
         }
 
         [Test]

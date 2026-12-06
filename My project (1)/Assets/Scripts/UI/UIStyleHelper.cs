@@ -1766,6 +1766,8 @@ namespace DermagaLestari
                 btn.targetGraphic = img;
                 btn.colors = InteractiveColors();
                 btn.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); onClick(); });
+                var bounce = go.AddComponent<PressBounce>(); // rows float up when hovered, like the buttons (user 2026-12-07)
+                bounce.hoverScale = 1.025f; bounce.pressScale = 0.985f;
             }
             else img.raycastTarget = false;
             return rt;
@@ -1899,11 +1901,13 @@ namespace DermagaLestari
         /// <summary>Optional face that sinks onto the button lip by <see cref="depth"/> while pressed (3D buttons).</summary>
         public RectTransform sink;
         public float depth;
+        /// <summary>Scale while hovered / pressed (list rows use a gentler 1.025 / 0.985 than round buttons).</summary>
+        public float hoverScale = 1.04f, pressScale = 0.94f;
         float _target = 1f, _scale = 1f, _vel;
         bool _sunk;
-        public void OnPointerDown(PointerEventData e) { _target = sink != null ? 0.98f : 0.94f; Sink(true); }
+        public void OnPointerDown(PointerEventData e) { _target = sink != null ? 0.98f : pressScale; Sink(true); }
         public void OnPointerUp(PointerEventData e) { _target = 1f; Sink(false); }
-        public void OnPointerEnter(PointerEventData e) => _target = 1.04f;
+        public void OnPointerEnter(PointerEventData e) => _target = hoverScale;
         public void OnPointerExit(PointerEventData e) { _target = 1f; Sink(false); }
         void OnDisable() { _scale = _target = 1f; _vel = 0f; transform.localScale = Vector3.one; Sink(false); }
 
