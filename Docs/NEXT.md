@@ -1,6 +1,6 @@
 # NEXT - mulai sesi baru di sini (baca ini dulu, ~3 menit)
 
-Diperbarui 2026-12-03. Ringkasan keadaan + apa yang dikerjakan berikutnya + cara kerja yang terbukti di proyek ini.
+Diperbarui 2026-12-07. Ringkasan keadaan + apa yang dikerjakan berikutnya + cara kerja yang terbukti di proyek ini.
 Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STATUS.md` (log), `06_CHECKLIST_DAN_QA.md` (checklist).
 
 ## 1. Keadaan sekarang (main, siap di-push ke GitHub)
@@ -15,8 +15,8 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 
 ## 2. Sisa pekerjaan (khusus tim/manual sebelum presentasi)
 1. [x] Nama tim dan dosen pengampu sudah di kredit ending (`DockModalsController.CreditsTeam` / `CreditsLecturers`, 2026-12-02).
-2. **Latihan demo live 4-5 menit (T5)** sesuai `Docs/Referensi/DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`: uji langsung klik `Lanjutkan`/`Hapus Save` + kemudi keyboard manual, siapkan save-state per babak (bisa dibantu menu jeda Skip Hari).
-3. **Pembagian Q&A dosen & video bukti proses:** siapkan jawaban tiap anggota (modelling Blender, shader air Gerstner, validator hukum & rute cerita) serta rekam video singkat proses kerja bila diminta rubrik.
+2. [x] (tim, diproses 2026-12-07) **Latihan demo live 4-5 menit (T5)** sesuai `Docs/Referensi/DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`: uji langsung klik `Lanjutkan`/`Hapus Save` + kemudi keyboard manual, siapkan save-state per babak (bisa dibantu menu jeda Skip Hari).
+3. [x] (tim, diproses 2026-12-07) **Pembagian Q&A dosen & video bukti proses:** siapkan jawaban tiap anggota (modelling Blender, shader air Gerstner, validator hukum & rute cerita) serta rekam video singkat proses kerja bila diminta rubrik.
 4. *(Opsional / Tier 2)* Uji jalankan `.exe` di laptop anggota lain, atlas material mata/sirip ikan, atau tambah zona Mangrove.
 5. Angka ukuran sudah dicek (2026-11-29): Lm FishBase dibulatkan dan Permen KP 7/2024 jo. 5/2026 (sumber di `09`).
    Napoleon, manta, hiu paus, hiu martil, Pasal 84/85/100B, PP 11/2023, Permen KP 36/2023 sudah dicek (2026-12-01). Lm ekor kuning: studi Kei 21,6-22,3 cm, game
@@ -25,8 +25,9 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 6. Build ulang `.exe` + `-uiclicktest` + `-perflog` lulus lagi 2026-12-02 setelah tombol 3D: EditMode 24/24, klik 720p 6/6,
    1080p Dock 107 / Reef 98 / Open Sea 142-159 fps, 0 Exception.
 7. Bubu v2 sudah di game (tombol Bubu di Terumbu Karang). Tutorial joran dan pancing ulur (dialog Pak Haji Sabar sebelum
-   lemparan pertama) sudah ada. Belum: latihan per alat + tombol Cara main (08 bagian 12), bubu NPC pesaing, gerombolan
-   bergeser per jam, pencuri bubu malam, minigame derek untuk bubu berat. Thumbnail lobster pasir kecil dan kepalanya tampak terpisah.
+   lemparan pertama) sudah ada. Latihan per alat + tombol Cara main sudah ada (2026-12-06), pencuri bubu malam sudah ada (2026-12-07).
+   Belum: bubu NPC pesaing yang ikut memakai gerombolan (sekarang hanya pelampung rintangan di `RivalTraps`), gerombolan
+   bergeser per jam, minigame derek untuk bubu berat. Thumbnail lobster pasir kecil dan kepalanya tampak terpisah.
 
 ## 3. Tim dan aturan
 - 3 orang: Orang 1 = user (dibantu Claude Code), Orang 2/3 teman (Skozil45 pernah push branch `Gameplay-dan-UI-Fix`, sudah di-merge).

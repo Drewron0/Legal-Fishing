@@ -1,5 +1,9 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (pencuri bubu malam)
+- Bubu yang dipasang jauh dari dermaga (> 20 m dari titik awal) dan ditinggal lewat malam bisa dikosongkan pencuri: 8% per jam antara 00:00 dan 06:00 (pemain tidur), maks 50%, pelampung bertanda nama x0.6. Isi tangkapan hilang, bubunya tetap ada (`TrapLogic.NightTheftChance`, `TrapHaulResult.stolenAtNight`). Dialog Pasang Bubu memberi peringatan bila titiknya jauh. EditMode 34/34 (+3 tes), compile 0/0.
+- Rapikan: font TMP dinamis dan `UnityConnectSettings` dikembalikan (bukan perubahan sungguhan). Branch `feat/ui-refinement` dinyatakan usang, diabaikan.
+
 ## 2026-12-07 (toko diperluas, minigame Kejar, 4 laut)
 - Toko berbasis data: umpan dan makanan didaftar dari `GameDatabase.ShopItems` lewat `subtype` ("bait", "meal"), tiap item punya angka sendiri (`baitShift`, `baitBonus`, `trapAttract`, `favSpecies`, `energy`, `leavesWrapper`, `iconKey`). Stok semua barang lewat `GameState.GetStock/AddStock` (lima barang lama tetap di field lama, sisanya di `stock`). Baru: 3 umpan (teri, cacing laut, layang), 3 makanan (pisang+kelapa, nasi ikan bakar, kopi+singkong), 4 alat (joran fiberglass, pancing ulur nilon, tonda, tonda jig pro). Ikon 3D baru lewat `dl_icons.py`; ikon nasi/bekal diperbaiki (telur kini di atas nasi di dalam kotak terbuka).
 - Minigame ketiga "Kejar" (alat `FishingMethod.Troll`): `FishingSession` Kind Chase, `ChaseStage` (RenderTexture 3D dari belakang kapal). Geser umpan dengan A/D atau dua tombol bulat, Spasi (Sentak) saat cincin merah menutup di sekitar ikan; arus laut ikut mendorong umpan. Tutorial Pak Haji Sabar (`trollTutorialSeen`).

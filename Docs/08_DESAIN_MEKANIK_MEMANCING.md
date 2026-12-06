@@ -262,7 +262,8 @@ Versi 2 menjadikan bubu teka-teki membaca laut.
   - Gerombolan bergeser mengikuti pasang surut dan waktu (pagi dekat karang, siang ke lamun).
   - Mengangkat bubu memakai energi; bubu berat dengan isi banyak memakai minigame derek singkat (tensi tali seperti
     pancing ulur, versi pendek).
-  - Pencuri bubu di malam hari bila bubu ditinggal jauh dari dermaga.
+  - [x] Pencuri bubu di malam hari bila bubu ditinggal jauh dari dermaga (2026-12-07, `TrapLogic.NightTheftChance`:
+    8% per jam tidur, maks 50%, bubu bernama x0.6; isi hilang, bubu tetap).
   - Lobster dan rajungan sebagai tangkapan bubu dengan **ukuran minimum legal** yang nyata (dokumen 09).
 - **Spesies:** kerapu, baronang, kakap kecil, ekor kuning, kembung; nanti kepiting, lobster, rajungan.
 - **Kenapa menarik:** gaya Harvest Moon (pasang lalu panen), tetapi dengan teka-teki membaca arus dan tanda ikan.
