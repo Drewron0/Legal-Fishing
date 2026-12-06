@@ -77,6 +77,7 @@ All five: prefab in `Assets/Prefabs/`, BoxCollider, tag `Interactable`, not stat
 |---|---|---|
 | `Boat_PerahuPancing` | `Perahu_RodTip` (empty) | 5.2 m blue outrigger canoe, one fisherman with caping holding a rod, cool box. |
 | `Boat_PerahuJaring` | `Perahu_NetPoint` (empty) | 5.8 m green canoe, tarp shelter, net pile with floats, two fishermen. |
+Since 2026-12-06 the fishermen use the same CC0 base body as the NPCs (`dl_assets_people.fisher`, decimated to ~2400 tris each, sitting or standing, arms IK to the rod/net). Boats: 5541 / 8252 tris.
 Spawned at runtime by `FishermenTraffic` (colliders off, `WaveFloater` added).
 
 ### Handheld gear (added 2026-11-29, real scale, prefabs have a BoxCollider like other `Gear_*`)
@@ -109,6 +110,7 @@ Since 2026-12-05 the five NPCs are built by `dl_assets_people.py` on the CC0 sty
 Blender Studio** (`AssetGenerator/Blender/base/`, credit in `base/CREDITS.md`). 34k-41k tris each. Clothes, headwear, hair,
 footwear and pose are generated; faces are painted into `T_Head<Name>_A.png` (1024 px) and `T_EyeNpc_A.png`.
 Materials added: `M_Head<Name>`, `M_EyeNpc`, `M_Blouse`, `M_Leather`, `M_HairWhite`, `M_Black`, `M_Uniform`. No rig.
+Cloth materials share the smooth `T_Cloth` texture. `NpcIdle` (`Scripts/World`, added to the `NPC_*` prefabs by `DLPrefabBuilder`) animates `*_Body` (breath) and `*_Head` (slow turn) in code; the head origin follows the stance.
 `NPC_*` thumbnails are head-and-shoulders portraits (dialogue box); `Menu_Raka` stays full body.
 
 ## Verified in Unity (2026-11-28, screenshots in `My project (1)/Captures/Verify_*.png`)

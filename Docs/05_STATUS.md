@@ -1,5 +1,13 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-06 (penyempurnaan NPC, UI, nelayan latar)
+- UI: jarak dan ukuran elemen mengikuti `feat/ui-refinement` (font tetap Domine/New Rocker/Special Elite; skala 40/27/20/18/16). Slider volume tidak lagi lonjong. Detail di `13_PRINSIP_DESAIN_UI.md`.
+- NPC: wanita lebih dewasa (mata/kepala lebih kecil, rahang, lipatan, bibir), kerudung berlipat dengan ciput dan bros, celemek berbentuk dengan saku dan pita, perut Darma dikecilkan, tekstur kain halus (`T_Cloth`), pose bertumpu satu kaki. `NpcIdle` (`Scripts/World`) memberi napas dan gerak kepala pelan tanpa rig.
+- Nelayan di perahu latar kini memakai badan dasar yang sama (`P.fisher`, didesimasi). Perahu: pancing 5541, jaring 8252 segitiga.
+- Pohon bakau di Dermaga berdiri di dasar laut, tidak lagi melayang di permukaan air (`DLSceneBuilder`).
+- Uji: EditMode 24/24, audit Play Mode 91 lulus 0 gagal 0 error, perflog 1080p Dermaga 138, Terumbu 91, Laut Lepas 135 fps, 0 Exception.
+- Masih lemah: wanita masih agak muda, belum ada rig (hanya `NpcIdle`), kerudung masih sederhana. Huruf K pada New Rocker terbaca seperti H.
+
 ## 2026-12-05 (NPC di atas base mesh)
 - Lima NPC cerita dibangun ulang di atas badan bergaya CC0 Human Base Meshes (Blender Studio) lewat `dl_assets_people.py`: anatomi, wajah dilukis, mata beriris, jari, pakaian berlapis, pose santai. Cantumkan kreditnya (`AssetGenerator/Blender/base/CREDITS.md`).
 - Potret dialog kini render kepala-bahu tersendiri (thumbnail `NPC_*`).
