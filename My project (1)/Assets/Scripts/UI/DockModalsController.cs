@@ -399,10 +399,10 @@ namespace DermagaLestari
             dlgNextLbl = dlgNextBtn.transform.Find("Face/Label")?.GetComponent<TextMeshProUGUI>();
 
             dlgChoicesCol = UIStyleHelper.CreatePanel(bg, "ChoicesCol", Color.clear,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 308f), new Vector2(600f, 230f));
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 334f), new Vector2(700f, 230f));   // clear of the speaker plaque that rises above the box
             dlgChoicesCol.pivot = new Vector2(0.5f, 0f);
             dlgChoicesCol.GetComponent<Image>().raycastTarget = false;
-            var vlg = UIStyleHelper.AddVerticalLayout(dlgChoicesCol.gameObject, 8, 0);
+            var vlg = UIStyleHelper.AddVerticalLayout(dlgChoicesCol.gameObject, 12, 0);
             vlg.childAlignment = TextAnchor.LowerCenter;
 
             dialogueRoot.SetActive(false);
@@ -1083,7 +1083,7 @@ namespace DermagaLestari
                 {
                     var choice = c;
                     UIStyleHelper.CreateButton(dlgChoicesCol, "Choice", choice.label, Tone.Emerald,
-                        () => { Close(); choice.onPick?.Invoke(); ShowQueuedDialogue(); }, new Vector2(560, 48), Color.white, "ico_check");
+                        () => { Close(); choice.onPick?.Invoke(); ShowQueuedDialogue(); }, new Vector2(660, 48), Color.white, "ico_check");
                 }
 
             dialogueRoot.SetActive(true);

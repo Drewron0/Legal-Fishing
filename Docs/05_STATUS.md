@@ -1,5 +1,9 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-06 (jarak tombol dan pilihan dialog)
+- Audit jarak tepi ke teks/ikon semua tombol (toko 3 tab, pasar, tidur, penolong, peta, buku, jeda, menu): semua >= 10 px acuan; hanya tombol bulat X (10 px) yang sengaja. Tombol ikon+label, kartu barang, dan pil penanda dermaga diberi ruang lebih.
+- Pilihan aksi di dialog dinaikkan dan dilebarkan: jarak ke kotak dialog +-35 px, antar tombol 12 px.
+
 ## 2026-12-06 (penanda dermaga dan bayangan)
 - Penanda melayang di atas rumah dermaga tidak lagi saling menabrak: disusun ulang di layar (`DockInteractionController.Declutter`).
 - Hitbox: kotak klik kini dihitung dari mesh dalam ruang lokal benda (rumah yang diputar tidak lagi terlalu lebar) dan mengabaikan LineRenderer. Sebelumnya garis pancing kapal membuat kotak klik KM Harapan II sepanjang 34 m menutupi dermaga dan Papan KKP. Diuji dengan raycast ke tengah tiap tempat: semua kena benda yang benar.

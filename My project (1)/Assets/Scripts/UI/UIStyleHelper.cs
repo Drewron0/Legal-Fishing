@@ -1030,7 +1030,7 @@ namespace DermagaLestari
 
             float iconSz = Mathf.Min(size.x * 0.38f, size.y * 0.42f);
             var ic = CreateIcon(faceRt, "Icon", iconName, iconSz, Color.white);
-            ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0.5f, 0.69f);
+            ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0.5f, 0.66f);   // 8 px of air above the icon
             ic.rectTransform.anchoredPosition = Vector2.zero;
 
             if (!string.IsNullOrEmpty(shortLabel))
@@ -1038,8 +1038,8 @@ namespace DermagaLestari
                 var txt = CreateText(faceRt, "Label", shortLabel, TextRole.H3, Color.white, TextAnchor.MiddleCenter);
                 txt.rectTransform.anchorMin = new Vector2(0f, 0f);
                 txt.rectTransform.anchorMax = new Vector2(1f, 0.48f); // New Rocker needs a 24 px line
-                txt.rectTransform.offsetMin = new Vector2(5f, 3f);
-                txt.rectTransform.offsetMax = new Vector2(-5f, 0f);
+                txt.rectTransform.offsetMin = new Vector2(12f, 4f);   // the capsule ends are round: 12 px of air each side
+                txt.rectTransform.offsetMax = new Vector2(-12f, 0f);
                 txt.textWrappingMode = TextWrappingModes.NoWrap;
                 txt.enableAutoSizing = true;
                 txt.fontSizeMin = MinFontFit;
@@ -1392,8 +1392,8 @@ namespace DermagaLestari
             t.enableAutoSizing = true; t.fontSizeMin = MinFontFit; t.fontSizeMax = H3Size;
             t.rectTransform.anchorMin = new Vector2(0f, 0.72f);
             t.rectTransform.anchorMax = new Vector2(1f, 0.98f);
-            t.rectTransform.offsetMin = new Vector2(10f, 0f);
-            t.rectTransform.offsetMax = new Vector2(-10f, -6f);
+            t.rectTransform.offsetMin = new Vector2(18f, 0f);
+            t.rectTransform.offsetMax = new Vector2(-18f, -6f);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             t.overflowMode = TextOverflowModes.Truncate;
 

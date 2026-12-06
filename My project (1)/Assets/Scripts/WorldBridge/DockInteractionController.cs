@@ -102,14 +102,14 @@ namespace DermagaLestari
                 var ic = UIStyleHelper.CreateIcon(pill, "Ico", d.icon, 22f, UIStyleHelper.GoldBrass);
                 ic.rectTransform.anchorMin = ic.rectTransform.anchorMax = new Vector2(0f, 0.5f);
                 ic.rectTransform.pivot = new Vector2(0f, 0.5f);
-                ic.rectTransform.anchoredPosition = new Vector2(14f, 0f);
+                ic.rectTransform.anchoredPosition = new Vector2(16f, 0f);
                 var t2 = UIStyleHelper.CreateText(pill, "Lbl", d.label, UIStyleHelper.TextRole.H3, Color.white, TextAnchor.MiddleCenter);
-                t2.rectTransform.offsetMin = new Vector2(40f, 0f);
-                t2.rectTransform.offsetMax = new Vector2(-12f, 0f);
+                t2.rectTransform.offsetMin = new Vector2(44f, 0f);
+                t2.rectTransform.offsetMax = new Vector2(-18f, 0f);
                 t2.textWrappingMode = TextWrappingModes.NoWrap;
                 t2.ForceMeshUpdate();
                 float textW = Mathf.Max(t2.GetPreferredValues(d.label, 999f, 0f).x, d.label.Length * 11f);
-                pill.sizeDelta = new Vector2(textW + 66f, 40f);
+                pill.sizeDelta = new Vector2(textW + 78f, 40f);
 
                 markers.Add(new Marker { target = target, height = b.max.y - target.position.y + 0.8f, ui = pill, bg = pill.GetComponent<Image>(), key = d.key });
             }
