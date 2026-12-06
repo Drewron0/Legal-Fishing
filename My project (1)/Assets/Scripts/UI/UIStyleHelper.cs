@@ -426,22 +426,21 @@ namespace DermagaLestari
             }
         }
 
-        /// <summary>A feathered contact shadow just under a board, plaque or card. It follows the card's size and position every
-        /// frame and shows and hides with it. Tight on purpose (small spread and drop): the old global shadows read as too far
-        /// (tester 2026-11-30), but a few panels with none looked flat next to the rest (user 2026-12-06).</summary>
-        public static void AddSoftShadow(RectTransform rt, float spread = 16f, float drop = 5f, float alpha = 0.42f)
+        /// <summary>A hard-edged shadow lip: the panel's own sprite, dark, a few pixels lower, exactly the panel's shape (like the
+        /// thick lip under the settings and X buttons and the colourful plates). Follows the panel's size, position and sprite and
+        /// shows and hides with it. A blurred rectangle did not match the wooden shapes and read as too big (user 2026-12-06).</summary>
+        public static void AddSoftShadow(RectTransform rt, float spread = 0f, float drop = 4f, float alpha = 0.55f)
         {
             if (rt == null || rt.parent == null || rt.parent.Find(rt.name + "_Shadow") != null) return;
             var sh = new GameObject(rt.name + "_Shadow").AddComponent<RectTransform>();
             sh.SetParent(rt.parent, false);
             sh.SetSiblingIndex(rt.GetSiblingIndex());
             var si = sh.gameObject.AddComponent<Image>();
-            ApplySprite(si, ShadowSprite);
             si.color = new Color(0.02f, 0.015f, 0.01f, alpha);
             si.raycastTarget = false;
             sh.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             var f = rt.gameObject.AddComponent<ShadowFollow>();
-            f.target = rt; f.shadow = sh; f.spread = spread; f.drop = drop;
+            f.target = rt; f.shadow = sh; f.shadowImg = si; f.targetImg = rt.GetComponent<Image>(); f.spread = spread; f.drop = drop;
             f.Sync();
         }
 
@@ -1162,7 +1161,7 @@ namespace DermagaLestari
 
             var drop = AddDecor(root, "DropShadow", SoftCircleSprite, new Color(0.02f, 0.015f, 0.01f, 0.6f));
             drop.GetComponent<Image>().type = Image.Type.Simple;
-            drop.offsetMin = new Vector2(-9f, -15f); drop.offsetMax = new Vector2(9f, 3f);   // a little larger, lower: sits on the board
+            drop.offsetMin = new Vector2(-2f, -7f); drop.offsetMax = new Vector2(2f, -1f);   // just under the ring, like the lip under the buttons
             var track = AddDecor(root, "Track", CircleWoodSprite, new Color(0.10f, 0.24f, 0.22f, 0.98f));   // deep sea glass under the dome
             track.GetComponent<Image>().type = Image.Type.Simple;
 
@@ -2052,10 +2051,16 @@ namespace DermagaLestari
     public class ShadowFollow : MonoBehaviour
     {
         public RectTransform target, shadow;
-        public float spread = 16f, drop = 5f;
+        public Image targetImg, shadowImg;
+        public float spread = 0f, drop = 4f;
         public void Sync()
         {
             if (target == null || shadow == null) return;
+            if (targetImg != null && shadowImg != null && shadowImg.sprite != targetImg.sprite)
+            {
+                shadowImg.sprite = targetImg.sprite; shadowImg.type = targetImg.type;
+                shadowImg.pixelsPerUnitMultiplier = targetImg.pixelsPerUnitMultiplier;
+            }
             shadow.anchorMin = target.anchorMin; shadow.anchorMax = target.anchorMax; shadow.pivot = target.pivot;
             shadow.sizeDelta = target.sizeDelta + new Vector2(spread * 2f, spread * 2f);
             var p = target.pivot;

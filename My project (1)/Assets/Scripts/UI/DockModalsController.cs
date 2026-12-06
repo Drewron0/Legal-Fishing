@@ -354,7 +354,7 @@ namespace DermagaLestari
             var speechCard = UIStyleHelper.CreatePanel(bg, "SpeechBox", UIStyleHelper.NavyCard,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(980f, 260f));
             UIStyleHelper.StyleCard(speechCard);
-            UIStyleHelper.AddSoftShadow(speechCard, 18f, 6f, 0.5f);
+            UIStyleHelper.AddSoftShadow(speechCard);
             // clicking anywhere on the speech box goes to the next line (tester 2026-12-01: "Lanjut" belongs in the box)
             var boxBtn = speechCard.gameObject.AddComponent<Button>();
             boxBtn.transition = Selectable.Transition.None;

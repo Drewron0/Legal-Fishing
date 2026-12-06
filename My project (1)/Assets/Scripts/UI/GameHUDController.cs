@@ -150,7 +150,7 @@ namespace DermagaLestari
             UIStyleHelper.ApplySprite(dayPlaque.GetComponent<Image>(), UIStyleHelper.HeaderSprite);
             UIStyleHelper.AddFasteners(dayPlaque, UIStyleHelper.PlateKind.Modal, 10f, 13f);
             dayPlaque.GetComponent<Image>().raycastTarget = false;
-            UIStyleHelper.AddSoftShadow(dayPlaque, 14f, 4f, 0.40f);
+            UIStyleHelper.AddSoftShadow(dayPlaque);
 
             // text keeps clear of the plaque's bolts (tester 2026-11-30)
             dayClockTxt = UIStyleHelper.CreateText(dayPlaque, "DayClock", "Hari 1/7  -  06:00", UIStyleHelper.TextRole.Body, Color.white, TextAnchor.LowerLeft);
@@ -192,7 +192,7 @@ namespace DermagaLestari
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f), new Vector2(780f, 52f));
             UIStyleHelper.ApplySprite(tRt.GetComponent<Image>(), UIStyleHelper.PillSprite);
             tRt.GetComponent<Image>().raycastTarget = false;
-            UIStyleHelper.AddSoftShadow(tRt, 14f, 4f, 0.40f);
+            UIStyleHelper.AddSoftShadow(tRt);
             toastTxt = UIStyleHelper.CreateText(tRt, "ToastText", "", UIStyleHelper.TextRole.Body, Color.white, TextAnchor.MiddleCenter);
             toastTxt.rectTransform.offsetMin = new Vector2(34, 4);
             toastTxt.rectTransform.offsetMax = new Vector2(-34, -4);
@@ -213,7 +213,7 @@ namespace DermagaLestari
             UIStyleHelper.StyleBoard(hRt); // solid board, no hollow centre (tester 2026-11-30)
             hRt.GetComponent<Image>().color = new Color(0.84f, 0.78f, 0.72f, 1f);
             hRt.GetComponent<Image>().raycastTarget = false;
-            UIStyleHelper.AddSoftShadow(hRt, 16f, 5f, 0.45f);
+            UIStyleHelper.AddSoftShadow(hRt);
             var tutCap = UIStyleHelper.CreateText(hRt, "Cap", "Panduan hari pertama", UIStyleHelper.TextRole.H2, UIStyleHelper.GoldBrass, TextAnchor.MiddleLeft);
             tutCap.rectTransform.anchorMin = new Vector2(0f, 1f); tutCap.rectTransform.anchorMax = new Vector2(1f, 1f);
             tutCap.rectTransform.pivot = new Vector2(0.5f, 1f);

@@ -20,6 +20,26 @@ namespace DermagaLestari
             public RectTransform ui;
             public Image bg;
             public string key;
+            public Vector2 pos;
+        }
+
+        static readonly List<Marker> _shown = new List<Marker>();
+
+        /// <summary>Pushes markers that would overlap on screen apart, upward, lowest first, so every label stays readable and
+        /// clickable whatever the camera sees in line (the shop, inn and notice board used to stack on each other).</summary>
+        static void Declutter(List<Marker> list)
+        {
+            list.Sort((a, b) => a.pos.y.CompareTo(b.pos.y));
+            for (int pass = 0; pass < 4; pass++)
+                for (int i = 0; i < list.Count; i++)
+                    for (int j = i + 1; j < list.Count; j++)
+                    {
+                        var a = list[i]; var b = list[j];
+                        float gapX = (a.ui.sizeDelta.x + b.ui.sizeDelta.x) * 0.5f + 8f;
+                        float gapY = (a.ui.sizeDelta.y + b.ui.sizeDelta.y) * 0.5f + 6f;
+                        if (Mathf.Abs(a.pos.x - b.pos.x) >= gapX || Mathf.Abs(a.pos.y - b.pos.y) >= gapY) continue;
+                        b.pos.y = a.pos.y + gapY;
+                    }
         }
 
         readonly List<Marker> markers = new List<Marker>();
@@ -62,10 +82,13 @@ namespace DermagaLestari
                 Transform target = null;
                 foreach (var t in all) if (t.name.StartsWith(d.key) && t.gameObject.activeInHierarchy) { target = t; break; }
                 if (target == null) continue;
-                var rends = target.GetComponentsInChildren<Renderer>(true);
-                if (rends.Length == 0) continue;
-                Bounds b = rends[0].bounds;
-                foreach (var r in rends) b.Encapsulate(r.bounds);
+                Bounds b = default; bool haveB = false;
+                foreach (var r in target.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (!IsSolid(r)) continue;
+                    if (!haveB) { b = r.bounds; haveB = true; } else b.Encapsulate(r.bounds);
+                }
+                if (!haveB) continue;
                 FitHitbox(target, b);
 
                 var pill = UIStyleHelper.CreatePanel(markerRoot, "Marker_" + d.key, UIStyleHelper.Opaque(UIStyleHelper.InkDark),
@@ -106,13 +129,35 @@ namespace DermagaLestari
 
         /// <summary>Replaces whatever colliders a clickable place had with one box that fits its visible body (tester
         /// 2026-12-01: the click area of the houses did not match where the house is drawn).</summary>
+        /// <summary>Only meshes count for a hitbox: the boat's fishing line (a LineRenderer lying along the pier) used to stretch the
+        /// boat's click area over the whole pier and the notice board.</summary>
+        static bool IsSolid(Renderer r) => r is MeshRenderer || r is SkinnedMeshRenderer;
+
         static void FitHitbox(Transform target, Bounds world)
         {
             foreach (var c in target.GetComponentsInChildren<Collider>(true)) Destroy(c);
             var bc = target.gameObject.AddComponent<BoxCollider>();
-            bc.center = target.InverseTransformPoint(world.center);
-            Vector3 size = target.InverseTransformVector(world.size);
-            bc.size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
+            // Box in the target's own space, from each mesh's local bounds. A world-axis box turned into local space is far too
+            // big for a house that is rotated (the fuel station's click area was 30% wider than the building; user 2026-12-06).
+            bool any = false;
+            Bounds lb = new Bounds();
+            foreach (var r in target.GetComponentsInChildren<Renderer>(false))
+            {
+                if (!IsSolid(r)) continue;
+                Bounds rb; Matrix4x4 m = target.worldToLocalMatrix * r.transform.localToWorldMatrix;
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf != null && mf.sharedMesh != null) rb = mf.sharedMesh.bounds;
+                else if (r is SkinnedMeshRenderer smr) rb = smr.localBounds;
+                else { rb = r.bounds; m = target.worldToLocalMatrix; }
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = rb.center + Vector3.Scale(rb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    var p = m.MultiplyPoint3x4(corner);
+                    if (!any) { lb = new Bounds(p, Vector3.zero); any = true; } else lb.Encapsulate(p);
+                }
+            }
+            if (!any) { bc.center = target.InverseTransformPoint(world.center); bc.size = Vector3.one; return; }
+            bc.center = lb.center; bc.size = lb.size;
         }
 
         static string Clickable(Transform t)
@@ -157,6 +202,7 @@ namespace DermagaLestari
             markerRoot.gameObject.SetActive(show);
             if (!show) return;
             var canvasRt = (RectTransform)markerRoot.parent;
+            _shown.Clear();
             foreach (var m in markers)
             {
                 if (m.target == null) { m.ui.gameObject.SetActive(false); continue; }
@@ -165,7 +211,13 @@ namespace DermagaLestari
                 m.ui.gameObject.SetActive(visible);
                 if (!visible) continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRt, sp, null, out var lp);
-                m.ui.anchoredPosition = lp + canvasRt.rect.size * 0.5f;
+                m.pos = lp + canvasRt.rect.size * 0.5f;
+                _shown.Add(m);
+            }
+            Declutter(_shown);
+            foreach (var m in _shown)
+            {
+                m.ui.anchoredPosition = m.pos;
                 bool hot = !string.IsNullOrEmpty(hoverKey) && hoverKey.StartsWith(m.key);
                 m.bg.color = hot ? UIStyleHelper.Opaque(UIStyleHelper.ToneDark(UIStyleHelper.Tone.Emerald)) : UIStyleHelper.Opaque(UIStyleHelper.InkDark);
                 m.ui.localScale = Vector3.one * (hot ? 1.12f : 1f);
