@@ -77,3 +77,9 @@ $RECYCLE.BIN/
 # --- QA screenshots (manage_camera, local only) ---
 /My project (1)/Assets/Screenshots/
 /My project (1)/Assets/Screenshots.meta
+
+# --- Artefak AI / alat lokal (jangan di-push) ---
+.codex/
+AGENTS.md
+My project (1)/Captures/
+My project (1)/Captures.meta
