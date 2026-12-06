@@ -214,6 +214,7 @@ def asset_lobster(col):
     m = "M_LobsterShell"
     # carapace (cephalothorax) with spines, head toward -Y
     b.sphere((0.1, 0.2, 0.085), m, loc=(0, -0.3, 0.08), seg=16, rings=10)
+    b.sphere((0.09, 0.1, 0.075), m, loc=(0, -0.12, 0.07), seg=14, rings=8)   # thorax: fills the pinch so the head and tail read as one body
     for k in range(9):
         y = -0.44 + k * 0.035
         for s in (1, -1):
