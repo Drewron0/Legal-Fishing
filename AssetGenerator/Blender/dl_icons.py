@@ -323,16 +323,20 @@ def b_lights():
 
 def _meal(box_col, rice_col, wrap=False):
     boxm = mat("mealbox", box_col, 0.4, coat=0.5)
+    inner = mat("mealinner", (box_col[0] * 0.55, box_col[1] * 0.55, box_col[2] * 0.55), 0.5)
     rice = mat("rice", (0.98, 0.97, 0.94), 0.55)
     egg = mat("yolk", (1.0, 0.55, 0.08), 0.3, coat=0.5)
     wood = mat("chop", (0.82, 0.65, 0.4), 0.5)
-    box((1.0, 0.72, 0.32), (0, 0, 0.17), boxm, bevel=0.07)
+    # an open tray: outer shell, darker inside, the rice heaped INSIDE it (it used to float on a closed block)
+    box((1.0, 0.72, 0.30), (0, 0, 0.15), boxm, bevel=0.07)
+    box((0.86, 0.58, 0.05), (0, 0, 0.30), inner, bevel=0.02)
     if wrap:
-        box((0.9, 0.62, 0.06), (0, 0, 0.33), mat("wrap", (0.62, 0.44, 0.24), 0.8), rot=(0, 0, 6), bevel=0.02)
+        box((0.94, 0.66, 0.05), (0, 0, 0.33), mat("wrap", (0.62, 0.44, 0.24), 0.8), rot=(0, 0, 6), bevel=0.02)
         box((0.96, 0.05, 0.05), (0, -0.37, 0.3), mat("fold", (0.5, 0.34, 0.18), 0.9), bevel=0.01)   # the folded top edge
-    sph(0.36, (0, 0, 0.36), rice, scale=(1.18, 0.82, 0.55))
-    cyl(0.25, 0.03, (0.0, 0.0, 0.58), WHITE(), verts=40)
-    cyl(0.14, 0.04, (0.0, 0.0, 0.6), egg, verts=40)
+    sph(0.36, (0, 0, 0.30), rice, scale=(1.12, 0.78, 0.85))
+    # a fried egg lying on the heap: flat white with the yolk sunk into it, both half buried in the rice
+    sph(0.15, (0.1, -0.02, 0.58), WHITE(), scale=(1.0, 0.9, 0.3))
+    sph(0.07, (0.1, -0.02, 0.605), egg, scale=(1, 1, 0.8))
     for s in (-1, 1):
         rod_between((0.15 + 0.05 * s, -0.25, 0.45), (0.78 + 0.05 * s, 0.15, 0.95), 0.025, wood, r2=0.018)
 
@@ -440,12 +444,163 @@ def b_vms():
         box((0.14, 0.4, 0.07), (s * 0.35, 0, 0.04), mat("foot", (0.2, 0.2, 0.24), 0.5), bevel=0.02)
 
 
+# ------------------------------------------------------------------ models added 2026-12-06 (shop expansion)
+def _fish(length, height, loc, col, belly, rot=(0, 0, 0), eye=True):
+    """A simple fish lying along x (head to -x... head at +x): body, belly, tail fan and an eye."""
+    x, y, z = loc
+    body = mat("fb" + str(col), col, 0.3, 0.3, coat=0.5)
+    bel = mat("fl" + str(belly), belly, 0.3, 0.2, coat=0.5)
+    g = []
+    g.append(sph(1.0, (x, y, z), body, scale=(length, height * 0.62, height)))
+    g.append(sph(1.0, (x + length * 0.05, y, z - height * 0.28), bel, scale=(length * 0.92, height * 0.5, height * 0.62)))
+    t = sph(1.0, (x - length * 1.05, y, z), body, scale=(length * 0.28, height * 0.12, height * 0.9))
+    t.rotation_euler = Euler((0, math.radians(18), 0)); g.append(t)
+    if eye:
+        for s in (-1, 1):
+            g.append(sph(height * 0.1, (x + length * 0.72, s * height * 0.4, z + height * 0.18), WHITE()))
+            g.append(sph(height * 0.055, (x + length * 0.76, s * height * 0.45, z + height * 0.18), BLACK()))
+    return g
+
+
+def b_bait_teri():
+    for i, (x, y, z) in enumerate(((-0.1, 0.0, 0.2), (0.12, 0.1, 0.42), (-0.14, -0.1, 0.64), (0.1, 0.0, 0.86), (-0.04, 0.12, 1.08))):
+        _fish(0.34, 0.17, (x, y, z), (0.62, 0.7, 0.78), (0.95, 0.96, 0.98))
+
+
+def b_bait_cacing():
+    cup = mat("cup", (0.55, 0.38, 0.2), 0.6)
+    soil = mat("soil", (0.22, 0.14, 0.08), 0.9)
+    worm = mat("worm", (0.86, 0.38, 0.42), 0.25, coat=0.7)
+    worm2 = mat("worm2", (0.7, 0.26, 0.34), 0.25, coat=0.7)
+    cyl(0.46, 0.5, (0, 0, 0.25), cup, r2=0.38, bevel=0.03)
+    cyl(0.4, 0.04, (0, 0, 0.5), soil)
+    tor(0.46, 0.035, (0, 0, 0.5), mat("cuprim", (0.45, 0.3, 0.16), 0.6))
+    for k, col in enumerate((worm, worm2, worm)):
+        a0 = 40 + k * 110
+        pts = [(0.12 * math.cos(math.radians(a0 + t * 45)) * (1 + t * 0.05), 0.12 * math.sin(math.radians(a0 + t * 45)), 0.5 + 0.06 * math.sin(t * 1.3) + 0.025 * t) for t in range(0, 14)]
+        tube(pts, 0.04, col)
+    for p in ((0.1, -0.05, 0.98), ):
+        pass
+    tube([(0.1, 0.0, 0.58), (0.26, 0.06, 0.72), (0.2, 0.18, 0.8), (0.05, 0.12, 0.74)], 0.045, worm)
+
+
+def b_bait_layang():
+    silver = (0.7, 0.78, 0.86)
+    for o in _fish(0.62, 0.34, (0.0, 0.0, 0.5), silver, (0.97, 0.97, 0.99)):
+        pass
+    fin = mat("scadfin", (0.4, 0.5, 0.6), 0.4, 0.3)
+    sph(1.0, (0.0, 0.0, 0.5 + 0.34 * 0.95), fin, scale=(0.22, 0.02, 0.1))
+    sph(1.0, (0.0, 0.0, 0.5), mat("scadstripe", (0.35, 0.5, 0.62), 0.35, 0.4), scale=(0.5, 0.215, 0.03))
+
+
+def b_meal_pisang():
+    ban = mat("banana", (0.98, 0.84, 0.18), 0.35, coat=0.4)
+    tip = mat("bantip", (0.35, 0.28, 0.1), 0.6)
+    for i, a in enumerate((-22, 0, 22)):
+        pts = [(0.62 * math.sin(math.radians(a)) * (t / 8), 0, 0.15 + 0.62 * (t / 8) * math.cos(math.radians(a)) + 0.18 * math.sin(math.pi * t / 8)) for t in range(0, 9)]
+        tube([(p[0] - 0.4 + i * 0.05, p[1] - 0.05 * i, p[2]) for p in pts], 0.1, ban, taper=(0.9, 0.7))
+        sph(0.05, (pts[-1][0] - 0.4 + i * 0.05, -0.05 * i, pts[-1][2]), tip)
+    # young coconut with a straw
+    co = mat("coco", (0.9, 0.94, 0.82), 0.5)
+    sph(0.34, (0.42, 0.1, 0.38), co, scale=(1, 1, 1.05))
+    cyl(0.17, 0.12, (0.42, 0.1, 0.78), mat("cocotop", (0.78, 0.84, 0.68), 0.6), r2=0.12)
+    rod_between((0.42, 0.1, 0.8), (0.58, 0.1, 1.2), 0.025, mat("straw", (0.9, 0.2, 0.2), 0.4))
+
+
+def b_meal_ikan():
+    leaf = mat("leaf", (0.2, 0.55, 0.24), 0.45, coat=0.3)
+    leaf2 = mat("leaf2", (0.14, 0.42, 0.18), 0.5)
+    box((1.05, 0.78, 0.07), (0, 0, 0.05), leaf, rot=(0, 0, -8), bevel=0.03)
+    box((0.92, 0.66, 0.06), (0, 0, 0.1), leaf2, rot=(0, 0, 5), bevel=0.03)
+    sph(0.3, (-0.3, 0, 0.2), mat("rice", (0.98, 0.97, 0.94), 0.55), scale=(1.1, 0.9, 0.6))
+    grill = (0.55, 0.3, 0.14)
+    for o in _fish(0.46, 0.2, (0.2, 0.0, 0.27), grill, (0.78, 0.55, 0.3), eye=False):
+        pass
+    sph(0.04, (0.62, 0.1, 0.38), WHITE()); sph(0.02, (0.65, 0.12, 0.38), BLACK())
+    for k in range(4):
+        box((0.015, 0.34, 0.01), (0.1 + k * 0.1, 0.0, 0.41), mat("char", (0.12, 0.07, 0.04), 0.7), bevel=0.0)
+    sph(0.06, (-0.5, -0.25, 0.3), mat("chili", (0.88, 0.1, 0.08), 0.3, coat=0.6), scale=(1.4, 0.6, 0.6))
+
+
+def b_meal_kopi():
+    cup = mat("kopicup", (0.62, 0.42, 0.22), 0.5, coat=0.3)
+    coffee = mat("coffee", (0.14, 0.08, 0.05), 0.2, coat=0.6)
+    cyl(0.3, 0.52, (-0.28, 0, 0.26), cup, r2=0.26, bevel=0.02)
+    cyl(0.255, 0.03, (-0.28, 0, 0.5), coffee)
+    tor(0.3, 0.025, (-0.28, 0, 0.52), mat("kopirim", (0.5, 0.33, 0.17), 0.6))
+    tor(0.14, 0.04, (-0.02, 0, 0.28), cup, rot=(90, 0, 0))
+    for k in range(3):
+        sph(0.07, (-0.28 + (k - 1) * 0.1, 0, 0.64 + k % 2 * 0.08), mat("steam", (0.95, 0.95, 0.95), 0.9, alpha=0.5), scale=(0.7, 0.7, 1.4))
+    tray = mat("singkong", (0.98, 0.84, 0.46), 0.5)
+    for k, (x, y, rot) in enumerate(((0.46, -0.1, 12), (0.55, 0.1, -20), (0.34, 0.12, 6), (0.52, 0.0, 28))):
+        box((0.36, 0.14, 0.12), (x, y, 0.1 + 0.1 * (k % 2)), tray, rot=(0, 0, rot), bevel=0.04)
+
+
+def b_rod_fiber():
+    _rod(mat("fiber", (0.92, 0.94, 0.96), 0.2, 0.0, coat=1.0), mat("fibertip", (0.95, 0.55, 0.15), 0.25, coat=0.8), mat("reelsil", (0.7, 0.74, 0.8), 0.25, 1.0),
+         mat("gripf", (0.1, 0.45, 0.6), 0.6), nodes=False)
+
+
+def b_handline_nylon():
+    wood = mat("spoolw", (0.72, 0.5, 0.28), 0.5)
+    line = mat("nylon", (0.78, 0.92, 0.95), 0.2, coat=0.8)
+    cyl(0.5, 0.06, (0, -0.2, 0.55), wood, rot=(90, 0, 0), verts=48)
+    cyl(0.5, 0.06, (0, 0.2, 0.55), wood, rot=(90, 0, 0), verts=48)
+    cyl(0.36, 0.34, (0, 0, 0.55), line, rot=(90, 0, 0), verts=48)
+    cyl(0.12, 0.5, (0, 0, 0.55), wood, rot=(90, 0, 0), verts=24)
+    for k in range(6):
+        tor(0.36, 0.012, (0, -0.15 + k * 0.06, 0.55), mat("nylon2", (0.7, 0.86, 0.9), 0.2), rot=(90, 0, 0))
+    tube([(0.36, 0, 0.58), (0.7, 0, 0.5), (0.72, 0, 0.12)], 0.012, line)
+    tor(0.07, 0.022, (0.72, 0, 0.06), STEEL(), rot=(0, 0, 0))
+    sph(0.05, (0.72, 0, 0.14), mat("bead", (0.1, 0.7, 0.45), 0.2, coat=0.8))
+    cyl(0.07, 0.1, (0.0, 0.3, 0.55), GOLD(), rot=(90, 0, 0), verts=20)
+
+
+def _lure(body_col, head_col, loc=(0, 0, 0)):
+    x, y, z = loc
+    body = mat("lurebody", body_col, 0.18, 0.7, coat=1.0)
+    head = mat("lurehead", head_col, 0.25, coat=0.9)
+    sph(1.0, (x, y, z), body, scale=(0.5, 0.17, 0.2))
+    sph(0.16, (x + 0.42, y, z), head, scale=(1.0, 0.9, 1.0))
+    for s in (-1, 1):
+        sph(0.045, (x + 0.5, s * 0.1, z + 0.06), WHITE()); sph(0.022, (x + 0.52, s * 0.12, z + 0.06), BLACK())
+    t = sph(1.0, (x - 0.55, y, z), body, scale=(0.14, 0.02, 0.2)); t.rotation_euler = Euler((0, math.radians(14), 0))
+    tor(0.07, 0.016, (x - 0.1, y, z - 0.24), STEEL(), rot=(0, 90, 0))
+    tube([(x + 0.1, y, z - 0.17), (x + 0.1, y, z - 0.3), (x + 0.2, y, z - 0.4)], 0.016, STEEL())
+
+
+def b_troll_basic():
+    _lure((0.95, 0.35, 0.2), (0.95, 0.85, 0.2), (0.0, 0, 0.4))
+    tube([(0.0, 0, 0.62), (0.0, 0, 1.0), (-0.3, 0, 1.15)], 0.012, mat("tline", (0.95, 0.95, 0.9), 0.5))
+    tor(0.1, 0.022, (-0.3, 0, 1.15), GOLD(), rot=(90, 0, 0))
+    sph(0.085, (-0.7, 0, 0.9), WHITE()); sph(0.087, (-0.7, 0, 0.935), mat("bobred", (0.9, 0.1, 0.08), 0.3, coat=0.7), scale=(1, 1, 0.55))
+    tube([(-0.3, 0, 1.15), (-0.7, 0, 0.98)], 0.01, mat("tline", (0.95, 0.95, 0.9), 0.5))
+
+
+def b_troll_pro():
+    jig = mat("jig", (0.8, 0.82, 0.86), 0.12, 1.0)
+    red = mat("jigred", (0.9, 0.12, 0.1), 0.2, coat=0.9)
+    cyl(0.2, 0.9, (0.0, 0, 0.55), jig, r2=0.06, verts=36)
+    sph(0.2, (0.0, 0, 1.0), red)
+    for s in (-1, 1):
+        sph(0.05, (s * 0.12, -0.13, 1.04), WHITE()); sph(0.025, (s * 0.12, -0.17, 1.04), BLACK())
+    tor(0.07, 0.02, (0.0, 0, 1.24), GOLD(), rot=(90, 0, 0))
+    for sgn in (-1, 1):
+        tube([(0.0, 0, 0.1), (sgn * 0.12, 0, -0.04), (sgn * 0.2, 0, 0.08)], 0.02, STEEL())
+    rod = mat("tp_rod", (0.05, 0.07, 0.1), 0.18, 0.4, coat=1.0)
+    tube([(0.05, 0, 1.25), (0.5, 0, 1.55), (0.9, 0, 1.9)], 0.03, rod, taper=(1.0, 0.4))
+    sph(0.12, (0.48, 0, 1.52), mat("reelsil", (0.7, 0.74, 0.8), 0.25, 1.0))
+
+
 ICONS = {
     "item_bait_shrimp": b_bait_shrimp, "item_bait_squid": b_bait_squid, "item_bomb": b_bomb, "item_book_kkp": b_book_kkp,
     "item_bubu": b_bubu, "item_cooler": b_cooler, "item_engine": b_engine, "item_fuel": b_fuel, "item_hook": b_hook,
     "item_ice": b_ice, "item_lifejacket": b_lifejacket, "item_lights": b_lights, "item_meal_nasi": b_meal_nasi,
     "item_meal_paper": b_meal_paper, "item_net": b_net, "item_paint": b_paint, "item_rod_bamboo": b_rod_bamboo,
     "item_rod_carbon": b_rod_carbon, "item_vms": b_vms,
+    "item_bait_teri": b_bait_teri, "item_bait_cacing": b_bait_cacing, "item_bait_layang": b_bait_layang,
+    "item_meal_pisang": b_meal_pisang, "item_meal_ikan": b_meal_ikan, "item_meal_kopi": b_meal_kopi,
+    "item_rod_fiber": b_rod_fiber, "item_handline_nylon": b_handline_nylon, "item_troll": b_troll_basic, "item_troll_pro": b_troll_pro,
 }
 
 
