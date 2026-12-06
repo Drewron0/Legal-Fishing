@@ -56,6 +56,8 @@ namespace DermagaLestari
         ScrollRect shopGridScroll;
         TextMeshProUGUI shopDescTxt;
         int activeShopTab;
+        Transform shopGroup;          // where the next tile of PopulateShopGrid goes (see BeginShopGroup)
+        const float ShopGroupW = 3 * 272f + 2 * 14f;
         const string ShopDescDefault = "Arahkan kursor ke barang untuk membaca kegunaan dan status hukumnya.";
 
         // Mode 2: split showcase (TPI / black market)
@@ -203,13 +205,14 @@ namespace DermagaLestari
             shopGridContent.anchorMin = new Vector2(0, 1); shopGridContent.anchorMax = new Vector2(1, 1);
             shopGridContent.pivot = new Vector2(0.5f, 1);
             shopGridContent.sizeDelta = Vector2.zero;
-            var glg = shopGridContent.gameObject.AddComponent<GridLayoutGroup>();
-            glg.cellSize = new Vector2(272f, 152f);
-            glg.spacing = new Vector2(14f, 14f);
-            glg.padding = new RectOffset(4, 4, 4, 4);
-            glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            glg.constraintCount = 3;
-            glg.childAlignment = TextAnchor.UpperCenter;
+            // a stack of groups (a heading and a 3-column grid of tiles each), so rods, hand lines, trolls and traps no longer
+            // sit in one long mixed grid (user 2026-12-07: "alat dan bbm kelihatan penuh banget dan isinya ga beraturan")
+            var vlg = shopGridContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.spacing = 6f;
+            vlg.padding = new RectOffset(0, 0, 4, 4);
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = false; vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = false; vlg.childForceExpandHeight = false;
             shopGridContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             shopGridScroll = tackleBox.gameObject.AddComponent<ScrollRect>();
             shopGridScroll.viewport = gridVp;
@@ -745,7 +748,7 @@ namespace DermagaLestari
             splitShowFact.text = sp != null ? sp.educationalFact : "";
         }
 
-        // ------------------------------------------------------------------ Shop: Alat & BBM, Umpan, Makanan, Upgrade Kapal
+        // ------------------------------------------------------------------ Shop: Alat, Umpan, Makanan, BBM, Kapal
         public void OpenShop()
         {
             SwitchMode(1, true);
@@ -758,10 +761,11 @@ namespace DermagaLestari
         void BuildShopTabs()
         {
             ClearChildren(shopTabRow);
-            AddShopTabBtn(0, "ico_rod", "Alat & BBM");
+            AddShopTabBtn(0, "ico_rod", "Alat");
             AddShopTabBtn(1, "ico_bait", "Umpan");
             AddShopTabBtn(2, "ico_meal", "Makanan");
-            AddShopTabBtn(3, "ico_crate", "Upgrade kapal");
+            AddShopTabBtn(3, "ico_fuel", "BBM");
+            AddShopTabBtn(4, "ico_crate", "Kapal");
         }
 
         void AddShopTabBtn(int tabIdx, string icon, string label)
@@ -772,7 +776,7 @@ namespace DermagaLestari
                 activeShopTab = tabIdx;
                 BuildShopTabs();
                 PopulateShopGrid();
-            }, new Vector2(214f, 46f), Color.white, icon);
+            }, new Vector2(164f, 46f), Color.white, icon);
         }
 
         void AttachShopHint(RectTransform tile, string text)
@@ -783,6 +787,32 @@ namespace DermagaLestari
             hc.onExit = () => shopDescTxt.text = ShopDescDefault;
         }
 
+        /// <summary>Starts a group of shop tiles: a gold heading (when titled) and a left-aligned 3-column grid.
+        /// Tiles are created into <see cref="shopGroup"/> afterwards.</summary>
+        void BeginShopGroup(string title)
+        {
+            if (!string.IsNullOrEmpty(title))
+            {
+                var head = UIStyleHelper.CreateBodyText(shopGridContent, "GroupTitle", title, TextAnchor.LowerLeft, UIStyleHelper.GoldBrass);
+                head.rectTransform.sizeDelta = new Vector2(ShopGroupW, 34f);
+                head.textWrappingMode = TextWrappingModes.NoWrap;
+                var le = head.gameObject.AddComponent<LayoutElement>();
+                le.preferredHeight = 34f; le.preferredWidth = ShopGroupW;
+            }
+            var go = new GameObject("Group");
+            go.transform.SetParent(shopGridContent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(ShopGroupW, 152f);
+            var g = go.AddComponent<GridLayoutGroup>();
+            g.cellSize = new Vector2(272f, 152f);
+            g.spacing = new Vector2(14f, 14f);
+            g.padding = new RectOffset(0, 0, 0, 8);
+            g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            g.constraintCount = 3;
+            g.childAlignment = TextAnchor.UpperLeft;
+            shopGroup = rt;
+        }
+
         void AddConsumableTile(GameState s, string itemId, int owned)
         {
             var it = GameDatabase.GetShopItem(itemId);
@@ -790,11 +820,37 @@ namespace DermagaLestari
             bool isGuide = it.id == "cons_guide_kkp";
             bool done = isGuide && s.hasPocketGuide;
             string title = owned > 0 ? $"{it.name} ({owned})" : it.name;
-            var tile = UIStyleHelper.CreateItemTile(shopGridContent, "Item_" + it.id, title,
+            var tile = UIStyleHelper.CreateItemTile(shopGroup, "Item_" + it.id, title,
                 UIStyleHelper.GetIcon(!string.IsNullOrEmpty(it.iconKey) ? it.iconKey : UIStyleHelper.GetShopItemIconName(it.id)),
                 done ? "Dimiliki" : $"Rp{it.price:N0}", done ? Tone.Emerald : Tone.Amber, done, done,
                 done ? (UnityEngine.Events.UnityAction)null : () => { EconomyManager.BuyShopItem(s, it.id); PopulateShopGrid(); });
             AttachShopHint(tile, it.description + (owned > 0 ? $" Kamu punya {owned}." : ""));
+        }
+
+        void AddGearTile(GameState s, GearDef g)
+        {
+            bool owned = g.category != GearCategory.Destructive && s.HasGear(g.id);
+            bool equipped = s.equippedGearId == g.id;
+            bool illegal = g.category == GearCategory.NetIllegal || g.category == GearCategory.Destructive;
+            bool trap = g.category == GearCategory.Trap;
+            if (trap && s.trapsLost > 0) owned = false;
+            string badge = equipped ? "Terpasang" : owned ? (trap ? "Dimiliki" : "Pasang") : $"Rp{g.price:N0}";
+            Tone bt = equipped ? Tone.Emerald : owned ? Tone.Ocean : (illegal ? Tone.Crimson : Tone.Amber);
+            var gear = g;
+            var gearTile = UIStyleHelper.CreateItemTile(shopGroup, "Gear_" + gear.id, gear.name,
+                UIStyleHelper.GetGearSprite(gear.id, gear.iconKey), badge, bt, equipped, owned,
+                () => { EconomyManager.BuyGear(s, gear.id); PopulateShopGrid(); });
+            AttachShopHint(gearTile, gear.description);
+            if (GameHUDController.HasHowTo(gear)) // "?" = Cara main: the explanation and a practice round (no loss, no cost)
+            {
+                var how = UIStyleHelper.CreateButton(gearTile, "HowTo", "?", Tone.Ocean,
+                    () => GameHUDController.Instance.ShowGearHowTo(gear), new Vector2(38f, 38f));
+                var hrt = (RectTransform)how.transform;
+                hrt.anchorMin = hrt.anchorMax = Vector2.zero;
+                hrt.pivot = Vector2.zero;
+                hrt.anchoredPosition = new Vector2(8f, 8f);
+                AttachShopHint(hrt, $"Cara main {gear.name}: penjelasan Pak Haji Sabar dan latihan yang tidak bisa gagal, tanpa energi atau umpan.");
+            }
         }
 
         void PopulateShopGrid()
@@ -806,63 +862,63 @@ namespace DermagaLestari
 
             if (activeShopTab == 0)
             {
-                int fuelPrice = EconomyManager.GetCurrentFuelPrice(s);
-                var fuelTile = UIStyleHelper.CreateItemTile(shopGridContent, "Tile_Fuel", "+5 BBM SPBUN",
-                    UIStyleHelper.GetIcon("item_fuel"), $"Rp{fuelPrice * 5:N0}", Tone.Amber, false, false,
-                    () => { EconomyManager.BuyFuel(s, 5); PopulateShopGrid(); });
-                AttachShopHint(fuelTile, $"Isi 5 liter BBM (Rp{fuelPrice:N0} per liter). Terumbu Karang butuh 5, Laut Lepas lebih banyak.");
-
-                if (s.tengkulakDebt > 0)
+                // gears grouped by how they catch fish, cheapest first inside a group
+                var gears = new List<GearDef>(GameDatabase.Gears);
+                gears.Sort((x, y) => x.price != y.price ? x.price.CompareTo(y.price) : string.CompareOrdinal(x.name, y.name));
+                var groups = new[]
                 {
-                    var debtTile = UIStyleHelper.CreateItemTile(shopGridContent, "Tile_Debt", $"Cicil Utang ({s.tengkulakDebt / 1000}K)",
-                        UIStyleHelper.GetIcon("badge_coin_stack"), "Rp20.000", Tone.Amber, false, false,
-                        () => { EconomyManager.PayDarmaDebt(s, 20000); PopulateShopGrid(); });
-                    AttachShopHint(debtTile, "Cicil utang ke Juragan Darma Rp20.000. Utang lunas membuka akhir cerita terbaik.");
-                }
-
-                foreach (var g in GameDatabase.Gears)
+                    new KeyValuePair<string, FishingMethod[]>("Joran", new[] { FishingMethod.Rod }),
+                    new KeyValuePair<string, FishingMethod[]>("Pancing ulur", new[] { FishingMethod.Handline }),
+                    new KeyValuePair<string, FishingMethod[]>("Pancing tonda", new[] { FishingMethod.Troll }),
+                    new KeyValuePair<string, FishingMethod[]>("Bubu", new[] { FishingMethod.Trap }),
+                    new KeyValuePair<string, FishingMethod[]>("Alat terlarang", new[] { FishingMethod.Net, FishingMethod.Bomb })
+                };
+                foreach (var grp in groups)
                 {
-                    if (g.requiresBlackMarket && !s.story.blackMarketUnlocked) continue;
-                    bool owned = g.category != GearCategory.Destructive && s.HasGear(g.id);
-                    bool equipped = s.equippedGearId == g.id;
-                    bool illegal = g.category == GearCategory.NetIllegal || g.category == GearCategory.Destructive;
-                    bool trap = g.category == GearCategory.Trap;
-                    if (trap && s.trapsLost > 0) owned = false;
-                    string badge = equipped ? "Terpasang" : owned ? (trap ? "Dimiliki" : "Pasang") : $"Rp{g.price:N0}";
-                    Tone bt = equipped ? Tone.Emerald : owned ? Tone.Ocean : (illegal ? Tone.Crimson : Tone.Amber);
-                    var gear = g;
-                    var gearTile = UIStyleHelper.CreateItemTile(shopGridContent, "Gear_" + gear.id, gear.name,
-                        UIStyleHelper.GetGearSprite(gear.id, gear.iconKey), badge, bt, equipped, owned,
-                        () => { EconomyManager.BuyGear(s, gear.id); PopulateShopGrid(); });
-                    AttachShopHint(gearTile, gear.description);
-                    if (GameHUDController.HasHowTo(gear)) // "?" = Cara main: the explanation and a practice round (no loss, no cost)
-                    {
-                        var how = UIStyleHelper.CreateButton(gearTile, "HowTo", "?", Tone.Ocean,
-                            () => GameHUDController.Instance.ShowGearHowTo(gear), new Vector2(38f, 38f));
-                        var hrt = (RectTransform)how.transform;
-                        hrt.anchorMin = hrt.anchorMax = Vector2.zero;
-                        hrt.pivot = Vector2.zero;
-                        hrt.anchoredPosition = new Vector2(8f, 8f);
-                        AttachShopHint(hrt, $"Cara main {gear.name}: penjelasan Pak Haji Sabar dan latihan yang tidak bisa gagal, tanpa energi atau umpan.");
-                    }
+                    var members = gears.FindAll(g => System.Array.IndexOf(grp.Value, g.method) >= 0 && !(g.requiresBlackMarket && !s.story.blackMarketUnlocked));
+                    if (members.Count == 0) continue;
+                    BeginShopGroup(grp.Key);
+                    foreach (var g in members) AddGearTile(s, g);
                 }
-                AddConsumableTile(s, "cons_ice_block", s.GetStock("cons_ice_block"));
-                AddConsumableTile(s, "cons_guide_kkp", 0);
             }
             else if (activeShopTab == 1)
             {
+                BeginShopGroup(null);
                 foreach (var b in GameDatabase.ItemsOf("bait")) AddConsumableTile(s, b.id, s.GetStock(b.id));
             }
             else if (activeShopTab == 2)
             {
+                BeginShopGroup(null);
                 foreach (var m in GameDatabase.ItemsOf("meal")) AddConsumableTile(s, m.id, s.GetStock(m.id));
+            }
+            else if (activeShopTab == 3)
+            {
+                int fuelPrice = EconomyManager.GetCurrentFuelPrice(s);
+                BeginShopGroup("BBM dan perbekalan");
+                var fuelTile = UIStyleHelper.CreateItemTile(shopGroup, "Tile_Fuel", "+5 BBM SPBUN",
+                    UIStyleHelper.GetIcon("item_fuel"), $"Rp{fuelPrice * 5:N0}", Tone.Amber, false, false,
+                    () => { EconomyManager.BuyFuel(s, 5); PopulateShopGrid(); });
+                AttachShopHint(fuelTile, $"Isi 5 liter BBM (Rp{fuelPrice:N0} per liter). Terumbu Karang butuh 5, Laut Lepas lebih banyak.");
+
+                AddConsumableTile(s, "cons_ice_block", s.GetStock("cons_ice_block"));
+                AddConsumableTile(s, "cons_guide_kkp", 0);
+
+                if (s.tengkulakDebt > 0)
+                {
+                    BeginShopGroup("Utang");
+                    var debtTile = UIStyleHelper.CreateItemTile(shopGroup, "Tile_Debt", $"Cicil Utang ({s.tengkulakDebt / 1000}K)",
+                        UIStyleHelper.GetIcon("badge_coin_stack"), "Rp20.000", Tone.Amber, false, false,
+                        () => { EconomyManager.PayDarmaDebt(s, 20000); PopulateShopGrid(); });
+                    AttachShopHint(debtTile, "Cicil utang ke Juragan Darma Rp20.000. Utang lunas membuka akhir cerita terbaik.");
+                }
             }
             else
             {
+                BeginShopGroup(null);
                 if (s.hullDamage > 0)
                 {
                     int cost = EconomyManager.RepairCost(s);
-                    var rep = UIStyleHelper.CreateItemTile(shopGridContent, "Tile_Repair", $"Perbaiki Lambung ({s.hullDamage}%)",
+                    var rep = UIStyleHelper.CreateItemTile(shopGroup, "Tile_Repair", $"Perbaiki Lambung ({s.hullDamage}%)",
                         UIStyleHelper.GetIcon("ico_work"), $"Rp{cost:N0}", Tone.Crimson, false, false,
                         () => { EconomyManager.RepairBoat(s); PopulateShopGrid(); });
                     AttachShopHint(rep, $"Bengkel dermaga menambal lambung yang rusak karena tabrakan. Kapal rusak lebih lambat, dan di atas {GameConfig.HullBlocksDepartAt}% tidak boleh melaut.");
@@ -872,7 +928,7 @@ namespace DermagaLestari
                     if (item.category == ShopItemCategory.Consumable) continue;
                     bool owned = s.HasUpgrade(item.id) || s.HasDecoration(item.id);
                     var it = item;
-                    var upgTile = UIStyleHelper.CreateItemTile(shopGridContent, "Upg_" + it.id, it.name,
+                    var upgTile = UIStyleHelper.CreateItemTile(shopGroup, "Upg_" + it.id, it.name,
                         UIStyleHelper.GetIcon(UIStyleHelper.GetShopItemIconName(it.id)),
                         owned ? "Terpasang" : $"Rp{it.price:N0}", owned ? Tone.Emerald : Tone.Amber, owned, owned,
                         owned ? (UnityEngine.Events.UnityAction)null : () => { EconomyManager.BuyShopItem(s, it.id); PopulateShopGrid(); });
