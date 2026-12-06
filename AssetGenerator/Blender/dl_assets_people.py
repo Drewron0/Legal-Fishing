@@ -126,7 +126,7 @@ class Body:
             self._mature()
         self._landmarks()
 
-    def _mature(self, eye_scale=0.85, head_scale=0.94, jaw=0.007):
+    def _mature(self, eye_scale=0.79, head_scale=0.94, jaw=0.011):
         """The stylized female head reads as a teenager: shrink eyes and head a little and lengthen the lower face."""
         neck_ids = self.verts_of({FS_NECK}) & self.verts_of({FS_CHEST, FS_SHOULDER})
         neck = sum(self.co[i].z for i in neck_ids) / len(neck_ids)
@@ -711,8 +711,8 @@ def hijab(body, mat, cap=None, pin=None):
         previous = radii
         # uneven vertical folds that open towards the hem, and a few slanted creases
         # folds only push outwards, so the shirt underneath never pokes through
-        row = ring_points([r * (1 + v * (0.036 * (1 + math.sin(k / n * math.pi * 14 + 2.0 * v + 0.6 * math.sin(k / n * math.pi * 6)))
-                                         + 0.010 * (1 + math.sin(k / n * math.pi * 34 - 3.0 * v))))
+        row = ring_points([r * (1 + v * (0.058 * (1 + math.sin(k / n * math.pi * 14 + 2.0 * v + 0.6 * math.sin(k / n * math.pi * 6)))
+                                         + 0.016 * (1 + math.sin(k / n * math.pi * 34 - 3.0 * v))))
                            for k, r in enumerate(radii)], 0)
         for k, (p, h) in enumerate(zip(row, heights)):
             p.z = h + 0.008 * math.sin(math.pi * v) * math.sin(k / n * math.pi * 8 + v * 7.0)
@@ -754,6 +754,12 @@ def hijab(body, mat, cap=None, pin=None):
         m = (k + 1) % count
         part.face([outer[k], inner[k], inner[m], outer[m]], mat)
     part.tube(rim, 0.0075, mat, closed=True, sides=6, weights=[(0, 0)] * count)
+    layer = []                                           # a second fold of cloth lying just outside the rim
+    for p in rim:
+        ox, oz = p.x / half_w, (p.z - zc) / half_h
+        ln = max(math.hypot(ox, oz), 1e-3)
+        layer.append(Vector((p.x + ox / ln * 0.013, p.y - 0.003, p.z + oz / ln * 0.013 - 0.002)))
+    part.tube(layer, 0.0062, mat, closed=True, sides=6, weights=[(0, 0)] * count)
     part.tube(rows[-1], 0.005, mat, closed=True, sides=5, weights=[(0, 0)] * n)
     if cap:         # inner cap showing under the front edge, over the forehead
         arc = []
@@ -1112,7 +1118,13 @@ def paint_head(body, name, brow=(0.09, 0.06, 0.05), brow_w=0.0042, lips=(0.62, 0
         img = _mix(img, skin * 0.72, 0.55 * crease * front)
         fold = np.exp(-((ax - (0.021 + (body.nose.z - z) * 0.45)) / 0.0022) ** 2) \
                * ((z < body.nose.z) & (z > body.mouth_z - 0.004))
-        img = _mix(img, skin * 0.80, 0.30 * fold * front)
+        img = _mix(img, skin * 0.80, 0.30 * fold * front + 0.9 * age * fold * front)
+        # grown-up details: eye bags, deeper smile lines, hollow cheeks, mouth corner creases
+        bag = np.exp(-((z - (body.eye_z - 0.024 + 0.004 * ((ax - body.eye_x) / 0.02) ** 2)) / 0.0020) ** 2) * (np.abs(ax - body.eye_x) < 0.022)
+        img = _mix(img, skin * 0.74, 1.6 * age * bag * front)
+        img = _mix(img, skin * np.array((0.90, 0.80, 0.78)), 1.8 * age * spot(body.eye_x + 0.020, body.eye_z - 0.058, 0.026, 0.016) * front)
+        corner = np.exp(-((ax - (0.044 + (body.mouth_z - z) * 0.30)) / 0.0018) ** 2) * ((z < body.mouth_z + 0.004) & (z > body.mouth_z - 0.020))
+        img = _mix(img, skin * 0.70, 2.2 * age * corner * front)
 
     lid = (fsm == FS_LIDRIM) & done
     upper_lid = np.clip((z - (body.eye_z + 0.004)) / 0.008, 0, 1)
@@ -1362,7 +1374,7 @@ def outfit(kind, body):
         for s in (1, -1):
             B.append(surface_patch(body, tree, "M_ClothDark", s * 0.058 - 0.028, s * 0.058 + 0.028,
                                    chest - 0.070, chest - 0.050, 0.006))
-        paint_head(body, "T_HeadLarasati", brow_w=0.0040, lips=(0.66, 0.34, 0.31), lip_k=0.62, blush=0.14, lash=0.75, age=0.12)
+        paint_head(body, "T_HeadLarasati", brow_w=0.0046, lips=(0.62, 0.32, 0.30), lip_k=0.55, blush=0.12, lash=0.55, age=0.30)
         hood = hijab(body, "M_Uniform", cap="M_Black")
         htree = tree_of(hood)
         H += [hood] + _epaulettes(body, hood)
@@ -1375,7 +1387,7 @@ def outfit(kind, body):
         kain, rows = skirt(body, "M_Batik", waist + 0.012, body.ankle + 0.015, off=0.022, flare=0.05, folds=0.028)
         B += [kain, shirt, _apron(body, rows, waist), band(body, "M_ClothWhite", waist - 0.006, waist + 0.026, 0.032),
               sandals(body)]
-        paint_head(body, "T_HeadSari", brow_w=0.0036, lips=(0.72, 0.33, 0.32), lip_k=0.68, blush=0.18, lash=0.8, age=0.10)
+        paint_head(body, "T_HeadSari", brow_w=0.0042, lips=(0.68, 0.31, 0.30), lip_k=0.62, blush=0.14, lash=0.6, age=0.26)
         hood = hijab(body, "M_Hijab", cap="M_ClothWhite", pin="M_PaintYellow")
         H.append(hood)
         hide = dict(shirt=(hem, col, sleeve), pants=(body.ankle + 0.05, waist), feet=False, drape=(shirt, hood))
