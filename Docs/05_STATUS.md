@@ -1,5 +1,12 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-06 (UI: tutorial, Eco, dialog, ikon toko)
+- Papan tutorial: jarak ke Eco dan plakat hari 24, bantalan simetris, judul H2 lebih menonjol dari tombol dan isi, bayangan kontak. Plakat hari, toast dan kotak dialog juga dapat bayangan kontak (`AddSoftShadow`).
+- Cincin Eco dibuat cembung: bayangan, tabung cincin bercahaya, kubah kaca (`OrbShadeSprite`).
+- Dialog: potret masuk ke dalam satu kotak dialog (bingkai cekung di kiri), tidak lagi kartu terpisah yang menonjol.
+- 19 ikon barang toko diganti model 3D dari Blender (`AssetGenerator/Blender/dl_icons.py` + `dl_icons_post.py`). Ikon HUD `ico_*` (tab, tombol) masih piktogram datar.
+- Uji: audit Play Mode 91 lulus 0 gagal, 0 error.
+
 ## 2026-12-06 (dialog dan menu utama)
 - Bug: pulang pertama kali setelah Play (mis. Play dari scene laut di Editor) membuka menu utama bersamaan dengan dialog Juragan Darma. Penyebab: `ShowOnFirstDockLoad` baru terpakai saat DockScene pertama dimuat, jadi menu muncul di kepulangan pertama. Kini scene pertama yang menentukan (`MainMenuAndPauseUI.OnSceneLoaded`).
 - Jeda -> Menu utama saat dialog/jendela terbuka: jendela disembunyikan (`DockModalsController.SuspendForMenu`) dan kembali setelah Lanjutkan; Permainan baru membuangnya (`DiscardSuspended`).

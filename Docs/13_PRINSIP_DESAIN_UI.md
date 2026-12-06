@@ -103,6 +103,17 @@ Ikon di dalam badge berukuran **55% tinggi badge** (maksimal 28), supaya tidak m
   bulat dibuat seperti tombol X, hanya warnanya beda. Kapsul membulat (radius sekitar 45% tinggi),, berwarna sesuai nada (Emerald = aksi utama,
   Ocean = netral, Crimson = bahaya / tutup, Slate = sekunder). Lebar tombol aksi maksimal sekitar 440 px; tombol yang
   terlalu lebar terlihat seperti lensa. Satu tombol utama per layar.
+- **Bayangan** (user 2026-12-06): bayangan global tetap mati (terlalu jauh), tetapi papan HUD, plakat hari, toast dan kotak dialog
+  memakai bayangan kontak yang rapat (`UIStyleHelper.AddSoftShadow`: sebaran 14-18, turun 4-6, alfa 0.4-0.5) supaya tidak ada
+  panel yang terlihat datar di samping yang lain. Bayangan mengikuti ukuran dan posisi panelnya (`ShadowFollow`).
+- **Cincin Eco**: bayangan bulat, kaca cembung dengan kilap di atas dan bulan sabit gelap di bawah, tabung cincin disinari
+  dari kiri atas (`OrbShadeSprite`, digambar lewat kode).
+- **Papan tutorial**: jarak 24 ke label Eco dan plakat hari; bantalan kiri-kanan 40, atas-bawah sekitar 28; judul memakai H2
+  (lebih besar dari tombol dan isi).
+- **Dialog**: satu kotak; potret NPC ada di dalam kotak, di bingkai cekung sendiri di kiri (tidak menonjol keluar).
+- **Ikon barang toko** (`item_*`): model 3D kecil dari Blender, bukan piktogram datar. Generator `AssetGenerator/Blender/dl_icons.py`
+  (Blender, render EEVEE) lalu `dl_icons_post.py` (Pillow: potong, tengahkan, bayangan kontak). Hasil 256 px menggantikan file
+  lama dengan nama sama di `Resources/UI/Icons`.
 - Setiap judul kartu (H2) memiliki **ikon** di kirinya, ukuran 28, jarak 10 ke teks. Contoh: Istirahat = bulan,
   Toko = toko, Buku Saku = buku, TPI = jangkar, Peta = peta.
 
