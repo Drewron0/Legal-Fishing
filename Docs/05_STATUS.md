@@ -1,5 +1,9 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-06 (wajah wanita NPC lebih dewasa)
+- Larasati dan Mbak Sari: mata dikecilkan lagi (0.79), rahang lebih panjang, dilukis kantung mata, garis senyum, lipatan sudut bibir, bibir lebih tipis. Kerudung: lipatan lebih dalam dan ada lapisan kain kedua di tepi wajah (`dl_assets_people.hijab`). Pria tidak diubah.
+- Belum ada rig/skeleton NPC (hanya `NpcIdle` lewat kode). Kredit "Human Base Meshes, Blender Studio (CC0)" tetap perlu dicantumkan di daftar sumber tugas.
+
 ## 2026-12-06 (jarak tombol dan pilihan dialog)
 - Audit jarak tepi ke teks/ikon semua tombol (toko 3 tab, pasar, tidur, penolong, peta, buku, jeda, menu): semua >= 10 px acuan; hanya tombol bulat X (10 px) yang sengaja. Tombol ikon+label, kartu barang, dan pil penanda dermaga diberi ruang lebih.
 - Pilihan aksi di dialog dinaikkan dan dilebarkan: jarak ke kotak dialog +-35 px, antar tombol 12 px.
