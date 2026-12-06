@@ -1,5 +1,10 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-06 (penanda dermaga dan bayangan)
+- Penanda melayang di atas rumah dermaga tidak lagi saling menabrak: disusun ulang di layar (`DockInteractionController.Declutter`).
+- Hitbox: kotak klik kini dihitung dari mesh dalam ruang lokal benda (rumah yang diputar tidak lagi terlalu lebar) dan mengabaikan LineRenderer. Sebelumnya garis pancing kapal membuat kotak klik KM Harapan II sepanjang 34 m menutupi dermaga dan Papan KKP. Diuji dengan raycast ke tengah tiap tempat: semua kena benda yang benar.
+- Bayangan panel diganti bibir tegas seperti tombol (bukan kabur). Ikon HUD `ico_*` jadi relief timbul.
+
 ## 2026-12-06 (UI: tutorial, Eco, dialog, ikon toko)
 - Papan tutorial: jarak ke Eco dan plakat hari 24, bantalan simetris, judul H2 lebih menonjol dari tombol dan isi, bayangan kontak. Plakat hari, toast dan kotak dialog juga dapat bayangan kontak (`AddSoftShadow`).
 - Cincin Eco dibuat cembung: bayangan, tabung cincin bercahaya, kubah kaca (`OrbShadeSprite`).

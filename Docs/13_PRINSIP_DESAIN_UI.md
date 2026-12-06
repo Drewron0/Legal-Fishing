@@ -103,9 +103,11 @@ Ikon di dalam badge berukuran **55% tinggi badge** (maksimal 28), supaya tidak m
   bulat dibuat seperti tombol X, hanya warnanya beda. Kapsul membulat (radius sekitar 45% tinggi),, berwarna sesuai nada (Emerald = aksi utama,
   Ocean = netral, Crimson = bahaya / tutup, Slate = sekunder). Lebar tombol aksi maksimal sekitar 440 px; tombol yang
   terlalu lebar terlihat seperti lensa. Satu tombol utama per layar.
-- **Bayangan** (user 2026-12-06): bayangan global tetap mati (terlalu jauh), tetapi papan HUD, plakat hari, toast dan kotak dialog
-  memakai bayangan kontak yang rapat (`UIStyleHelper.AddSoftShadow`: sebaran 14-18, turun 4-6, alfa 0.4-0.5) supaya tidak ada
-  panel yang terlihat datar di samping yang lain. Bayangan mengikuti ukuran dan posisi panelnya (`ShadowFollow`).
+- **Bayangan** (user 2026-12-06): bayangan global tetap mati. Papan HUD, plakat hari, toast dan kotak dialog memakai bibir bayangan
+  seperti tombol X/pengaturan dan pelat warna-warni: sprite panel itu sendiri, gelap, turun 4 px, bentuknya persis sama
+  (`UIStyleHelper.AddSoftShadow`, `ShadowFollow`). Bayangan kabur persegi dicoba dan ditolak (tidak sesuai bentuk kayu, terlalu besar).
+- **Ikon HUD `ico_*`**: relief timbul yang disinari dari kiri atas (`AssetGenerator/UI/generate_ui_icons3d.py`, sumber datar di
+  `AssetGenerator/UI/icons_flat/`; jangan jalankan pada hasilnya).
 - **Cincin Eco**: bayangan bulat, kaca cembung dengan kilap di atas dan bulan sabit gelap di bawah, tabung cincin disinari
   dari kiri atas (`OrbShadeSprite`, digambar lewat kode).
 - **Papan tutorial**: jarak 24 ke label Eco dan plakat hari; bantalan kiri-kanan 40, atas-bawah sekitar 28; judul memakai H2
