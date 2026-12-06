@@ -27,6 +27,7 @@ namespace DermagaLestari
         public bool lineBroke;       // forced pull snapped the rope: trap lost (ghost trap)
         public bool lostAsGhost;     // drifted away after > 24 h
         public bool coralBroken;     // forced pull broke coral
+        public bool stolenAtNight;   // thieves emptied the trap while the player slept (the trap itself stays)
         public float soakHours;
         public readonly List<string> notes = new List<string>();
     }
@@ -50,6 +51,12 @@ namespace DermagaLestari
         public const float ForceLineBreakChance = 0.20f;
         public const float UntaggedSeizeChance = 0.30f;
         public const float EscapeGapRatio = 0.85f;     // fish below 85% of Lm swim out
+        public const float FarFromDock = 20f;          // beyond this distance from the dock (scene origin) a trap is easy prey at night
+        public const float SleepStartHour = 0f;        // thieves work while the player sleeps: midnight to dawn
+        public const float SleepEndHour = GameConfig.DayStartHour;
+        public const float NightTheftPerHour = 0.08f;  // chance per hour left alone in the dark
+        public const float NightTheftMax = 0.5f;
+        public const float TaggedTheftFactor = 0.6f;   // a named buoy makes thieves think twice
 
         static readonly Vector2 AreaMin = new Vector2(-30f, -12f), AreaMax = new Vector2(30f, 44f);
 
@@ -68,6 +75,31 @@ namespace DermagaLestari
             if (hours <= 10f) return 1f;
             if (hours <= 24f) return Mathf.Lerp(1f, 0.9f, (hours - 10f) / 14f);
             return 0.9f;
+        }
+
+        /// <summary>Hours of the soak that fell between midnight and dawn, i.e. while the player was asleep.</summary>
+        public static float SleepHoursExposed(float fromAbs, float toAbs)
+        {
+            float total = 0f;
+            for (int d = Mathf.FloorToInt(fromAbs / 24f); d <= Mathf.FloorToInt(toAbs / 24f); d++)
+            {
+                float a = Mathf.Max(fromAbs, d * 24f + SleepStartHour);
+                float b = Mathf.Min(toAbs, d * 24f + SleepEndHour);
+                if (b > a) total += b - a;
+            }
+            return total;
+        }
+
+        public static bool IsFarFromDock(float x, float z) => new Vector2(x, z).magnitude > FarFromDock;
+
+        /// <summary>Chance that thieves emptied the trap: only traps left far from the dock through the night.</summary>
+        public static float NightTheftChance(GameState s, TrapState t)
+        {
+            if (!IsFarFromDock(t.x, t.z)) return 0f;
+            float from = t.placedDay * 24f + t.placedHour;
+            float to = s.day * 24f + ClockHour(s);
+            float chance = Mathf.Min(NightTheftMax, SleepHoursExposed(from, to) * NightTheftPerHour);
+            return t.tagged ? chance * TaggedTheftFactor : chance;
         }
 
         static int Seed(int day, string mapId) => day * 7919 + (mapId == MapId ? 17 : 91);
@@ -197,6 +229,14 @@ namespace DermagaLestari
             {
                 res.lostAsGhost = true;
                 res.notes.Add("Bubu terlalu lama ditinggal dan hanyut terbawa arus (bubu hantu).");
+                return res;
+            }
+
+            float theft = NightTheftChance(s, t);
+            if (theft > 0f && rng.NextDouble() < theft)
+            {
+                res.stolenAtNight = true;
+                res.notes.Add("Pencuri bubu mengosongkan isi bubu semalam. Bubunya masih ada, tapi tangkapannya hilang.");
                 return res;
             }
 

@@ -533,13 +533,14 @@ namespace DermagaLestari
 
             bool trapGone = res.seized || res.lineBroke || res.lostAsGhost;
             foreach (var n in res.notes)
-                GameEvents.RaiseToast(n, trapGone || res.coralBroken ? ToastType.Danger : ToastType.Info);
+                GameEvents.RaiseToast(n, trapGone || res.coralBroken || res.stolenAtNight ? ToastType.Danger : ToastType.Info);
 
             if (!trapGone)
             {
                 GameEvents.RaiseSfx(SfxType.Splash);
                 GameEvents.RaiseVfx(VfxType.Splash, new Vector3(t.x, 0f, t.z));
-                if (res.fish.Count == 0)
+                if (res.stolenAtNight) { } // the theft note above already explained the empty trap
+                else if (res.fish.Count == 0)
                     GameEvents.RaiseToast($"Bubu kosong setelah {res.soakHours:0} jam. Pasang di hulu arus dari tanda ikan, rendam sekitar 8 jam.", ToastType.Warn);
                 else
                     GameEvents.RaiseToast($"Bubu terangkat setelah {res.soakHours:0} jam: {res.fish.Count} tangkapan.", ToastType.Success);

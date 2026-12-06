@@ -89,6 +89,46 @@ namespace DermagaLestari.Tests
         }
 
         [Test]
+        public void Sleep_Hours_Count_Only_Midnight_To_Dawn()
+        {
+            Assert.AreEqual(0f, TrapLogic.SleepHoursExposed(30f, 40f), 0.001f);      // 06:00-16:00 same day
+            Assert.AreEqual(0f, TrapLogic.SleepHoursExposed(18f, 23f), 0.001f);      // evening only
+            Assert.AreEqual(6f, TrapLogic.SleepHoursExposed(44f, 54f), 0.001f);     // 20:00 -> 06:00 next day
+            Assert.AreEqual(12f, TrapLogic.SleepHoursExposed(44f, 78f), 0.001f);    // two nights
+        }
+
+        [Test]
+        public void Night_Theft_Only_For_Far_Traps_Left_Overnight()
+        {
+            var s = GameState.CreateNew();
+            s.day = 2; s.energyUsedToday = 0; s.hoursWaitedToday = 0f; // clock 06:00
+            var far = new TrapState { mapId = TrapLogic.MapId, x = 0f, z = 35f, placedDay = 1, placedHour = 20f, tagged = false };
+            var near = new TrapState { mapId = TrapLogic.MapId, x = 3f, z = 5f, placedDay = 1, placedHour = 20f, tagged = false };
+            var sameDay = new TrapState { mapId = TrapLogic.MapId, x = 0f, z = 35f, placedDay = 2, placedHour = 6f, tagged = false };
+            Assert.AreEqual(0.48f, TrapLogic.NightTheftChance(s, far), 0.001f); // 6 h x 0.08
+            Assert.AreEqual(0f, TrapLogic.NightTheftChance(s, near));
+            Assert.AreEqual(0f, TrapLogic.NightTheftChance(s, sameDay));
+            far.tagged = true;
+            Assert.Less(TrapLogic.NightTheftChance(s, far), 0.48f);
+        }
+
+        [Test]
+        public void Stolen_Trap_Returns_Nothing_At_About_The_Theft_Rate()
+        {
+            var s = GameState.CreateNew();
+            s.day = 2; s.energyUsedToday = 0; s.hoursWaitedToday = 0f;
+            var rng = new System.Random(21);
+            int stolen = 0;
+            for (int i = 0; i < 500; i++)
+            {
+                var t = new TrapState { mapId = TrapLogic.MapId, x = 0f, z = 35f, placedDay = 1, placedHour = 20f, tagged = true, baitId = "cons_bait_udang" };
+                var res = TrapLogic.ResolveHaul(s, t, TrapHaulMode.Normal, rng);
+                if (res.stolenAtNight) { stolen++; Assert.AreEqual(0, res.fish.Count); }
+            }
+            Assert.That(stolen, Is.InRange(100, 190)); // tagged: 0.48 x 0.6 = 0.288 of 500 = 144
+        }
+
+        [Test]
         public void Crustacea_Bubu_Stays_Off_Rod_And_Coral_Is_Classified()
         {
             bool on, near;

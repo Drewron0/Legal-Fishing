@@ -1208,6 +1208,8 @@ namespace DermagaLestari
             string bait = baitDef != null ? $"{baitDef.name.Replace("Umpan ", "").ToLowerInvariant()} ({baitDef.pickerNote.ToLowerInvariant().Replace("disukai", "menarik")})" : "tanpa umpan (hasil kecil)";
             string text = $"Arus mengalir ke {TrapLogic.CompassName(TrapLogic.CurrentDir(s.day, TrapLogic.MapId))}.\n" +
                           $"Dasar laut: {seabed}.\nUmpan: {bait}.\nBubu terpasang {s.traps.Count}/{gm.TrapCapacity}.";
+            if (TrapLogic.IsFarFromDock(drop.x, drop.z))
+                text += "\nJauh dari dermaga: bubu yang ditinggal semalam bisa dikosongkan pencuri.";
             bool patrolNear = WorldVisualBridge.Instance != null && WorldVisualBridge.Instance.IsPlayerDetectedByPatrol(false);
             GameEvents.RaiseDialogue(new DialogueRequest
             {
