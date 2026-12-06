@@ -64,10 +64,11 @@ def texture_recipes():
         "T_Rubber": lambda: L.tex_rubber(),
         **D.TEXTURES,
         **S2.TEXTURES,
+        **P.TEXTURES,
     }
 
 NORMAL_STRENGTH = {"T_Zinc": 3.0, "T_RoofTile": 3.0, "T_WoodWall": 2.5, "T_Rock": 3.0, "T_Coral": 3.0,
-                   "T_TurtleShell": 2.5, "T_Concrete": 2.0, "T_Sand": 1.5, "T_Rope": 2.5}
+                   "T_TurtleShell": 2.5, "T_Concrete": 2.0, "T_Sand": 1.5, "T_Rope": 2.5, "T_Cloth": 0.5}
 
 def build_textures(names=None):
     rec = texture_recipes()

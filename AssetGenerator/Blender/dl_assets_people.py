@@ -8,7 +8,7 @@ Registered in dl_assets (ASSETS), rebuild with dl_assets.run(["npc_raka", ..., "
 import math, os
 import bpy, bmesh
 import numpy as np
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 from mathutils.geometry import convex_hull_2d
@@ -27,11 +27,16 @@ FS_HANDS = {359, 273, 272, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284
 FS_FEET = {288, 316, 317, 318, 319, 320, 321, 322}
 
 SPEC = {
-    "raka": dict(file="NPC_Raka.fbx", pre="NPCRaka", sex="male", scale=0.965, belly=0.0, yaw=5, roll=-2),
-    "sabar": dict(file="NPC_PakSabar.fbx", pre="NPCSabar", sex="male", scale=0.945, belly=0.012, yaw=-4, roll=3),
-    "larasati": dict(file="NPC_Larasati.fbx", pre="NPCLarasati", sex="female", scale=1.035, belly=0.0, yaw=3, roll=-1),
-    "darma": dict(file="NPC_Darma.fbx", pre="NPCDarma", sex="male", scale=0.96, belly=0.062, yaw=-6, roll=2),
-    "sari": dict(file="NPC_MbakSari.fbx", pre="NPCSari", sex="female", scale=1.0, belly=0.0, yaw=5, roll=4),
+    "raka": dict(file="NPC_Raka.fbx", pre="NPCRaka", sex="male", scale=0.965, belly=0.0, yaw=5, roll=-2,
+                 hip=1, elbows=(9, 24)),
+    "sabar": dict(file="NPC_PakSabar.fbx", pre="NPCSabar", sex="male", scale=0.945, belly=0.012, yaw=-4, roll=3,
+                  hip=-1, elbows=(20, 12)),
+    "larasati": dict(file="NPC_Larasati.fbx", pre="NPCLarasati", sex="female", scale=1.035, belly=0.0, yaw=3, roll=-1,
+                     hip=-1, elbows=(12, 18)),
+    "darma": dict(file="NPC_Darma.fbx", pre="NPCDarma", sex="male", scale=0.96, belly=0.032, yaw=-6, roll=2,
+                  hip=1, elbows=(26, 11)),
+    "sari": dict(file="NPC_MbakSari.fbx", pre="NPCSari", sex="female", scale=1.0, belly=0.0, yaw=5, roll=4,
+                 hip=1, elbows=(14, 28)),
 }
 
 
@@ -40,6 +45,16 @@ def _srgb(c):
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.maximum(c, 0), 1 / 2.4) - 0.055)
 
 
+def tex_cloth():
+    """Almost flat fabric: the old cloth used the generic noise, which read as grain on people."""
+    n = L.fbm(L.TEX_SIZE, 6, 6, 3, 61)
+    weave = L.fbm(L.TEX_SIZE, 180, 180, 1, 62)
+    alb = np.ones((L.TEX_SIZE, L.TEX_SIZE, 3)) * (0.955 + 0.045 * n - 0.012 * weave)[..., None]
+    return alb, n * 0.15 + weave * 0.05
+
+
+TEXTURES = {"T_Cloth": tex_cloth}
+
 MATS = {      # name: (texture, tint, metallic, smoothness, tile, emission) - merged into dl_assets.MATS
     "M_HeadRaka": ("T_HeadRaka", (1, 1, 1), 0, 0.33, 1.0, None),
     "M_HeadSabar": ("T_HeadSabar", (1, 1, 1), 0, 0.28, 1.0, None),
@@ -47,16 +62,26 @@ MATS = {      # name: (texture, tint, metallic, smoothness, tile, emission) - me
     "M_HeadDarma": ("T_HeadDarma", (1, 1, 1), 0, 0.36, 1.0, None),
     "M_HeadSari": ("T_HeadSari", (1, 1, 1), 0, 0.38, 1.0, None),
     "M_EyeNpc": ("T_EyeNpc", (1, 1, 1), 0, 0.85, 1.0, None),
-    "M_Blouse": ("T_Noise", (0.66, 0.22, 0.17), 0, 0.2, 1.0, None),
+    "M_Blouse": ("T_Cloth", (0.66, 0.22, 0.17), 0, 0.2, 1.0, None),
     "M_Leather": ("T_Noise", (0.10, 0.055, 0.03), 0, 0.45, 1.0, None),
     "M_HairWhite": ("T_Noise", (0.70, 0.69, 0.66), 0, 0.3, 1.0, None),
     "M_Black": ("T_Noise", (0.018, 0.017, 0.02), 0, 0.3, 1.0, None),
-    "M_Uniform": ("T_Noise", (0.030, 0.055, 0.145), 0, 0.2, 1.0, None),
+    "M_Uniform": ("T_Cloth", (0.030, 0.055, 0.145), 0, 0.2, 1.0, None),
+    # the shared cloth colours move to the smooth fabric too (tints as in dl_assets)
+    "M_ClothKhaki": ("T_Cloth", (0.62, 0.56, 0.40), 0, 0.2, 1.0, None),
+    "M_ClothDark": ("T_Cloth", (0.12, 0.12, 0.13), 0, 0.2, 1.0, None),
+    "M_ClothTeal": ("T_Cloth", (0.12, 0.55, 0.55), 0, 0.2, 1.0, None),
+    "M_ClothWhite": ("T_Cloth", (0.95, 0.95, 0.93), 0, 0.2, 1.0, None),
+    "M_Hijab": ("T_Cloth", (0.30, 0.62, 0.55), 0, 0.25, 1.0, None),
 }
 
 
 def ensure_textures():
     """Flat placeholders so the materials can be registered before the first NPC has painted its textures."""
+    if not os.path.exists(os.path.join(L.UNITY_TEX, "T_Cloth_A.png")):
+        alb, h = tex_cloth()
+        L.save_png("T_Cloth_A", alb)
+        L.save_png("T_Cloth_N", L.height_to_normal(h - h.mean(), 0.5), non_color=True)
     for tex, *_ in MATS.values():
         if tex.startswith(("T_Head", "T_Eye")) and not os.path.exists(os.path.join(L.UNITY_TEX, tex + "_A.png")):
             L.save_png(tex + "_A", np.ones((16, 16, 3)) * _srgb(SKIN_LINEAR))
@@ -97,7 +122,39 @@ class Body:
             bpy.data.objects.remove(o, do_unlink=True)
             if data.users == 0:
                 bpy.data.meshes.remove(data)
+        if sex == "female":
+            self._mature()
         self._landmarks()
+
+    def _mature(self, eye_scale=0.85, head_scale=0.94, jaw=0.007):
+        """The stylized female head reads as a teenager: shrink eyes and head a little and lengthen the lower face."""
+        neck_ids = self.verts_of({FS_NECK}) & self.verts_of({FS_CHEST, FS_SHOULDER})
+        neck = sum(self.co[i].z for i in neck_ids) / len(neck_ids)
+        centres = [e["center"].copy() for e in self.eyes]
+        for p in self.co:
+            for c in centres:
+                d = (p - c).length
+                if d < 0.055:
+                    k = 1 - (1 - eye_scale) * smoothstep(0.055, 0.024, d)
+                    p.x = c.x + (p.x - c.x) * k
+                    p.z = c.z + (p.z - c.z) * k
+        for e, c in zip(self.eyes, centres):
+            e["co"] = [c + (v - c) * (eye_scale + 0.02) for v in e["co"]]
+        mouth = centres[0].z - 0.062
+        chin_zone = lambda p: smoothstep(mouth + 0.012, mouth - 0.030, p.z) * smoothstep(neck + 0.030, neck + 0.065, p.z)
+        for p in self.co:
+            if p.z > neck + 0.03 and p.y < 0.0:
+                p.z -= jaw * chin_zone(p) * smoothstep(0.0, -0.05, p.y)
+        pivot = Vector((0, 0.01, neck + 0.03))
+
+        def shrink(p):
+            k = 1 - (1 - head_scale) * smoothstep(neck + 0.02, neck + 0.09, p.z)
+            return pivot + (p - pivot) * k
+
+        self.co = [shrink(p) for p in self.co]
+        for e in self.eyes:
+            e["co"] = [shrink(v) for v in e["co"]]
+            e["center"] = shrink(e["center"])
 
     def verts_of(self, sets):
         out = set()
@@ -152,11 +209,11 @@ class Body:
         arm_v = self.verts_of(arm_sets)
         shoulder_v = self.verts_of({FS_SHOULDER}) - arm_v
         if belly > 0:
-            zc = self.waist + 0.035
+            zc = self.waist + 0.015
             for i, p in enumerate(self.co):
                 if i in arm_v:
                     continue
-                g = math.exp(-((p.z - zc) / 0.12) ** 2)
+                g = math.exp(-((p.z - zc) / (0.14 if p.z < zc else 0.17)) ** 2)
                 if g < 0.02:
                     continue
                 front = smoothstep(0.06, -0.06, p.y)
@@ -612,8 +669,9 @@ def surface_patch(body, tree, mat, x0, x1, z0, z1, off=0.004, nx=6, nz=5):
 
 
 # ================================================================ HEAD COVERINGS AND HAIR
-def hijab(body, mat):
-    """Hood with an oval face opening, draped over the shoulders and chest."""
+def hijab(body, mat, cap=None, pin=None):
+    """Hood with an oval face opening, draped over the shoulders and chest. cap = inner band at the forehead,
+    pin = brooch under the chin."""
     part = Part(body)
     n = 72
     top = body.top + 0.014
@@ -651,12 +709,16 @@ def hijab(body, mat):
         for _ in range(6):
             radii = [max(radii[k], (radii[k - 1] + radii[(k + 1) % n]) / 2) for k in range(n)]
         previous = radii
-        row = ring_points([r * (1 + 0.018 * v * math.sin(k / n * math.pi * 14)) for k, r in enumerate(radii)], 0)
-        for p, h in zip(row, heights):
-            p.z = h
+        # uneven vertical folds that open towards the hem, and a few slanted creases
+        # folds only push outwards, so the shirt underneath never pokes through
+        row = ring_points([r * (1 + v * (0.036 * (1 + math.sin(k / n * math.pi * 14 + 2.0 * v + 0.6 * math.sin(k / n * math.pi * 6)))
+                                         + 0.010 * (1 + math.sin(k / n * math.pi * 34 - 3.0 * v))))
+                           for k, r in enumerate(radii)], 0)
+        for k, (p, h) in enumerate(zip(row, heights)):
+            p.z = h + 0.008 * math.sin(math.pi * v) * math.sin(k / n * math.pi * 8 + v * 7.0)
         rows.append(row)
 
-    z_hi, z_lo = body.eye_z + 0.062, body.chin - 0.024
+    z_hi, z_lo = body.eye_z + 0.074, body.chin - 0.022
     zc, half_h = (z_hi + z_lo) / 2, (z_hi - z_lo) / 2
     half_w = body.eye_x + 0.046
 
@@ -693,6 +755,21 @@ def hijab(body, mat):
         part.face([outer[k], inner[k], inner[m], outer[m]], mat)
     part.tube(rim, 0.0075, mat, closed=True, sides=6, weights=[(0, 0)] * count)
     part.tube(rows[-1], 0.005, mat, closed=True, sides=5, weights=[(0, 0)] * n)
+    if cap:         # inner cap showing under the front edge, over the forehead
+        arc = []
+        for k in range(25):
+            a = math.radians(-78 + 156 * k / 24)
+            x, z = math.sin(a) * half_w * 0.88, zc + math.cos(a) * half_h * 0.905
+            arc.append(body.front(x, z, 0.006, body.bvh_hood))
+        part.tube(arc, 0.0060, cap, sides=6, flat=0.35, weights=[(0, 0)] * len(arc))
+    if pin:
+        z = body.chin - 0.052
+        front = min((p for row in rows for p in row if abs(p.x) < 0.02 and abs(p.z - z) < 0.02), key=lambda p: p.y)
+        c = Vector((0.0, front.y - 0.006, z))
+        part.ellipsoid(c, 0.012, 0.006, 0.012, pin, seg=10, rings=6)
+        for k in range(6):
+            a = 2 * math.pi * k / 6
+            part.ellipsoid(c + Vector((0.014 * math.cos(a), 0.001, 0.014 * math.sin(a))), 0.0055, 0.0035, 0.0055, pin, seg=7, rings=4)
     return part
 
 
@@ -1029,6 +1106,14 @@ def paint_head(body, name, brow=(0.09, 0.06, 0.05), brow_w=0.0042, lips=(0.62, 0
     hairs = 0.75 + 0.5 * L.fbm(HEAD_TEX, 260, 90, 2, 11)
     img = _mix(img, brow, np.clip(1.4 - np.abs(z - arch) / width, 0, 1) * inside * front * hairs)
 
+    if body.sex == "female":    # eyelid crease and the soft fold beside the nose
+        c = np.clip((ax - body.eye_x) / 0.026, -1, 1)
+        crease = np.exp(-((z - (body.eye_z + 0.0165 - 0.006 * c ** 2)) / 0.0015) ** 2) * (np.abs(ax - body.eye_x) < 0.024)
+        img = _mix(img, skin * 0.72, 0.55 * crease * front)
+        fold = np.exp(-((ax - (0.021 + (body.nose.z - z) * 0.45)) / 0.0022) ** 2) \
+               * ((z < body.nose.z) & (z > body.mouth_z - 0.004))
+        img = _mix(img, skin * 0.80, 0.30 * fold * front)
+
     lid = (fsm == FS_LIDRIM) & done
     upper_lid = np.clip((z - (body.eye_z + 0.004)) / 0.008, 0, 1)
     img = _mix(img, (0.10, 0.05, 0.04), lash * upper_lid * lid + 0.18 * lid)
@@ -1063,9 +1148,9 @@ def paint_eyes(body):
     img = np.ones((size, size, 3)) * np.array((0.92, 0.90, 0.87))
     img = _mix(img, (0.78, 0.62, 0.58), np.clip((ang - 40) / 40, 0, 1) * 0.5)
     tone = np.array((0.28, 0.14, 0.06)) + np.clip(0.2 - n[..., 2], 0, 0.6)[..., None] * np.array((0.30, 0.19, 0.07))
-    tone = tone * (1 - 0.6 * np.clip((ang - 23) / 5, 0, 1))[..., None]
-    img = img + (tone - img) * np.clip((29.5 - ang) / 1.5, 0, 1)[..., None]
-    img = _mix(img, (0.02, 0.012, 0.01), np.clip((13.5 - ang) / 1.5, 0, 1))
+    tone = tone * (1 - 0.6 * np.clip((ang - 21) / 5, 0, 1))[..., None]
+    img = img + (tone - img) * np.clip((27.5 - ang) / 1.5, 0, 1)[..., None]
+    img = _mix(img, (0.02, 0.012, 0.01), np.clip((12.0 - ang) / 1.5, 0, 1))
     light = np.array((-0.20, -0.95, 0.24))
     light /= np.linalg.norm(light)
     glint = np.degrees(np.arccos(np.clip(n @ light, -1, 1)))
@@ -1135,24 +1220,59 @@ def _wrist_watch(body, mat):
 
 
 def _apron(body, rows, waist):
-    """White apron over the long kain, with one pocket."""
+    """Apron over the long kain: narrow at the waist, wider and rounded below, with a pocket and a side bow."""
     part = Part(body)
     n = len(rows[0])
-    cols = [k % n for k in range(-8, 9)]
+    zs = [sum(p.z for p in r) / len(r) for r in rows]
 
-    def out(p, d):
+    def at(z, col, d):
+        """Point on the kain at height z and fractional column (0 = front), pushed outwards."""
+        i = next((i for i in range(len(rows) - 1) if zs[i + 1] <= z), len(rows) - 2)
+        t = min(1.0, max(0.0, (zs[i] - z) / max(1e-6, zs[i] - zs[i + 1])))
+        a = int(math.floor(col))
+        f = col - a
+        p0 = rows[i][a % n].lerp(rows[i][(a + 1) % n], f)
+        p1 = rows[i + 1][a % n].lerp(rows[i + 1][(a + 1) % n], f)
+        p = p0.lerp(p1, t)
+        p.z = z
         return p + Vector((p.x, p.y, 0)).normalized() * d
 
-    grid = [[out(row[k], 0.016) for k in cols] for row in rows[2:13]]
-    top = ring_points(hull_ring(body, waist + 0.01, n, 0.044), waist + 0.025)
-    grid.insert(0, [top[k] for k in cols])
+    z_top, z_end = waist - 0.004, body.knee - 0.045
+    levels, cols = 14, 18
+    grid = []
+    for i in range(levels + 1):
+        v = i / levels
+        half = 5.4 + 3.4 * smoothstep(0.0, 0.8, v)
+        row = []
+        for j in range(cols + 1):
+            u = j / cols * 2 - 1
+            z = z_top + (z_end - z_top) * v + 0.060 * smoothstep(0.55, 1.0, abs(u)) * smoothstep(0.6, 1.0, v) * abs(u)
+            d = 0.015 + 0.006 * v + 0.005 * v * math.sin(u * 9.0 + v * 2.5)
+            row.append(at(z, u * half, d))
+        grid.append(row)
     part.grid(grid, "M_ClothWhite", w=(0.0, 0.0))
     edge = grid[0] + [r[-1] for r in grid[1:]] + grid[-1][::-1][1:] + [r[0] for r in grid[::-1][1:-1]]
-    part.tube(edge, 0.0045, "M_ClothWhite", closed=True, sides=5, weights=[(0, 0)] * len(edge))
-    mid = len(grid) // 2
-    pocket = [[out(p, 0.007) for p in grid[i][4:13]] for i in (mid, mid + 3)]
+    part.tube(edge, 0.0042, "M_ClothWhite", closed=True, sides=5, weights=[(0, 0)] * len(edge))
+    stripe = grid[-2][1:-1]
+    part.tube([p + Vector((p.x, p.y, 0)).normalized() * 0.003 for p in stripe], 0.004, "M_Blouse", sides=4, flat=0.4,
+              weights=[(0, 0)] * len(stripe))
+    mid = levels // 2
+    pocket = [[p + Vector((p.x, p.y, 0)).normalized() * 0.007 for p in grid[i][5:14]] for i in (mid - 1, mid, mid + 2)]
     part.grid(pocket, "M_ClothWhite", w=(0.0, 0.0))
     part.tube(pocket[0], 0.0035, "M_Blouse", sides=4, weights=[(0, 0)] * 9)
+    rim = [r[0] for r in pocket] + pocket[-1] + [r[-1] for r in pocket[::-1]]
+    part.tube(rim, 0.0022, "M_ClothWhite", sides=4, weights=[(0, 0)] * len(rim))
+    # bow on one hip, two loops and two tails
+    knot = at(waist + 0.010, 9.5, 0.034)
+    out = Vector((knot.x, knot.y, 0)).normalized()
+    side = out.cross(Vector((0, 0, 1))).normalized()
+    for sgn in (1, -1):
+        loop = [knot + side * sgn * 0.040 * math.sin(math.pi * k / 10) + Vector((0, 0, 0.016 * math.sin(2 * math.pi * k / 10)))
+                for k in range(11)]
+        part.tube(loop, 0.0052, "M_ClothWhite", closed=True, sides=5, flat=0.45, weights=[(0, 0)] * 11)
+        tail = [knot + side * sgn * (0.006 + 0.030 * k / 5) + out * 0.004 + Vector((0, 0, -0.105 * k / 5)) for k in range(6)]
+        part.tube(tail, 0.0060, "M_ClothWhite", sides=5, flat=0.3, weights=[(0, 0)] * 6)
+    part.ellipsoid(knot + out * 0.006, 0.011, 0.011, 0.010, "M_ClothWhite", seg=8, rings=5)
     return part
 
 
@@ -1242,22 +1362,23 @@ def outfit(kind, body):
         for s in (1, -1):
             B.append(surface_patch(body, tree, "M_ClothDark", s * 0.058 - 0.028, s * 0.058 + 0.028,
                                    chest - 0.070, chest - 0.050, 0.006))
-        paint_head(body, "T_HeadLarasati", brow_w=0.0040, lips=(0.66, 0.36, 0.33), lip_k=0.7, blush=0.18, lash=0.9)
-        hood = hijab(body, "M_Uniform")
+        paint_head(body, "T_HeadLarasati", brow_w=0.0040, lips=(0.66, 0.34, 0.31), lip_k=0.62, blush=0.14, lash=0.75, age=0.12)
+        hood = hijab(body, "M_Uniform", cap="M_Black")
         htree = tree_of(hood)
         H += [hood] + _epaulettes(body, hood)
         H.append(surface_patch(body, htree, "M_PlasticWhite", -0.085, -0.030, chest - 0.035, chest - 0.018, 0.006))
         H.append(surface_patch(body, htree, "M_PaintYellow", 0.036, 0.072, chest - 0.040, chest - 0.008, 0.007))
-        hide = dict(shirt=(hem, col, sleeve), pants=(bottom, top), feet=True)
+        hide = dict(shirt=(hem, col, sleeve), pants=(bottom, top), feet=True, drape=(shirt, hood))
     else:       # sari
         hem, col, sleeve = waist - 0.06, neck + 0.050, arm - 0.012
         shirt = garment(body, "M_Blouse", hem=hem, neck=col, sleeve=sleeve, off=0.012, sleeve_r=(0.047, 0.043, 0.032))
         kain, rows = skirt(body, "M_Batik", waist + 0.012, body.ankle + 0.015, off=0.022, flare=0.05, folds=0.028)
         B += [kain, shirt, _apron(body, rows, waist), band(body, "M_ClothWhite", waist - 0.006, waist + 0.026, 0.032),
               sandals(body)]
-        paint_head(body, "T_HeadSari", brow_w=0.0036, lips=(0.72, 0.34, 0.34), lip_k=0.75, blush=0.26, lash=0.9)
-        H.append(hijab(body, "M_Hijab"))
-        hide = dict(shirt=(hem, col, sleeve), pants=(body.ankle + 0.05, waist), feet=False)
+        paint_head(body, "T_HeadSari", brow_w=0.0036, lips=(0.72, 0.33, 0.32), lip_k=0.68, blush=0.18, lash=0.8, age=0.10)
+        hood = hijab(body, "M_Hijab", cap="M_ClothWhite", pin="M_PaintYellow")
+        H.append(hood)
+        hide = dict(shirt=(hem, col, sleeve), pants=(body.ankle + 0.05, waist), feet=False, drape=(shirt, hood))
     return B, H, hide
 
 
@@ -1309,12 +1430,34 @@ def _eye_parts(body):
 
 
 def posed(body, sp):
-    """Rest pose -> relaxed pose: arms hang a little closer, elbows slightly bent, head turned and tilted."""
+    """Rest pose -> standing at ease: weight on one leg (hips shifted, free knee forward and foot turned out),
+    shoulders counter-tilted, elbows bent unequally, head turned and tilted."""
     k, lift = sp["scale"], 0.024
     yaw, roll = math.radians(sp["yaw"]), math.radians(sp["roll"])
-    lower, bend = math.radians(11.5), math.radians(15)
+    lower = math.radians(11.5)
+    hip = sp["hip"]                         # +1: weight on the +x leg, -1: on the -x leg
+    bends = [math.radians(a) for a in sp["elbows"]]
     S, E = body.S, body.E
     pivot = Vector((0, 0.01, body.neck))
+    z_hip, z_knee, z_ankle = body.crotch + 0.06, body.knee, body.ankle
+    waist_c = Vector((0, 0.0, body.waist))
+
+    def stance(p, armw):
+        z = p.z
+        if armw < 0.5 and z < body.waist:
+            free = smoothstep(0.0, 0.07, -hip * p.x) * smoothstep(z_hip, z_hip - 0.14, z)
+            if free > 0:
+                p.y -= 0.048 * free * math.exp(-((z - z_knee) / 0.17) ** 2)             # knee forward
+                turn = smoothstep(z_ankle + 0.10, z_ankle + 0.01, z) * free
+                if turn > 0:                                                            # toes out
+                    c = Vector((-hip * 0.11, 0.0, z))
+                    p = c + Matrix.Rotation(math.radians(-18) * hip * turn, 3, 'Z') @ (p - c)
+                    p.x -= hip * 0.014 * turn
+        p.x += hip * 0.034 * smoothstep(z_ankle, z_hip, z)                              # hips over the standing leg
+        upper = max(smoothstep(body.waist - 0.02, body.waist + 0.22, z), armw)
+        if upper > 0:                                                                   # spine leans back over the feet
+            p = waist_c + Matrix.Rotation(math.radians(-3.8) * hip * upper, 3, 'Y') @ (p - waist_c)
+        return p
 
     def xform(p, w):
         p = p.copy()
@@ -1323,15 +1466,31 @@ def posed(body, sp):
             s = 1 if p.x >= 0 else -1
             if forew > 0:
                 c = Vector((E.x * s, E.y, E.z))
-                p = c + Matrix.Rotation(-bend * forew, 3, 'X') @ (p - c)
+                p = c + Matrix.Rotation(-bends[0 if s > 0 else 1] * forew, 3, 'X') @ (p - c)
             c = Vector((S.x * s, S.y, S.z))
             p = c + Matrix.Rotation(s * lower * armw, 3, 'Y') @ (p - c)
+            swing = math.radians(5.0) * (1 if s == hip else -1)            # one arm a little ahead, one behind
+            p = c + Matrix.Rotation(-swing * armw ** 4, 3, 'X') @ (p - c)   # shoulders stay under the hijab
         elif p.z > body.neck + 0.03:
             h = smoothstep(body.neck + 0.03, body.chin + 0.03, p.z)
             p = pivot + Matrix.Rotation(yaw * h, 3, 'Z') @ Matrix.Rotation(roll * h, 3, 'Y') @ (p - pivot)
+        p = stance(p, armw)
         return Vector((p.x * k, p.y * k, p.z * k + lift))
 
     return xform
+
+
+def _clear_drape(body, shirt, hood, xform, gap=0.007):
+    """The shoulders move when posed and the drape does not: push drape points out of the posed shirt."""
+    tree = BVHTree.FromPolygons([xform(p, w) for p, w in zip(shirt.V, shirt.W)], [f for f, _, _ in shirt.F])
+    limit = xform(Vector((0, 0, body.neck + 0.040)), (0.0, 0.0)).z
+    for i, (p, w) in enumerate(zip(hood.V, hood.W)):
+        q = xform(p, w)
+        if q.z > limit:
+            continue
+        hit, n, _, d = tree.find_nearest(q)
+        if d < 0.035 and (q - hit).dot(n) < gap:
+            hood.V[i] = p + (hit + n * gap - q)
 
 
 def asset_person(col, kind):
@@ -1347,13 +1506,161 @@ def asset_person(col, kind):
     B.insert(0, skin_body)
     H = [skin_head, _eye_parts(body)] + H
     xform = posed(body, sp)
+    if "drape" in hide:
+        _clear_drape(body, *hide["drape"], xform)
     for name, parts, origin in ((sp["pre"] + "_Body", B, None),
-                                (sp["pre"] + "_Head", H, (0, 0, split * sp["scale"] + 0.024))):
+                                (sp["pre"] + "_Head", H, True)):
         builder = Builder(name)
         for part in parts:
             part.put(builder, xform)
+        if origin:                          # the neck moved with the stance
+            origin = tuple(xform(Vector((0, 0.0, split)), (0.0, 0.0)))
         builder.finish(col, origin=origin)
     return sp["file"]
+
+
+# ================================================================ LOW-POLY FISHERMEN FOR THE BACKGROUND BOATS
+def _decimated(verts, faces, tris_wanted):
+    """faces: (indices, material name, uvs or None). Returns the same structure after collapse decimation."""
+    names = sorted({m for _, m, _ in faces})
+    me = bpy.data.meshes.new("_fisher_tmp")
+    me.from_pydata([tuple(v) for v in verts], [], [f for f, _, _ in faces])
+    for n in names:
+        me.materials.append(bpy.data.materials.get(n) or bpy.data.materials.new(n))
+    layer = me.uv_layers.new(name="UVMap")
+    flag = me.attributes.new("has_uv", 'INT', 'FACE')
+    for poly, (_, mat, uv) in zip(me.polygons, faces):
+        poly.material_index = names.index(mat)
+        flag.data[poly.index].value = 1 if uv else 0
+        if uv:
+            for li, c in zip(poly.loop_indices, uv):
+                layer.data[li].uv = c
+    ob = bpy.data.objects.new("_fisher_tmp", me)
+    bpy.context.scene.collection.objects.link(ob)
+    mod = ob.modifiers.new("d", 'DECIMATE')
+    total = sum(len(f) - 2 for f, _, _ in faces)
+    mod.ratio = min(1.0, tris_wanted / total)
+    deps = bpy.context.evaluated_depsgraph_get()
+    out = bpy.data.meshes.new_from_object(ob.evaluated_get(deps))
+    uv_out = out.uv_layers.active
+    flag_out = out.attributes.get("has_uv")
+    v2 = [v.co.copy() for v in out.vertices]
+    f2 = []
+    for poly in out.polygons:
+        has = flag_out and flag_out.data[poly.index].value
+        uv = [tuple(uv_out.data[li].uv) for li in poly.loop_indices] if has else None
+        f2.append((list(poly.vertices), names[poly.material_index], uv))
+    bpy.data.objects.remove(ob, do_unlink=True)
+    for m in (me, out):
+        bpy.data.meshes.remove(m)
+    return v2, f2
+
+
+def fisher(b, M, shirt, pants="M_ClothNavy", sitting=True, hands=None, scale=0.82, tris=2400):
+    """A seated or standing fisherman with a caping, made from the same body as the story NPCs.
+    M places the figure (faces -Y); hands = point both hands reach for, in the figure's own space."""
+    body = Body("male")
+    body.finalize(0.0)
+    S, E, W = body.S, body.E, body.W
+    hip_z = body.crotch + 0.07
+    shift = Vector((0, 0, (0.09 / scale - hip_z) if sitting else 0.0))
+    target = (Vector(hands) if hands is not None else Vector((0.0, -0.30, 0.34 if sitting else 0.78))) / scale - shift
+    if hands is None:
+        target.x = 0.0
+    arms = {}
+    for s in (1, -1):
+        sh, el, wr = (Vector((q.x * s, q.y, q.z)) for q in (S, E, W))
+        goal = target + Vector((s * 0.06, 0, 0))
+        a, c = (el - sh).length, (wr - el).length + 0.06
+        d = goal - sh
+        dist = max(abs(a - c) + 0.01, min(a + c - 0.01, d.length))
+        axis = d.normalized()
+        pole = Vector((s * 1.0, 0.25, -0.8))
+        pole = (pole - axis * pole.dot(axis)).normalized()
+        cos_a = max(-1.0, min(1.0, (a * a + dist * dist - c * c) / (2 * a * dist)))
+        elbow = sh + axis * a * cos_a + pole * a * math.sqrt(max(0.0, 1 - cos_a * cos_a))
+        upper = (el - sh).rotation_difference(elbow - sh)
+        fore = (wr - el).rotation_difference(upper.inverted() @ (sh + axis * dist - elbow))
+        arms[s] = (sh, el, upper, fore)
+
+    def pose(p, armw, forew):
+        s = 1 if p.x >= 0 else -1
+        if armw > 0:
+            sh, el, upper, fore = arms[s]
+            if forew > 0:
+                p = el + Quaternion().slerp(fore, forew) @ (p - el)
+            p = sh + Quaternion().slerp(upper, armw) @ (p - sh)
+        elif sitting and p.z < hip_z + 0.10:
+            hip = Vector((p.x, 0.0, hip_z))
+            knee = Vector((p.x, 0.0, body.knee))
+            flex = smoothstep(hip_z + 0.10, hip_z - 0.10, p.z)
+            bent = hip + Matrix.Rotation(math.radians(-86) * flex, 3, 'X') @ (p - hip)
+            shin = smoothstep(body.knee + 0.07, body.knee - 0.07, p.z)
+            if shin > 0:
+                knee_now = hip + Matrix.Rotation(math.radians(-86), 3, 'X') @ (knee - hip)
+                down = knee_now + Matrix.Rotation(math.radians(4), 3, 'X') @ (p - knee)
+                bent = bent.lerp(down, shin)
+            p = bent
+        return (p + shift) * scale
+
+    normals = [Vector() for _ in body.co]
+    for f in body.faces:
+        n = (body.co[f[1]] - body.co[f[0]]).cross(body.co[f[-1]] - body.co[f[0]])
+        for i in f:
+            normals[i] += n
+    kinds = []
+    collar = body.neck + 0.01
+    for k, f in enumerate(body.faces):
+        c = sum((body.co[i] for i in f), Vector()) / len(f)
+        fs = body.fs[k]
+        if fs in FS_HANDS or fs in FS_FEET or fs in (FS_SCALP, FS_EARS, FS_NOSE, FS_JAW, FS_NECK, 27, 28, 37, 47, 48, 49):
+            kinds.append(None)
+        elif body.is_arm[k]:
+            kinds.append(shirt if body.arm_t(c) < body.up_len * 0.8 else None)
+        elif body.waist - 0.03 < c.z < collar:
+            kinds.append(shirt)
+        elif body.knee - 0.04 < c.z <= body.waist - 0.03:
+            kinds.append(pants)
+        else:
+            kinds.append(None)
+    cloth = [0.0] * len(body.co)
+    count = [0] * len(body.co)
+    for f, kind in zip(body.faces, kinds):
+        for i in f:
+            count[i] += 1
+            cloth[i] += 1.0 if kind else 0.0
+    verts = []
+    for i, p in enumerate(body.co):
+        lift = 0.014 * cloth[i] / max(1, count[i])
+        q = p + normals[i].normalized() * lift if normals[i].length > 0 else p.copy()
+        verts.append(pose(q.copy(), body.armw[i], body.forew[i]))
+    faces = []
+    for k, f in enumerate(body.faces):
+        if body.fs[k] in (47, 48, 49):          # inside of the mouth
+            continue
+        kind = kinds[k]
+        uv = body.uv[k]
+        head = sum(body.co[i].z for i in f) / len(f) > body.neck + 0.035
+        if kind:
+            faces.append((list(f), kind, None))
+        elif head and sum(u.x for u in uv) / len(uv) < 1.0:
+            faces.append((list(f), "M_HeadRaka", [(u.x, u.y) for u in uv]))
+        else:
+            faces.append((list(f), "M_Skin", None))
+    v2, f2 = _decimated(verts, faces, tris)
+    part = Part(body)
+    part.V = v2
+    part.W = [(0.0, 0.0)] * len(v2)
+    part.F = f2
+    part.put(b, lambda p, w: M @ p)
+    for eye in body.eyes:
+        c = (eye["center"] + shift) * scale
+        r = max((v - eye["center"]).length for v in eye["co"]) * scale
+        b.sphere(r * 0.94, "M_PlasticWhite", loc=M @ c, seg=8, rings=5)
+        b.sphere(r * 0.46, "M_Eye", loc=M @ (c + Vector((0, -r * 0.76, 0))), seg=7, rings=4)
+    brim = (Vector((0, 0.005, body.eye_z + 0.060)) + shift) * scale
+    b.lathe([(0.0, 0.01), (0.25, 0.0), (0.24, 0.012), (0.035, 0.125), (0.0, 0.135)], "M_Straw", seg=16,
+            M=M @ Matrix.Translation(brim))
 
 
 ASSETS = {"npc_" + k: (lambda c, k=k: asset_person(c, k)) for k in SPEC}
