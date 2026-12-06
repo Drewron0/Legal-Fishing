@@ -327,7 +327,7 @@ namespace DermagaLestari
 
             // Cast wheel: a real 3D dome (brass base, enamel face, bezel, gloss, soft contact shadow); icon and label sit on the
             // face and sink with it when pressed (user 2026-12-06: "tombol cast tidak 3D")
-            btnCast = UIStyleHelper.CreateDomeButton(group, "BtnCast", Tone.Ocean, OnCastClicked, castD, 10f);
+            btnCast = UIStyleHelper.CreateDomeButton(group, "BtnCast", Tone.Amber, OnCastClicked, castD, 10f);
             var castGo = btnCast.gameObject;
             var castRt = (RectTransform)castGo.transform;
             castRt.anchorMin = castRt.anchorMax = new Vector2(0.5f, 0.5f);

@@ -529,4 +529,6 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] Play Mode: modal peta 4 kartu dengan foto, toko tab Makanan, minigame Kejar di Padang Lamun diperiksa lewat screenshot.
 - [ ] Dicek pemain: rasa minigame Kejar (kecepatan ikan, jendela Sentak), keseimbangan harga umpan/makanan baru, Palung Dalam terkunci sampai mesin hemat + pelampung.
 - [ ] Foto laut Palung Dalam bisa diganti bila ingin lebih cerah (`DLCapture`, 800x450).
+- [x] Hitbox dermaga ikut label: kursor di label atau jalur label ke bangunan menyalakan tempat itu (diuji di kamera dermaga asli lewat `MatchUnderMouse` dan `LabelUnderMouse`); tombol Cast oranye dicek lewat screenshot.
+- [ ] Dicek pemain: arahkan kursor ke Papan KKP, label Papan KKP, dan jalur di atas papan; Penginapan tidak boleh menyala.
 

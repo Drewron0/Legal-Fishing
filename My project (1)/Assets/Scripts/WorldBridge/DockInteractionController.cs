@@ -21,6 +21,8 @@ namespace DermagaLestari
             public Image bg;
             public string key;
             public Vector2 pos;
+            public BoxCollider box;
+            public Rect stem; // screen px: the strip between the label and the body; counts as the place (zero size = none)
         }
 
         static readonly List<Marker> _shown = new List<Marker>();
@@ -89,7 +91,7 @@ namespace DermagaLestari
                     if (!haveB) { b = r.bounds; haveB = true; } else b.Encapsulate(r.bounds);
                 }
                 if (!haveB) continue;
-                FitHitbox(target, b);
+                var box = FitHitbox(target, b);
 
                 var pill = UIStyleHelper.CreatePanel(markerRoot, "Marker_" + d.key, UIStyleHelper.Opaque(UIStyleHelper.InkDark),
                     Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(140f, 40f));
@@ -111,7 +113,7 @@ namespace DermagaLestari
                 float textW = Mathf.Max(t2.GetPreferredValues(d.label, 999f, 0f).x, d.label.Length * 11f);
                 pill.sizeDelta = new Vector2(textW + 78f, 40f);
 
-                markers.Add(new Marker { target = target, height = b.max.y - target.position.y + 0.8f, ui = pill, bg = pill.GetComponent<Image>(), key = d.key });
+                markers.Add(new Marker { target = target, height = b.max.y - target.position.y + 0.8f, ui = pill, bg = pill.GetComponent<Image>(), key = d.key, box = box });
             }
         }
 
@@ -133,7 +135,7 @@ namespace DermagaLestari
         /// boat's click area over the whole pier and the notice board.</summary>
         static bool IsSolid(Renderer r) => r is MeshRenderer || r is SkinnedMeshRenderer;
 
-        static void FitHitbox(Transform target, Bounds world)
+        static BoxCollider FitHitbox(Transform target, Bounds world)
         {
             foreach (var c in target.GetComponentsInChildren<Collider>(true)) Destroy(c);
             var bc = target.gameObject.AddComponent<BoxCollider>();
@@ -156,8 +158,41 @@ namespace DermagaLestari
                     if (!any) { lb = new Bounds(p, Vector3.zero); any = true; } else lb.Encapsulate(p);
                 }
             }
-            if (!any) { bc.center = target.InverseTransformPoint(world.center); bc.size = Vector3.one; return; }
+            if (!any) { bc.center = target.InverseTransformPoint(world.center); bc.size = Vector3.one; return bc; }
             bc.center = lb.center; bc.size = lb.size;
+            return bc;
+        }
+
+        /// <summary>Screen rectangle (pixels) a world box covers.</summary>
+        static Rect ScreenRect(Camera cam, Bounds b)
+        {
+            float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            for (int i = 0; i < 8; i++)
+            {
+                var p = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                var s = cam.WorldToScreenPoint(p);
+                x0 = Mathf.Min(x0, s.x); x1 = Mathf.Max(x1, s.x); y0 = Mathf.Min(y0, s.y); y1 = Mathf.Max(y1, s.y);
+            }
+            return Rect.MinMaxRect(x0, y0, x1, y1);
+        }
+
+        static PointerEventData _ped;
+        static EventSystem _pedEs;
+        static readonly List<RaycastResult> _uiHits = new List<RaycastResult>();
+
+        /// <summary>The marker label under the pointer: its key, "" for any other UI, null when no UI is under the pointer.</summary>
+        string LabelUnderMouse(Vector2 screen)
+        {
+            var es = EventSystem.current;
+            if (es == null) return null;
+            if (_ped == null || _pedEs != es) { _ped = new PointerEventData(es); _pedEs = es; }
+            _ped.position = screen;
+            _uiHits.Clear();
+            es.RaycastAll(_ped, _uiHits);
+            if (_uiHits.Count == 0) return null;
+            var t = _uiHits[0].gameObject.transform;
+            foreach (var m in markers) if (m.ui != null && t.IsChildOf(m.ui)) return m.key;
+            return "";
         }
 
         static string Clickable(Transform t)
@@ -189,8 +224,20 @@ namespace DermagaLestari
                 if (m.Length == 0 || _hits[i].distance >= best) continue;
                 best = _hits[i].distance; match = m; hit = _hits[i];
             }
+            // The strip between a label and its place belongs to that place, so a far house whose box reaches behind a
+            // nearer label (the inn behind the notice board) cannot take the pointer. The nearer place wins.
+            if (markerRoot != null && markerRoot.gameObject.activeSelf)
+                foreach (var m in _shown)
+                {
+                    if (m.target == null || m.stem.width <= 0f || !m.stem.Contains(screen)) continue;
+                    float d = Vector3.Distance(cam.transform.position, m.target.position);
+                    if (d >= best) continue;
+                    best = d; match = m.key; hit = default;
+                }
             return match;
         }
+
+        static readonly Vector3[] _corners = new Vector3[4];
 
         void LateUpdate()
         {
@@ -218,6 +265,18 @@ namespace DermagaLestari
             foreach (var m in _shown)
             {
                 m.ui.anchoredPosition = m.pos;
+                m.stem = Rect.zero;
+                if (m.box != null)
+                {
+                    m.ui.GetWorldCorners(_corners); // overlay canvas: world corners are screen pixels
+                    Rect label = Rect.MinMaxRect(_corners[0].x, _corners[0].y, _corners[2].x, _corners[2].y);
+                    Rect body = ScreenRect(cam, m.box.bounds);
+                    if (label.yMin > body.yMax)
+                    {
+                        float w = Mathf.Min(body.width, label.width);
+                        m.stem = new Rect(label.center.x - w * 0.5f, body.yMax - 6f, w, label.yMin - body.yMax + 12f);
+                    }
+                }
                 bool hot = !string.IsNullOrEmpty(hoverKey) && hoverKey.StartsWith(m.key);
                 m.bg.color = hot ? UIStyleHelper.Opaque(UIStyleHelper.ToneDark(UIStyleHelper.Tone.Emerald)) : UIStyleHelper.Opaque(UIStyleHelper.InkDark);
                 m.ui.localScale = Vector3.one * (hot ? 1.12f : 1f);
@@ -235,7 +294,12 @@ namespace DermagaLestari
             bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
             if (markerRoot != null)
-                hoverKey = overUi || OverlayOpen() ? "" : MatchUnderMouse(cam, mouse.position.ReadValue(), out _);
+            {
+                Vector2 mp = mouse.position.ReadValue();
+                if (OverlayOpen()) hoverKey = "";
+                else if (overUi) hoverKey = LabelUnderMouse(mp) ?? ""; // pointer on a label lights that label's place
+                else hoverKey = MatchUnderMouse(cam, mp, out _);
+            }
 
             if (!mouse.leftButton.wasPressedThisFrame || overUi) return;
             string matched = MatchUnderMouse(cam, mouse.position.ReadValue(), out RaycastHit hit);
