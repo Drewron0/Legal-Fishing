@@ -317,22 +317,17 @@ namespace DermagaLestari
             baitCountTxt = AddCornerCount(btnBait.transform);
             btnWait.transform.SetAsFirstSibling();
 
-            // Cast wheel: flat circle, icon and label centred inside (no arc, no white line)
-            var castGo = new GameObject("BtnCast");
-            castGo.transform.SetParent(group, false);
-            var castRt = castGo.AddComponent<RectTransform>();
+            // Cast wheel: a real 3D dome (brass base, enamel face, bezel, gloss, soft contact shadow); icon and label sit on the
+            // face and sink with it when pressed (user 2026-12-06: "tombol cast tidak 3D")
+            btnCast = UIStyleHelper.CreateDomeButton(group, "BtnCast", Tone.Ocean, OnCastClicked, castD, 10f);
+            var castGo = btnCast.gameObject;
+            var castRt = (RectTransform)castGo.transform;
             castRt.anchorMin = castRt.anchorMax = new Vector2(0.5f, 0.5f);
-            castRt.sizeDelta = new Vector2(castD, castD);
-            castRt.anchoredPosition = Vector2.zero;
-            var castImg = castGo.AddComponent<Image>();
-            UIStyleHelper.ApplySprite(castImg, UIStyleHelper.CastCircleSprite, Image.Type.Simple);
-            castGo.AddComponent<PressBounce>();
-            btnCast = castGo.AddComponent<Button>();
-            btnCast.targetGraphic = castImg;
-            btnCast.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); OnCastClicked(); });
-            var castIco = UIStyleHelper.CreateIcon(castRt, "Ico", "ico_rod", 40f, Color.white);
+            castRt.anchoredPosition = new Vector2(0f, 4f);
+            var castFace = (RectTransform)castRt.Find("Face");
+            var castIco = UIStyleHelper.CreateIcon(castFace, "Ico", "ico_rod", 42f, Color.white);
             castIco.rectTransform.anchorMin = castIco.rectTransform.anchorMax = new Vector2(0.5f, 0.60f);
-            var castLbl = UIStyleHelper.CreateText(castRt, "Lbl", "Cast", UIStyleHelper.TextRole.H3, Color.white, TextAnchor.MiddleCenter);
+            var castLbl = UIStyleHelper.CreateText(castFace, "Lbl", "Cast", UIStyleHelper.TextRole.H3, Color.white, TextAnchor.MiddleCenter);
             castLbl.rectTransform.anchorMin = new Vector2(0.15f, 0.16f);
             castLbl.rectTransform.anchorMax = new Vector2(0.85f, 0.42f);
             castLbl.rectTransform.offsetMin = castLbl.rectTransform.offsetMax = Vector2.zero;
@@ -366,6 +361,7 @@ namespace DermagaLestari
             UIStyleHelper.StyleBoard(pCard);
             pCard.GetComponent<Image>().color = new Color(0.84f, 0.78f, 0.72f, 1f);
             pCard.GetComponent<Image>().raycastTarget = false;
+            UIStyleHelper.AddSoftShadow(pCard);
             previewCard = pCard.gameObject;
 
             previewFishImg = UIStyleHelper.CreateThumbnailImage(pCard, "Thumb", "Fish_Kembung", "ico_fish", 86f);

@@ -1,5 +1,10 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-06 (Cast 3D, bayangan, penunjuk uang toko)
+- Tombol Cast kini kubah 3D (`UIStyleHelper.CreateDomeButton`: dasar kuningan gelap, wajah enamel bergradasi, cincin, kilap, bayangan lembut; ikon dan teks ikut turun saat ditekan).
+- Bayangan lip keras seperti plakat Hari ditambahkan ke: gelembung teks tutorial, panah dan kotak kuning tutorial, kartu kompas "Cari gerombolan ikan" (`SeaHabitatCard`), dan cincin Eco.
+- Badge uang dan BBM di toko serta label harga "Rp..." pada kartu barang dibuat datar dan gelap dengan angka emas (`UIStyleHelper.FlattenToReadout`), supaya tidak dikira tombol papan.
+
 ## 2026-12-06 (kotak kuning tutorial dan tombol X)
 - Kotak kuning tutorial (`TutorialGuide.PointAt`) berada di kanvas paling atas, jadi sebelumnya tetap melayang di atas jendela lain (contoh: Buku Saku dibuka di atas kartu tangkapan, kotak menunjuk tombol Simpan yang tertutup). Kini `IsCovered` memeriksa lewat raycast UI: bila target tertutup jendela lain, kotak dan panah disembunyikan dan teks petunjuk tetap tampil dengan tambahan "Tutup jendela ini dulu."
 - Diuji bila pemain tidak mengikuti petunjuk: kartu tangkapan lalu buka Buku Saku (kotak hilang), target di dalam daftar scroll (digulir ke target, kotak hilang bila keluar jendela), menu jeda terbuka (kotak hilang).

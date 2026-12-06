@@ -20,7 +20,7 @@ namespace DermagaLestari
         static void ResetStatics() => BookChecked = false;
 
         Canvas canvas;
-        RectTransform ring, arrow, bubble;
+        RectTransform ring, arrow, arrowShadow, bubble;
         TextMeshProUGUI bubbleTxt;
         float t;
         string scrolledTo = "";
@@ -38,6 +38,11 @@ namespace DermagaLestari
             ri.color = new Color(1f, 0.85f, 0.25f, 1f);
             ri.raycastTarget = false;
 
+            var rs = ring.gameObject.AddComponent<Shadow>(); // hard lip under the ring, like the day plaque
+            rs.effectColor = new Color(0.02f, 0.015f, 0.01f, 0.6f); rs.effectDistance = new Vector2(0f, -4f); rs.useGraphicAlpha = false;
+
+            var asd = UIStyleHelper.CreateIcon(canvas.transform, "ArrowShadow", "ico_arrow_right", 46f, new Color(0.02f, 0.015f, 0.01f, 0.6f));
+            arrowShadow = asd.rectTransform;
             var a = UIStyleHelper.CreateIcon(canvas.transform, "Arrow", "ico_arrow_right", 46f, new Color(1f, 0.85f, 0.25f, 1f));
             arrow = a.rectTransform;
             arrow.localEulerAngles = new Vector3(0f, 0f, -90f); // points down
@@ -47,10 +52,22 @@ namespace DermagaLestari
             UIStyleHelper.ApplySprite(bubble.GetComponent<Image>(), UIStyleHelper.PillSprite);
             bubble.GetComponent<Image>().raycastTarget = false;
             bubble.anchorMin = bubble.anchorMax = new Vector2(0.5f, 0.5f);
+            UIStyleHelper.AddSoftShadow(bubble);
             bubbleTxt = UIStyleHelper.CreateBodyText(bubble, "Txt", "", TextAnchor.MiddleCenter, Color.white);
             bubbleTxt.rectTransform.offsetMin = new Vector2(24f, 6f);
             bubbleTxt.rectTransform.offsetMax = new Vector2(-24f, -6f);
             Show(false);
+        }
+
+        // the arrow's shadow follows it (position, tilt, visibility) a few pixels lower
+        void LateUpdate()
+        {
+            if (arrowShadow == null || arrow == null) return;
+            bool on = arrow.gameObject.activeSelf;
+            if (arrowShadow.gameObject.activeSelf != on) arrowShadow.gameObject.SetActive(on);
+            if (!on) return;
+            arrowShadow.localEulerAngles = arrow.localEulerAngles;
+            arrowShadow.anchoredPosition = arrow.anchoredPosition + new Vector2(0f, -5f);
         }
 
         void Show(bool on)

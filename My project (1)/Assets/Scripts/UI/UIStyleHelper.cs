@@ -1095,6 +1095,58 @@ namespace DermagaLestari
             return btn;
         }
 
+        /// <summary>Big round primary button (the CAST wheel; user 2026-12-06: "tidak 3D"). Same layers as <see cref="CreateCircleButton"/>
+        /// but with a thick brass-dark base, a deep lip and a soft contact shadow, so it stands clearly off the screen. Icon and label
+        /// go inside the child "Face", which sinks onto the base when pressed.</summary>
+        public static Button CreateDomeButton(Transform parent, string name, Tone tone, UnityAction onClick, float diameter, float lip = 10f)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(diameter, diameter);
+            var hit = go.AddComponent<Image>();
+            hit.color = new Color(1f, 1f, 1f, 0f);
+
+            var soft = AddDecor(rt, "Shadow", SoftCircleSprite, new Color(0.02f, 0.015f, 0.01f, 0.55f));
+            soft.GetComponent<Image>().type = Image.Type.Simple;
+            soft.offsetMin = new Vector2(-12f, -lip - 20f); soft.offsetMax = new Vector2(12f, -lip + 2f);
+
+            var baseRt = AddDecor(rt, "Base", Circ3DFace, Color.Lerp(ToneBevel[(int)tone], Hex(0x5A4318), 0.45f));
+            baseRt.GetComponent<Image>().type = Image.Type.Simple;
+            baseRt.offsetMin = new Vector2(-4f, -lip - 4f); baseRt.offsetMax = new Vector2(4f, 4f);
+
+            var faceRt = AddDecor(rt, "Face", Circ3DFace, Color.white);
+            var img = faceRt.GetComponent<Image>();
+            img.type = Image.Type.Simple;
+            var grad = faceRt.gameObject.AddComponent<VerticalGradient>();
+            grad.top = Color.Lerp(ToneTop[(int)tone], Color.white, 0.12f); grad.bottom = ToneBottom[(int)tone];
+            if (Circ3DRim != null) AddDecor(faceRt, "Rim", Circ3DRim, Color.white).GetComponent<Image>().type = Image.Type.Simple;
+            if (Circ3DGloss != null) AddDecor(faceRt, "Gloss", Circ3DGloss, Color.white).GetComponent<Image>().type = Image.Type.Simple;
+
+            var pb = go.AddComponent<PressBounce>();
+            pb.sink = faceRt; pb.depth = lip * 0.8f;
+
+            var btn = go.AddComponent<Button>();
+            btn.targetGraphic = img;
+            btn.colors = InteractiveColors();
+            btn.onClick.AddListener(() => { GameEvents.RaiseSfx(SfxType.Click); onClick?.Invoke(); });
+            return btn;
+        }
+
+        /// <summary>Turns a plank-style badge or chip into a flat, dark read-out (a wallet display, not a button): no bevel, no
+        /// screws, no lift. Used where the wooden plate looked clickable (user 2026-12-06: the shop's currency badges).</summary>
+        public static void FlattenToReadout(Image bg, TextMeshProUGUI value = null)
+        {
+            if (bg == null) return;
+            var rt = bg.rectTransform;
+            for (int i = rt.childCount - 1; i >= 0; i--)
+                if (rt.GetChild(i).name.StartsWith("Fastener")) Object.Destroy(rt.GetChild(i).gameObject);
+            ApplySprite(bg, PillSprite);
+            bg.pixelsPerUnitMultiplier = 1f;
+            bg.color = new Color(0.05f, 0.07f, 0.09f, 0.92f);
+            if (value != null) value.color = GoldBrass;
+        }
+
         // ------------------------------------------------------------------ Circular Liquid Orbs & Gauges
         /// <summary>Reference #4 RPG glowing circular orb gauge with wood/brass bezel & vertical liquid level.</summary>
         public static OrbGauge CreateOrbGauge(Transform parent, string name, string iconName, Color liquidColor, float diameter = 88f, string caption = "")
@@ -1159,9 +1211,10 @@ namespace DermagaLestari
             root.SetParent(parent, false);
             root.sizeDelta = new Vector2(diameter, diameter);
 
-            var drop = AddDecor(root, "DropShadow", SoftCircleSprite, new Color(0.02f, 0.015f, 0.01f, 0.6f));
+            // hard-edged lip, the ring's own shape a few pixels lower: the same shadow as the day plaque (user 2026-12-06)
+            var drop = AddDecor(root, "DropShadow", CircleWoodSprite, new Color(0.02f, 0.015f, 0.01f, 0.55f));
             drop.GetComponent<Image>().type = Image.Type.Simple;
-            drop.offsetMin = new Vector2(-2f, -7f); drop.offsetMax = new Vector2(2f, -1f);   // just under the ring, like the lip under the buttons
+            drop.offsetMin = new Vector2(0f, -5f); drop.offsetMax = new Vector2(0f, -5f);
             var track = AddDecor(root, "Track", CircleWoodSprite, new Color(0.10f, 0.24f, 0.22f, 0.98f));   // deep sea glass under the dome
             track.GetComponent<Image>().type = Image.Type.Simple;
 
@@ -1425,6 +1478,7 @@ namespace DermagaLestari
                 c.rectTransform.anchoredPosition = new Vector2(14f, 0f);
                 pill.rectTransform.offsetMin = new Vector2(26f, 0f);
             }
+            if (!owned && badgeText.StartsWith("Rp")) FlattenToReadout(pRt.GetComponent<Image>(), pill); // a price is a label, not a second button
 
             if (onClick != null)
             {

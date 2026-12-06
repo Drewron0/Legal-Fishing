@@ -168,6 +168,9 @@ namespace DermagaLestari
             wl.childForceExpandWidth = false;
             hdrMoneyBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrMoney", "badge_coin_stack", Tone.Emerald, new Vector2(184f, 42f));
             hdrFuelBadge = UIStyleHelper.CreateIconBadge(walletRow, "HdrFuel", "ico_fuel", Tone.Ocean, new Vector2(136f, 42f));
+            // money and fuel are read-outs, not buttons: flat dark pills with gold figures, no plank or screws (user 2026-12-06)
+            UIStyleHelper.FlattenToReadout(hdrMoneyBadge.bg, hdrMoneyBadge.value);
+            UIStyleHelper.FlattenToReadout(hdrFuelBadge.bg, hdrFuelBadge.value);
 
             // ---------------------------------------------------------------- Mode 0: text + centred action list
             stdModeRoot = Box(modalBody, "StdMode", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
