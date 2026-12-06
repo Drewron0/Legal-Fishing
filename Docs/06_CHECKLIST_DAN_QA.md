@@ -109,7 +109,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Teks Bahasa Indonesia terbaca di `1920x1080`, `1600x900`, dan `1280x720`
 - [x] Tutorial Hari 1: kartu petunjuk 5 langkah (melaut -> kemudi & lempar -> SPASI zona hijau -> sortir -> TPI & tidur), ikut langkah pemain
 - [x] Tutorial per alat (08 bagian 12): dialog Pak Haji Sabar sebelum lemparan pertama joran (4 baris) dan pancing ulur (3 baris), disimpan `rodTutorialSeen` / `handlineTutorialSeen`; diuji Play Mode 2026-12-03
-- [ ] Latihan per alat (putaran tidak bisa gagal) dan tombol Cara main di panel perlengkapan
+- [x] Latihan per alat (putaran tidak bisa gagal) dan tombol Cara main di panel perlengkapan ("?" di kartu alat toko, dicek di Play 2026-12-07, `Practice_Rounds_Cannot_Be_Lost_For_Any_Minigame`)
 - [x] Layar ending penuh (judul, tag AKHIR BAIK/BURUK, 4 pill statistik, CTA) + kredit bergulir. Isi nama tim di `DockModalsController.CreditsTeam`
 
 ### I. Audio & feedback (Pemilik: C)
@@ -520,7 +520,7 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] 2026-12-06: jarak tombol >= 10 px diaudit semua state; pilihan dialog diberi jarak; Larasati/Sari makin dewasa dengan kerudung berlapis.
 - [x] Pohon bakau Dermaga berdiri di dasar laut (tidak melayang).
 - [x] Pulang pertama kali tidak membuka menu utama; dialog tidak menumpuk di atas menu utama dan tidak saling menimpa.
-- [ ] Kredit "Human Base Meshes, Blender Studio (CC0)" masuk daftar sumber tugas.
+- [ ] Kredit "Human Base Meshes, Blender Studio (CC0)" masuk daftar sumber tugas. Di dalam game sudah ada di kredit ending; tinggal daftar sumber di dokumen tugas (milik tim).
 - [ ] Dosen mengizinkan base mesh pihak ketiga.
 
 ### Toko, Kejar, 4 laut 2026-12-07
@@ -528,7 +528,7 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] EditMode 29/29 (Kejar menang/kalah, Sentak sia-sia, semua umpan dan makanan terbeli, 4 laut).
 - [x] Play Mode: modal peta 4 kartu dengan foto, toko tab Makanan, minigame Kejar di Padang Lamun diperiksa lewat screenshot.
 - [ ] Dicek pemain: rasa minigame Kejar (kecepatan ikan, jendela Sentak), keseimbangan harga umpan/makanan baru, Palung Dalam terkunci sampai mesin hemat + pelampung.
-- [ ] Foto laut Palung Dalam bisa diganti bila ingin lebih cerah (`DLCapture`, 800x450).
+- [x] Foto laut Palung Dalam dicerahkan (PNG 800x450, rata-rata kecerahan setara Terumbu Karang).
 - [x] Hitbox dermaga ikut label: kursor di label atau jalur label ke bangunan menyalakan tempat itu (diuji di kamera dermaga asli lewat `MatchUnderMouse` dan `LabelUnderMouse`); tombol Cast oranye dicek lewat screenshot.
 - [ ] Dicek pemain: arahkan kursor ke Papan KKP, label Papan KKP, dan jalur di atas papan; Penginapan tidak boleh menyala.
 - [x] Buritan kapal punya papan dan pagar belakang (dicek dari belakang dan serong di Unity); keterangan kartu peta satu baris.

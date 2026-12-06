@@ -9,7 +9,9 @@
 - Hitbox dermaga ikut label: tombol label yang menggantung (pil) dan jalur di antara label dan bangunan kini dihitung sebagai tempat itu (`DockInteractionController`: `Marker.stem`, `LabelUnderMouse`); kursor di label menyalakan tempat milik label itu, dan tempat yang lebih dekat kamera menang atas rumah jauh yang kotaknya menjangkau di belakang label (Penginapan tidak lagi mengambil Papan KKP). Tombol Cast jadi oranye (`Tone.Amber`).
 - Buritan KM Harapan II tidak lagi kosong: objek baru `Boat_SternRail` di `Blender/Boat_KMHarapanII.blend` (papan belakang biru dengan strip putih, balok kayu di atasnya, tiang sudut, celah untuk tuas mesin) dan bidang transom dicat biru. Diedit langsung di file Blender (bukan lewat generator) lalu diekspor dengan `ekspor_ke_unity.py`, scene dibangun ulang.
 - Keterangan kartu laut dipendekkan jadi satu baris (`MapDef.shortNote`) dan tidak membungkus lagi.
-- EditMode 29/29. Catatan: tes membeli barang memanggil `SaveManager.Save`, jadi menimpa save pengembangan.
+- Cara main dan latihan per alat: tombol "?" di kiri bawah kartu joran, pancing ulur, dan tonda di toko (tab Alat & BBM) membuka penjelasan Pak Haji Sabar (`GameHUDController.HowToLines`, dipakai juga tutorial lemparan pertama), lalu pilihan "Coba latihan". Latihan = `FishingSession.BeginPractice`: minigame asli di dermaga, ikan tenang, tidak bisa gagal (progres dan jatah meleset terkunci), tidak ada tangkapan, tanpa energi, umpan, reputasi, atau Fishdex.
+- Foto Palung Dalam dicerahkan (gamma dan kecerahan pada PNG, rata-rata 0,46 jadi 0,55). Kredit ending menyebut Human Base Meshes, Blender Studio (CC0).
+- EditMode 31/31. Catatan: tes membeli barang memanggil `SaveManager.Save`, jadi menimpa save pengembangan.
 
 ## 2026-12-06 (Cast 3D, bayangan, penunjuk uang toko)
 - Tombol Cast kini kubah 3D (`UIStyleHelper.CreateDomeButton`: dasar kuningan gelap, wajah enamel bergradasi, cincin, kilap, bayangan lembut; ikon dan teks ikut turun saat ditekan).
