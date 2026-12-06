@@ -62,6 +62,9 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bbf5a28c0c7bd0a4ab190cca04994f0f, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 4900929720632596942}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bbf5a28c0c7bd0a4ab190cca04994f0f, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 8601659946712781966}
   m_SourcePrefab: {fileID: 100100000, guid: bbf5a28c0c7bd0a4ab190cca04994f0f, type: 3}
 --- !u!1 &5713239212287376659 stripped
@@ -69,6 +72,18 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: bbf5a28c0c7bd0a4ab190cca04994f0f, type: 3}
   m_PrefabInstance: {fileID: 4866395698493751362}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4900929720632596942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5713239212287376659}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7406254919bfb874bb32fdee3d8f420e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DermagaLestari.World::DermagaLestari.World.NpcIdle
 --- !u!136 &8601659946712781966
 CapsuleCollider:
   m_ObjectHideFlags: 0
