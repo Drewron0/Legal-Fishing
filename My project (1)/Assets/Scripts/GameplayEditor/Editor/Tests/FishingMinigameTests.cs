@@ -196,6 +196,35 @@ namespace DermagaLestari.Tests
             Assert.IsNotNull(GameDatabase.GetMap("deep_trench"));
             Assert.IsTrue(GameDatabase.LivesIn(GameDatabase.GetSpecies("fish_baronang"), "seagrass_bay"));
         }
+
+        [Test]
+        public void Practice_Rounds_Cannot_Be_Lost_For_Any_Minigame()
+        {
+            foreach (var gearId in new[] { "gear_rod_bamboo", "gear_handline", "gear_troll_basic" })
+            {
+                var gear = GameDatabase.GetGear(gearId);
+                Assert.IsNotNull(gear, gearId);
+                var f = new FishingSession();
+                Assert.IsTrue(f.BeginPractice(gear, new System.Random(5)), gearId);
+                Assert.IsTrue(f.Practice && f.IsActive, gearId);
+                for (int i = 0; i < 6000; i++) { f.Holding = false; f.Steer = 0f; f.Tick(0.02f); } // two minutes of doing nothing
+                for (int i = 0; i < 12; i++) f.PressTiming(); // handline: a dozen presses, most of them misses
+                Assert.IsTrue(f.IsActive || !f.LastCaught, gearId + ": practice must not end as a catch");
+                Assert.IsTrue(f.Misses < FishingSession.MaxMisses, gearId);
+            }
+        }
+
+        [Test]
+        public void A_Real_Cast_Is_Never_A_Practice_Round()
+        {
+            var s = GameState.CreateNew();
+            var f = new FishingSession();
+            f.BeginPractice(GameDatabase.GetGear("gear_rod_bamboo"), new System.Random(1));
+            Assert.IsTrue(f.Practice);
+            f.CutLineReleaseEarly(s); // ends the practice round
+            f.PreparePreRolledCatch(s, GameDatabase.GetMap("coral_reef"), GameDatabase.GetGear("gear_rod_bamboo"), "", new System.Random(2), "");
+            Assert.IsFalse(f.Practice);
+        }
     }
 }
 #endif

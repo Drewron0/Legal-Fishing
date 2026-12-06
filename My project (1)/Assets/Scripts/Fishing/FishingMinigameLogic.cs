@@ -36,6 +36,8 @@ namespace DermagaLestari
         public float Tension01 { get; private set; }
         public bool IsActive { get; private set; }
         public string ActiveGearId { get; private set; }
+        /// <summary>Practice round (Cara main in the shop): the fish cannot escape, nothing is caught, no energy or bait is used.</summary>
+        public bool Practice { get; private set; }
 
         // Timing
         public float YellowStart { get; private set; }
@@ -222,7 +224,20 @@ namespace DermagaLestari
             SweetSpotStart = GreenZoneStart;
 
             IsActive = true;
+            Practice = false;
             return PendingFish;
+        }
+
+        /// <summary>Starts a practice round of <paramref name="gear"/>'s minigame on a calm Terumbu Karang fish. It cannot be lost
+        /// and gives nothing: <see cref="Complete"/> ends it with a short message instead of a catch.</summary>
+        public bool BeginPractice(GearDef gear, System.Random rng = null)
+        {
+            var map = GameDatabase.GetMap("coral_reef");
+            if (gear == null || map == null || IsActive) return false;
+            if (PreparePreRolledCatch(null, map, gear, "", rng, "") == null) return false;
+            Practice = true;
+            FightStrength = 0.85f;
+            return IsActive;
         }
 
         void PlaceTimingZone()
@@ -323,6 +338,7 @@ namespace DermagaLestari
             bool inside = InZone;
             bool grace = dashTimer < 1f; // the first second never drains: time to find the fish
             Progress01 = Mathf.Clamp01(Progress01 + (inside ? 0.28f : (grace ? 0f : -0.15f)) * dt);
+            if (Practice) Progress01 = Mathf.Max(Progress01, 0.2f); // a practice round cannot be lost
             if (!inside) slipped = true;
             Tension01 = Mathf.MoveTowards(Tension01, inside ? 0.3f : 0.85f, dt * 1.5f);
 
@@ -368,6 +384,7 @@ namespace DermagaLestari
             bool inside = InZone;
             bool grace = dashTimer < 1.2f;
             Progress01 = Mathf.Clamp01(Progress01 + (inside ? 0.20f : (grace ? 0f : -0.14f)) * dt);
+            if (Practice) Progress01 = Mathf.Max(Progress01, 0.2f);
             if (!inside) slipped = true;
             Tension01 = Mathf.MoveTowards(Tension01, inside ? 0.3f : 0.85f, dt * 1.5f);
 
@@ -408,6 +425,7 @@ namespace DermagaLestari
             if (r == 1)
             {
                 Misses++;
+                if (Practice) Misses = Mathf.Min(Misses, MaxMisses - 1); // never the last chance in practice
                 if (Round > 0) Results[--Round] = 0;
                 if (Misses >= MaxMisses) { Complete(false, false, "Tiga kali meleset, ikan lepas. Hentak saat pelampung di zona kuning atau hijau."); return r; }
                 GameEvents.RaiseToast($"Meleset! Satu hentakan hilang ({MaxMisses - Misses} kesempatan lagi).", ToastType.Warn);
@@ -435,6 +453,14 @@ namespace DermagaLestari
         void Complete(bool success, bool gradeA, string failMessage = null)
         {
             IsActive = false;
+            if (Practice)
+            {
+                PendingFish = null;
+                LastCaught = false;
+                GameEvents.RaiseSfx(SfxType.Success);
+                GameEvents.RaiseToast(gradeA ? "Latihan selesai, sempurna! Putaran ini tidak dihitung." : "Latihan selesai. Putaran ini tidak dihitung.", ToastType.Success);
+                return;
+            }
             LastCaught = success;
             if (!success)
             {
@@ -483,6 +509,7 @@ namespace DermagaLestari
         {
             if (!IsActive) return;
             IsActive = false;
+            if (Practice) { PendingFish = null; GameEvents.RaiseToast("Latihan dihentikan.", ToastType.Info); return; }
             bool wasProtected = PendingFish != null && (PendingFish.status == FishLegalStatus.ProtectedSpecies || PendingFish.status == FishLegalStatus.CitesRestricted);
             PendingFish = null;
 

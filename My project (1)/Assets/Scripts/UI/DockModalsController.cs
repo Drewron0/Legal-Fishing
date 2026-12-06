@@ -835,6 +835,16 @@ namespace DermagaLestari
                         UIStyleHelper.GetGearSprite(gear.id, gear.iconKey), badge, bt, equipped, owned,
                         () => { EconomyManager.BuyGear(s, gear.id); PopulateShopGrid(); });
                     AttachShopHint(gearTile, gear.description);
+                    if (GameHUDController.HasHowTo(gear)) // "?" = Cara main: the explanation and a practice round (no loss, no cost)
+                    {
+                        var how = UIStyleHelper.CreateButton(gearTile, "HowTo", "?", Tone.Ocean,
+                            () => GameHUDController.Instance.ShowGearHowTo(gear), new Vector2(38f, 38f));
+                        var hrt = (RectTransform)how.transform;
+                        hrt.anchorMin = hrt.anchorMax = Vector2.zero;
+                        hrt.pivot = Vector2.zero;
+                        hrt.anchoredPosition = new Vector2(8f, 8f);
+                        AttachShopHint(hrt, $"Cara main {gear.name}: penjelasan Pak Haji Sabar dan latihan yang tidak bisa gagal, tanpa energi atau umpan.");
+                    }
                 }
                 AddConsumableTile(s, "cons_ice_block", s.GetStock("cons_ice_block"));
                 AddConsumableTile(s, "cons_guide_kkp", 0);
@@ -1264,7 +1274,7 @@ namespace DermagaLestari
                 "<size=18><color=#CBB799>Proyek mata kuliah</color></size>\nComputer Graphic, Semester 5\n\n" +
                 $"<size=18><color=#CBB799>Dosen pengampu</color></size>\n{lecturers}\n\n" +
                 $"<size=18><color=#CBB799>Tim pengembang</color></size>\n{team}\n\n" +
-                "<size=18><color=#CBB799>Model 3D & tekstur</color></size>\nDibuat prosedural dengan Python di Blender\n\n" +
+                "<size=18><color=#CBB799>Model 3D & tekstur</color></size>\nDibuat prosedural dengan Python di Blender\nBasis tubuh NPC: Human Base Meshes, Blender Studio (CC0)\n\n" +
                 "<size=18><color=#CBB799>Engine & teknologi</color></size>\nUnity 6 (URP), shader air Gerstner, TextMeshPro, Input System\n\n" +
                 "<size=18><color=#CBB799>Rujukan hukum perikanan</color></size>\nUU No. 31/2004 jo. 45/2009 tentang Perikanan, UU No. 6/2023 (Cipta Kerja)\nPermen KP No. 36/2023, CITES Appendix II\n\n\n" +
                 "<i>\"Laut yang lestari adalah warisan untuk anak cucu.\"</i>\n\n" +

@@ -395,7 +395,7 @@ namespace DermagaLestari
             // Draw 3D fishing line from Boat_RodTip into water while fishing minigame is active
             if (fishingLine != null)
             {
-                bool activeLine = GameManager.Instance != null && GameManager.Instance.ActiveFishing != null && GameManager.Instance.ActiveFishing.IsActive && playerBoatRoot != null;
+                bool activeLine = GameManager.Instance != null && GameManager.Instance.ActiveFishing != null && GameManager.Instance.ActiveFishing.IsActive && !GameManager.Instance.ActiveFishing.Practice && playerBoatRoot != null;
                 fishingLine.enabled = activeLine;
                 if (activeLine)
                 {

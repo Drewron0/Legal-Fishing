@@ -827,7 +827,7 @@ namespace DermagaLestari
                                || (MainMenuAndPauseUI.Instance != null && MainMenuAndPauseUI.Instance.IsOverlayOpen);
             bool fishing = gm.ActiveFishing != null && gm.ActiveFishing.IsActive;
             bool fishingFocus = fishing || catchPanel.activeSelf || measurePanel.activeSelf || wrapperPanel.activeSelf;
-            if (dockBar != null) dockBar.SetActive(!gm.State.IsAtSea && !overlayOpen);
+            if (dockBar != null) dockBar.SetActive(!gm.State.IsAtSea && !overlayOpen && !fishing); // not behind a practice round
             if (seaControls != null) seaControls.SetActive(!overlayOpen && !fishingFocus);
 
             var bridge = WorldVisualBridge.Instance;
@@ -891,8 +891,13 @@ namespace DermagaLestari
             var boatMover = FindAnyObjectByType<BoatMovementAndScouting>();
             string habitatSpeciesId = boatMover != null ? boatMover.GetNearestHabitatSpeciesId() : "";
             if (gm.TryStartCast(patrolNear, habitatSpeciesId) && gm.ActiveFishing.IsActive)
+                ShowMinigamePanel(gm.ActiveFishing);
+        }
+
+        /// <summary>Opens the minigame panel for the session that just started (a real cast or a practice round).</summary>
+        void ShowMinigamePanel(FishingSession f)
+        {
             {
-                var f = gm.ActiveFishing;
                 reelHeld = false;
                 bool tracking = f.Kind == MinigameKind.Tracking, chase = f.Kind == MinigameKind.Chase;
                 steerLeftHeld = steerRightHeld = false;
@@ -901,6 +906,7 @@ namespace DermagaLestari
                 mgChaseRoot.SetActive(chase);
                 if (btnReelLabel != null) btnReelLabel.text = chase ? "Sentak (Spasi)" : "Tarik (Spasi)";
                 mgTitleTxt.text = tracking ? "Joran: Putar Gulungan" : chase ? "Tali Troll: Kejar Ikan" : "Pancing Ulur: Hentak 3 Kali"; // the gear picks the minigame
+                if (f.Practice) mgTitleTxt.text += " (Latihan)";
                 var spc = f.PendingFish != null ? GameDatabase.GetSpecies(f.PendingFish.speciesId) : null;
                 mgCenterFish.sprite = UIStyleHelper.GetThumbnail(spc != null ? spc.modelId : "", "ico_fish");
                 mgHintTxt.text = (tracking
@@ -908,8 +914,8 @@ namespace DermagaLestari
                     : chase ? "A/D atau tombol panah: geser umpan ke bawah ikan. Spasi saat cincin merah menutup."
                     : "Spasi saat pelampung di kuning atau hijau, 3 kali. Meleset -1.") // fits two lines with the pull style (QA 2026-12-04)
                     + "\n" + DescribePullStyle(f.CurrentPullStyle)
-                    + (f.BaitCalm < 0.9f ? "  |  umpan favorit" : f.BaitCalm > 1f ? "  |  tanpa umpan: liar" : "")
-                    + (f.FightStrength > 1.07f ? "  |  ikan besar" : "");
+                    + (f.Practice ? "  |  latihan, tidak bisa gagal" : f.BaitCalm < 0.9f ? "  |  umpan favorit" : f.BaitCalm > 1f ? "  |  tanpa umpan: liar" : "")
+                    + (!f.Practice && f.FightStrength > 1.07f ? "  |  ikan besar" : "");
                 minigamePanel.SetActive(true);
                 UpdateMinigameVisuals(f);
             }
@@ -1070,6 +1076,68 @@ namespace DermagaLestari
             AskPlaceTrap(drop);
         }
 
+        /// <summary>Pak Haji Sabar's explanation of one minigame (the first-cast tutorial and the shop's Cara main share it).</summary>
+        static DialogueLine[] HowToLines(FishingMethod method)
+        {
+            const string who = "Pak Haji Sabar";
+            switch (method)
+            {
+                case FishingMethod.Rod:
+                    return new[]
+                    {
+                        new DialogueLine("sabar", who, "Joran itu soal gulungan. Lempar dulu, lalu tunggu sampai ikan menyambar umpan."),
+                        new DialogueLine("sabar", who, "Busur hijau di lingkaran itu tarikanmu. Tahan Spasi untuk menggeser busur, lepas supaya busur kembali."),
+                        new DialogueLine("sabar", who, "Jaga ikan tetap di dalam busur hijau, cincin emas akan penuh. Kalau ikan lepas dari busur terlalu lama, ia kabur."),
+                        new DialogueLine("sabar", who, "Ikan besar dan ikan tanpa umpan lebih liar. Umpan favoritnya membuat ikan lebih tenang.")
+                    };
+                case FishingMethod.Handline:
+                    return new[]
+                    {
+                        new DialogueLine("sabar", who, "Pancing ulur tidak pakai gulungan. Talinya kamu pegang sendiri, jadi yang penting waktu menghentak."),
+                        new DialogueLine("sabar", who, "Perhatikan pelampung. Tekan Spasi saat pelampung di kuning atau hijau. Hijau paling bagus."),
+                        new DialogueLine("sabar", who, "Tiga hentakan yang kena, ikan naik. Hentakan meleset mengurangi satu hentakan, dan ikan baru lepas setelah tiga kali meleset.")
+                    };
+                case FishingMethod.Troll:
+                    return new[]
+                    {
+                        new DialogueLine("sabar", who, "Tali troll diseret di belakang perahu. Ikan menyambar umpan buatan, lalu berenang ke kiri dan kanan."),
+                        new DialogueLine("sabar", who, "Geser umpan ke bawah ikan dengan A dan D, atau dua tombol bulat di layar. Arus laut ikut mendorong umpanmu."),
+                        new DialogueLine("sabar", who, "Kadang ikan melesat dan cincin merah muncul di sekelilingnya. Tekan Spasi sebelum cincin menutup, saat umpan tepat di bawah ikan."),
+                        new DialogueLine("sabar", who, "Sentakan yang kena mengisi tali dengan cepat. Sentakan sia-sia mengunci tombol sebentar, dan kalau umpan lepas dari ikan terlalu lama, ia kabur.")
+                    };
+            }
+            return null;
+        }
+
+        /// <summary>True for gear whose minigame can be explained and practised (rod, handline, troll).</summary>
+        public static bool HasHowTo(GearDef gear) => gear != null && HowToLines(gear.method) != null;
+
+        /// <summary>Shop "Cara main": the explanation for this gear, then a choice to try a practice round that cannot be lost.</summary>
+        public void ShowGearHowTo(GearDef gear)
+        {
+            var lines = gear != null ? HowToLines(gear.method) : null;
+            if (lines == null) return;
+            GameEvents.RaiseDialogue(new DialogueRequest
+            {
+                nodeId = "CARA_MAIN",
+                lines = lines,
+                choices = new[]
+                {
+                    new DialogueChoice("Coba latihan (tidak bisa gagal)", () => StartPractice(gear)),
+                    new DialogueChoice("Tutup", null)
+                }
+            });
+        }
+
+        /// <summary>A practice round at the dock: the real minigame panel, a calm fish, nothing caught, no energy or bait used.</summary>
+        public void StartPractice(GearDef gear)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.ActiveFishing == null || gm.ActiveFishing.IsActive) return;
+            if (modals != null) modals.Close();
+            if (gm.ActiveFishing.BeginPractice(gear)) ShowMinigamePanel(gm.ActiveFishing);
+        }
+
         /// <summary>First cast with a rod or a handline: Pak Haji Sabar explains that gear's minigame in a few lines,
         /// then the cast goes ahead (Docs/08 bagian 12). Returns true while the explanation is showing.</summary>
         bool ShowGearTutorialIfNew()
@@ -1077,41 +1145,11 @@ namespace DermagaLestari
             var st = GameManager.Instance.State;
             var gear = GameDatabase.GetGear(st.equippedGearId);
             if (gear == null) return false;
-            const string who = "Pak Haji Sabar";
             DialogueLine[] lines;
             string node;
-            if (gear.method == FishingMethod.Rod && !st.rodTutorialSeen)
-            {
-                node = "TUTORIAL_JORAN";
-                lines = new[]
-                {
-                    new DialogueLine("sabar", who, "Joran itu soal gulungan. Lempar dulu, lalu tunggu sampai ikan menyambar umpan."),
-                    new DialogueLine("sabar", who, "Busur hijau di lingkaran itu tarikanmu. Tahan Spasi untuk menggeser busur, lepas supaya busur kembali."),
-                    new DialogueLine("sabar", who, "Jaga ikan tetap di dalam busur hijau, cincin emas akan penuh. Kalau ikan lepas dari busur terlalu lama, ia kabur."),
-                    new DialogueLine("sabar", who, "Ikan besar dan ikan tanpa umpan lebih liar. Umpan favoritnya membuat ikan lebih tenang.")
-                };
-            }
-            else if (gear.method == FishingMethod.Handline && !st.handlineTutorialSeen)
-            {
-                node = "TUTORIAL_ULUR";
-                lines = new[]
-                {
-                    new DialogueLine("sabar", who, "Pancing ulur tidak pakai gulungan. Talinya kamu pegang sendiri, jadi yang penting waktu menghentak."),
-                    new DialogueLine("sabar", who, "Perhatikan pelampung. Tekan Spasi saat pelampung di kuning atau hijau. Hijau paling bagus."),
-                    new DialogueLine("sabar", who, "Tiga hentakan yang kena, ikan naik. Hentakan meleset mengurangi satu hentakan, dan ikan baru lepas setelah tiga kali meleset.")
-                };
-            }
-            else if (gear.method == FishingMethod.Troll && !st.trollTutorialSeen)
-            {
-                node = "TUTORIAL_TROLL";
-                lines = new[]
-                {
-                    new DialogueLine("sabar", who, "Tali troll diseret di belakang perahu. Ikan menyambar umpan buatan, lalu berenang ke kiri dan kanan."),
-                    new DialogueLine("sabar", who, "Geser umpan ke bawah ikan dengan A dan D, atau dua tombol bulat di layar. Arus laut ikut mendorong umpanmu."),
-                    new DialogueLine("sabar", who, "Kadang ikan melesat dan cincin merah muncul di sekelilingnya. Tekan Spasi sebelum cincin menutup, saat umpan tepat di bawah ikan."),
-                    new DialogueLine("sabar", who, "Sentakan yang kena mengisi tali dengan cepat. Sentakan sia-sia mengunci tombol sebentar, dan kalau umpan lepas dari ikan terlalu lama, ia kabur.")
-                };
-            }
+            if (gear.method == FishingMethod.Rod && !st.rodTutorialSeen) { node = "TUTORIAL_JORAN"; lines = HowToLines(FishingMethod.Rod); }
+            else if (gear.method == FishingMethod.Handline && !st.handlineTutorialSeen) { node = "TUTORIAL_ULUR"; lines = HowToLines(FishingMethod.Handline); }
+            else if (gear.method == FishingMethod.Troll && !st.trollTutorialSeen) { node = "TUTORIAL_TROLL"; lines = HowToLines(FishingMethod.Troll); }
             else return false;
 
             GameEvents.RaiseDialogue(new DialogueRequest
