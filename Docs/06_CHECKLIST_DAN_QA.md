@@ -561,3 +561,11 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] Perbaikan model (Toko, Penginapan, perahu nelayan, tiang papan KKP, camar) dan tata letak (semak, kelapa, meja sortir, kapal patroli) dicek di Play Mode setelah Full Rebuild; hitbox "Papan KKP" ikut pindah.
 - [ ] Ukur ulang fps dermaga saat laptop lengang (2026-12-07: 122-129 fps, patokan ~170; A/B tanpa tambahan tidak lebih cepat).
 - [ ] Dicek pemain: rasa kamera (kecepatan seret, zoom, tur) dan isi kartu model.
+
+### Cerita 3D tahap 1 2026-12-07
+
+- [x] EditMode 51/51 (4 tes baru pilih dan sampel bidikan); QA runner 91 lulus / 0 gagal; build 0 error; `-uiclicktest` 6/6; 0 Exception.
+- [x] Play Mode: 4 pembicara, bidikan radio, narator, kapal pukat; dialog saat pulang dari laut; menu utama di tengah dialog; pilihan beruntun; keluar Jelajah saat dialog datang; tutorial tetap biasa; Play-Stop-Play.
+- [x] Peluncuran pertama tanpa save menampilkan cerita pembuka Hari 1.
+- [ ] Dicek pemain: kecepatan luncur kamera, kecepatan ketik, dan bingkai tiap bidikan.
+- [ ] Rapikan label tombol HUD yang meluap di 720p ("Istirahat", "Tunggu", "Angkat"/"Pasang", keterangan zona karang).

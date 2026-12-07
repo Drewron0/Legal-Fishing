@@ -1,5 +1,14 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (cerita 3D tahap 1: kamera sinematik dan dialog gaya film)
+- Dialog cerita kini 3D: kamera meluncur ke pembicara (di laut: bidikan radio / narator, DAY3 baris pertama menyorot kapal pukat), potret 2D disembunyikan, bar hitam masuk, HUD memudar (toast tetap), teks mengetik (klik pertama menampilkan seluruh baris). Tutorial tetap kotak biasa.
+- Bidikan dibuat di Blender: `Blender/Cerita_Adegan.blend` (kamera `Shot_*` di bawah `Jangkar_*`), diekspor dengan teks `Ekspor_ke_Unity` ke `Resources/Story/StoryShots.json`. Kode (`WorldBridge/StoryDirector.cs`, `UI/DialogueCinema.cs`) hanya memutarnya. Petunjuk edit di `Blender/README.md`.
+- Pak Haji Sabar dan Mbak Sari diputar menghadap laut (`DLSceneBuilder`), sebelumnya membelakangi pemain.
+- Perbaikan bug lama: di komputer tanpa save, "Mulai berlayar" hanya menutup menu sehingga cerita pembuka Hari 1 tidak pernah tampil; sekarang memulai game baru.
+- EditMode 51/51; QA runner 91 lulus, 0 gagal, 1 tidak diuji (event acak); build 0 error; `-uiclicktest` 6/6 dari peluncuran pertama, 0 Exception. `-perflog` 1080p: Dock 117 / Reef 82-93 / Open Sea 171-173 / Padang Lamun 102-108 / Palung Dalam 177-181 fps (setara build sebelumnya).
+- Temuan audit teks (bukan dari perubahan ini, 720p): label "Istirahat", "Tunggu", "Angkat"/"Pasang", dan keterangan zona karang di peta meluap 1-9 piksel.
+- Belum: tahap 2 (rig 5 NPC + gestur) menunggu ulasan user.
+
 ## 2026-12-07 (papan nama pelampung, derek di Play Mode, build ulang)
 - Papan nama pemilik di pelampung bubu kini model Blender `Prop_BuoyTag` (`Environment_Corals_Trash.blend`, collection `DL_buoy_tag`: `BuoyTag_Pole` + `BuoyTag_Board`), bukan kotak dari kode. Game mewarnai papannya putih (pemain) atau oranye (nelayan lain) lewat `TrapFieldVisuals.AddNameBoard`; prefab terdaftar di `SpeciesPrefabRegistry.buoyTagPrefab`.
 - Play dari scene kosong (Editor masih "Untitled" setelah clone) kini langsung memuat scene lokasi tersimpan (`GameBootstrap.LoadGameSceneIfMissing`); dulu layar abu-abu sampai melaut lalu pulang.
