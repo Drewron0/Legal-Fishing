@@ -55,7 +55,7 @@ namespace DermagaLestari
             {
                 m.closedUntilDay = state.day + 2; // Closed for 1 full day (e.g. Day 1 -> closed Day 2 -> reopens Day 3)
                 m.closureReason = string.IsNullOrEmpty(reason) ? "Pelanggaran berulang" : reason;
-                GameEvents.RaiseToast($"Zona {def.name} DITUTUP sementara hingga Hari {m.closedUntilDay}: {m.closureReason}", ToastType.Danger);
+                GameEvents.RaiseToast($"Zona {def.name} ditutup sementara hingga Hari {m.closedUntilDay}: {m.closureReason}", ToastType.Danger);
             }
         }
 

@@ -1,5 +1,10 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (branch `feat/ui-refinement` milik GARYECH digabung ke riwayat main)
+- Jarak dan ukuran dari branch itu sudah dipakai sejak 2026-12-05. Sisanya diambil sekarang: 4 pesan toast tanpa huruf kapital penuh dan cek font di `DLTextAudit` (disesuaikan ke New Rocker / Domine / Special Elite).
+- Tidak diambil: pergantian font ke Barlow, aset font, setelan URP, dan dokumen gaya yang menyebut Barlow.
+- EditMode 58/58; audit teks menu utama 0 temuan, HUD dermaga 1 temuan lama (label "Istirahat" lebih lebar 2 unit).
+
 ## 2026-12-07 (cerita 3D tahap 3: adegan diperagakan, tanpa benda tembus)
 - 18 adegan di `Blender/Cerita_Adegan.blend` (`Adegan_*`), diputar `WorldBridge/CutscenePlayer.cs`: 4 ending, penyu (bom ikan, terjerat, dilepas / diselundupkan), hiu martil (tersangkut, dilepas / disimpan), klimaks Hari 6 (4 pilihan). Adegan pembuka tampil sebelum dialognya, adegan akibat sesudah pilihan; bisa dilewati (Lewati / Spasi).
 - Bebas tembus: klip `silang` NPC dibuat ulang (`cek_tembus.py` 0 gerak bermasalah); menu `Dermaga Lestari/QA/Cek Tembus Adegan Cerita` 18 adegan, 0 sentuhan.
