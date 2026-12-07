@@ -42,6 +42,22 @@ namespace DermagaLestari
             // named handler so a second Play session (no domain reload) does not add it twice
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
+
+            LoadGameSceneIfMissing(gm);
+        }
+
+        /// <summary>Play pressed in an empty or unrelated scene (a fresh clone opens Unity on "Untitled"): the HUD came up over a
+        /// grey sky with no world until the player sailed somewhere. Load the scene of the saved location instead.</summary>
+        static void LoadGameSceneIfMissing(GameManager gm)
+        {
+            var active = SceneManager.GetActiveScene();
+            if (GameObject.Find("World") != null) return; // a game scene is already open
+            string loc = gm != null && gm.State != null ? gm.State.currentLocation : "dock";
+            var map = loc == "dock" ? null : GameDatabase.GetMap(loc);
+            string target = map != null && !string.IsNullOrEmpty(map.sceneName) ? map.sceneName : "DockScene";
+            if (active.name == target || !Application.CanStreamedLevelBeLoaded(target)) return;
+            Debug.Log($"[Bootstrap] Scene '{active.name}' bukan scene game, memuat {target}.");
+            SceneManager.LoadScene(target);
         }
 
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
