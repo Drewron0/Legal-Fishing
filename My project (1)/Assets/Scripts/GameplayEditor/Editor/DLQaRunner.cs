@@ -770,6 +770,7 @@ namespace DermagaLestari.EditorTools
 
         static void ShowEnding(Action<GameState> prep)
         {
+            CutscenePlayer.Release();
             ResetEndingState();
             S.reputation = 60;
             prep(S);
@@ -777,6 +778,7 @@ namespace DermagaLestari.EditorTools
             memo["endId_" + res.id] = 1;
             lastEndingId = res.id; lastEndingTitle = res.title;
             GameEvents.RaiseEnding(res);
+            CutscenePlayer.Skip(); // the audit checks the card; the scenes have their own checks
         }
 
         static string lastEndingId = "", lastEndingTitle = "";

@@ -96,6 +96,8 @@ namespace DermagaLestari
 
         // Ending & credits
         GameObject endingRoot, creditsRoot;
+        Sprite endPlanks;
+        Color endPlankColor;
         TextMeshProUGUI endTitle, endBody, endCta, endTag, endEco, endRep, endViol, endDebt;
         RectTransform creditsContent;
         float creditsViewH;
@@ -1232,8 +1234,33 @@ namespace DermagaLestari
         {
             if (endingRoot == null) BuildEndingScreen();
             Close();
+            endingRoot.SetActive(false);
             SetHudVisible(false); // nothing of the HUD shows through the ending (tester 2026-11-30)
 
+            // the ending is acted out first, the card then stands over its last picture
+            bool shown = false;
+            System.Action show = () =>
+            {
+                if (shown) return;
+                shown = true;
+                ShowEndingCard(res);
+            };
+            // leaving halfway (main menu) still brings up the card, as before there were scenes
+            if (CutscenePlayer.Play(res.id, show, true, () => { SetEndingBackdrop(false); show(); })) return;
+            show();
+        }
+
+        void SetEndingBackdrop(bool overScene)
+        {
+            var image = endingRoot.GetComponent<Image>();
+            image.sprite = overScene ? null : endPlanks;
+            image.color = overScene ? new Color(0.02f, 0.05f, 0.09f, 0.55f) : endPlankColor;
+        }
+
+        void ShowEndingCard(EndingResult res)
+        {
+            SetHudVisible(false);
+            SetEndingBackdrop(CutscenePlayer.IsHolding);
             Tone tone = res.isGood ? Tone.Emerald : Tone.Crimson;
             endTitle.text = res.title;
             endTag.text = res.isGood ? "Akhir baik" : "Akhir buruk";
@@ -1267,6 +1294,8 @@ namespace DermagaLestari
             var bg = UIStyleHelper.CreatePlankBackdrop(modalCanvas.transform, "EndingScreen", 1f); // opaque
             bg.GetComponent<Image>().color = new Color(0.42f, 0.36f, 0.31f, 1f); // darker planks: the card is the focus
             endingRoot = bg.gameObject;
+            endPlanks = bg.GetComponent<Image>().sprite;
+            endPlankColor = bg.GetComponent<Image>().color;
 
             var card = UIStyleHelper.CreatePanel(bg, "EndingCard", UIStyleHelper.NavyCard,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 660f));
@@ -1311,13 +1340,15 @@ namespace DermagaLestari
             UIStyleHelper.CreateButton(row, "BtnCredits", "Kredit", Tone.Slate, OpenCredits, new Vector2(220, 54), Color.white, "ico_star");
             UIStyleHelper.CreateButton(row, "BtnFreePlay", "Mode bebas", Tone.Emerald, () =>
             {
-                EndingEvaluator.EnableFreePlay(GameManager.Instance.State);
                 endingRoot.SetActive(false);
+                CutscenePlayer.Release();
+                EndingEvaluator.EnableFreePlay(GameManager.Instance.State);
                 SetHudVisible(true);
             }, new Vector2(240, 54), Color.white, "ico_sail");
             UIStyleHelper.CreateButton(row, "BtnNewGame", "Main baru", Tone.Ocean, () =>
             {
                 endingRoot.SetActive(false);
+                CutscenePlayer.Release();
                 SetHudVisible(true);
                 GameManager.Instance.StartNewGame();
             }, new Vector2(220, 54), Color.white, "ico_play");
