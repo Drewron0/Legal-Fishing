@@ -2,7 +2,9 @@
 
 ## 2026-12-07 (panduan belajar tanya jawab)
 - `Docs/15_PANDUAN_BELAJAR_TANYA_JAWAB.md`: alur Blender, impor Unity, grafika, gameplay, angka, hukum, bank pertanyaan, latihan.
-- Ditemukan saat menyusunnya, belum diperbaiki: Es Batu tidak berefek (`iceActiveThisTrip` tidak pernah diaktifkan); bom dan jaring tetap 1 ikan (`minYield`/`maxYield` tidak dibaca) padahal teks toko menyebut banyak.
+- Diperbaiki sesudahnya: es balok dipakai otomatis saat berangkat (Grade-A satu trip); jaring 2-4 ikan, bom 5-7 ikan tanpa minigame (diukur satu per satu).
+- Bom ternyata tidak pernah terpasang saat dibeli (tidak bisa dipakai pemain); kini terpasang, dan alat lama kembali setelah paket terakhir.
+- EditMode 60/60; alur beli, berangkat, bom, jaring, sandar diuji di Play Mode, save editor dikembalikan.
 - Dokumen hukum dan Q&A di root masih menyebut Pasal 100B sebagai sanksi administratif; teksnya mengatur pidana yang diperingan.
 
 ## 2026-12-07 (sisa checklist komputer, kecuali Mangrove)

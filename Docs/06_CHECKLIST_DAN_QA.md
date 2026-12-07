@@ -39,8 +39,8 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [x] Model prioritas A dari Docs/09 (2026-11-29): `Fish_Cakalang`, `Fish_Kuwe`, `Fish_Baronang`, `Fish_Kakatua`, `Fish_LobsterPasir`, `Fish_Rajungan`, `Gear_PancingUlur`, `Gear_JigCumi`, `Gear_Serok`, `Gear_Ganco` -> seluruh **18/18 spesies** aktif di `GameDatabase`, `SpeciesPrefabRegistry`, `CoralReefScene`, & `OpenSeaScene` (`DLSceneBuilder.cs`, `BoatMovementAndScouting.cs`)
 - [x] `Prop_NoticeBoard` (`AssetGenerator/Blender/dl_assets_gear.py` -> `Assets/Models/Prop_NoticeBoard.fbx`): papan informasi KKP beratap sirap dengan lentera & flyer perkamen, ditempatkan di dermaga (`Prop_NoticeBoard_KKP`, klik membuka Fishdex & Hukum KKP)
 - Optimasi atlas mata/sirip ikan: dilewati (keputusan user 2026-12-07). Fps sudah cukup, dan warna sirip/mata tetap bisa diubah per material di Blender.
-- [ ] Es Batu Balok bisa dibeli tetapi tidak berefek (Grade-A tidak aktif).
-- [ ] Bom dan jaring: teks toko menyebut banyak ikan, kode hanya memberi 1 lewat minigame.
+- [x] Es Batu Balok dipakai otomatis saat berangkat: tangkapan trip itu Grade-A (2026-12-07).
+- [x] Bom 5-7 ikan tanpa minigame, jaring 2-4 ikan; bom kini terpasang saat dibeli (2026-12-07).
 
 ### B. Scene Unity & dunia visual (Pemilik: C)
 - [x] `DockScene`, `CoralReefScene`, `OpenSeaScene` dibangun dari kode, masuk Build Settings, 0 error konsol

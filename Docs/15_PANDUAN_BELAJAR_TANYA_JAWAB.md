@@ -68,7 +68,7 @@ Cerita_Adegan.blend --> JSON kamera/adegan   |
 
 Isi yang bisa disebut: 65 model FBX, 65 prefab, 129 material, 19 model ikan dan satwa (18 bisa ditangkap,
 lumba-lumba hanya hiasan), 5 NPC bertulang, 5 scene (Dermaga, Terumbu Karang, Laut Lepas, Padang Lamun,
-Palung Dalam), 58 tes otomatis.
+Palung Dalam), 60 tes otomatis.
 
 ## 3. Aset Blender
 
@@ -281,6 +281,8 @@ kali kosong.
 | Pancing ulur | Hentak | 3 hentakan di zona; minimal 1 hijau; 3 meleset = lepas; 3 hijau = Grade-A |
 | Tonda | Kejar | arahkan umpan kiri-kanan; saat ikan menyambar, ketuk berulang sampai bilah penuh |
 | Bubu | pasang dan angkat | 3 ekor atau lebih membuka minigame derek |
+| Jaring rapat (ilegal) | Tahan | sekali berhasil, 2-4 ekor sekaligus, kebanyakan anakan |
+| Bom (ilegal) | tanpa minigame | 5-7 ekor langsung; tiap ekor tetap diukur dan diputuskan |
 
 Lima gaya tarikan: Steady, Darting, HeavyBottom, ThrashingGiant, SlowSteadyProtected. Pemain yang mengenali
 tarikan satwa dilindungi bisa memutus tali (+5 reputasi).
@@ -329,7 +331,7 @@ Akhir cerita, dicek berurutan (`EndingEvaluator.cs`):
 - Simpan: `JsonUtility` ke `Application.persistentDataPath/dermaga_lestari_save_v4.json`.
 - Klik bangunan: sinar dari kamera (`ScreenPointToRay`) dan physics raycast, setelah memastikan tidak kena UI.
 - Tabrakan kapal: `Physics.OverlapSphereNonAlloc` di posisi berikutnya; kerusakan menurut kecepatan.
-- Tes: Window > General > Test Runner > EditMode > Run All (58 tes: hukum, 4 rute akhir, minigame, bubu,
+- Tes: Window > General > Test Runner > EditMode > Run All (60 tes: hukum, 4 rute akhir, minigame, bubu,
   adegan).
 - `ResetStatics` ada di banyak kelas karena Enter Play Mode berjalan tanpa domain reload.
 
@@ -344,7 +346,7 @@ Akhir cerita, dicek berurutan (`EndingEvaluator.cs`):
 | BBM per unit | Rp1.000 (krisis Rp1.500) |
 | Utang Darma | pinjam Rp50.000, kembali Rp60.000, jadi Rp80.000 mulai hari 4 |
 | Ekolabel | reputasi >= 70 tanpa pelanggaran: TPI +25%, BBM -30% |
-| Grade-A | +15% harga |
+| Grade-A | +15% harga; es balok (Rp4.000, dipakai otomatis saat berangkat) membuat semua tangkapan trip itu Grade-A |
 | Radius radar patroli | Terumbu 25 m, Laut Lepas 35 m, Lamun 22 m, Palung 38 m (bom 3x) |
 | Lepas satwa dilindungi / ikan kecil | +8 / +3 reputasi |
 | Denda | ikan kecil 3.000; dilindungi 15.000; jaring 15.000; bom 60.000; sampah 2.000; tanpa pelampung (hari 3+) 5.000 |
@@ -468,13 +470,6 @@ karena FPS sudah cukup.
 Kalau tidak tahu: "Detail itu kami harus lihat di kodenya", lalu buka filenya. Jangan mengarang.
 
 ## 11. Jangan diucapkan
-
-Belum berjalan walau teks di game menyebutnya (per 2026-12-07; hapus baris ini bila sudah diperbaiki):
-
-| Teks di game | Kenyataan di kode | Saat demo |
-|---|---|---|
-| Es Batu Balok: tangkapan trip jadi Grade-A | es bisa dibeli tetapi tidak pernah dipakai (`iceActiveThisTrip` tidak pernah diaktifkan) | jangan beli es |
-| Bom: 5-7 ikan instan tanpa minigame; jaring: banyak ikan | `minYield`/`maxYield` tidak dibaca; tetap 1 ikan lewat minigame | jangan klaim hasil banyak |
 
 Klaim lama di `../DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md` yang sudah tidak benar:
 
