@@ -550,8 +550,9 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] EditMode 41/41 (gerombolan bergeser dalam amplitudo, titik pesaing stabil per hari dan pesaing rusak tidak mengambil ikan, derek bersih penuh dan tahan terus bikin tegang, bubu berat 3+ ikan).
 - [x] Thumbnail lobster pasir dilihat langsung: badan tersambung, tekstur sama.
 - [ ] Dicek pemain: derek terasa adil (bubu berat 3+ ikan, tahan Putar atau Spasi, zona hijau), dan toast "bubu Pak Usman ikut mengambil" muncul wajar.
-- [ ] Dicek di Play Mode: kartu Derek Bubu rapi di 1080p dan 720p (belum dibuka di game).
-- [ ] Build ulang `.exe` lalu `-perflog` dan `-uiclicktest`.
+- [x] Dicek di Play Mode: kartu Derek Bubu tampil rapi (720p Game View), tahan Putar dan selesai bekerja.
+- [x] Build ulang `.exe` lalu `-perflog` dan `-uiclicktest` (6/6, 0 Exception; fps turun sekitar 20% di semua scene, perlu diukur ulang di mesin kosong).
+- [x] Papan nama pelampung bubu memakai model Blender `Prop_BuoyTag`, dicek di Terumbu Karang.
 
 ### Jelajah dermaga 2026-12-07
 

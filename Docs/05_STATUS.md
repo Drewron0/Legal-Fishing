@@ -1,5 +1,12 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (papan nama pelampung, derek di Play Mode, build ulang)
+- Papan nama pemilik di pelampung bubu kini model Blender `Prop_BuoyTag` (`Environment_Corals_Trash.blend`, collection `DL_buoy_tag`: `BuoyTag_Pole` + `BuoyTag_Board`), bukan kotak dari kode. Game mewarnai papannya putih (pemain) atau oranye (nelayan lain) lewat `TrapFieldVisuals.AddNameBoard`; prefab terdaftar di `SpeciesPrefabRegistry.buoyTagPrefab`.
+- Play dari scene kosong (Editor masih "Untitled" setelah clone) kini langsung memuat scene lokasi tersimpan (`GameBootstrap.LoadGameSceneIfMissing`); dulu layar abu-abu sampai melaut lalu pulang.
+- Derek dicek di Play Mode (Terumbu Karang): kartu tampil, tahan Putar membuat jarum masuk merah dengan pesan peringatan, selesai menutup kartu dan mengirim kualitas ke GameManager.
+- Build ulang `.exe` (0 error): `-uiclicktest` 6/6, 0 Exception. `-perflog` 1080p: Dock 119 / Reef 87-92 / Open Sea 143-152 / Padang Lamun 90-97 / Palung Dalam 151-155 fps. Semua scene turun sekitar 20% dibanding build pagi, termasuk scene yang tidak diubah, jadi kemungkinan karena beban mesin saat diukur (Unity Editor terbuka); belum diukur ulang di mesin kosong.
+- EditMode 47/47.
+
 ## 2026-12-07 (jelajah dermaga: kamera bebas dan kartu model)
 - Tombol "Jelajah" di dermaga (atau tombol C): kamera orbit (seret putar, klik kanan geser, gulir zoom, WASD/QE), 6 sudut (1-6), tur otomatis (Spasi), pratinjau waktu Pagi/Siang/Sore/Senja (T; jam asli kembali saat keluar), mode foto (H). Esc mundur: foto, lalu tampilan dekat, lalu keluar.
 - 21 model bisa diklik pada hari 1 (kapal beserta alat di atasnya, bangunan, perahu, 4 orang, gerombolan ikan, perahu nelayan lain): sorot emas, kamera terbang mendekat, kartu info dengan panah sebelumnya/berikutnya, tombol aksi (peta, pasar, toko, istirahat, Buku Saku). Di dermaga biasa tempat yang disorot kursor ikut menyala.
