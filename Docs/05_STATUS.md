@@ -1,5 +1,12 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (cerita 3D tahap 3: adegan diperagakan, tanpa benda tembus)
+- 18 adegan di `Blender/Cerita_Adegan.blend` (`Adegan_*`), diputar `WorldBridge/CutscenePlayer.cs`: 4 ending, penyu (bom ikan, terjerat, dilepas / diselundupkan), hiu martil (tersangkut, dilepas / disimpan), klimaks Hari 6 (4 pilihan). Adegan pembuka tampil sebelum dialognya, adegan akibat sesudah pilihan; bisa dilewati (Lewati / Spasi).
+- Bebas tembus: klip `silang` NPC dibuat ulang (`cek_tembus.py` 0 gerak bermasalah); menu `Dermaga Lestari/QA/Cek Tembus Adegan Cerita` 18 adegan, 0 sentuhan.
+- Properti adegan `ombak` meredam laut saat ada perahu dekat kamera. Tombol "Menu utama" di jeda disembunyikan selama adegan (memuat ulang tempat asal menutup menu itu).
+- Cara edit di `Blender/README.md`. Rencana: `Docs/superpowers/plans/2026-12-07-animasi-cerita-tahap3.md`.
+- EditMode 58/58; QA runner 91 lulus, 0 gagal, 1 tidak diuji (event acak); build 0 error; `-uiclicktest` 6/6; fps 1080p tidak turun. Belum: ulasan user.
+
 ## 2026-12-07 (cerita 3D tahap 2: tokoh bertulang dan bergerak saat bicara)
 - Kelima NPC diberi tulang dan 11 klip gerak di `Blender/Characters_NPC.blend` (`AssetGenerator/Blender/rig_npc.py`, `klip_npc.py`; keduanya tidak menimpa editan tangan). Bentuk mesh tidak berubah. FBX `NPC_*` diimpor sebagai animasi Legacy.
 - Pembicara memainkan klip yang dipilih per baris di properti kamera `gerak` / `gerak_<nodeId>_<baris>` (`Cerita_Adegan.blend`). `World/NpcGesture.cs` menggantikan `NpcIdle.cs` (napas kini klip `diam`).

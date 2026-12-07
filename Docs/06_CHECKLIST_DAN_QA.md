@@ -575,3 +575,10 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] EditMode 53/53 (2 tes baru: urutan pilihan gerak, nama klip di JSON cocok dengan model); QA runner 88 lulus / 0 gagal; build 0 error; `-uiclicktest` 6/6; 0 Exception.
 - [x] Play Mode: 4 pembicara memperagakan gerak, tangan terlihat; dialog ditutup di tengah gerak kembali diam; baris narator tidak menggerakkan siapa pun; nama gerak salah ketik = diam + satu peringatan; Jelajah memilih dan menyorot tokoh mengikuti pose; Play-Stop-Play.
 - [ ] Dicek pemain: bentuk dan kecepatan tiap gerak, pilihan gerak per baris, bingkai baru, posisi tombol pilihan.
+
+### Cerita 3D tahap 3 2026-12-07
+
+- [x] EditMode 58/58; QA runner 91 lulus / 0 gagal / 1 tidak diuji (event acak); build 0 error; `-uiclicktest` 6/6; 0 Exception. `-perflog` 1080p: Dock 160 / Reef 103-104 / Open Sea 187-192 / Padang Lamun 111-113 / Palung Dalam 190-193 fps.
+- [x] `Cek Tembus Adegan Cerita` 18 adegan 0 sentuhan; `cek_tembus.py` 0 gerak bermasalah.
+- [x] Play Mode: alur penyu dan Hari 6 (adegan lalu dialog lanjutan di tempat yang benar); menu utama di tengah adegan.
+- [ ] Dicek pemain di build: tiap adegan (bingkai, tempo, terang adegan senja), tombol Lewati dan Spasi.
