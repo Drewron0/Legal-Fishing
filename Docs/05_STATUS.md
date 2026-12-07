@@ -38,7 +38,7 @@
 - EditMode 47/47.
 
 ## 2026-12-07 (jelajah dermaga: kamera bebas dan kartu model)
-- Tombol "Jelajah" di dermaga (atau tombol C): kamera orbit (seret putar, klik kanan geser, gulir zoom, WASD/QE), 6 sudut (1-6), tur otomatis (Spasi), pratinjau waktu Pagi/Siang/Sore/Senja (T; jam asli kembali saat keluar), mode foto (H). Esc mundur: foto, lalu tampilan dekat, lalu keluar.
+- Tombol "Jelajah dermaga" di Jeda & pengaturan (atau tombol C): kamera orbit (seret putar, klik kanan geser, gulir zoom, WASD/QE), 6 sudut (1-6), tur otomatis (Spasi), pratinjau waktu Pagi/Siang/Sore/Senja (T; jam asli kembali saat keluar), mode foto (H). Esc mundur: foto, lalu tampilan dekat, lalu keluar.
 - 21 model bisa diklik pada hari 1 (kapal beserta alat di atasnya, bangunan, perahu, 4 orang, gerombolan ikan, perahu nelayan lain): sorot emas, kamera terbang mendekat, kartu info dengan panah sebelumnya/berikutnya, tombol aksi (peta, pasar, toko, istirahat, Buku Saku). Di dermaga biasa tempat yang disorot kursor ikut menyala.
 - Tambahan: 7 camar (`Fauna_Camar.fbx`, diterbangkan `World/HarborLife.cs`) dan ikan melompat.
 - File baru: `WorldBridge/{OrbitPose,DockExhibits,DockExploreController}.cs`, `UI/DockExploreUI.cs`, `Resources/Shaders/DL_Highlight.shader`. Nama objek lama tidak berubah.

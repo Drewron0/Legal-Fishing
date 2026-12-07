@@ -1,5 +1,5 @@
-// Screen layer of the dock explore mode (Docs/13): the "Jelajah" button on the dock, and inside the mode a title plaque,
-// the bar of views and tools, the name tag at the pointer and the info card of the model being looked at.
+// Screen layer of the dock explore mode (Docs/13): a title plaque, the bar of views and tools, the name tag at the
+// pointer and the info card of the model being looked at. The way in is the "Jelajah dermaga" button in Pengaturan.
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,7 +17,7 @@ namespace DermagaLestari
         readonly DockExploreController _owner;
         readonly Canvas _canvas;
         readonly RectTransform _canvasRt;
-        readonly GameObject _entry, _mode, _hoverTag;
+        readonly GameObject _mode, _hoverTag;
         readonly RectTransform _hoverRt;
         readonly TextMeshProUGUI _title, _hoverText, _tourLabel, _timeLabel;
 
@@ -34,15 +34,6 @@ namespace DermagaLestari
             _owner = owner;
             _canvas = UIStyleHelper.CreateOverlayCanvas("DockExploreCanvas", 12);
             _canvasRt = (RectTransform)_canvas.transform;
-
-            // ---------------------------------------------------------------- on the dock: the way in
-            var enter = UIStyleHelper.CreateButton(_canvasRt, "BtnExplore", "Jelajah", Tone.Ocean, owner.Enter, new Vector2(180f, 52f), Color.white, "ico_compass");
-            var enterRt = (RectTransform)enter.transform;
-            enterRt.anchorMin = enterRt.anchorMax = enterRt.pivot = new Vector2(1f, 1f);
-            enterRt.anchoredPosition = new Vector2(-18f, -84f);
-            UIStyleHelper.AddTooltip(enter.gameObject, "Lihat dermaga dari dekat (C)");
-            _entry = enter.gameObject;
-            _entry.SetActive(false);
 
             var mode = new GameObject("ExploreMode").AddComponent<RectTransform>();
             mode.SetParent(_canvasRt, false);
@@ -189,16 +180,10 @@ namespace DermagaLestari
             if (_canvas != null) Object.Destroy(_canvas.gameObject);
         }
 
-        public void SetEntry(bool visible)
-        {
-            if (_entry != null && _entry.activeSelf != visible) _entry.SetActive(visible);
-        }
-
         public void SetExploring(bool on)
         {
             if (_mode == null) return; // the scene is being torn down
             _mode.SetActive(on);
-            _entry.SetActive(false);
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             if (!on) return;
             SetTour(false);

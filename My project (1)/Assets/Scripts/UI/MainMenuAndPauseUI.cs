@@ -30,7 +30,7 @@ namespace DermagaLestari
         GameObject mainMenuPanel, pausePanel, controlsPanel;
         RectTransform btnContinueRt, btnNewRt;
         TextMeshProUGUI continueTitleTxt, volTxt, pauseTitleTxt;
-        GameObject btnMainMenuGo;
+        GameObject btnMainMenuGo, btnExploreGo;
         RectTransform pauseCardRt;
         Slider volSlider;
         Image muteBtnIcon;
@@ -168,6 +168,7 @@ namespace DermagaLestari
             volTxt.textWrappingMode = TextWrappingModes.NoWrap;
 
             UIStyleHelper.CreateButton(col, "BtnHelp", "Kontrol & simbol", Tone.Ocean, () => controlsPanel.SetActive(true), new Vector2(440f, 48f), Color.white, "ico_help");
+            btnExploreGo = UIStyleHelper.CreateButton(col, "BtnExplore", "Jelajah dermaga", Tone.Ocean, () => { TogglePause(false); DockExploreController.Instance.Enter(); }, new Vector2(440f, 48f), Color.white, "ico_compass").gameObject;
             btnMainMenuGo = UIStyleHelper.CreateButton(col, "BtnMM", "Menu utama", Tone.Amber, () => { TogglePause(false); OpenMainMenu(); }, new Vector2(440f, 48f), Color.white, "ico_anchor").gameObject;
 
             if (SaveManager.IsQaSession) BuildQaControls(col);
@@ -256,7 +257,9 @@ namespace DermagaLestari
             if (pauseTitleTxt != null) pauseTitleTxt.text = inGame ? "Jeda & pengaturan" : "Pengaturan";
             bool toMenu = inGame && !CutscenePlayer.BlocksMainMenu; // not during an acted scene: Lewati comes first
             if (btnMainMenuGo != null) btnMainMenuGo.SetActive(toMenu);
-            if (pauseCardRt != null) pauseCardRt.sizeDelta = new Vector2(560f, SaveManager.IsQaSession ? 500f : toMenu ? 360f : 296f); // no empty band (the QA panel only exists in -qa sessions)
+            bool explore = inGame && DockExploreController.AtQuietDock; // only at the dock, never from the main menu
+            if (btnExploreGo != null) btnExploreGo.SetActive(explore);
+            if (pauseCardRt != null) pauseCardRt.sizeDelta = new Vector2(560f, SaveManager.IsQaSession ? 500f : (toMenu ? 360f : 296f) + (explore ? 24f : 0f)); // no empty band (the QA panel only exists in -qa sessions)
         }
 
         void ToggleMute()

@@ -102,12 +102,19 @@ namespace DermagaLestari
                    || (MainMenuAndPauseUI.Instance != null && MainMenuAndPauseUI.Instance.IsOverlayOpen);
         }
 
-        static bool CanExplore()
+        static bool CanExplore() => !OverlayOpen() && AtQuietDock;
+
+        /// <summary>At the dock with nothing going on in the world (the pause card may be open: it offers the way in).</summary>
+        public static bool AtQuietDock
         {
-            var gm = GameManager.Instance;
-            return gm != null && gm.State != null && !gm.State.IsAtSea && !OverlayOpen() && !StoryDirector.IsBusy
-                   && !CutscenePlayer.IsActive
-                   && (gm.ActiveFishing == null || !gm.ActiveFishing.IsActive);
+            get
+            {
+                var gm = GameManager.Instance;
+                var hud = GameHUDController.Instance;
+                return Instance != null && gm != null && gm.State != null && !gm.State.IsAtSea && !StoryDirector.IsBusy
+                       && !CutscenePlayer.IsActive && (gm.ActiveFishing == null || !gm.ActiveFishing.IsActive)
+                       && (hud == null || hud.modals == null || (!hud.modals.IsPanelOpen && !hud.modals.IsDialogueOpen));
+            }
         }
 
         public void Enter()
@@ -328,7 +335,6 @@ namespace DermagaLestari
             if (!_active)
             {
                 bool can = CanExplore();
-                _ui.SetEntry(can);
                 if (can && kb != null && kb.cKey.wasPressedThisFrame) { Enter(); return; }
                 if (can && _dock != null) DrawDockHover(); // the same glow on the places the dock can already click
                 return;
