@@ -28,6 +28,10 @@ namespace DermagaLestari.EditorTools
             var report = new StringBuilder("[CEK TEMBUS]\n");
             try
             {
+                // Darma's boat only shows up on the black-market route: it must be in the way here too
+                var boats = GameObject.Find("World/Boats");
+                var darma = boats != null ? boats.transform.Find("Boat_Penadah_Darma") : null;
+                if (darma != null) darma.gameObject.SetActive(true);
                 Colliders(temp);
                 int camera = Cameras(report);
                 int hands = Gestures(temp, report);
