@@ -357,8 +357,9 @@ namespace DermagaLestari.EditorTools
             probe.Dispose();
 
             // NPCs (Raka is the player avatar -> Antigravity's controller; not placed here)
-            Place("NPC_PakSabar", c.npcs, new Vector3(8.5f, 1.05f, -10.5f), 200f);
-            Place("NPC_MbakSari", c.npcs, new Vector3(-7.5f, 1.05f, -11.8f), 180f);
+            // facing the sea: the player sees their faces, and the story camera has room in front of them
+            Place("NPC_PakSabar", c.npcs, new Vector3(8.5f, 1.05f, -10.5f), 20f);
+            Place("NPC_MbakSari", c.npcs, new Vector3(-7.5f, 1.05f, -11.8f), 0f);
             Place("NPC_Larasati", c.npcs, new Vector3(0.9f, 1.03f, 9.5f), 90f);
             Place("NPC_Darma", c.npcs, new Vector3(-2.8f, 1.03f, 24.5f), 250f);
 

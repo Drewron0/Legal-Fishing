@@ -67029,6 +67029,7 @@ GameObject:
   m_Component:
   - component: {fileID: 998817115}
   - component: {fileID: 998817116}
+  - component: {fileID: 998817117}
   m_Layer: 0
   m_Name: Sun
   m_TagString: Untagged
@@ -67116,6 +67117,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &998817117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998817114}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &999662161
 GameObject:
   m_ObjectHideFlags: 0
@@ -97490,7 +97520,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4900567751057794985, guid: 0c75fc158f4bd524e99f4f44305b42d4, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.00000004371139
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4900567751057794985, guid: 0c75fc158f4bd524e99f4f44305b42d4, type: 3}
       propertyPath: m_LocalRotation.x
@@ -97498,7 +97528,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4900567751057794985, guid: 0c75fc158f4bd524e99f4f44305b42d4, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 1
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 4900567751057794985, guid: 0c75fc158f4bd524e99f4f44305b42d4, type: 3}
       propertyPath: m_LocalRotation.z
@@ -98488,7 +98518,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4513326454203595269, guid: 0f14e45df2c93514bafd3c62776b1b61, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.17364821
+      value: 0.9848078
       objectReference: {fileID: 0}
     - target: {fileID: 4513326454203595269, guid: 0f14e45df2c93514bafd3c62776b1b61, type: 3}
       propertyPath: m_LocalRotation.x
@@ -98496,7 +98526,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4513326454203595269, guid: 0f14e45df2c93514bafd3c62776b1b61, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9848078
+      value: 0.1736482
       objectReference: {fileID: 0}
     - target: {fileID: 4513326454203595269, guid: 0f14e45df2c93514bafd3c62776b1b61, type: 3}
       propertyPath: m_LocalRotation.z
