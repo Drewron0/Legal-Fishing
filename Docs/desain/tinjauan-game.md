@@ -8,8 +8,8 @@ Cara membaca:
 - Setiap sudut pandang berisi: **komentar** (gaya bicara orang itu), **fakta di game saat ini** (dicek dari kode),
   **usulan perbaikan**, dan **pemilik** (Orang 1 / 2 / 3, lihat README).
 - Prioritas: **P1** = mengubah nilai/kesan saat demo, **P2** = penting untuk kualitas, **P3** = bagus kalau sempat.
-- Rancangan detail mekanik memancing ada di `08_DESAIN_MEKANIK_MEMANCING.md`. Data spesies dan alat nyata ada di
-  `09_KATALOG_SPESIES_DAN_ALAT_NYATA.md`. Arah visual UI ada di `10_PANDUAN_GAYA_UI.md`.
+- Rancangan detail mekanik memancing ada di `mekanik-memancing.md`. Data spesies dan alat nyata ada di
+  `../referensi/spesies-dan-alat-tangkap.md`. Arah visual UI ada di `antarmuka/panduan-gaya.md`.
 
 ---
 
@@ -176,7 +176,7 @@ Usulan
 - P1 (Orang 1): perubahan dunia per hari terlihat jelas: sampah bertambah, karang memutih, kapal trawler terlihat di
   cakrawala, dermaga lebih ramai saat reputasi tinggi.
 - P2 (Orang 1): animasi NPC sederhana (menoleh, menunjuk) saat dialog, kamera sinematik pendek saat event cerita.
-- P2: video proses Blender ke Unity 60-90 detik untuk presentasi (bahan sudah ada di `Docs/Bukti_Proses/`).
+- P2: video proses Blender ke Unity 60-90 detik untuk presentasi (bahan sudah ada di `Docs/presentasi/bukti-proses/`).
 
 ---
 

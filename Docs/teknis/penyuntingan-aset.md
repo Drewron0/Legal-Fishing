@@ -12,10 +12,10 @@ Jalur `Assets/` berada di dalam proyek Unity. Jalur `Resources/` berada di bawah
 
 ## Model dan animasi
 
-Ikuti [panduan per file Blender](../Blender/README.md) untuk memilih model, menyunting mesh atau keyframe, dan mengekspor hasilnya. Pada file grup, properti collection `dl_fbx` menentukan nama FBX dan `dl_offset` menjaga titik asal saat ekspor. Pertahankan nama penanda yang dipakai gameplay sesuai [kontrak aset](03_ASSET_CONTRACT.md). Simpan file sumber bersama hasil ekspor dan pertahankan file Unity `.meta` saat mengganti aset.
+Ikuti [panduan per file Blender](../../Blender/README.md) untuk memilih model, menyunting mesh atau keyframe, dan mengekspor hasilnya. Pada file grup, properti collection `dl_fbx` menentukan nama FBX dan `dl_offset` menjaga titik asal saat ekspor. Pertahankan nama penanda yang dipakai gameplay sesuai [kontrak aset](kontrak-aset.md). Simpan file sumber bersama hasil ekspor dan pertahankan file Unity `.meta` saat mengganti aset.
 
-Sebagian mesh, tekstur, dan musik awal dibuat secara prosedural. Data untuk pengeditan berikutnya tersimpan di file Blender, PNG, dan audio. Sumber bubu dari anggota tim ada di `Blender/Bubu_Lipat.blend`. Kredit sumber badan NPC ada di [Blender/Base_NPC/CREDITS.md](../Blender/Base_NPC/CREDITS.md).
+Sebagian mesh, tekstur, dan musik awal dibuat secara prosedural. Data untuk pengeditan berikutnya tersimpan di file Blender, PNG, dan audio. Sumber bubu dari anggota tim ada di `Blender/Bubu_Lipat.blend`. Kredit sumber badan NPC ada di [Blender/Base_NPC/CREDITS.md](../../Blender/Base_NPC/CREDITS.md).
 
 ## Musik
 
-Buka salah satu dari dua master MP4 di editor audio, lalu ekspor loop sebagai WAV mengikuti [panduan musik](../Audio/README.md).
+Buka salah satu dari dua master MP4 di editor audio, lalu ekspor loop sebagai WAV mengikuti [panduan musik](../../Audio/README.md).

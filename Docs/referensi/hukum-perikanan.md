@@ -1,6 +1,6 @@
 # Panduan Hukum & Legalitas Perikanan Indonesia (*Legal Fishing Compliance Guide*): **DERMAGA LESTARI 3D**
 
-Dokumen ini menjabarkan **secara akurat dan terstruktur** apa saja yang membuat aktivitas penangkapan ikan di dalam game dianggap **LEGAL** atau **ILEGAL** berdasarkan peraturan perundang-undangan perikanan Indonesia yang berlaku, serta bagaimana aturan tersebut dipetakan **satu-per-satu ke setiap objek/item** di dalam [DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md).
+Dokumen ini menjabarkan **secara akurat dan terstruktur** apa saja yang membuat aktivitas penangkapan ikan di dalam game dianggap **LEGAL** atau **ILEGAL** berdasarkan peraturan perundang-undangan perikanan Indonesia yang berlaku, serta bagaimana aturan tersebut dipetakan **satu-per-satu ke setiap objek/item** di dalam [../desain/katalog-item-dan-mekanik.md](../desain/katalog-item-dan-mekanik.md).
 
 ---
 

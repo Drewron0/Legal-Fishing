@@ -5,7 +5,7 @@ Dicocokkan dengan kode pada 2026-12-07. Kalau dokumen lain berbeda angka, yang b
 
 ## 0. Cara pakai
 
-Rubrik GAME (`Referensi/20261-CG-Penilaian ALP.pdf`):
+Rubrik GAME (`../referensi/20261-CG-Penilaian ALP.pdf`):
 
 | Aspek | Bobot | Bagian yang dipelajari |
 |---|---|---|
@@ -96,7 +96,7 @@ Palung Dalam), 60 tes otomatis.
   atau tanah.
 - Tiap aset satu collection `DL_<aset>`, dengan custom property `dl_fbx` (nama file FBX) dan `dl_offset`
   (posisinya di file, dikurangkan saat ekspor supaya pivot ada di titik nol).
-- Nama objek adalah kontrak dengan kode (`03_ASSET_CONTRACT.md`). Contoh: bagian berakhiran `_Tail` digoyang
+- Nama objek adalah kontrak dengan kode (`../teknis/kontrak-aset.md`). Contoh: bagian berakhiran `_Tail` digoyang
   oleh `FishSwimmer.cs`. Nama diganti = animasinya mati.
 - Ikan dibuat sepanjang 1 m nominal, lalu diskalakan di Unity sesuai ukuran cm yang didapat.
 
@@ -143,7 +143,7 @@ cahaya tanpa menambah polygon; **metallic/smoothness** = cara permukaan memantul
 
 ### 3.6 Ekspor FBX
 
-Untuk file grup, pilih objek yang diedit lalu jalankan teks `Ekspor_ke_Unity` di tab Scripting. Untuk kapal patroli, pukat, dan penadah, buka file kapalnya lalu pilih **File > Export > FBX**. Simpan dengan nama FBX yang sama agar prefab Unity tetap merujuk model itu. [Panduan ekspor per file](../Blender/README.md)
+Untuk file grup, pilih objek yang diedit lalu jalankan teks `Ekspor_ke_Unity` di tab Scripting. Untuk kapal patroli, pukat, dan penadah, buka file kapalnya lalu pilih **File > Export > FBX**. Simpan dengan nama FBX yang sama agar prefab Unity tetap merujuk model itu. [Panduan ekspor per file](../../Blender/README.md)
 
 Setelan: forward -Z, up Y, skala FBX_SCALE_ALL, smoothing per face. "Apply transform" dimatikan untuk model
 bertulang karena merusak rig. Skrip ekspor hanya membaca `.blend`.
@@ -157,7 +157,7 @@ adegan bisa mengubahnya tanpa menyentuh kode.
 
 ### 3.8 Bukti proses
 
-`Bukti_Proses/README.md`: bubu dari anggota tim 47k segitiga, subdivision 1 menjadi 0 (11k, bentuk jaring
+`bukti-proses/README.md`: bubu dari anggota tim 47k segitiga, subdivision 1 menjadi 0 (11k, bentuk jaring
 tetap terbaca), ditambah tali dan pelampung (13k), masuk Unity dengan material dan collider otomatis.
 
 Perkiraan jumlah segitiga: kapal 11.800, dermaga 15.000, TPI 6.400, ikan 1.000 - 1.500, NPC 34.000 - 41.000,
@@ -171,7 +171,7 @@ Buka `Blender/Ikon_Toko.blend`. Sebagai contoh, pilih scene `item_book_kkp`, lal
 
 Musik dermaga berdurasi 24 detik pada 80 BPM. Musik laut berdurasi 19,2 detik pada 100 BPM. Keduanya berisi delapan birama 4/4. Coba hitung empat ketukan sambil mendengarkan peralihan dari akhir rekaman kembali ke awal.
 
-Master MP4 berisi campuran akhir mono berformat Apple Lossless. Untuk mengubah volume atau menyunting sambungan loop, buka master di editor audio. Simpan master hasil edit lalu ekspor WAV PCM 16-bit, mono, 22050 Hz dengan nama yang sama di `My project (1)/Assets/Resources/Audio/`. Di Unity, `BgmController` memuat klip dermaga dan laut untuk transisi musik. [Panduan edit dan ekspor musik](../Audio/README.md)
+Master MP4 berisi campuran akhir mono berformat Apple Lossless. Untuk mengubah volume atau menyunting sambungan loop, buka master di editor audio. Simpan master hasil edit lalu ekspor WAV PCM 16-bit, mono, 22050 Hz dengan nama yang sama di `My project (1)/Assets/Resources/Audio/`. Di Unity, `BgmController` memuat klip dermaga dan laut untuk transisi musik. [Panduan edit dan ekspor musik](../../Audio/README.md)
 
 ## 4. Alur impor di Unity (`Scripts/Editor/`)
 
@@ -485,7 +485,7 @@ Kalau tidak tahu: "Detail itu kami harus lihat di kodenya", lalu buka filenya. J
 
 ## 11. Jangan diucapkan
 
-Klaim lama di [panduan presentasi](DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md) yang sudah tidak benar:
+Klaim lama di [panduan presentasi](alur-demo-dan-tanya-jawab.md) yang sudah tidak benar:
 
 | Tertulis | Yang benar |
 |---|---|
@@ -514,4 +514,4 @@ Gunakan salinan proyek untuk latihan yang menulis FBX atau mengubah data game. H
 | 9 | Di `Ikon_Toko.blend`, pilih `item_book_kkp`, geser kamera sedikit, lalu tekan F12 | membedakan model sumber dari PNG di toko |
 | 10 | Dengarkan dua putaran musik dermaga, hitung ketukannya, lalu ekspor salinan WAV | memeriksa sambungan loop dan format audio |
 
-Bacaan lanjutan tersedia di [alur penyuntingan aset](02_ASSET_PIPELINE.md), [kontrak aset](03_ASSET_CONTRACT.md), [panduan scene Unity](04_UNITY_SCENES.md), dan [bukti proses](Bukti_Proses/README.md).
+Bacaan lanjutan tersedia di [alur penyuntingan aset](../teknis/penyuntingan-aset.md), [kontrak aset](../teknis/kontrak-aset.md), [panduan scene Unity](../teknis/scene-unity.md), dan [bukti proses](bukti-proses/README.md).

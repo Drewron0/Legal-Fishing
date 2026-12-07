@@ -13,7 +13,7 @@ Each asset collection keeps two custom properties written by the generator:
   dl_offset where the asset sits in this file; it is subtracted so the asset is exported around the origin
 The export settings are the same as the generator's (dl_lib.export_fbx), so Unity sees no difference.
 Rules for hand edits: metres, front = -Y, up = +Z, z = 0 is the water line / ground, keep the object names that
-gameplay looks up (Docs/03_ASSET_CONTRACT.md), and do not move the whole asset away from its spot in the file.
+gameplay looks up (Docs/teknis/kontrak-aset.md), and do not move the whole asset away from its spot in the file.
 Assets with a skeleton (the story NPCs) are exported with their gesture clips: every Action in the file becomes a
 clip with the same name, and an Action called "<clip>.<npc>" (silang.darma) replaces "<clip>" for that character.
 This script only reads the .blend and writes FBX files; it never saves the .blend.

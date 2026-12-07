@@ -38,7 +38,7 @@ import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[2]
 AUDIO = ROOT / "My project (1)" / "Assets" / "Resources" / "Audio"
-OUT = str(ROOT / "Docs" / "Bukti_Proses" / "07_birama_musik_lama_baru.png")
+OUT = str(ROOT / "Docs" / "presentasi" / "bukti-proses" / "07_birama_musik_lama_baru.png")
 files = sys.argv[1:] or [str(AUDIO / "bgm_dock_calm.wav"), str(AUDIO / "bgm_sea_adventure.wav")]
 def per_beat(x, r, beat, nbeats):
     low, chroma = [], []

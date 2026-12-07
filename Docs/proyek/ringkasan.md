@@ -7,7 +7,7 @@ Last verified against the repo: 2026-11-28.
 ---
 
 ## 1. What & why
-- University Computer Graphics project (rubric `Docs/Referensi/20261-CG-Penilaian ALP.pdf`, GAME table, **target 85-100**).
+- University Computer Graphics project (rubric `Docs/referensi/20261-CG-Penilaian ALP.pdf`, GAME table, **target 85-100**).
   Weights: Understanding of process **30%**, Complexity/quality (3D, mechanics, gameplay, feedback) **30%** ,
   Story-SDG match **20%**, Problem & message **10%**, Presentation **10%**.
 - Game: 3D **legal-fishing survival-dilemma simulator**, SDG 14 (targets 14.1, 14.4, 14.b) + real Indonesian fisheries law.
@@ -17,13 +17,13 @@ Last verified against the repo: 2026-11-28.
 ## 2. Where things are (repo root `Legal_Fishing/`, GitHub `Drewron0/Legal-Fishing`, branch `main`, Git LFS)
 | Path | What |
 |---|--- |
-| `Docs/MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md` | Design source of truth: official numbers (bagian 3), scope tiers (bagian 4), core loop (bagian 5), rubric strategy (bagian 7) |
-| `Docs/DOCS_CERITA_DAN_SKENARIO_*.md` | 7-day story, branches, 4 endings, random events, demo script (bagian 9) |
-| `Docs/DOCS_KATALOG_ITEM_DAN_MEKANIK_*.md` | 73 items: gear, species, consumables, upgrades, decor (Tier 1/2) |
-| `Docs/DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md` | Law per object, min legal sizes, validator logic |
-| `Docs/DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md` | Demo run-sheet + lecturer Q&A cheat-sheet |
-| `Docs/COLLABORATION_GUIDE.md`, `README.md`, `Tools/Export_Clean_Share_Zip.ps1` | Team sharing (Git LFS / clean zip), anti-conflict rules |
-| `Docs/01-06` | Tech docs (MCP setup, asset pipeline, asset contract + hooks, scenes/perf, status log, checklist + QA) |
+| `Docs/desain/rancangan-utama.md` | Design source of truth: official numbers (bagian 3), scope tiers (bagian 4), core loop (bagian 5), rubric strategy (bagian 7) |
+| `Docs/desain/cerita-dan-skenario.md` | 7-day story, branches, 4 endings, random events, demo script (bagian 9) |
+| `Docs/desain/katalog-item-dan-mekanik.md` | 73 items: gear, species, consumables, upgrades, decor (Tier 1/2) |
+| `Docs/referensi/hukum-perikanan.md` | Law per object, min legal sizes, validator logic |
+| `Docs/presentasi/alur-demo-dan-tanya-jawab.md` | Demo run-sheet + lecturer Q&A cheat-sheet |
+| `Docs/proyek/kolaborasi.md`, `README.md`, `Tools/Export_Clean_Share_Zip.ps1` | Team sharing (Git LFS / clean zip), anti-conflict rules |
+| `Docs/teknis/`, `Docs/proyek/`, `Docs/pengujian/` | Tech docs (MCP setup, asset pipeline, asset contract + hooks, scenes/perf, status log, checklist + QA) |
 | `Blender/*.blend` | Per-group source files (generated, evidence for rubric) |
 | `My project (1)/` | **The Unity project** (folder name kept on purpose - renaming breaks Unity Hub) |
 | `.../Assets/Models, Materials, Prefabs, Shaders, Scenes, Scripts/World, Scripts/Editor` | Generated assets, water shader, world services, editor tooling |
@@ -32,14 +32,14 @@ Last verified against the repo: 2026-11-28.
 | `My project (1)/Captures/*.png` | Reference screenshots (scene shots, `Verify_*`, `Hook_*`) |
 
 ## 3. Collaboration rules
-- Coordinate changes in `06_CHECKLIST_DAN_QA.md`. Keep world hooks in `03_ASSET_CONTRACT.md`.
-  The design team maintains the `MASTER_*` and `DOCS_*` documents in `Docs/`.
+- Coordinate changes in `../pengujian/checklist.md`. Keep world hooks in `../teknis/kontrak-aset.md`.
+  The design team maintains the main design, story, item catalogue, fishery law and presentation run-sheet documents.
 - Models: edit the source file in `Blender/` and export; **never hand-edit FBX**. Scenes are code: `DLSceneBuilder.cs`
   rebuilds all three scenes from scratch - **hand edits to the 3 scenes are lost**. Gameplay therefore spawns at runtime
   (`GameBootstrap` -> `RuntimeInitializeOnLoadMethod`) and finds scene objects by stable names/markers.
 - Git: commit `.meta` with every asset, one person per scene/prefab at a time, save in Unity (Ctrl+S) before committing,
   `git pull` before work. Serialization = Force Text. LFS for fbx/png/blend/pdf. Commit to `main` (team convention so far).
-- After any change, add a short entry to `Docs/05_STATUS.md` (hand-off log) and tick `Docs/06_CHECKLIST_DAN_QA.md`.
+- After any change, add a short entry to `Docs/proyek/riwayat-perubahan.md` (hand-off log) and tick `Docs/pengujian/checklist.md`.
 
 ## 4. Game design in one page
 **Core loop (one day):** Dock morning (TPI price board, dialogue, Shop/SPBUN purchases, pick zone) -> sail (WASD) to fish schools,
@@ -134,7 +134,7 @@ Sabar SOS, restaurant order, surprise inspection, dolphin guides, fin collector,
   "PlayerLoop called recursively" (test artifact); **don't edit scripts during play mode** (hot reload resets runtime state);
   the Game view may be a tiny portrait - use `DLCapture` for screenshots; scene builder overwrites the 3 scenes.
 
-## 7. Status & what's next (details: `05_STATUS.md`, `06_CHECKLIST_DAN_QA.md`)
+## 7. Status & what's next (details: `riwayat-perubahan.md`, `../pengujian/checklist.md`)
 - **Current state and prioritized backlog: `NEXT.md`** (kept up to date; the lines below are the 2026-11-28 snapshot).
 - Done: all Tier-1 assets (46 FBX incl. gear), 3 scenes with water/lighting/weather/VFX/SFX, gameplay + UI + story integrated,
   0 compile errors, EditMode tests pass, play-mode smoke test clean.

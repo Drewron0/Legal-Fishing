@@ -5,7 +5,7 @@ MCP servers load when a Claude Code session **starts**. After changing config, s
 ## Blender (works)
 - Blender 5.2.2 LTS, add-on "Interface: Blender MCP" -> *Start MCP Server* (TCP 127.0.0.1:9876).
 - Claude config (project `Legal_Fishing`, local scope): `blender` -> `uvx blender-mcp`. Tools: `mcp__blender__*`.
-- Panduan penyuntingan model dan animasi ada di [Blender/README.md](../Blender/README.md).
+- Panduan penyuntingan model dan animasi ada di [Blender/README.md](../../Blender/README.md).
 
 ## Unity (fixed 2026-11-28 - needs a new session to appear)
 - Package `com.coplaydev.unity-mcp` (MCP for Unity 3.4.x) in `My project (1)/Packages/manifest.json`.

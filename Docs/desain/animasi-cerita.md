@@ -118,14 +118,14 @@ penguji), lalu laut, lalu klimaks.
   harus disesuaikan.
 - Generator NPC (`dl_assets_people.py`) mengganti `Characters_NPC.blend`: langkah tulang harus bisa dijalankan ulang,
   dan cek dulu apakah ada edit tangan di berkas itu.
-- Tanpa alokasi per frame, ikuti anggaran performa `Docs/04_UNITY_SCENES.md`.
+- Tanpa alokasi per frame, ikuti anggaran performa `Docs/teknis/scene-unity.md`.
 
 ## 8. Selesai bila (tiap tahap)
 - Compile tanpa error, tes EditMode hijau, `-uiclicktest` dan QA runner lulus.
 - Semua node atau adegan tahap itu dilihat di Play Mode (juga Play -> Stop -> Play), 0 exception.
 - Build 1080p: fps per scene dicatat dan dibandingkan dengan angka di `NEXT.md`.
 - User melihat hasilnya dulu sebelum tahap berikutnya dimulai.
-- `05_STATUS.md` dan `06_CHECKLIST_DAN_QA.md` diperbarui, commit kecil per perubahan.
+- `../proyek/riwayat-perubahan.md` dan `../pengujian/checklist.md` diperbarui, commit kecil per perubahan.
 
 ## 9. Diserahkan ke pembuat
 Isi awal bidikan (jarak, sudut, durasi, bisa diubah di Blender), pilihan gerak per baris, bentuk hasil ekspor,

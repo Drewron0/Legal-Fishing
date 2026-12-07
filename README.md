@@ -4,7 +4,7 @@
 
 Game simulasi nelayan 3D bertema SDG 14 (Life Below Water, target 14.4 dan 14.b) dan hukum perikanan Indonesia.
 Model disunting langsung di Blender, musik di editor audio, dan game dibangun di Unity 6 (URP). Proyek kuliah Computer Graphics,
-target nilai 85-100 (rubrik: `Docs/Referensi/20261-CG-Penilaian ALP.pdf`).
+target nilai 85-100 (rubrik: `Docs/referensi/20261-CG-Penilaian ALP.pdf`).
 
 ## Konsep singkat
 
@@ -18,35 +18,36 @@ karang memutih, air keruh, ikan menghilang, atau sebaliknya laut pulih dan lumba
 
 | Kalau kamu ingin... | Baca |
 |---|---|
-| Memahami seluruh proyek dalam satu halaman | [Docs/00_PROJECT_BRIEF.md](Docs/00_PROJECT_BRIEF.md) |
-| Tahu dokumen mana untuk tugas apa | [Docs/INDEX.md](Docs/INDEX.md) |
-| Tahu apa yang sudah selesai dan apa berikutnya | [Docs/05_STATUS.md](Docs/05_STATUS.md), [Docs/06_CHECKLIST_DAN_QA.md](Docs/06_CHECKLIST_DAN_QA.md) |
-| Penilaian jujur game ini dari sudut pandang pemain, nelayan, petugas, pemerintah, dosen | [Docs/07_REVIEW_MULTI_PERSPEKTIF.md](Docs/07_REVIEW_MULTI_PERSPEKTIF.md) |
-| Rancangan mekanik memancing yang lebih dalam (per alat, per ikan, per kondisi) | [Docs/08_DESAIN_MEKANIK_MEMANCING.md](Docs/08_DESAIN_MEKANIK_MEMANCING.md) |
-| Daftar spesies dan alat tangkap nyata di perairan Indonesia | [Docs/09_KATALOG_SPESIES_DAN_ALAT_NYATA.md](Docs/09_KATALOG_SPESIES_DAN_ALAT_NYATA.md) |
-| Belajar untuk demo dan tanya jawab dosen | [Panduan belajar](Docs/15_PANDUAN_BELAJAR_TANYA_JAWAB.md) |
-| Aturan kerja tim, Git, dan pesan commit | [COLLABORATION_GUIDE.md](Docs/COLLABORATION_GUIDE.md) |
+| Memahami seluruh proyek dalam satu halaman | [Docs/proyek/ringkasan.md](Docs/proyek/ringkasan.md) |
+| Tahu dokumen mana untuk tugas apa | [Docs/README.md](Docs/README.md) |
+| Tahu apa yang sudah selesai dan apa berikutnya | [Docs/proyek/riwayat-perubahan.md](Docs/proyek/riwayat-perubahan.md), [Docs/pengujian/checklist.md](Docs/pengujian/checklist.md) |
+| Penilaian jujur game ini dari sudut pandang pemain, nelayan, petugas, pemerintah, dosen | [Docs/desain/tinjauan-game.md](Docs/desain/tinjauan-game.md) |
+| Rancangan mekanik memancing yang lebih dalam (per alat, per ikan, per kondisi) | [Docs/desain/mekanik-memancing.md](Docs/desain/mekanik-memancing.md) |
+| Daftar spesies dan alat tangkap nyata di perairan Indonesia | [Docs/referensi/spesies-dan-alat-tangkap.md](Docs/referensi/spesies-dan-alat-tangkap.md) |
+| Belajar untuk demo dan tanya jawab dosen | [Panduan belajar](Docs/presentasi/panduan-belajar.md) |
+| Aturan kerja tim, Git, dan pesan commit | [Docs/proyek/kolaborasi.md](Docs/proyek/kolaborasi.md) |
 
 ## Dokumen desain di Docs/
 
-1. [MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md](Docs/MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md) - dokumen induk, core loop, angka resmi, scope.
-2. [DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md](Docs/DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md) - cerita 7 hari, NPC, cabang, 4 ending.
-3. [DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](Docs/DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md) - katalog item, spesies, alat, upgrade.
-4. [DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md](Docs/DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md) - pemetaan regulasi perikanan.
-5. [DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md](Docs/DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md) - naskah demo dan tanya-jawab.
+1. [Docs/desain/rancangan-utama.md](Docs/desain/rancangan-utama.md) - dokumen induk, core loop, angka resmi, scope.
+2. [Docs/desain/cerita-dan-skenario.md](Docs/desain/cerita-dan-skenario.md) - cerita 7 hari, NPC, cabang, 4 ending.
+3. [Docs/desain/katalog-item-dan-mekanik.md](Docs/desain/katalog-item-dan-mekanik.md) - katalog item, spesies, alat, upgrade.
+4. [Docs/referensi/hukum-perikanan.md](Docs/referensi/hukum-perikanan.md) - pemetaan regulasi perikanan.
+5. [Docs/presentasi/alur-demo-dan-tanya-jawab.md](Docs/presentasi/alur-demo-dan-tanya-jawab.md) - naskah demo dan tanya-jawab.
 
 ## Struktur folder
 
 ```text
 Legal_Fishing/
   README.md                  halaman ini
-  Docs/                      panduan teknis, catatan pengembangan, dan checklist QA
-    COLLABORATION_GUIDE.md   aturan kerja tim, Git LFS, pesan commit
-    MASTER_*.md, DOCS_*.md   dokumen desain dan naskah presentasi
-    Desain/                  spesifikasi animasi cerita dan referensi tipografi, lencana, minigame
-    Referensi/               rubrik PDF, prototipe web awal, audit desain awal
-    Bukti_Proses/            gambar alur Blender -> FBX -> Unity untuk presentasi
-    Prototype/               prototipe HTML mekanik memancing (untuk dicoba dan diberi masukan)
+  Docs/                      indeks dokumentasi dan pekerjaan berikutnya
+    proyek/                  ringkasan, kolaborasi, riwayat perubahan
+    desain/                  rancangan game, cerita, mekanik dan antarmuka
+    teknis/                  Blender, impor aset, scene Unity dan MCP
+    pengujian/               checklist, uji manual, audit dan hasil revisi
+    presentasi/              panduan belajar, alur demo dan bukti proses
+    referensi/               rubrik, hukum perikanan dan katalog spesies
+    prototipe/               prototipe HTML yang bisa dibuka di browser
   Blender/                   file .blend aset yang bisa DIEDIT MANUAL di Blender (panduan: Blender/README.md)
   Audio/                     master musik MP4 lossless untuk editor audio (panduan: Audio/README.md)
   UI/Ikon_Datar/             ikon sumber dalam format PNG
@@ -71,9 +72,9 @@ Legal_Fishing/
 |---|---|---|
 | Orang 1 | Aset 3D, scene, visual, VFX/SFX, build, performa, dokumen teknis | `Blender/`, `Assets/{Models,Prefabs,Scenes,Shaders,Scripts/World,Scripts/Editor}`, `Docs/` |
 | Orang 2 | Kode gameplay, UI, mekanik memancing, ekonomi | `Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}` |
-| Orang 3 | Cerita, hukum, playtest rute ending, presentasi, model buatan tangan | `Assets/Resources/*.json`, `DOCS_*.md` |
+| Orang 3 | Cerita, hukum, playtest rute ending, presentasi, model buatan tangan | `Assets/Resources/*.json`, `Docs/desain/` |
 
-Hanya Orang 1 yang menjalankan `Dermaga Lestari/0 Full Rebuild` dan meng-commit scene/prefab. Detail: [COLLABORATION_GUIDE.md](Docs/COLLABORATION_GUIDE.md).
+Hanya Orang 1 yang menjalankan `Dermaga Lestari/0 Full Rebuild` dan meng-commit scene/prefab. Detail: [Docs/proyek/kolaborasi.md](Docs/proyek/kolaborasi.md).
 
 ## Menjalankan
 

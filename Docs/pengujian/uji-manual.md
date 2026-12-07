@@ -30,7 +30,7 @@ Opsi `-qa` dan `-uiclicktest` memakai `dermaga_lestari_qa_v4.json`. Peluncuran b
 | MAN-08 | Setelah aksi yang menyimpan progres, keluar, jalankan kembali dengan `-qa`, lalu pilih Lanjutkan | Progres QA kembali. Hapus Save hanya mereset slot QA |
 | MAN-09 | Ulangi MAN-01 sampai MAN-05 pada 1280x720 | Tombol bisa diklik, teks terbaca, dan panel dapat digulir tanpa terpotong |
 
-Catat ID, resolusi, hari, lokasi, hasil aktual, dan langkah ulang jika gagal. Untuk seluruh cabang cerita dan empat ending, lanjutkan ke [checklist QA](06_CHECKLIST_DAN_QA.md).
+Catat ID, resolusi, hari, lokasi, hasil aktual, dan langkah ulang jika gagal. Untuk seluruh cabang cerita dan empat ending, lanjutkan ke [checklist QA](checklist.md).
 
 ## Uji klik otomatis
 

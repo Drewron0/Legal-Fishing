@@ -1,7 +1,7 @@
 # UI Style Guide - "Maritime Modern Glass"
 
 > Catatan 2026-11-29: atas permintaan user, tampilan diganti ke gaya "Playful Lagoon" (cerah, bulat, tebal) sesuai
-> `10_PANDUAN_GAYA_UI.md` dan referensi gambar user. Token warna di bawah ini adalah versi lama; yang berlaku ada di
+> `panduan-gaya.md` dan referensi gambar user. Token warna di bawah ini adalah versi lama; yang berlaku ada di
 > `Assets/Scripts/UI/UIStyleHelper.cs`. Aturan tata letak di dokumen ini tetap berlaku.
 
 Referensi gaya visual untuk **seluruh UI** Dermaga Lestari 3D (HUD, modal, minigame, menu).

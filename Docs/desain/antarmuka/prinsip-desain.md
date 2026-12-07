@@ -1,7 +1,7 @@
 # 13 - Prinsip Desain UI Legal Fishing
 
 Dokumen ini adalah **acuan utama** untuk semua UI game. Ia menggantikan bagian tipografi, bentuk, dan jarak di
-`07_UI_STYLE_GUIDE.md` dan `10_PANDUAN_GAYA_UI.md`; dua dokumen itu tetap boleh dibaca untuk sejarah dan palet kayu.
+`gaya-awal.md` dan `panduan-gaya.md`; dua dokumen itu tetap boleh dibaca untuk sejarah dan palet kayu.
 Aturan di sini dirangkum dari permintaan user dan tester (2026-11-28 sampai 2026-12-01) dan diterapkan di
 `Assets/Scripts/UI/UIStyleHelper.cs`. Bila kode dan dokumen ini berbeda, perbaiki kodenya.
 
@@ -156,4 +156,4 @@ sorotan. Warna memberi arti; jangan memakai warna hanya untuk hiasan. Teks di at
 2. `DermagaLestari.EditorTools.DLTextAudit.Run("label")`: 0 temuan (teks kecil, meluap, tidak center).
 3. Periksa dengan mata, satu per satu: hierarki (judul > isi > keterangan), jarak ke tepi, ikon tidak menempel,
    tidak ada huruf kapital penuh selain singkatan, hanya dua font.
-4. Bandingkan dengan screenshot sebelumnya dan catat di `05_STATUS.md`.
+4. Bandingkan dengan screenshot sebelumnya dan catat di `../../proyek/riwayat-perubahan.md`.
