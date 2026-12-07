@@ -6,6 +6,10 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 
 ---
 
+## Dokumentasi (2026-12-07)
+
+- [x] Tautan lokal di README dan indeks dokumen mengarah ke berkas proyek.
+
 ## 0. Jawaban singkat: gamenya sudah jadi?
 
 **Sudah terintegrasi, ter-compile bersih (0 error / 0 warning), dan lulus EditMode test + smoke test Play Mode `DockScene`.** Dunia 3D (aset, 3 scene, air, cahaya, ikan berenang, hook visual) dan seluruh sistem gameplay/UI/cerita (`Assets/Scripts/` + `Assets/Resources/`) kini sudah menyatu di dalam `My project (1)/Assets/`. Yang tersisa adalah **playtest penuh 4 rute ending** di Unity Editor & polish opsional.

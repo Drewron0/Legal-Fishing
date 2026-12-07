@@ -80,6 +80,8 @@ $RECYCLE.BIN/
 
 # --- Artefak AI / alat lokal (jangan di-push) ---
 .codex/
+.claude/
+CLAUDE.md
 AGENTS.md
 My project (1)/Captures/
 My project (1)/Captures.meta

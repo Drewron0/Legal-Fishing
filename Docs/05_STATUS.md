@@ -1,5 +1,8 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (struktur dokumentasi)
+- Spesifikasi animasi dan gambar referensi berada di `Docs/Desain/`. Indeks dokumen memuat panduan dan bahan presentasi. Rencana implementasi tiga tahap yang sudah selesai dihapus.
+
 ## 2026-12-07 (panduan belajar tanya jawab)
 - `Docs/15_PANDUAN_BELAJAR_TANYA_JAWAB.md`: alur Blender, impor Unity, grafika, gameplay, angka, hukum, bank pertanyaan, latihan.
 - Diperbaiki sesudahnya: es balok dipakai otomatis saat berangkat (Grade-A satu trip); jaring 2-4 ikan, bom 5-7 ikan tanpa minigame (diukur satu per satu).
@@ -22,7 +25,7 @@
 - 18 adegan di `Blender/Cerita_Adegan.blend` (`Adegan_*`), diputar `WorldBridge/CutscenePlayer.cs`: 4 ending, penyu (bom ikan, terjerat, dilepas / diselundupkan), hiu martil (tersangkut, dilepas / disimpan), klimaks Hari 6 (4 pilihan). Adegan pembuka tampil sebelum dialognya, adegan akibat sesudah pilihan; bisa dilewati (Lewati / Spasi).
 - Bebas tembus: klip `silang` NPC dibuat ulang (`cek_tembus.py` 0 gerak bermasalah); menu `Dermaga Lestari/QA/Cek Tembus Adegan Cerita` 18 adegan, 0 sentuhan.
 - Properti adegan `ombak` meredam laut saat ada perahu dekat kamera. Tombol "Menu utama" di jeda disembunyikan selama adegan (memuat ulang tempat asal menutup menu itu).
-- Cara edit di `Blender/README.md`. Rencana: `Docs/superpowers/plans/2026-12-07-animasi-cerita-tahap3.md`.
+- Cara edit di `Blender/README.md`. Desain: `Docs/Desain/Animasi_Cerita.md`.
 - EditMode 58/58; QA runner 91 lulus, 0 gagal, 1 tidak diuji (event acak); build 0 error; `-uiclicktest` 6/6; fps 1080p tidak turun. Belum: ulasan user.
 
 ## 2026-12-07 (cerita 3D tahap 2: tokoh bertulang dan bergerak saat bicara)
@@ -187,7 +190,7 @@
 - Prinsip desain baru: `Docs/13_PRINSIP_DESAIN_UI.md` (acuan utama UI). Dua font: Barlow Condensed SemiBold untuk judul,
   Barlow SemiBold untuk isi; 5 ukuran (36/24/18/16/14) dipaksakan di `UIStyleHelper.CreateText`; tanpa bold palsu, tag
   `<b>` dibuang, huruf kapital penuh diubah otomatis kecuali singkatan (`KeyboardText.SentenceCaps`). Fredoka ditolak user
-  (terlalu lucu); pilihan font judul A/B/C di `Docs/Desain/pilihan_font_A_B_C.png`, menunggu pilihan user.
+  (terlalu lucu); pilihan font judul A/B/C di `Docs/Desain/Tipografi/pilihan_font_A_B_C.png`, menunggu pilihan user.
 - Badge/latar statistik: persegi bulat radius 8 (dulu ujungnya lancip karena 9-slice 28 px di badge 22-26 px); ikon 55%
   tinggi badge, 14 px dari tepi. Semua judul kartu punya ikon (`CreateModalCard(..., icon)`, `SetTitleIcon`).
 - Menu utama tanpa slogan dan teks kaki. Tooltip tidak lagi terpotong di tepi bawah. Papan tutorial padding 24, teks

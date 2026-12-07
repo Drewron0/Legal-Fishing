@@ -39,10 +39,10 @@ karang memutih, air keruh, ikan menghilang, atau sebaliknya laut pulih dan lumba
 ```text
 Legal_Fishing/
   README.md                  halaman ini
-  CLAUDE.md                  aturan untuk Claude Code
   COLLABORATION_GUIDE.md     aturan kerja tim, Git LFS, pesan commit
   MASTER_*.md, DOCS_*.md     dokumen desain (milik tim desain)
-  Docs/                      dokumen teknis 00-09, status, checklist QA
+  Docs/                      panduan teknis, catatan pengembangan, dan checklist QA
+    Desain/                  spesifikasi animasi cerita dan referensi tipografi, lencana, minigame
     Referensi/               rubrik PDF, prototipe web awal, audit desain awal
     Bukti_Proses/            gambar alur Blender -> FBX -> Unity untuk presentasi
     Prototype/               prototipe HTML mekanik memancing (untuk dicoba dan diberi masukan)
@@ -69,8 +69,8 @@ Legal_Fishing/
 
 | Orang | Fokus | Folder yang dipegang |
 |---|---|---|
-| Orang 1 (dibantu Claude Code) | Aset 3D, scene, visual, VFX/SFX, build, performa, dokumen teknis | `AssetGenerator/Blender`, `Blender/`, `Assets/{Models,Prefabs,Scenes,Shaders,Scripts/World,Scripts/Editor}`, `Docs/` |
-| Orang 2 (dibantu Antigravity) | Kode gameplay, UI, mekanik memancing, ekonomi | `Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}` |
+| Orang 1 | Aset 3D, scene, visual, VFX/SFX, build, performa, dokumen teknis | `AssetGenerator/Blender`, `Blender/`, `Assets/{Models,Prefabs,Scenes,Shaders,Scripts/World,Scripts/Editor}`, `Docs/` |
+| Orang 2 | Kode gameplay, UI, mekanik memancing, ekonomi | `Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}` |
 | Orang 3 | Cerita, hukum, playtest rute ending, presentasi, model buatan tangan | `Assets/Resources/*.json`, `DOCS_*.md` |
 
 Hanya Orang 1 yang menjalankan `Dermaga Lestari/0 Full Rebuild` dan meng-commit scene/prefab. Detail: [COLLABORATION_GUIDE.md](COLLABORATION_GUIDE.md).

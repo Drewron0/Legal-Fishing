@@ -13,7 +13,9 @@ Write-Host "Menyiapkan paket bersih di $stageDir ..." -ForegroundColor Cyan
 
 # 1. Copy root docs & reference files
 Get-ChildItem $root -File | Where-Object {
-    $_.Extension -in @(".md", ".html", ".pdf", ".py", ".gitignore", ".gitattributes") -or $_.Name -eq "README.md"
+    $_.Name -notin @("AGENTS.md", "CLAUDE.md") -and (
+        $_.Extension -in @(".md", ".html", ".pdf", ".py", ".gitignore", ".gitattributes") -or $_.Name -eq "README.md"
+    )
 } | Copy-Item -Destination $stageDir
 
 # 2. Copy Docs, Tools (excluding __pycache__), and Blender (excluding .blend1/.blend2)
