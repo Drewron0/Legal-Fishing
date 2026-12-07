@@ -19,6 +19,7 @@
 | Playable fishing prototype (open in a browser) | [Prototype/memancing_prototype.html](Prototype/memancing_prototype.html) | Team feedback |
 | Process evidence images for the presentation | [Bukti_Proses/README.md](Bukti_Proses/README.md) | Orang 3 (demo) |
 | Share the project / Git LFS / anti-conflict rules | [../COLLABORATION_GUIDE.md](../COLLABORATION_GUIDE.md) | Team |
+| **Study all Unity code and Blender assets before the lecturer Q&A** (Indonesian, newer than the run-sheet below) | [15_PANDUAN_BELAJAR_TANYA_JAWAB.md](15_PANDUAN_BELAJAR_TANYA_JAWAB.md) | Semua |
 | Demo run-sheet & lecturer Q&A | [../DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md](../DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md) | User/Antigravity |
 | Official numbers, scope tiers, core loop, rubric strategy | [../MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md](../MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md) | User/Antigravity |
 | Story, NPCs, 7-day branches, endings, dialogue JSON, demo script | [../DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md](../DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md) | User/Antigravity |

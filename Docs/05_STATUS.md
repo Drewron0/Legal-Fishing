@@ -1,5 +1,10 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (panduan belajar tanya jawab)
+- `Docs/15_PANDUAN_BELAJAR_TANYA_JAWAB.md`: alur Blender, impor Unity, grafika, gameplay, angka, hukum, bank pertanyaan, latihan.
+- Ditemukan saat menyusunnya, belum diperbaiki: Es Batu tidak berefek (`iceActiveThisTrip` tidak pernah diaktifkan); bom dan jaring tetap 1 ikan (`minYield`/`maxYield` tidak dibaca) padahal teks toko menyebut banyak.
+- Dokumen hukum dan Q&A di root masih menyebut Pasal 100B sebagai sanksi administratif; teksnya mengatur pidana yang diperingan.
+
 ## 2026-12-07 (sisa checklist komputer, kecuali Mangrove)
 - Label HUD tidak meluap lagi di 720p. "Lanjutkan" dari simpanan di laut memuat scene lautnya. Tombol Jelajah pindah ke Jeda & pengaturan.
 - Model baru di Blender, bukan kode: `Boat_VMS` dan `Boat_CoolerLarge` (kapal), `Gear_UmpanTonda` dan `Prop_Meteran` (minigame). Pelampung dan rumput laut minigame memakai prefab yang sudah ada; perahu kotak yang tidak pernah terlihat di panggung Kejar dihapus.
