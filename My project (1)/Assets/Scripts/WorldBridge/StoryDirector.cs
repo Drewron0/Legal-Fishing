@@ -56,7 +56,8 @@ namespace DermagaLestari
             if ((_holding || _returning) && _cam == null) Forget();
 
             var menu = MainMenuAndPauseUI.Instance;
-            if (menu != null && menu.IsMainMenuOpen) { SnapHome(); return; }
+            // an acted scene owns the camera (it runs after us, so it takes the player's own view as its home)
+            if ((menu != null && menu.IsMainMenuOpen) || CutscenePlayer.IsActive) { SnapHome(); return; }
 
             var hud = GameHUDController.Instance;
             string nodeId = null, npcId = null;

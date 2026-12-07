@@ -248,7 +248,7 @@ namespace DermagaLestari
             if (markerRoot == null) return;
             var cam = Camera.main;
             var gmL = GameManager.Instance;
-            bool show = cam != null && !OverlayOpen() && !DockExploreController.IsActive && gmL != null && gmL.State != null && !gmL.State.IsAtSea;
+            bool show = cam != null && !OverlayOpen() && !DockExploreController.IsActive && !CutscenePlayer.IsActive && gmL != null && gmL.State != null && !gmL.State.IsAtSea;
             markerRoot.gameObject.SetActive(show);
             if (!show) return;
             var canvasRt = (RectTransform)markerRoot.parent;
@@ -294,7 +294,7 @@ namespace DermagaLestari
             var hud = GameHUDController.Instance;
             var gm = GameManager.Instance;
             if (cam == null || hud == null || hud.modals == null || gm == null) return;
-            if (DockExploreController.IsActive) { hoverKey = ""; return; } // the explore mode owns the pointer
+            if (DockExploreController.IsActive || CutscenePlayer.IsActive) { hoverKey = ""; return; } // someone else owns the view
             bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
             if (markerRoot != null)

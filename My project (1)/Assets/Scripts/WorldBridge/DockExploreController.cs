@@ -106,6 +106,7 @@ namespace DermagaLestari
         {
             var gm = GameManager.Instance;
             return gm != null && gm.State != null && !gm.State.IsAtSea && !OverlayOpen() && !StoryDirector.IsBusy
+                   && !CutscenePlayer.IsActive
                    && (gm.ActiveFishing == null || !gm.ActiveFishing.IsActive);
         }
 

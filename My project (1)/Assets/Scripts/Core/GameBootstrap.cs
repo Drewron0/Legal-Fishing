@@ -46,6 +46,13 @@ namespace DermagaLestari
                 directorGo.AddComponent<StoryDirector>();
             }
 
+            if (CutscenePlayer.Instance == null)
+            {
+                var cutsceneGo = new GameObject("[CutscenePlayer]");
+                Object.DontDestroyOnLoad(cutsceneGo);
+                cutsceneGo.AddComponent<CutscenePlayer>();
+            }
+
             // named handler so a second Play session (no domain reload) does not add it twice
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;

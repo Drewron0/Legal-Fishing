@@ -42,8 +42,26 @@ namespace DermagaLestari.EditorTools
                 Build(model);
                 n++;
             }
+            BuildStageRegistry();
             AssetDatabase.SaveAssets();
             Debug.Log($"[DL] Prefabs built: {n}");
+        }
+
+        /// <summary>Every prefab, by name, for the acted story scenes (StageRegistry).</summary>
+        public static void BuildStageRegistry()
+        {
+            const string path = "Assets/Resources/Data/StageRegistry.asset";
+            var registry = AssetDatabase.LoadAssetAtPath<DermagaLestari.World.StageRegistry>(path);
+            if (registry == null)
+            {
+                registry = ScriptableObject.CreateInstance<DermagaLestari.World.StageRegistry>();
+                AssetDatabase.CreateAsset(registry, path);
+            }
+            registry.prefabs.Clear();
+            foreach (var g in AssetDatabase.FindAssets("t:Prefab", new[] { PrefabsRoot }))
+                registry.prefabs.Add(AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)));
+            registry.prefabs.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            EditorUtility.SetDirty(registry);
         }
 
         static void Build(GameObject model)
