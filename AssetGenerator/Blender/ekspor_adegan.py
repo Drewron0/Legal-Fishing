@@ -9,6 +9,8 @@ Aturannya:
   * kamera bernama Shot_* yang menjadi anak empty Jangkar_<id> ikut diekspor
   * gerak kamera = keyframe-nya (frame keyframe pertama sampai terakhir); tanpa keyframe = diam
   * properti kamera masuk_detik = lama meluncur masuk ke bidikan itu
+  * properti kamera gerak = klip gerak tubuh pembicara (nama Action di Characters_NPC.blend)
+  * properti kamera gerak_<nodeId>_<baris> pada Shot_<tokoh> = klip khusus untuk satu baris dialog
 Hasilnya My project (1)/Assets/Resources/Story/StoryShots.json. Skrip ini tidak mengubah .blend.
 """
 import bpy, json, math, os
@@ -75,6 +77,9 @@ def export_shot(ob, scene):
         "anchor": anchor.name[len("Jangkar_"):].split(".")[0],
         "masuk": float(ob.get("masuk_detik", 1.0)),
         "fps": scene.render.fps / scene.render.fps_base,
+        "gerak": str(ob.get("gerak", "")).strip(),
+        "gerakBaris": [{"baris": k[len("gerak_"):], "gerak": str(ob[k]).strip()}
+                       for k in sorted(ob.keys()) if k.startswith("gerak_")],
         "frames": frames,
     }
 
