@@ -104,7 +104,7 @@ namespace DermagaLestari
         static bool CanExplore()
         {
             var gm = GameManager.Instance;
-            return gm != null && gm.State != null && !gm.State.IsAtSea && !OverlayOpen()
+            return gm != null && gm.State != null && !gm.State.IsAtSea && !OverlayOpen() && !StoryDirector.IsBusy
                    && (gm.ActiveFishing == null || !gm.ActiveFishing.IsActive);
         }
 
@@ -135,6 +135,18 @@ namespace DermagaLestari
         }
 
         public void Exit() => Leave(ExhibitAction.None);
+
+        /// <summary>Another camera move starts while this one is still flying home: be home at once.</summary>
+        public void CancelReturn()
+        {
+            if (!_returning || _cam == null) return;
+            _returning = false;
+            _flyT = 1f;
+            _shift = 0f;
+            _cam.ResetProjectionMatrix();
+            _cam.transform.SetPositionAndRotation(_homePos, _homeRot);
+            _cam.fieldOfView = _homeFov;
+        }
 
         void Leave(ExhibitAction after)
         {

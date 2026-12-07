@@ -16,6 +16,8 @@ namespace DermagaLestari
         public static MainMenuAndPauseUI Instance { get; private set; }
         public static bool ShowOnFirstDockLoad = true;
 
+        public bool IsMainMenuOpen => mainMenuPanel != null && mainMenuPanel.activeSelf;
+
         /// <summary>Main menu, pause or controls panel is showing (HUD bottom bars step aside).</summary>
         public bool IsOverlayOpen => (mainMenuPanel != null && mainMenuPanel.activeSelf) || (pausePanel != null && pausePanel.activeSelf)
                                      || (controlsPanel != null && controlsPanel.activeSelf);

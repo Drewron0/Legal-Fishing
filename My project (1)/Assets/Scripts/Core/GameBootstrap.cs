@@ -39,6 +39,13 @@ namespace DermagaLestari
                 bgmGo.AddComponent<BgmController>();
             }
 
+            if (StoryDirector.Instance == null)
+            {
+                var directorGo = new GameObject("[StoryDirector]");
+                Object.DontDestroyOnLoad(directorGo);
+                directorGo.AddComponent<StoryDirector>();
+            }
+
             // named handler so a second Play session (no domain reload) does not add it twice
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
