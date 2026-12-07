@@ -26,6 +26,56 @@ namespace DermagaLestari.Tests
         static void SetPointer(FishingSession f, float v) =>
             typeof(FishingSession).GetProperty("PointerPos").SetValue(f, v);
 
+        /// <summary>Casts once with a gear and returns every fish that was landed.</summary>
+        static System.Collections.Generic.List<FishItem> Haul(string gearId, int seed, bool ice = false)
+        {
+            var s = GameState.CreateNew();
+            s.day = 2;
+            s.iceActiveThisTrip = ice;
+            var gear = GameDatabase.GetGear(gearId);
+            var session = new FishingSession();
+            var landed = new System.Collections.Generic.List<FishItem>();
+            System.Action<FishItem> take = landed.Add;
+            GameEvents.FishCaught += take;
+            try
+            {
+                Assert.IsNotNull(session.PreparePreRolledCatch(s, GameDatabase.GetMap("coral_reef"), gear, "", new System.Random(seed)));
+                if (gear.method == FishingMethod.Bomb) session.CompleteInstantly();
+                else
+                {
+                    if (session.Kind == MinigameKind.Tracking) { typeof(FishingSession).GetProperty("FishPos").SetValue(session, 0.5f); typeof(FishingSession).GetProperty("PointerPos").SetValue(session, session.GreenZoneStart + session.GreenZoneWidth * 0.5f); }
+                    session.FinishReelIn(out _);
+                }
+                Assert.IsFalse(session.IsActive);
+                Assert.AreEqual(0, session.ExtraFish.Count, "nothing is left over after the fight");
+            }
+            finally { GameEvents.FishCaught -= take; }
+            return landed;
+        }
+
+        [Test]
+        public void Net_And_Bomb_Land_Several_Fish_As_The_Shop_Says()
+        {
+            int small = 0, netTotal = 0;
+            for (int seed = 0; seed < 60; seed++)
+            {
+                Assert.AreEqual(1, Haul("gear_rod_bamboo", seed).Count, "a rod takes one fish");
+                var net = Haul("gear_net_fine_illegal", seed);
+                Assert.That(net.Count, Is.InRange(2, 4));
+                var bomb = Haul("gear_bomb_potas_illegal", seed);
+                Assert.That(bomb.Count, Is.InRange(5, 7));
+                foreach (var f in net) { netTotal++; if (f.status == FishLegalStatus.TooSmall) small++; }
+            }
+            Assert.Greater(small / (float)netTotal, 0.5f, "the fine net takes mostly juveniles");
+        }
+
+        [Test]
+        public void Ice_Makes_The_Whole_Haul_Grade_A()
+        {
+            foreach (var f in Haul("gear_bomb_potas_illegal", 3, true)) Assert.IsTrue(f.isGradeA);
+            foreach (var f in Haul("gear_bomb_potas_illegal", 3)) Assert.IsFalse(f.isGradeA);
+        }
+
         [Test]
         public void Handline_Uses_Timing_And_Needs_One_Green()
         {

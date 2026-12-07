@@ -24,6 +24,8 @@ namespace DermagaLestari
     public class FishingSession
     {
         public FishItem PendingFish { get; private set; }
+        /// <summary>The rest of the haul for gear that takes several fish at once (net, bomb): landed with PendingFish.</summary>
+        public readonly System.Collections.Generic.List<FishItem> ExtraFish = new System.Collections.Generic.List<FishItem>();
         public PullStyle CurrentPullStyle { get; private set; }
         public MinigameKind Kind { get; private set; }
 
@@ -82,69 +84,24 @@ namespace DermagaLestari
         public FishItem PreparePreRolledCatch(GameState state, MapDef mapDef, GearDef gear, string usedBaitId, System.Random rng, string preferredSpeciesId = "")
         {
             this.rng = rng ?? new System.Random();
-            // 1. Roll Rarity modified by Bait & Gear
-            int wCommon = mapDef.wCommon;
-            int wMedium = mapDef.wMedium;
-            int wHigh = mapDef.wHigh;
-            int wProtected = Mathf.Max(1, Mathf.RoundToInt(mapDef.wProtected * gear.protectedBycatchMod));
-
+            ExtraFish.Clear();
+            var fish = RollFish(state, mapDef, gear, usedBaitId, preferredSpeciesId, out SpeciesDef species);
+            if (fish == null) return null;
+            PendingFish = fish;
+            int sizeCm = fish.sizeCm;
             var baitDef = GameDatabase.IsBait(usedBaitId) ? GameDatabase.GetShopItem(usedBaitId) : null;
             bool baited = baitDef != null;
-            if (baited)
+            if (gear.category == GearCategory.NetIllegal || gear.category == GearCategory.Destructive)
             {
-                wCommon = Mathf.Max(12, wCommon - baitDef.baitShift);
-                wHigh += baitDef.baitShift;
+                int haul = this.rng.Next(gear.minYield, gear.maxYield + 1);
+                for (int i = 1; i < haul; i++)
+                {
+                    var extra = RollFish(state, mapDef, gear, usedBaitId, preferredSpeciesId, out _);
+                    if (extra == null) continue;
+                    extra.uid = fish.uid + i * 1000;
+                    ExtraFish.Add(extra);
+                }
             }
-
-            int totalWeight = wCommon + wMedium + wHigh + wProtected;
-            int roll = this.rng.Next(0, totalWeight);
-
-            Rarity chosenRarity = Rarity.Common;
-            if (roll < wProtected) chosenRarity = Rarity.Protected;
-            else if (roll < wProtected + wHigh) chosenRarity = Rarity.High;
-            else if (roll < wProtected + wHigh + wMedium) chosenRarity = Rarity.Medium;
-
-            SpeciesDef species = GameDatabase.RollSpeciesFor(mapDef.id, chosenRarity, this.rng, preferredSpeciesId, gear.category == GearCategory.Trap);
-            if (species == null) return null;
-
-            // 2. Roll Size (Guaranteed Day 1 cast 2/3 juvenile Kakap for tutorial/QA-FSH-06)
-            int sizeCm = this.rng.Next(species.sizeMinCm, species.sizeMaxCm + 1);
-            if (state != null && state.day == 1 && mapDef.id == "coral_reef" && state.reefCastsToday >= 2 && !state.HasFlag("seen_day1_juvenile"))
-            {
-                species = GameDatabase.GetSpecies("fish_kakap_merah") ?? species;
-                sizeCm = 45; // Below Lm kakap (58)
-                state.story.storyFlags.Add("seen_day1_juvenile");
-            }
-            else if (gear.category == GearCategory.NetIllegal && species.minLegalSizeCm > 0 && this.rng.NextDouble() < 0.70)
-            {
-                sizeCm = this.rng.Next(species.sizeMinCm, Mathf.Max(species.sizeMinCm, species.minLegalSizeCm));
-            }
-            else if (gear.juvenileAvoidance > 0f && species.minLegalSizeCm > 0 && sizeCm < species.minLegalSizeCm && this.rng.NextDouble() < gear.juvenileAvoidance)
-            {
-                sizeCm = this.rng.Next(species.minLegalSizeCm, species.sizeMaxCm + 1);
-            }
-            else if (state != null && state.dolphinGuideDay == state.day && species.minLegalSizeCm > 0 && sizeCm < species.minLegalSizeCm && this.rng.NextDouble() < 0.40)
-            {
-                sizeCm = this.rng.Next(species.minLegalSizeCm, species.sizeMaxCm + 1); // dolphins lead to adult schools
-            }
-
-            FishLegalStatus status = FishLegalStatus.LegalSize;
-            if (species.isProtected) status = FishLegalStatus.ProtectedSpecies;
-            else if (species.isCitesRestricted) status = FishLegalStatus.CitesRestricted;
-            else if (species.minLegalSizeCm > 0 && sizeCm < species.minLegalSizeCm) status = FishLegalStatus.TooSmall;
-
-            PendingFish = new FishItem
-            {
-                uid = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + this.rng.Next(1, 999),
-                speciesId = species.id,
-                speciesName = species.localName,
-                mapId = mapDef.id,
-                sizeCm = sizeCm,
-                minLegalSizeCm = species.minLegalSizeCm,
-                basePrice = species.priceTPI,
-                isGradeA = state != null && state.iceActiveThisTrip,
-                status = status
-            };
 
             // 3. Configure the minigame from species, sea, rod and bait
             CurrentPullStyle = species.pullStyle;
@@ -233,6 +190,75 @@ namespace DermagaLestari
             return PendingFish;
         }
 
+        /// <summary>Rolls one fish for this sea and gear: rarity, species, size and legal status.</summary>
+        FishItem RollFish(GameState state, MapDef mapDef, GearDef gear, string usedBaitId, string preferredSpeciesId, out SpeciesDef species)
+        {
+            species = null;
+            // 1. Roll Rarity modified by Bait & Gear
+            int wCommon = mapDef.wCommon;
+            int wMedium = mapDef.wMedium;
+            int wHigh = mapDef.wHigh;
+            int wProtected = Mathf.Max(1, Mathf.RoundToInt(mapDef.wProtected * gear.protectedBycatchMod));
+
+            var baitDef = GameDatabase.IsBait(usedBaitId) ? GameDatabase.GetShopItem(usedBaitId) : null;
+            bool baited = baitDef != null;
+            if (baited)
+            {
+                wCommon = Mathf.Max(12, wCommon - baitDef.baitShift);
+                wHigh += baitDef.baitShift;
+            }
+
+            int totalWeight = wCommon + wMedium + wHigh + wProtected;
+            int roll = this.rng.Next(0, totalWeight);
+
+            Rarity chosenRarity = Rarity.Common;
+            if (roll < wProtected) chosenRarity = Rarity.Protected;
+            else if (roll < wProtected + wHigh) chosenRarity = Rarity.High;
+            else if (roll < wProtected + wHigh + wMedium) chosenRarity = Rarity.Medium;
+
+            species = GameDatabase.RollSpeciesFor(mapDef.id, chosenRarity, this.rng, preferredSpeciesId, gear.category == GearCategory.Trap);
+            if (species == null) return null;
+
+            // 2. Roll Size (Guaranteed Day 1 cast 2/3 juvenile Kakap for tutorial/QA-FSH-06)
+            int sizeCm = this.rng.Next(species.sizeMinCm, species.sizeMaxCm + 1);
+            if (state != null && state.day == 1 && mapDef.id == "coral_reef" && state.reefCastsToday >= 2 && !state.HasFlag("seen_day1_juvenile"))
+            {
+                species = GameDatabase.GetSpecies("fish_kakap_merah") ?? species;
+                sizeCm = 45; // Below Lm kakap (58)
+                state.story.storyFlags.Add("seen_day1_juvenile");
+            }
+            else if (gear.category == GearCategory.NetIllegal && species.minLegalSizeCm > 0 && this.rng.NextDouble() < 0.70)
+            {
+                sizeCm = this.rng.Next(species.sizeMinCm, Mathf.Max(species.sizeMinCm, species.minLegalSizeCm));
+            }
+            else if (gear.juvenileAvoidance > 0f && species.minLegalSizeCm > 0 && sizeCm < species.minLegalSizeCm && this.rng.NextDouble() < gear.juvenileAvoidance)
+            {
+                sizeCm = this.rng.Next(species.minLegalSizeCm, species.sizeMaxCm + 1);
+            }
+            else if (state != null && state.dolphinGuideDay == state.day && species.minLegalSizeCm > 0 && sizeCm < species.minLegalSizeCm && this.rng.NextDouble() < 0.40)
+            {
+                sizeCm = this.rng.Next(species.minLegalSizeCm, species.sizeMaxCm + 1); // dolphins lead to adult schools
+            }
+
+            FishLegalStatus status = FishLegalStatus.LegalSize;
+            if (species.isProtected) status = FishLegalStatus.ProtectedSpecies;
+            else if (species.isCitesRestricted) status = FishLegalStatus.CitesRestricted;
+            else if (species.minLegalSizeCm > 0 && sizeCm < species.minLegalSizeCm) status = FishLegalStatus.TooSmall;
+
+            return new FishItem
+            {
+                uid = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + this.rng.Next(1, 999),
+                speciesId = species.id,
+                speciesName = species.localName,
+                mapId = mapDef.id,
+                sizeCm = sizeCm,
+                minLegalSizeCm = species.minLegalSizeCm,
+                basePrice = species.priceTPI,
+                isGradeA = state != null && state.iceActiveThisTrip,
+                status = status
+            };
+        }
+
         /// <summary>Starts a practice round of <paramref name="gear"/>'s minigame on a calm Terumbu Karang fish. It cannot be lost
         /// and gives nothing: <see cref="Complete"/> ends it with a short message instead of a catch.</summary>
         public bool BeginPractice(GearDef gear, System.Random rng = null)
@@ -240,6 +266,7 @@ namespace DermagaLestari
             var map = GameDatabase.GetMap("coral_reef");
             if (gear == null || map == null || IsActive) return false;
             if (PreparePreRolledCatch(null, map, gear, "", rng, "") == null) return false;
+            ExtraFish.Clear();
             Practice = true;
             FightStrength = 0.85f;
             return IsActive;
@@ -452,6 +479,12 @@ namespace DermagaLestari
             return r;
         }
 
+        /// <summary>Blast fishing has no fight: the whole haul is landed at once.</summary>
+        public void CompleteInstantly()
+        {
+            if (IsActive) Complete(true, false);
+        }
+
         void Complete(bool success, bool gradeA, string failMessage = null)
         {
             IsActive = false;
@@ -467,19 +500,23 @@ namespace DermagaLestari
             if (!success)
             {
                 PendingFish = null;
+                ExtraFish.Clear();
                 GameEvents.RaiseSfx(SfxType.LineSnap);
                 GameEvents.RaiseToast(failMessage ?? "Tali terlepas!", ToastType.Warn);
                 return;
             }
-            var caught = PendingFish;
+            var haul = new System.Collections.Generic.List<FishItem> { PendingFish };
+            haul.AddRange(ExtraFish);
             PendingFish = null;
+            ExtraFish.Clear();
             if (gradeA)
             {
-                caught.isGradeA = true;
+                foreach (var f in haul) f.isGradeA = true;
                 GameEvents.RaiseSfx(SfxType.Success);
             }
             else GameEvents.RaiseSfx(SfxType.Splash);
-            GameEvents.RaiseFishCaught(caught);
+            if (haul.Count > 1) GameEvents.RaiseToast($"{haul.Count} ikan terangkat sekaligus. Periksa satu per satu.", ToastType.Warn);
+            foreach (var f in haul) GameEvents.RaiseFishCaught(f);
         }
 
         /// <summary>Player eases the line (kept for older callers and tests): lowers tension and calms the needle.</summary>
@@ -514,6 +551,7 @@ namespace DermagaLestari
             if (Practice) { PendingFish = null; GameEvents.RaiseToast("Latihan dihentikan.", ToastType.Info); return; }
             bool wasProtected = PendingFish != null && (PendingFish.status == FishLegalStatus.ProtectedSpecies || PendingFish.status == FishLegalStatus.CitesRestricted);
             PendingFish = null;
+            ExtraFish.Clear();
 
             if (wasProtected && state != null)
             {

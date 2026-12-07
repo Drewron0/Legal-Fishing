@@ -853,10 +853,13 @@ namespace DermagaLestari
             bool illegal = g.category == GearCategory.NetIllegal || g.category == GearCategory.Destructive;
             bool trap = g.category == GearCategory.Trap;
             if (trap && s.trapsLost > 0) owned = false;
-            string badge = equipped ? "Terpasang" : owned ? (trap ? "Dimiliki" : "Pasang") : $"Rp{g.price:N0}";
-            Tone bt = equipped ? Tone.Emerald : owned ? Tone.Ocean : (illegal ? Tone.Crimson : Tone.Amber);
+            // bomb packs are used up: the tile keeps its price (buy another) and shows how many are left
+            bool packs = g.category == GearCategory.Destructive;
+            string badge = equipped && !packs ? "Terpasang" : owned ? (trap ? "Dimiliki" : "Pasang") : $"Rp{g.price:N0}";
+            Tone bt = equipped && !packs ? Tone.Emerald : owned ? Tone.Ocean : (illegal ? Tone.Crimson : Tone.Amber);
             var gear = g;
-            var gearTile = UIStyleHelper.CreateItemTile(shopGroup, "Gear_" + gear.id, gear.name,
+            string title = packs && s.bombPacks > 0 ? gear.name.Replace("(1 Pak)", $"({s.bombPacks} pak)") : gear.name;
+            var gearTile = UIStyleHelper.CreateItemTile(shopGroup, "Gear_" + gear.id, title,
                 UIStyleHelper.GetGearSprite(gear.id, gear.iconKey), badge, bt, equipped, owned,
                 () => { EconomyManager.BuyGear(s, gear.id); PopulateShopGrid(); });
             AttachShopHint(gearTile, gear.description);

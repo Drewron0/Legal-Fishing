@@ -280,8 +280,9 @@ namespace DermagaLestari
                 }
             }
 
-            // Consume bait if armed
-            string usedBait = TakeActiveBait();
+            // Consume bait if armed (a bomb needs none)
+            bool blast = gear.category == GearCategory.Destructive;
+            string usedBait = blast ? "" : TakeActiveBait();
 
             // Evaluate Illegal Gear Usage immediately (Bomb / Fine Net)
             if (gear.legalClass == GearLegalClass.IllegalDestructive)
@@ -289,6 +290,8 @@ namespace DermagaLestari
                 if (gear.category == GearCategory.Destructive)
                 {
                     State.bombPacks--;
+                    if (State.bombPacks <= 0) // last pack thrown: back to the gear used before, or the boat could not fish
+                        State.equippedGearId = State.HasGear(State.gearBeforeBombId) ? State.gearBeforeBombId : "gear_rod_bamboo";
                     GameEvents.RaiseSfx(SfxType.Explosion);
                     GameEvents.RaiseCameraShake(0.45f, 0.4f);
                 }
@@ -318,7 +321,7 @@ namespace DermagaLestari
             if (!string.IsNullOrEmpty(usedBait)) encounterChance += 0.25f;   // bait brings fish in faster
             encounterChance += 0.25f * State.dryCastStreak;                  // pity: every empty cast raises the next one
             if (State.dryCastStreak >= 2) encounterChance = 1f;              // never three empty casts in a row
-            if ((float)rng.NextDouble() > encounterChance)
+            if (!blast && (float)rng.NextDouble() > encounterChance)         // a blast never comes up empty
             {
                 State.dryCastStreak++;
                 GameEvents.RaiseToast(string.IsNullOrEmpty(usedBait)
@@ -332,6 +335,7 @@ namespace DermagaLestari
 
             // Pre-roll species + pull personality (habitat-aware if near a visible FishSchool)
             var previewFish = ActiveFishing.PreparePreRolledCatch(State, mapDef, gear, usedBait, rng, preferredSpeciesId);
+            if (blast && previewFish != null) ActiveFishing.CompleteInstantly(); // no fight: the stunned fish just float up
             SaveManager.Save(State);
             GameEvents.RaiseSfx(SfxType.Cast);
             GameEvents.RaiseStateChanged();

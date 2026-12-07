@@ -139,6 +139,7 @@ namespace DermagaLestari
         public int iceBlocks;
         public List<StockEntry> stock = new List<StockEntry>(); // every consumable added after the first five (bait, meals: GameDatabase.ShopItems)
         public int bombPacks;
+        public string gearBeforeBombId = ""; // equipped again when the last bomb pack is thrown
         public int wrappersOnBoat;
         public bool iceActiveThisTrip;
         public bool hasPocketGuide;

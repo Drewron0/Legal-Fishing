@@ -247,6 +247,11 @@ namespace DermagaLestari
             if (gear.category == GearCategory.Destructive)
             {
                 state.bombPacks++;
+                if (state.equippedGearId != gearId) // a bomb is armed on purchase like any other gear
+                {
+                    state.gearBeforeBombId = state.equippedGearId;
+                    state.equippedGearId = gearId;
+                }
             }
             else if (gear.category == GearCategory.Trap)
             {
