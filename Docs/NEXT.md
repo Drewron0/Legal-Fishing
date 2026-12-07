@@ -54,9 +54,7 @@ Model 3D disunting langsung di file grup atau kapal di `Blender/` (lihat `Blende
   reflection gagal; panel sortir bisa diuji dengan memanggil `GameHUDController.OpenCatchSortPanel(FishItem)` lewat reflection): Play, lalu `GameObject.Find("BtnNew").GetComponent<Button>().onClick.Invoke()`,
   `GameManager.Instance.TryDepartToMap("coral_reef", n => SceneManager.LoadScene(n))`, `TryStartCast(false)`, set `PointerPos`
   ke tengah zona hijau lewat reflection, `FinishReelIn(out _)`. Screenshot `manage_camera` dengan `screenshot_super_size=3`.
-- **Blender headless** (tanpa GUI): `"/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b Blender/DermagaLestari_Assets.blend --python <skrip>`;
-  skrip: `sys.path.insert(0, AssetGenerator/Blender)`, `import dl_assets`, `dl_assets.run([...keys..., "blends"])`. Setelah itu
-  `git checkout` file `Blender/*.blend` grup lain yang ikut tertulis tanpa perubahan. Aset baru: `AssetGenerator/Blender/dl_assets_species.py`.
+- **Blender**: edit mesh dan keyframe di file sumber. Ekspor FBX atau JSON sesuai `Blender/README.md`.
 - **Build + uji performa**: `manage_build(action=build, target=windows64, output_path=Build/Windows/LegalFishing.exe)`, lalu
   `LegalFishing.exe -perflog -perfscenes -screen-width 1920 -screen-height 1080 -screen-fullscreen 0`, baca baris `[PERF]`
   dan hitung `Exception` di `%USERPROFILE%/AppData/LocalLow/LegalFishing/Legal Fishing/Player.log` (pakai `rtk proxy grep -a`).

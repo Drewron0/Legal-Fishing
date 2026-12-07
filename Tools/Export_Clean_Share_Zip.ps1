@@ -19,11 +19,11 @@ Get-ChildItem $root -File | Where-Object {
 } | Copy-Item -Destination $stageDir
 
 # 2. Copy Docs, Tools (excluding __pycache__), and Blender (excluding .blend1/.blend2)
-foreach ($dir in @("Docs", "Tools", "Blender", "Audio")) {
+foreach ($dir in @("Docs", "Tools", "Blender", "Audio", "UI")) {
     $src = Join-Path $root $dir
     if (Test-Path $src) {
         $dst = Join-Path $stageDir $dir
-        robocopy $src $dst /E /XD __pycache__ /XF *.blend1 *.blend2 *.blend@ *.pyc | Out-Null
+        robocopy $src $dst /E /XD __pycache__ _cadangan /XF *.blend1 *.blend2 *.blend@ *.pyc | Out-Null
     }
 }
 

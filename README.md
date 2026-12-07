@@ -48,17 +48,15 @@ Legal_Fishing/
     Prototype/               prototipe HTML mekanik memancing (untuk dicoba dan diberi masukan)
   Blender/                   file .blend aset yang bisa DIEDIT MANUAL di Blender (panduan: Blender/README.md)
   Audio/                     master musik MP4 lossless untuk editor audio (panduan: Audio/README.md)
-  AssetGenerator/            kode pembuat aset; hanya dijalankan bila diminta, tidak pernah oleh Unity
-    Blender/                 generator aset 3D (dl_lib.py, dl_assets*.py) + ekspor_ke_unity.py
-    UI/                      generator gambar UI (ikon, panel, minigame)
-    Audio/                   generator musik latar
+  UI/Ikon_Datar/             ikon sumber dalam format PNG
   Tools/
-    BlenderMCP/              add-on Blender MCP (salinan pihak ketiga)
+    Blender/                 ekspor model, ekspor adegan dan pemeriksaan animasi
+    Audio/                   pemeriksaan birama musik
     Export_Clean_Share_Zip.ps1   paket zip ringan untuk dibagikan tanpa Git
   Arsip/                     kode lama sebelum integrasi (tidak dipakai Unity, hanya referensi)
   Build/                     hasil build .exe (tidak masuk Git)
   My project (1)/            proyek Unity (nama folder sengaja tidak diganti)
-    Assets/Models            FBX + tekstur hasil generator
+    Assets/Models            FBX dan tekstur yang dipakai game
     Assets/Prefabs           prefab dengan collider dan tag
     Assets/Scenes            DockScene, CoralReefScene, OpenSeaScene (dibangun dari kode)
     Assets/Scripts           World + Editor (visual dan tooling), Core/Fishing/LawAndEco/Narrative/UI/WorldBridge (gameplay)
@@ -70,7 +68,7 @@ Legal_Fishing/
 
 | Orang | Fokus | Folder yang dipegang |
 |---|---|---|
-| Orang 1 | Aset 3D, scene, visual, VFX/SFX, build, performa, dokumen teknis | `AssetGenerator/Blender`, `Blender/`, `Assets/{Models,Prefabs,Scenes,Shaders,Scripts/World,Scripts/Editor}`, `Docs/` |
+| Orang 1 | Aset 3D, scene, visual, VFX/SFX, build, performa, dokumen teknis | `Blender/`, `Assets/{Models,Prefabs,Scenes,Shaders,Scripts/World,Scripts/Editor}`, `Docs/` |
 | Orang 2 | Kode gameplay, UI, mekanik memancing, ekonomi | `Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}` |
 | Orang 3 | Cerita, hukum, playtest rute ending, presentasi, model buatan tangan | `Assets/Resources/*.json`, `DOCS_*.md` |
 

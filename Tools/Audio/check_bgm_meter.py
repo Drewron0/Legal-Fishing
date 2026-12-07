@@ -5,7 +5,7 @@ the loop length, then measures per beat (a) the strength of low hits (kendang, b
 changes. A 4/4 track has its strongest low hits every 4 beats (periodicity score near 1 at 4, negative at 3 and 5).
 Writes a chart next to the evidence folder.
 
-  python AssetGenerator/Audio/check_bgm_meter.py [wav ...]
+  python Tools/Audio/check_bgm_meter.py [wav ...]
 """
 from pathlib import Path
 import sys, wave, numpy as np

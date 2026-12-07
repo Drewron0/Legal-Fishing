@@ -6,7 +6,7 @@ Every editable file (Blender/Boat_KMHarapanII.blend, Fish_Species_Pack.blend, ..
   * objects selected  -> only the assets (collections DL_*) that contain a selected object are exported
   * nothing selected  -> every asset in the file is exported
 Headless (always every asset in the file):
-  blender -b Blender/Boat_KMHarapanII.blend --python AssetGenerator/Blender/ekspor_ke_unity.py
+  blender -b Blender/Boat_KMHarapanII.blend --python Tools/Blender/ekspor_ke_unity.py
 
 Each asset collection keeps two custom properties written by the generator:
   dl_fbx    file name in My project (1)/Assets/Models (for example "Boat_KMHarapanII.fbx")

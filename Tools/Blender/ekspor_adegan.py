@@ -3,7 +3,7 @@ Legal Fishing - ekspor bidikan kamera dan adegan cerita dari Blender/Cerita_Adeg
 
 File itu membawa skrip ini sebagai teks "Ekspor_ke_Unity": tab Scripting -> pilih teksnya -> Run Script (Alt+P).
 Tanpa jendela:
-  blender -b Blender/Cerita_Adegan.blend --python AssetGenerator/Blender/ekspor_adegan.py
+  blender -b Blender/Cerita_Adegan.blend --python Tools/Blender/ekspor_adegan.py
 
 Aturannya:
   * kamera bernama Shot_* yang menjadi anak empty Jangkar_<id> ikut diekspor

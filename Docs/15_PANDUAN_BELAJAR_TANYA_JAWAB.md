@@ -58,7 +58,7 @@ Cerita_Adegan.blend --> JSON kamera/adegan   |
 | Folder | Isi |
 |---|---|
 | `Blender/` | 10 file `.blend`, sumber model, animasi, dan adegan |
-| `AssetGenerator/` | skrip Python pembuat aset awal, ekspor, ikon, musik |
+| `Blender/`, `Audio/` | sumber model, animasi, ikon toko dan musik untuk disunting |
 | `My project (1)/Assets/Scripts/Editor/` | alat Unity: impor, material, prefab, pembangun scene |
 | `.../Scripts/Core`, `Fishing`, `LawAndEco`, `Narrative` | aturan game (C# murni, bisa dites) |
 | `.../Scripts/WorldBridge` | penghubung data game ke dunia 3D |
@@ -97,9 +97,9 @@ Palung Dalam), 60 tes otomatis.
   oleh `FishSwimmer.cs`. Nama diganti = animasinya mati.
 - Ikan dibuat sepanjang 1 m nominal, lalu diskalakan di Unity sesuai ukuran cm yang didapat.
 
-### 3.3 Cara model dibangun (generator Python, `AssetGenerator/Blender/`)
+### 3.3 Cara model awal dibangun sebelum disimpan sebagai mesh
 
-`dl_lib.py` memakai `bmesh`. Bentuk dasar: box dengan bevel, silinder, bola, icosphere dengan noise, torus,
+Generator awal `dl_lib.py` memakai `bmesh`. Bentuk dasar: box dengan bevel, silinder, bola, icosphere dengan noise, torus,
 **loft**, **lathe**, prisma. Setelah selesai: `remove_doubles` lalu UV.
 
 | Aset | Teknik | Jelaskan begini |
@@ -475,8 +475,8 @@ Klaim lama di `../DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md` yang sudah tidak b
 
 | Tertulis | Yang benar |
 |---|---|
-| 41 aset, 47 tekstur, 7 `.blend` | 65 FBX, lebih dari 100 tekstur, 10 `.blend` |
-| `Tools/Blender/dl_assets.py` | `AssetGenerator/Blender/dl_assets.py` |
+| 41 aset, 47 tekstur, 7 `.blend` | 65 FBX, lebih dari 100 tekstur, sumber model di `Blender/` |
+| `Tools/Blender/dl_assets.py` | Model diedit di `Blender/` lalu diekspor ke FBX |
 | 13 ikan | 19 ikan dan satwa |
 | semua aset dari skrip Python | sebagian diedit tangan, bubu buatan anggota, NPC dari base mesh CC0 |
 | Pasal 100B: sanksi administratif didahulukan | pidana diperingan (bagian 8) |

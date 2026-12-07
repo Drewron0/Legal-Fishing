@@ -8,6 +8,9 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 
 ## Aset yang bisa diedit (2026-12-07)
 
+- [x] Blender berhasil mengekspor 65 FBX ke folder sementara setelah generator dihapus. Ekspor data bidikan dan 18 adegan cocok dengan JSON Unity.
+- [x] Buka ulang 29 scene Ikon_Toko, periksa mesh dan kamera tiap scene, serta render satu contoh PNG transparan.
+- [x] Build Windows `My project (1)/Build/Windows/LegalFishing.exe` lulus uji klik 6/6.
 - [x] Seluruh 65 FBX memiliki mesh sumber di Blender. Ekspor ketiga kapal yang dipulihkan cocok dengan posisi vertex, jumlah poligon dan material FBX game.
 - [x] Kedua master MP4 menghasilkan sampel PCM yang identik dengan WAV Unity.
 

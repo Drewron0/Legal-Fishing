@@ -1,7 +1,7 @@
 # File aset Blender (boleh diedit manual)
 
 File `.blend` di folder ini adalah sumber model 3D game. Buka di Blender, ubah, simpan, lalu ekspor ke Unity.
-Kode pembuat aset (`AssetGenerator/`) tidak jalan sendiri dan tidak dijalankan Unity, jadi editanmu aman.
+Gunakan Edit Mode untuk mesh dan Action Editor untuk klip animasi.
 
 | File | Isi |
 |---|---|
@@ -15,9 +15,14 @@ Kode pembuat aset (`AssetGenerator/`) tidak jalan sendiri dan tidak dijalankan U
 | `Environment_Corals_Trash.blend` | karang, rumput laut, batu, sampah, pelampung, jaring hantu, bioreeftek |
 | `Characters_NPC.blend` | 5 NPC cerita |
 | `Fishing_Gear_Props.blend` | alat tangkap dan properti kecil |
-| `Bubu_Lipat.blend` | model bubu buatan teammate (sumber untuk generator, bukan file ekspor) |
-| `DermagaLestari_Assets.blend` | ruang kerja generator, **jangan diedit di sini** |
+| `Bubu_Lipat.blend` | model bubu buatan teammate (versi game ada di `Fishing_Gear_Props.blend`) |
+| `DermagaLestari_Assets.blend` | arsip susunan aset awal |
+| `Ikon_Toko.blend` | 29 ikon toko, satu scene untuk setiap ikon |
 | `Cerita_Adegan.blend` | bidikan kamera cerita (bukan model); petunjuk ada di teks `BACA_DULU` di dalamnya |
+
+## Ikon toko
+
+Buka `Ikon_Toko.blend`, pilih scene `item_*` di kanan atas, lalu edit objek atau material. Tekan F12 untuk merender. Simpan PNG transparan lewat Image > Save As, sesuaikan bingkai dengan ikon sebelumnya di editor gambar, lalu ganti PNG bernama sama di `My project (1)/Assets/Resources/UI/Icons/`.
 
 ## Bidikan kamera cerita (`Cerita_Adegan.blend`)
 Kamera `Shot_*` di file ini dipakai game saat dialog cerita. Ubah posisi atau keyframe-nya, jalankan teks
@@ -38,8 +43,6 @@ Ending, penyu, hiu martil, dan klimaks Hari 6 diperagakan di dunia 3D. Tiap adeg
 
 Setelah mengubah: jalankan `Ekspor_ke_Unity`, lalu di Unity menu `Dermaga Lestari/QA/Cek Tembus Adegan Cerita`
 (laporan di `My project (1)/Captures/cek_tembus_adegan.txt`), dan commit `.blend` beserta JSON `Resources/Story/Adegan/`.
-`AssetGenerator/Blender/isi_adegan.py` hanya membuat adegan yang belum ada; `-- --ganti <id>` membuat ulang satu adegan
-dan menghapus editan tangan di adegan itu.
 
 ## Gerak pembicara (`Cerita_Adegan.blend`)
 Gerak tubuh pembicara dipilih di sini juga, di Object Properties > Custom Properties kamera `Shot_<tokoh>`:
@@ -62,17 +65,10 @@ Kelima tokoh punya tulang (`NPC<Nama>_Rig`, nama tulang sama semua). Klip gerak 
 
 Sesudah mengubah klip, cek tangan tidak menembus badan (hanya membaca, tidak menyimpan):
 ```
-blender -b Blender/Characters_NPC.blend --python AssetGenerator/Blender/cek_tembus.py
+blender -b Blender/Characters_NPC.blend --python Tools/Blender/cek_tembus.py
 ```
 
 Klip baru: buat Action baru (aktifkan Fake User), beri nama, ekspor, lalu tulis nama itu di properti `gerak`.
-
-Kalau generator membuat ulang file NPC, pasang lagi tulang dan klip awalnya (keduanya tidak menimpa yang sudah ada):
-```
-blender -b Blender/Characters_NPC.blend --python AssetGenerator/Blender/rig_npc.py
-blender -b Blender/Characters_NPC.blend --python AssetGenerator/Blender/klip_npc.py
-```
-Editan tangan pada Action tidak ikut kembali dari generator: ambil dari salinan di `Blender/_cadangan/` atau dari Git.
 
 ## Kapal patroli, pukat, dan penadah
 
@@ -96,7 +92,3 @@ Untuk memperbarui model game, pilih **File > Export > FBX** dan simpan dengan na
   collection `dl_offset` dan dikurangi saat ekspor.
 - Material baru boleh, tapi namanya diawali `M_`; Unity memakai material bawaan FBX untuk nama yang belum dikenal.
 - Tekstur disambungkan ke `My project (1)/Assets/Models/Textures/` (jalur relatif), jadi buka file dari dalam folder repo ini.
-
-## Kalau aset dibuat ulang lewat kode
-Hanya bila diminta: `dl_assets.run(["boat", "blends"])` (lihat `Docs/02_ASSET_PIPELINE.md`). Ini **mengganti** file grup aset itu
-dengan versi kode, jadi editan manual di grup itu hilang. Salinan file lama disimpan dulu di `Blender/_cadangan/` (tidak masuk Git).

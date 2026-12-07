@@ -7,6 +7,6 @@
 - Lisensi menurut teks README di dalam bundle: CC0 (domain publik).
 - Yang disimpan di repo ini hanya dua badan dan empat bola mata, diganti nama menjadi `base_*`.
 - Pakaian, wajah yang dilukis, kerudung, peci, caping, rambut, alas kaki, dan pose dibuat oleh
-  `../dl_assets_people.py`.
+  skrip awal `dl_assets_people.py`. Hasilnya dapat diedit di `Blender/Characters_NPC.blend`.
 
 Cantumkan "Human Base Meshes, Blender Studio (CC0)" di daftar sumber tugas.

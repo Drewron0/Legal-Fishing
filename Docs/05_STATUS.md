@@ -1,5 +1,8 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (aset siap disunting tanpa generator)
+- Seluruh generator Python aset dihapus setelah 29 model ikon toko disimpan per scene di `Blender/Ikon_Toko.blend`. Sumber mesh, animasi, tekstur, dan musik tersedia untuk edit langsung. Alat ekspor dan QA ada di `Tools/`.
+
 ## 2026-12-07 (sumber model dan musik)
 - Sumber Blender kapal patroli, pukat, dan penadah dipulihkan dari Git. Dua master musik MP4 lossless ada di `Audio/`, dengan petunjuk ekspor WAV untuk Unity.
 
