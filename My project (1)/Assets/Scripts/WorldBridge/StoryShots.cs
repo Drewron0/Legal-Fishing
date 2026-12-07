@@ -89,6 +89,17 @@ namespace DermagaLestari
             return null;
         }
 
+        /// <summary>Where the camera is <paramref name="s"/> (0..1, already eased) of the way between two views.</summary>
+        public static Vector3 Travel(Vector3 from, Vector3 to, float s)
+        {
+            // long trips arc over the lamp posts (4.4 m): rise early, cross at about 5.5 m, come down late
+            float lift = Mathf.Max(0f, CruiseHeight - (from.y + to.y) * 0.5f) * Mathf.Clamp01((Vector3.Distance(from, to) - 6f) / 6f);
+            float arc = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(s * Mathf.PI)), 0.6f);
+            return Vector3.Lerp(from, to, s) + Vector3.up * (arc * lift);
+        }
+
+        const float CruiseHeight = 5.5f;
+
         /// <summary>World camera pose at <paramref name="seconds"/> into the shot; the last frame is held. Only the
         /// anchor's heading is used, so a boat rolling on the waves does not tilt the picture.</summary>
         public static Pose Sample(StoryShot shot, float seconds, Vector3 anchorPos, float anchorYaw, out float fov)

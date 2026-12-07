@@ -33,7 +33,7 @@ namespace DermagaLestari
         StoryShot _shot;
         Transform _anchor;
         World.NpcGesture _speaker;
-        float _shotTime, _blend, _blendSeconds, _lift, _sceneWait;
+        float _shotTime, _blend, _blendSeconds, _sceneWait;
 
         /// <summary>Name of the shot on screen ("" when none), for tests and debugging.</summary>
         public string CurrentShot => _shot != null ? _shot.name : "";
@@ -161,7 +161,6 @@ namespace DermagaLestari
             float travel = Vector3.Distance(_from.position, to);
             _blend = 0f;
             _blendSeconds = Mathf.Max(seconds, 0.05f) * Mathf.Clamp(travel / 20f, 1f, 1.8f); // far trips take longer
-            _lift = Mathf.Clamp((travel - 6f) * 0.12f, 0f, 4f); // arc over the harbour instead of through it
         }
 
         void Hold(float dt)
@@ -189,7 +188,7 @@ namespace DermagaLestari
         {
             _blend = Mathf.Min(1f, _blend + dt / _blendSeconds);
             float s = _blend * _blend * _blend * (_blend * (_blend * 6f - 15f) + 10f); // smootherstep
-            var at = Vector3.Lerp(_from.position, to.position, s) + Vector3.up * (Mathf.Sin(s * Mathf.PI) * _lift);
+            var at = StoryShots.Travel(_from.position, to.position, s);
             _cam.transform.SetPositionAndRotation(at, Quaternion.Slerp(_from.rotation, to.rotation, s));
             _cam.fieldOfView = Mathf.Lerp(_fromFov, fov, s);
         }
