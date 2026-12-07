@@ -8,6 +8,9 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
 - UI & Audio: judul New Rocker, isi Domine, dokumen Special Elite (`UIStyleHelper.cs`, aturan di `13_PRINSIP_DESAIN_UI.md`), tombol 3D berlapis (bibir + enamel + cincin kuningan + kilap, `btn3d_*`/`circ3d_*`, semua tombol bulat seperti tombol X), Buku Saku bersampul kulit, tekstur kayu/perkamen + ikon warna + thumbnail 3D spesies & 5 NPC (`Assets/Resources/UI/`), HUD orb cair + CAST wheel + bar tensi, serta musik latar crossfade `BgmController`.
 - Dunia & 3D memancing: `Prop_NoticeBoard_KKP` interaktif di dermaga (`DockInteractionController`), `FishingRig` terhubung penuh ke `BitePattern` + `RigGear.Handline` + `Tension01`, serta seluruh **18/18 spesies** aktif berenang di habitat `CoralReefScene` & `OpenSeaScene` + collision pushback kapal (`BoatMovementAndScouting.cs`).
 
+- Jelajah dermaga (2026-12-07): tombol Jelajah / C membuka kamera bebas + kartu model (`WorldBridge/DockExploreController.cs`, daftar model di `DockExhibits.cs`, UI `UI/DockExploreUI.cs`). Model baru cukup ditambahkan di `DockExhibits.Build()` memakai nama objeknya.
+- Toko, Penginapan, pier (`Dock_BoardPiles`), camar, dan perahu jaring diperbaiki tangan di `.blend` (2026-12-07). Generator Python belum memuatnya: jangan regenerate grup `Dock_Buildings_Props` atau `Patrol_And_Trawler_Boats`.
+
 - Kritik 2026-11-30 sudah dikerjakan (detail di `05_STATUS.md`): modal standar `UIStyleHelper.CreateModalCard`,
   2 minigame (`FishingSession.Kind` Tahan / Hentak 3x), ukur ikan 3D (`UI/MeasureStage.cs`) lalu cek Buku Saku sendiri,
   picker Umpan/Makan/Tunggu, jam `GameState.ClockHour`, pity, `World/BoatWaterMask.cs` (air tidak masuk kapal).

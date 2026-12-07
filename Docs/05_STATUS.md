@@ -1,5 +1,15 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (jelajah dermaga: kamera bebas dan kartu model)
+- Tombol "Jelajah" di dermaga (atau tombol C): kamera orbit (seret putar, klik kanan geser, gulir zoom, WASD/QE), 6 sudut (1-6), tur otomatis (Spasi), pratinjau waktu Pagi/Siang/Sore/Senja (T; jam asli kembali saat keluar), mode foto (H). Esc mundur: foto, lalu tampilan dekat, lalu keluar.
+- 21 model bisa diklik pada hari 1 (kapal beserta alat di atasnya, bangunan, perahu, 4 orang, gerombolan ikan, perahu nelayan lain): sorot emas, kamera terbang mendekat, kartu info dengan panah sebelumnya/berikutnya, tombol aksi (peta, pasar, toko, istirahat, Buku Saku). Di dermaga biasa tempat yang disorot kursor ikut menyala.
+- Tambahan: 7 camar (`Fauna_Camar.fbx`, diterbangkan `World/HarborLife.cs`) dan ikan melompat.
+- File baru: `WorldBridge/{OrbitPose,DockExhibits,DockExploreController}.cs`, `UI/DockExploreUI.cs`, `Resources/Shaders/DL_Highlight.shader`. Nama objek lama tidak berubah.
+- Perbaikan model yang kelihatan dari kamera bebas, **diedit langsung di `.blend`, generator Python tidak ikut diubah** (jangan regenerate grup dermaga/kapal): dinding Toko ditutup sampai atap, jaring Toko jadi anyaman, tangga dan pot Penginapan, buritan perahu nelayan (mesin tempel, juru mudi, muatan), tiang papan KKP `Dock_BoardPiles`.
+- Perbaikan tata letak (`DLSceneBuilder.cs` + Full Rebuild): semak menghindari bangunan dan pagar, pohon kelapa, meja sortir, papan KKP, dan kapal patroli digeser agar tidak menembus.
+- EditMode 47/47, audit teks 0 temuan, 0 alokasi per frame (mode jelajah dan camar), screenshot 1080p dan 720p, build `.exe` 0 error, 0 Exception.
+- Performa: `-perflog` hari ini Dock 122-129 fps (patokan sebelumnya ~170) dan scene laut ikut turun/berayun. Uji A/B dalam satu proses: semua menyala 143 fps, tanpa camar 137, tanpa camar dan pengendali jelajah 133, jadi tambahan ini tidak terukur biayanya. Ukur ulang saat laptop lengang.
+
 ## 2026-12-07 (bubu pesaing, gerombolan pasang, derek, lobster)
 - Bubu nelayan lain (`RivalTraps`) kini memakai titik yang sama dengan `TrapLogic.RivalSpots(day)`. Saat bubu pemain diangkat, tiap bubu pesaing yang baunya mencapai gerombolan yang sama mengurangi bagiannya (`1/(1+0.3 x jumlah)`), dan toast menyebut nama pemilik. Bubu pesaing yang sudah dirusak pemain tidak mengambil apa pun.
 - Gerombolan bergeser mengikuti arus tiap jam (pasang 12 jam, amplitudo 6 m, `SchoolPosAt`). Hasil bubu dirata-rata per jam rendaman (maks 12 sampel); gelembung tanda ikut bergeser (`TrapFieldVisuals`). Hulu arus tetap lebih baik (tes 300 kali).

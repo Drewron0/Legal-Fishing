@@ -17,7 +17,7 @@ Names below are child GameObject names inside each FBX - **stable; find them by 
 ## Dock & buildings (front faces Blender -Y = **Unity +Z = toward the sea**)
 | FBX | Children | Use |
 |---|---|---|
-| `Dock_Pier.fbx` | `Dock_Pier`, `Dock_Lamps` (emissive, night), `Prop_TrashBin` (pilah: green + blue "PLASTIK", at local (0.8, 1.0, -2.6)), `Prop_Crates` | Deck top y=1.03. **Unity: stem xin[-1.5, 1.5] from z=-4 (shore) to z=+20, T-head xin[-4, 4], zin[20, 28].** MeshCollider on `Dock_Pier` (walkable). |
+| `Dock_Pier.fbx` | `Dock_Pier`, `Dock_Lamps` (emissive, night), `Prop_TrashBin` (pilah: green + blue "PLASTIK", at local (0.8, 1.0, -2.6)), `Prop_Crates`, `Dock_BoardPiles` (piles under the KKP notice board, move together with the board) | Deck top y=1.03. **Unity: stem xin[-1.5, 1.5] from z=-4 (shore) to z=+20, T-head xin[-4, 4], zin[20, 28].** MeshCollider on `Dock_Pier` (walkable). |
 | `Dock_Shore.fbx` | `Dock_Shore` | Sand terrain + rocks, 90x60 m, **flat y~1.05 for z<-10**, waterline (y=0) at z~0, seabed -4 at z=+20. MeshCollider. |
 | `Bldg_TPI.fbx` | `Bldg_TPI` | Green roof, auction tables, scale, price board "HARGA HARI INI". |
 | `Bldg_Shop.fbx` | `Bldg_Shop` | Toko Pancing, blue roof, rod rack, buoys. |
@@ -41,6 +41,7 @@ Names below are child GameObject names inside each FBX - **stable; find them by 
 | `Fish_HiuMartil.fbx` | `Hiu_Tail` | fauna_hiu_martil |
 | `Fauna_PariManta.fbx` | `Manta_WingL/WingR` (roll flap) | fauna_pari_manta - 1 m long body, wingspan 2 m |
 | `Fauna_LumbaLumba.fbx` | `Lumba_Fluke` (**pitch**, not yaw) | eco > 75% visual |
+| `Fauna_Camar.fbx` | `Camar_SayapKiri`, `Camar_SayapKanan` (children, origin at the shoulder, roll flap) | dock seagulls, flown by `World/HarborLife.cs`; edit in `Dock_Buildings_Props.blend` |
 Tail pivots are at the tail joint; rotate around local up (Unity Y) +/-15-25 derajat. Not modelled yet (coastal zone, stretch): bandeng, belanak, kepiting, rajungan, lobster, dugong.
 
 

@@ -552,3 +552,11 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [ ] Dicek pemain: derek terasa adil (bubu berat 3+ ikan, tahan Putar atau Spasi, zona hijau), dan toast "bubu Pak Usman ikut mengambil" muncul wajar.
 - [ ] Dicek di Play Mode: kartu Derek Bubu rapi di 1080p dan 720p (belum dibuka di game).
 - [ ] Build ulang `.exe` lalu `-perflog` dan `-uiclicktest`.
+
+### Jelajah dermaga 2026-12-07
+
+- [x] EditMode 47/47 (6 tes baru batas kamera orbit); compile 0 error; audit teks 0 temuan; 0 alokasi per frame.
+- [x] Play Mode 1920x1080 dan 1280x720: tombol Jelajah, 6 sudut, kartu kapal/bangunan/alat/orang, mode foto, senja; beberapa kali Play-Stop-Play; keluar mengembalikan kamera dan jam.
+- [x] Perbaikan model (Toko, Penginapan, perahu nelayan, tiang papan KKP, camar) dan tata letak (semak, kelapa, meja sortir, kapal patroli) dicek di Play Mode setelah Full Rebuild; hitbox "Papan KKP" ikut pindah.
+- [ ] Ukur ulang fps dermaga saat laptop lengang (2026-12-07: 122-129 fps, patokan ~170; A/B tanpa tambahan tidak lebih cepat).
+- [ ] Dicek pemain: rasa kamera (kecepatan seret, zoom, tur) dan isi kartu model.
