@@ -273,7 +273,7 @@ namespace DermagaLestari
 
             // fewer, merged buttons (tester 2026-12-01: the dock bar was too busy). Kerja / Sampah only show when usable
             // and sit at the right end, so the core buttons never move.
-            var tile = new Vector2(96f, 66f);
+            var tile = new Vector2(104f, 66f); // 104: "Istirahat" (74 px) fits inside the 12 px round ends (was 96, label overflowed)
             UIStyleHelper.CreateIconTileButton(dockWood, "BtnSell", "ico_coin", "Jual", Tone.Emerald, OpenSellPicker, tile);
             UIStyleHelper.CreateIconTileButton(dockWood, "BtnShop", "ico_shop", "Toko", Tone.Ocean, () => modals.OpenShop(), tile);
             UIStyleHelper.CreateIconTileButton(dockWood, "BtnRest", "ico_inn", "Istirahat", Tone.Amber, OpenRestPicker, tile);
@@ -316,7 +316,7 @@ namespace DermagaLestari
             seaControls = group.gameObject;
 
             const float castD = 118f, gap = 8f;
-            var tile = new Vector2(84f, 64f);
+            var tile = new Vector2(92f, 64f); // 92: "Tunggu" / "Angkat" / "Sampah" fit inside the round ends (was 84, labels overflowed)
 
             var left = MakeRow(group, "LeftTools", new Vector2(1f, 0.5f), new Vector2(-castD * 0.5f - gap, 0f), TextAnchor.MiddleRight);
             var btnWait = UIStyleHelper.CreateIconTileButton(left, "BtnWaitSea", "ico_clock", "Tunggu", Tone.Slate, OpenWaitPicker, tile);
