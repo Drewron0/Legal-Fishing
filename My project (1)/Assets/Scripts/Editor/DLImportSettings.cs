@@ -6,13 +6,13 @@ namespace DermagaLestari.EditorTools
     /// <summary>
     /// Import rules for the generated assets in Assets/Models (see Docs/02_ASSET_PIPELINE.md).
     ///  - Textures: *_N.png -> normal map, 512 max, mipmaps, compressed. *_A.png -> sRGB albedo.
-    ///  - Models: scale 1 (file scale), no animation, no cameras/lights, embedded materials kept by name
+    ///  - Models: scale 1 (file scale), no animation (NPC_* excepted), no cameras/lights, embedded materials kept by name
     ///    so <see cref="DLMaterialBuilder"/> can remap them to Assets/Materials/*.mat.
     /// Bump <see cref="Version"/> whenever a rule changes so Unity reimports affected assets.
     /// </summary>
     public class DLImportSettings : AssetPostprocessor
     {
-        const uint Version = 3;
+        const uint Version = 4;
         public const string ModelsRoot = "Assets/Models/";
         public const string TexturesRoot = "Assets/Models/Textures/";
 
@@ -42,9 +42,11 @@ namespace DermagaLestari.EditorTools
             var mi = (ModelImporter)assetImporter;
             mi.globalScale = 1f;
             mi.useFileScale = true;
+            // the story NPCs carry a skeleton and gesture clips
+            bool rigged = System.IO.Path.GetFileName(assetPath).StartsWith("NPC_");
             mi.bakeAxisConversion = false;
-            mi.importAnimation = false;
-            mi.animationType = ModelImporterAnimationType.None;
+            mi.importAnimation = rigged;
+            mi.animationType = rigged ? ModelImporterAnimationType.Legacy : ModelImporterAnimationType.None;
             mi.importCameras = false;
             mi.importLights = false;
             mi.importVisibility = false;
