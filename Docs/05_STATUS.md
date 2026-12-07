@@ -5,6 +5,7 @@
 - Bidikan dibuat di Blender: `Blender/Cerita_Adegan.blend` (kamera `Shot_*` di bawah `Jangkar_*`), diekspor dengan teks `Ekspor_ke_Unity` ke `Resources/Story/StoryShots.json`. Kode (`WorldBridge/StoryDirector.cs`, `UI/DialogueCinema.cs`) hanya memutarnya. Petunjuk edit di `Blender/README.md`.
 - Pak Haji Sabar dan Mbak Sari diputar menghadap laut (`DLSceneBuilder`), sebelumnya membelakangi pemain.
 - Perbaikan bug lama: di komputer tanpa save, "Mulai berlayar" hanya menutup menu sehingga cerita pembuka Hari 1 tidak pernah tampil; sekarang memulai game baru.
+- Semua 24 node diputar di dermaga dan di laut (72 baris): tidak ada baris tanpa bidikan, 0 error.
 - EditMode 51/51; QA runner 91 lulus, 0 gagal, 1 tidak diuji (event acak); build 0 error; `-uiclicktest` 6/6 dari peluncuran pertama, 0 Exception. `-perflog` 1080p: Dock 117 / Reef 82-93 / Open Sea 171-173 / Padang Lamun 102-108 / Palung Dalam 177-181 fps (setara build sebelumnya).
 - Temuan audit teks (bukan dari perubahan ini, 720p): label "Istirahat", "Tunggu", "Angkat"/"Pasang", dan keterangan zona karang di peta meluap 1-9 piksel.
 - Belum: tahap 2 (rig 5 NPC + gestur) menunggu ulasan user.
