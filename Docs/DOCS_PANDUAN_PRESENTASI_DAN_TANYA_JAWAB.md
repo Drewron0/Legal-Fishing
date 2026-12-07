@@ -1,6 +1,6 @@
 # Panduan Presentasi Demo & Bank Tanya-Jawab Penguji: **DERMAGA LESTARI 3D**
 
-Dokumen ini disiapkan khusus untuk mengunci bobot **40% nilai non-kode** pada rubrik [20261-CG-Penilaian ALP.pdf](file:///c:/Users/ASUS/Documents/Coding/Game/Legal_Fishing/20261-CG-Penilaian%20ALP.pdf):
+Dokumen ini disiapkan khusus untuk mengunci bobot **40% nilai non-kode** pada rubrik [20261-CG-Penilaian ALP.pdf](Referensi/20261-CG-Penilaian%20ALP.pdf):
 * **Understanding of the Process (30%):** Kemampuan menjelaskan proses pembuatan aset 3D, arsitektur sistem, dan menunjukkan bukti nyata (`.blend`, tekstur PBR, kode, & Git history).
 * **Quality of Presentation (10%):** Demo terstruktur, lancar, dan jelas menyoroti seluruh fitur unggulan.
 

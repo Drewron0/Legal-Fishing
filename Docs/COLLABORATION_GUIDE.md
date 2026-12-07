@@ -14,7 +14,7 @@ Berdasarkan pengecekan langsung di proyek:
   * `My project (1)/Assets/` (`Models/`, `Textures/`, `Scenes/`, `Scripts/`, `Settings/`): **~27,6 MB**
   * `My project (1)/ProjectSettings/` & `Packages/`: **~0,07 MB**
   * `Blender/` (file mentah `.blend`): **~15,6 MB** *(di luar `.blend1` backup)*
-  * `Tools/` + `Docs/` + `MASTER_*.md` + `DOCS_*.md`: **~0,7 MB**
+  * `Tools/` + `Docs/` (termasuk dokumen desain): **~0,7 MB**
 
 File cache (`Library/`, `Temp/`, `Logs/`, `UserSettings/`, `*.csproj`, `*.blend1`, `__pycache__/`) **sudah diblokir otomatis oleh `.gitignore`**, sehingga saat kamu push ke GitHub, ukuran repo yang di-download temanmu tetap ringan (~46 MB).
 

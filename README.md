@@ -24,24 +24,25 @@ karang memutih, air keruh, ikan menghilang, atau sebaliknya laut pulih dan lumba
 | Penilaian jujur game ini dari sudut pandang pemain, nelayan, petugas, pemerintah, dosen | [Docs/07_REVIEW_MULTI_PERSPEKTIF.md](Docs/07_REVIEW_MULTI_PERSPEKTIF.md) |
 | Rancangan mekanik memancing yang lebih dalam (per alat, per ikan, per kondisi) | [Docs/08_DESAIN_MEKANIK_MEMANCING.md](Docs/08_DESAIN_MEKANIK_MEMANCING.md) |
 | Daftar spesies dan alat tangkap nyata di perairan Indonesia | [Docs/09_KATALOG_SPESIES_DAN_ALAT_NYATA.md](Docs/09_KATALOG_SPESIES_DAN_ALAT_NYATA.md) |
-| Aturan kerja tim, Git, dan pesan commit | [COLLABORATION_GUIDE.md](COLLABORATION_GUIDE.md) |
+| Belajar untuk demo dan tanya jawab dosen | [Panduan belajar](Docs/15_PANDUAN_BELAJAR_TANYA_JAWAB.md) |
+| Aturan kerja tim, Git, dan pesan commit | [COLLABORATION_GUIDE.md](Docs/COLLABORATION_GUIDE.md) |
 
-## Dokumen desain (milik tim desain, di root)
+## Dokumen desain di Docs/
 
-1. [MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md](MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md) - dokumen induk, core loop, angka resmi, scope.
-2. [DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md](DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md) - cerita 7 hari, NPC, cabang, 4 ending.
-3. [DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md) - katalog item, spesies, alat, upgrade.
-4. [DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md](DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md) - pemetaan regulasi perikanan.
-5. [DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md](DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md) - naskah demo dan tanya-jawab.
+1. [MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md](Docs/MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md) - dokumen induk, core loop, angka resmi, scope.
+2. [DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md](Docs/DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md) - cerita 7 hari, NPC, cabang, 4 ending.
+3. [DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](Docs/DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md) - katalog item, spesies, alat, upgrade.
+4. [DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md](Docs/DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md) - pemetaan regulasi perikanan.
+5. [DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md](Docs/DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md) - naskah demo dan tanya-jawab.
 
 ## Struktur folder
 
 ```text
 Legal_Fishing/
   README.md                  halaman ini
-  COLLABORATION_GUIDE.md     aturan kerja tim, Git LFS, pesan commit
-  MASTER_*.md, DOCS_*.md     dokumen desain (milik tim desain)
   Docs/                      panduan teknis, catatan pengembangan, dan checklist QA
+    COLLABORATION_GUIDE.md   aturan kerja tim, Git LFS, pesan commit
+    MASTER_*.md, DOCS_*.md   dokumen desain dan naskah presentasi
     Desain/                  spesifikasi animasi cerita dan referensi tipografi, lencana, minigame
     Referensi/               rubrik PDF, prototipe web awal, audit desain awal
     Bukti_Proses/            gambar alur Blender -> FBX -> Unity untuk presentasi
@@ -72,7 +73,7 @@ Legal_Fishing/
 | Orang 2 | Kode gameplay, UI, mekanik memancing, ekonomi | `Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}` |
 | Orang 3 | Cerita, hukum, playtest rute ending, presentasi, model buatan tangan | `Assets/Resources/*.json`, `DOCS_*.md` |
 
-Hanya Orang 1 yang menjalankan `Dermaga Lestari/0 Full Rebuild` dan meng-commit scene/prefab. Detail: [COLLABORATION_GUIDE.md](COLLABORATION_GUIDE.md).
+Hanya Orang 1 yang menjalankan `Dermaga Lestari/0 Full Rebuild` dan meng-commit scene/prefab. Detail: [COLLABORATION_GUIDE.md](Docs/COLLABORATION_GUIDE.md).
 
 ## Menjalankan
 

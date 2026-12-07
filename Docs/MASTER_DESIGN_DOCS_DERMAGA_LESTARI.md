@@ -3,7 +3,7 @@
 > **Judul Proyek:** Dermaga Lestari 3D (*Sustainable Fishing & Maritime Dilemma Simulation*)  
 > **Platform Target:** Unity 3D (URP) + Aset 3D Kustom dari Blender (`.blend` $\rightarrow$ `.fbx`)  
 > **Tema Utama:** SDG 14 (*Life Below Water* — Target 14.1, 14.4, 14.b) & Hukum Perikanan Indonesia (*Legal Fishing*)  
-> **Target Penilaian:** Rubrik **GAME 85–100** ([20261-CG-Penilaian ALP.pdf](file:///c:/Users/ASUS/Documents/Coding/Game/Legal_Fishing/20261-CG-Penilaian%20ALP.pdf))
+> **Target Penilaian:** Rubrik **GAME 85–100** ([20261-CG-Penilaian ALP.pdf](Referensi/20261-CG-Penilaian%20ALP.pdf))
 
 ---
 
@@ -13,12 +13,12 @@ Dokumen ini mengoordinasikan seluruh bagian desain, cerita, katalog item, aturan
 
 | Dokumen | Fokus & Isi Utama | Status |
 | :--- | :--- | :--- |
-| **[MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md](file:///c:/Users/ASUS/Documents/Coding/Game/Legal_Fishing/MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md)** *(Dokumen ini)* | Visi game, *Core Loop*, arsitektur sistem, matriks *build* pemain, pemetaan rubrik 85–100, & arsitektur C#/Unity. | **Aktif (Master)** |
-| **[DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md](file:///c:/Users/ASUS/Documents/Coding/Game/Legal_Fishing/DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md)** | Premis, 4 NPC dengan konflik nyata, alur 7 hari (4 babak) bercabang, 4 Ending, 8 *Random Events*, format JSON dialog, & naskah demo presentasi. | **Lengkap** |
-| **[DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](file:///c:/Users/ASUS/Documents/Coding/Game/Legal_Fishing/DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md)** | Katalog **73 objek interaktif**: 14 Alat Tangkap, 18 Spesies Ikan/Satwa, 15 Consumables/Umpan, 12 Upgrade Kapal, & 14 Dekorasi/Props 3D + panduan *build*. | **Lengkap** |
-| **[DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md](file:///c:/Users/ASUS/Documents/Coding/Game/Legal_Fishing/DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md)** | Matriks hukum legal vs ilegal Indonesia (UU 45/2009, PP 11/2023 PIT, Permen KP 18/2021, Permen KP 16/2022, Satwa Dilindungi, Perpres 83/2018) yang dipetakan per ID objek + kode validator C#. | **Lengkap** |
-| **[analisis_roadmap_desain_game_dermaga_lestari_3d.md](file:///c:/Users/ASUS/Documents/Coding/Game/Legal_Fishing/analisis_roadmap_desain_game_dermaga_lestari_3d.md)** | Audit kelemahan prototipe awal (solusi *anti-omniscient patrol*, *pre-roll* pola tarikan ikan, & *environmental storytelling* 3D). | **Referensi Audit** |
-| **[dermaga_lestari_revised.html](file:///c:/Users/ASUS/Documents/Coding/Game/Legal_Fishing/dermaga_lestari_revised.html)** | Prototipe Three.js fungsional yang menjadi basis angka awal dan UI loop sebelum di-porting & diperkaya ke Unity 3D. | **Prototipe Basis** |
+| **[MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md](MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md)** *(Dokumen ini)* | Visi game, *Core Loop*, arsitektur sistem, matriks *build* pemain, pemetaan rubrik 85–100, & arsitektur C#/Unity. | **Aktif (Master)** |
+| **[DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md](DOCS_CERITA_DAN_SKENARIO_DERMAGA_LESTARI.md)** | Premis, 4 NPC dengan konflik nyata, alur 7 hari (4 babak) bercabang, 4 Ending, 8 *Random Events*, format JSON dialog, & naskah demo presentasi. | **Lengkap** |
+| **[DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md)** | Katalog **73 objek interaktif**: 14 Alat Tangkap, 18 Spesies Ikan/Satwa, 15 Consumables/Umpan, 12 Upgrade Kapal, & 14 Dekorasi/Props 3D + panduan *build*. | **Lengkap** |
+| **[DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md](DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md)** | Matriks hukum legal vs ilegal Indonesia (UU 45/2009, PP 11/2023 PIT, Permen KP 18/2021, Permen KP 16/2022, Satwa Dilindungi, Perpres 83/2018) yang dipetakan per ID objek + kode validator C#. | **Lengkap** |
+| **[analisis_roadmap_desain_game_dermaga_lestari_3d.md](Referensi/analisis_roadmap_desain_game_dermaga_lestari_3d.md)** | Audit kelemahan prototipe awal (solusi *anti-omniscient patrol*, *pre-roll* pola tarikan ikan, & *environmental storytelling* 3D). | **Referensi Audit** |
+| **[dermaga_lestari_revised.html](Referensi/dermaga_lestari_revised.html)** | Prototipe Three.js fungsional yang menjadi basis angka awal dan UI loop sebelum di-porting & diperkaya ke Unity 3D. | **Prototipe Basis** |
 
 ---
 
@@ -119,7 +119,7 @@ Untuk menjamin game selesai utuh dan ter-polish sesuai rubrik **85–100**, tim 
 
 ## 6. Ringkasan 5 Kategori Objek & Kebebasan Eksperimen Pemain
 
-Seluruh detail atribut, harga, pemisahan **Tier 1 vs Tier 2**, dan pembeda setiap item terdokumentasi di [DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](file:///c:/Users/ASUS/Documents/Coding/Game/Legal_Fishing/DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md):
+Seluruh detail atribut, harga, pemisahan **Tier 1 vs Tier 2**, dan pembeda setiap item terdokumentasi di [DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md](DOCS_KATALOG_ITEM_DAN_MEKANIK_DERMAGA_LESTARI.md):
 
 1. **14 Alat Penangkapan Ikan (API):** Tier 1 fokus pada 6 alat inti (*Joran Bambu, Joran Carbon Pro, Kail Lingkar, Bubu Lipat, Jaring Mata Rapat, Bom Ikan*); Tier 2 menambah *Pancing Ulur, Trolling, Rawai Dasar, Bagan LED, Tombak, Cantrang*.
 2. **18 Spesies Laut Berkarakter:** Tier 1 memakai 8 spesies inti (*Kembung, Kakap Merah, Kerapu Macan, Penyu Sisik, Tongkol, Tenggiri, Tuna Sirip Kuning, Hiu Martil*) dengan **pola tarikan minigame berbeda**; Tier 2 menambah zona Pesisir/Mangrove, krustasea cek telur, *Cumi, Ekor Kuning, Napoleon, Manta, Dugong*.
@@ -131,7 +131,7 @@ Seluruh detail atribut, harga, pemisahan **Tier 1 vs Tier 2**, dan pembeda setia
 
 ## 7. Pemetaan Strategi Meraih Nilai Rubrik 85–100
 
-| Kriteria Rubrik ([20261-CG-Penilaian ALP.pdf](file:///c:/Users/ASUS/Documents/Coding/Game/Legal_Fishing/20261-CG-Penilaian%20ALP.pdf)) | Bobot | Bagaimana Desain Master Ini Memenuhi Skor Tertinggi (85–100) |
+| Kriteria Rubrik ([20261-CG-Penilaian ALP.pdf](Referensi/20261-CG-Penilaian%20ALP.pdf)) | Bobot | Bagaimana Desain Master Ini Memenuhi Skor Tertinggi (85–100) |
 | :--- | :---: | :--- |
 | **Understanding of Process** | **30%** | File `.blend` terpisah per objek di folder `Blender/` + generator Python (`Tools/Blender/dl_assets.py`), riwayat *commit* Git, serta dokumentasi desain lengkap (Master, Narasi, Katalog, Hukum) + `ASSET_CONTRACT.md`. |
 | **Complexity & Quality of Game** | **30%** | **3D Geometry & Material:** Aset Blender *low-poly stylized* detail dengan tekstur PBR (albedo + normal map) dan URP lighting. **Mechanics (>3):** Ekonomi & Utang, Minigame berbasis spesies, Meja Sortir 3D, Radar Patroli, Polusi Sampah, & Sistem Percabangan Cerita. **Feedback:** *Hit-stop*, *camera shake*, *radar vignette*, suara ombak/tarikan/ledakan. |

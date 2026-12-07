@@ -17,12 +17,12 @@ Last verified against the repo: 2026-11-28.
 ## 2. Where things are (repo root `Legal_Fishing/`, GitHub `Drewron0/Legal-Fishing`, branch `main`, Git LFS)
 | Path | What |
 |---|--- |
-| `MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md` | Design source of truth: official numbers (bagian 3), scope tiers (bagian 4), core loop (bagian 5), rubric strategy (bagian 7) |
-| `DOCS_CERITA_DAN_SKENARIO_*.md` | 7-day story, branches, 4 endings, random events, demo script (bagian 9) |
-| `DOCS_KATALOG_ITEM_DAN_MEKANIK_*.md` | 73 items: gear, species, consumables, upgrades, decor (Tier 1/2) |
-| `DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md` | Law per object, min legal sizes, validator logic |
-| `DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md` | Demo run-sheet + lecturer Q&A cheat-sheet |
-| `COLLABORATION_GUIDE.md`, `README.md`, `Tools/Export_Clean_Share_Zip.ps1` | Team sharing (Git LFS / clean zip), anti-conflict rules |
+| `Docs/MASTER_DESIGN_DOCS_DERMAGA_LESTARI.md` | Design source of truth: official numbers (bagian 3), scope tiers (bagian 4), core loop (bagian 5), rubric strategy (bagian 7) |
+| `Docs/DOCS_CERITA_DAN_SKENARIO_*.md` | 7-day story, branches, 4 endings, random events, demo script (bagian 9) |
+| `Docs/DOCS_KATALOG_ITEM_DAN_MEKANIK_*.md` | 73 items: gear, species, consumables, upgrades, decor (Tier 1/2) |
+| `Docs/DOCS_HUKUM_LEGALITAS_PERIKANAN_INDONESIA.md` | Law per object, min legal sizes, validator logic |
+| `Docs/DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md` | Demo run-sheet + lecturer Q&A cheat-sheet |
+| `Docs/COLLABORATION_GUIDE.md`, `README.md`, `Tools/Export_Clean_Share_Zip.ps1` | Team sharing (Git LFS / clean zip), anti-conflict rules |
 | `Docs/01-06` | Tech docs (MCP setup, asset pipeline, asset contract + hooks, scenes/perf, status log, checklist + QA) |
 | `Blender/*.blend` | Per-group source files (generated, evidence for rubric) |
 | `My project (1)/` | **The Unity project** (folder name kept on purpose - renaming breaks Unity Hub) |
@@ -33,7 +33,7 @@ Last verified against the repo: 2026-11-28.
 
 ## 3. Collaboration rules
 - Coordinate changes in `06_CHECKLIST_DAN_QA.md`. Keep world hooks in `03_ASSET_CONTRACT.md`.
-  The design team maintains the root `MASTER_*` and `DOCS_*` documents.
+  The design team maintains the `MASTER_*` and `DOCS_*` documents in `Docs/`.
 - Models: edit the source file in `Blender/` and export; **never hand-edit FBX**. Scenes are code: `DLSceneBuilder.cs`
   rebuilds all three scenes from scratch - **hand edits to the 3 scenes are lost**. Gameplay therefore spawns at runtime
   (`GameBootstrap` -> `RuntimeInitializeOnLoadMethod`) and finds scene objects by stable names/markers.

@@ -1,5 +1,8 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (panduan belajar dan dokumen tim)
+- Dokumen induk, empat dokumen desain/presentasi, dan panduan kolaborasi dipindahkan ke `Docs/`. Panduan belajar memuat latihan edit mesh, render ikon toko, dan ekspor musik untuk Unity.
+
 ## 2026-12-07 (aset siap disunting tanpa generator)
 - Seluruh generator Python aset dihapus setelah 29 model ikon toko disimpan per scene di `Blender/Ikon_Toko.blend`. Sumber mesh, animasi, tekstur, dan musik tersedia untuk edit langsung. Alat ekspor dan QA ada di `Tools/`.
 

@@ -11,7 +11,7 @@ Model 3D disunting langsung di file grup atau kapal di `Blender/` (lihat `Blende
 - Dunia & 3D memancing: `Prop_NoticeBoard_KKP` interaktif di dermaga (`DockInteractionController`), `FishingRig` terhubung penuh ke `BitePattern` + `RigGear.Handline` + `Tension01`, serta seluruh **18/18 spesies** aktif berenang di habitat `CoralReefScene` & `OpenSeaScene` + collision pushback kapal (`BoatMovementAndScouting.cs`).
 
 - Jelajah dermaga (2026-12-07): tombol "Jelajah dermaga" di panel pengaturan atau tombol C membuka kamera bebas + kartu model (`WorldBridge/DockExploreController.cs`, daftar model di `DockExhibits.cs`, UI `UI/DockExploreUI.cs`). Model baru cukup ditambahkan di `DockExhibits.Build()` memakai nama objeknya.
-- Toko, Penginapan, pier (`Dock_BoardPiles`), camar, dan perahu jaring diperbaiki tangan di `.blend` (2026-12-07). Generator Python belum memuatnya: jangan regenerate grup `Dock_Buildings_Props` atau `Patrol_And_Trawler_Boats`.
+- Toko, Penginapan, pier (`Dock_BoardPiles`), camar, dan perahu jaring diperbaiki tangan di `.blend` (2026-12-07). Sumber untuk penyuntingan berikutnya adalah file Blender grup `Dock_Buildings_Props` atau `Patrol_And_Trawler_Boats`.
 
 - Kritik 2026-11-30 sudah dikerjakan (detail di `05_STATUS.md`): modal standar `UIStyleHelper.CreateModalCard`,
   2 minigame (`FishingSession.Kind` Tahan / Hentak 3x), ukur ikan 3D (`UI/MeasureStage.cs`) lalu cek Buku Saku sendiri,
@@ -23,7 +23,7 @@ Model 3D disunting langsung di file grup atau kapal di `Blender/` (lihat `Blende
 
 ## 2. Sisa pekerjaan (khusus tim/manual sebelum presentasi)
 1. [x] Nama tim dan dosen pengampu sudah di kredit ending (`DockModalsController.CreditsTeam` / `CreditsLecturers`, 2026-12-02).
-2. [~] (tim, diproses 2026-12-07) **Latihan demo live 4-5 menit (T5)** sesuai `DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`: uji langsung klik `Lanjutkan`/`Hapus Save` + kemudi keyboard manual, siapkan save-state per babak (bisa dibantu menu jeda Skip Hari).
+2. [~] (tim, diproses 2026-12-07) **Latihan demo live 4-5 menit (T5)** sesuai `Docs/DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md`: uji langsung klik `Lanjutkan`/`Hapus Save` + kemudi keyboard manual, siapkan save-state per babak (bisa dibantu menu jeda Skip Hari).
 3. [~] (tim, diproses 2026-12-07) **Pembagian Q&A dosen & video bukti proses:** siapkan jawaban tiap anggota (modelling Blender, shader air Gerstner, validator hukum & rute cerita) serta rekam video singkat proses kerja bila diminta rubrik.
 4. *(Opsional / Tier 2)* Uji jalankan `.exe` di laptop anggota lain, atau tambah zona Mangrove. Atlas material ikan dilewati (2026-12-07).
 5. Angka ukuran sudah dicek (2026-11-29): Lm FishBase dibulatkan dan Permen KP 7/2024 jo. 5/2026 (sumber di `09`).
@@ -44,7 +44,7 @@ Model 3D disunting langsung di file grup atau kapal di `Blender/` (lihat `Blende
   Sebelum kerja: `git fetch` dan cek `git branch -r` untuk branch teman baru; merge dengan mengutamakan isi mereka.
 - Push hanya bila user bilang. Commit kecil, pesan satu kalimat tanpa prefiks `feat:` (lihat `COLLABORATION_GUIDE.md` 4.5).
 - Dokumen: bahasa Indonesia yang mudah dibaca, **tanpa emoji / simbol non-keyboard** (pakai `->`, `>=`, `[x]`).
-- Root `MASTER_*`, `DOCS_*` milik user: baca saja. Unity `ProjectSettings/UnityConnectSettings.asset` sering berubah sendiri: kembalikan, jangan commit.
+- Dokumen `Docs/MASTER_*` dan `Docs/DOCS_*` milik user: baca saja. Unity `ProjectSettings/UnityConnectSettings.asset` sering berubah sendiri: kembalikan, jangan commit.
 
 ## 4. Cara kerja yang terbukti (hemat waktu)
 - **Unity MCP** (port 8081): setelah ubah C#, `refresh_unity(compile=request, wait_for_ready=false)` lalu cek tipe baru lewat

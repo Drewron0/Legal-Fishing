@@ -6,6 +6,9 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 
 ---
 
+## Dokumen tim (2026-12-07)
+- [x] Jalur dokumen desain dan presentasi diperbarui. Tautan file lokal pada README, indeks, panduan belajar, dan dokumen yang dipindahkan diperiksa.
+
 ## Aset yang bisa diedit (2026-12-07)
 
 - [x] Blender berhasil mengekspor 65 FBX ke folder sementara setelah generator dihapus. Ekspor data bidikan dan 18 adegan cocok dengan JSON Unity.

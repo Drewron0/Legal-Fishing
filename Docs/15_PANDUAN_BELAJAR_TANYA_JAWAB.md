@@ -46,7 +46,7 @@ Rantai masalah SDG yang harus bisa diucapkan:
 ## 2. Gambaran besar
 
 ```
-Blender (.blend)  --Ekspor_ke_Unity-->  FBX di Assets/Models
+Model Blender     --ekspor FBX------->  FBX di Assets/Models
       |                                      |  DLImportSettings (aturan impor otomatis)
       |  materials_manifest.json             |  DLMaterialBuilder (material URP Lit)
       |  tekstur T_*_A / T_*_N               |  DLPrefabBuilder (prefab + collider)
@@ -57,8 +57,9 @@ Cerita_Adegan.blend --> JSON kamera/adegan   |
 
 | Folder | Isi |
 |---|---|
-| `Blender/` | 10 file `.blend`, sumber model, animasi, dan adegan |
-| `Blender/`, `Audio/` | sumber model, animasi, ikon toko dan musik untuk disunting |
+| `Blender/` | sumber mesh, rig dan Action NPC, kamera cerita, serta ikon toko |
+| `Audio/` | dua master MP4 lossless untuk disunting di editor audio |
+| `Tools/Blender/`, `Tools/Audio/` | ekspor FBX dan JSON, pemeriksaan gerak NPC dan birama |
 | `My project (1)/Assets/Scripts/Editor/` | alat Unity: impor, material, prefab, pembangun scene |
 | `.../Scripts/Core`, `Fishing`, `LawAndEco`, `Narrative` | aturan game (C# murni, bisa dites) |
 | `.../Scripts/WorldBridge` | penghubung data game ke dunia 3D |
@@ -77,14 +78,16 @@ Palung Dalam), 60 tes otomatis.
 | File | Isi |
 |---|---|
 | `Boat_KMHarapanII` | kapal pemain |
-| `Patrol_And_Trawler_Boats` | patroli PSDKP, pukat, penadah, perahu nelayan lain |
+| `Patrol_And_Trawler_Boats` | perahu nelayan jaring dan pancing |
+| `PatrolBoat_PSDKP`, `Trawler_Pukat`, `Boat_Penadah` | tiga kapal, masing-masing di titik asal file sendiri |
 | `Dock_Buildings_Props` | dermaga, pantai, TPI, toko, penginapan, SPBUN, pohon, meja sortir |
 | `Fish_Species_Pack` | 19 ikan dan satwa |
 | `Environment_Corals_Trash` | karang, rumput laut, batu, sampah, pelampung |
 | `Characters_NPC` | 5 tokoh, tulang, klip gerak |
 | `Fishing_Gear_Props` | alat tangkap dan properti kecil |
 | `Bubu_Lipat` | model bubu buatan anggota tim (sumber) |
-| `DermagaLestari_Assets` | ruang kerja generator |
+| `DermagaLestari_Assets` | arsip tata letak aset awal |
+| `Ikon_Toko` | 29 scene, masing-masing berisi model, kamera dan pencahayaan untuk satu ikon |
 | `Cerita_Adegan` | kamera cerita dan 18 adegan diperagakan |
 
 ### 3.2 Aturan yang harus hafal
@@ -99,7 +102,7 @@ Palung Dalam), 60 tes otomatis.
 
 ### 3.3 Cara model awal dibangun sebelum disimpan sebagai mesh
 
-Generator awal `dl_lib.py` memakai `bmesh`. Bentuk dasar: box dengan bevel, silinder, bola, icosphere dengan noise, torus,
+Pada tahap awal tim memakai Python untuk menyusun geometri. Mesh hasilnya disimpan dalam file Blender dan sekarang disunting lewat Edit Mode. Generator awal memakai `bmesh`. Bentuk dasar: box dengan bevel, silinder, bola, icosphere dengan noise, torus,
 **loft**, **lathe**, prisma. Setelah selesai: `remove_doubles` lalu UV.
 
 | Aset | Teknik | Jelaskan begini |
@@ -116,29 +119,31 @@ cocok untuk melukis detail per bagian.
 
 ### 3.4 Tekstur dan material
 
-- Tekstur **prosedural** 512 x 512 dihitung dengan numpy: value noise yang bisa disambung (tileable), `fbm`
+- Tekstur **prosedural** 512 x 512 awalnya dihitung dengan numpy: value noise yang bisa disambung (tileable), `fbm`
   (beberapa lapis noise: frekuensi naik, amplitudo turun), `voronoi` (pola sel).
 - Tiap resep menghasilkan **albedo** dan **height**. Contoh kayu: garis serat dari sinus + fbm + mata kayu.
 - **Normal map** dihitung dari height: selisih tinggi piksel tetangga (turunan x dan y) menjadi arah normal.
 - Material di Blender: Principled BSDF, albedo dikali warna tint, node Normal Map (tekstur Non-Color),
-  roughness = 1 - smoothness. Datanya ditulis ke `materials_manifest.json` untuk Unity.
+  roughness = 1 - smoothness. Unity membaca setelan material dari `materials_manifest.json`. Untuk mengubah gambar, edit PNG di `Assets/Models/Textures/`.
 
 Beda yang sering ditanya: **albedo** = warna dasar; **normal map** = arah permukaan palsu untuk detail
 cahaya tanpa menambah polygon; **metallic/smoothness** = cara permukaan memantulkan (PBR).
 
 ### 3.5 Karakter, rig, animasi
 
-- Dasar badan: **Human Base Meshes dari Blender Studio, lisensi CC0**, lalu diolah (`dl_assets_people.py`):
+- Dasar badan: **Human Base Meshes dari Blender Studio, lisensi CC0**, lalu diolah untuk setiap tokoh:
   pakaian dari face set, wajah dilukis, proporsi dan rambut per tokoh. Sebutkan sumbernya.
-- Rig (`rig_npc.py`): Root, Spine, Chest, Neck, Head, UpperArm/LowerArm/Hand kiri dan kanan. Bobot (weight)
+- Rig di `Characters_NPC.blend`: Root, Spine, Chest, Neck, Head, UpperArm/LowerArm/Hand kiri dan kanan. Bobot (weight)
   dipindahkan dari vertex terdekat memakai KD-tree.
-- Klip (`klip_npc.py`, 24 fps): diam, bicara1, bicara2, tunjuk, sodorkan, serahkan, silang, angguk, geleng,
+- Klip di Action Editor (24 fps): diam, bicara1, bicara2, tunjuk, sodorkan, serahkan, silang, angguk, geleng,
   cemas, lambai. Disimpan sebagai **Action**.
 - Ekspor: tiap Action dibuat satu NLA strip, menjadi satu take di FBX. Unity mengimpornya sebagai animasi
   **Legacy**, diputar `NpcGesture.cs` dengan `CrossFade`.
 - Kenapa Legacy, bukan Animator: klipnya sedikit, tidak butuh state machine atau retargeting.
 
 ### 3.6 Ekspor FBX
+
+Untuk file grup, pilih objek yang diedit lalu jalankan teks `Ekspor_ke_Unity` di tab Scripting. Untuk kapal patroli, pukat, dan penadah, buka file kapalnya lalu pilih **File > Export > FBX**. Simpan dengan nama FBX yang sama agar prefab Unity tetap merujuk model itu. [Panduan ekspor per file](../Blender/README.md)
 
 Setelan: forward -Z, up Y, skala FBX_SCALE_ALL, smoothing per face. "Apply transform" dimatikan untuk model
 bertulang karena merusak rig. Skrip ekspor hanya membaca `.blend`.
@@ -157,6 +162,16 @@ tetap terbaca), ditambah tali dan pelampung (13k), masuk Unity dengan material d
 
 Perkiraan jumlah segitiga: kapal 11.800, dermaga 15.000, TPI 6.400, ikan 1.000 - 1.500, NPC 34.000 - 41.000,
 meja sortir 7.900, patroli 5.600.
+
+### 3.9 Dari model ikon ke gambar toko
+
+Buka `Blender/Ikon_Toko.blend`. Sebagai contoh, pilih scene `item_book_kkp`, lalu periksa bentuk buku, material, kamera, dan lampunya. Tekan F12 untuk melihat apa yang dilihat kamera. Simpan render sebagai PNG transparan, sesuaikan bingkainya dengan ikon lama, lalu ganti PNG bernama sama di `My project (1)/Assets/Resources/UI/Icons/`. Saat toko terbuka, Unity menampilkan gambar hasil render. Untuk mengubah sudut pandang ikon, ubah kamera di Blender dan render ulang.
+
+### 3.10 Dari master musik ke loop dalam game
+
+Musik dermaga berdurasi 24 detik pada 80 BPM. Musik laut berdurasi 19,2 detik pada 100 BPM. Keduanya berisi delapan birama 4/4. Coba hitung empat ketukan sambil mendengarkan peralihan dari akhir rekaman kembali ke awal.
+
+Master MP4 berisi campuran akhir mono berformat Apple Lossless. Untuk mengubah volume atau menyunting sambungan loop, buka master di editor audio. Simpan master hasil edit lalu ekspor WAV PCM 16-bit, mono, 22050 Hz dengan nama yang sama di `My project (1)/Assets/Resources/Audio/`. Di Unity, `BgmController` memuat klip dermaga dan laut untuk transisi musik. [Panduan edit dan ekspor musik](../Audio/README.md)
 
 ## 4. Alur impor di Unity (`Scripts/Editor/`)
 
@@ -419,8 +434,7 @@ karena FPS sudah cukup.
 7. **Apa itu weight painting?** Seberapa kuat tiap tulang menarik tiap vertex.
 8. **Model muncul miring atau kebesaran di Unity?** Beda sumbu (Blender Z-up, Unity Y-up). Diatur di setelan
    ekspor: forward -Z, up Y, skala dari file.
-9. **Kalau aset diubah, apa yang dilakukan?** Edit `.blend`, jalankan `Ekspor_ke_Unity`, Unity mengimpor
-   ulang, prefab variant ikut. Tunjukkan langsung (latihan 3).
+9. **Kalau aset diubah, apa yang dilakukan?** Edit mesh di Blender lalu ekspor FBX ke lokasi semula sesuai bagian 3.6. Tunjukkan perubahan sirip pada prefab ikan di Unity (latihan 3).
 
 ### Grafika
 
@@ -471,7 +485,7 @@ Kalau tidak tahu: "Detail itu kami harus lihat di kodenya", lalu buka filenya. J
 
 ## 11. Jangan diucapkan
 
-Klaim lama di `../DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md` yang sudah tidak benar:
+Klaim lama di [panduan presentasi](DOCS_PANDUAN_PRESENTASI_DAN_TANYA_JAWAB.md) yang sudah tidak benar:
 
 | Tertulis | Yang benar |
 |---|---|
@@ -485,8 +499,7 @@ Skenario demo di dokumen lama masih berguna, tetapi sekarang ada tiga minigame, 
 
 ## 12. Latihan (lakukan sendiri, lalu kembalikan)
 
-Setelah tiap latihan, batalkan perubahannya (`git checkout -- <file>` atau Undo). Jangan mengubah skrip saat
-Unity dalam Play Mode.
+Gunakan salinan proyek untuk latihan yang menulis FBX atau mengubah data game. Hentikan Play Mode sebelum mengubah skrip.
 
 | No | Latihan | Yang dibuktikan |
 |---|---|---|
@@ -498,8 +511,7 @@ Unity dalam Play Mode.
 | 6 | Pasang breakpoint di `TryStartCast`, lempar pancing, ikuti sampai meja sortir | paham alur kode |
 | 7 | Buka Frame Debugger di scene Terumbu Karang | paham draw call |
 | 8 | Ubah satu kalimat dialog di `StoryData.json` | paham cerita berbasis data |
+| 9 | Di `Ikon_Toko.blend`, pilih `item_book_kkp`, geser kamera sedikit, lalu tekan F12 | membedakan model sumber dari PNG di toko |
+| 10 | Dengarkan dua putaran musik dermaga, hitung ketukannya, lalu ekspor salinan WAV | memeriksa sambungan loop dan format audio |
 
-Latihan 3 dan 4 menulis ulang FBX: sesudahnya jalankan `git status` dan kembalikan semua file yang berubah.
-
-Bacaan lanjutan: `02_ASSET_PIPELINE.md`, `03_ASSET_CONTRACT.md`, `04_UNITY_SCENES.md`, `../Blender/README.md`,
-`Bukti_Proses/README.md`.
+Bacaan lanjutan tersedia di [alur penyuntingan aset](02_ASSET_PIPELINE.md), [kontrak aset](03_ASSET_CONTRACT.md), [panduan scene Unity](04_UNITY_SCENES.md), dan [bukti proses](Bukti_Proses/README.md).
