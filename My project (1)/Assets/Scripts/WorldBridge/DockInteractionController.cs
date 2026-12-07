@@ -60,6 +60,9 @@ namespace DermagaLestari
 
         bool built;
 
+        /// <summary>Name of the clickable place under the pointer ("" for none); the explore mode makes it glow.</summary>
+        public string HoverKey => hoverKey;
+
         /// <summary>Builds the markers the first time the game is at the dock in this scene (a new game can start
         /// while this scene is already loaded, so this is not done in Start).</summary>
         void EnsureMarkers()
@@ -71,6 +74,7 @@ namespace DermagaLestari
             var canvas = hud != null ? hud.transform.Find("GameHUDCanvas") : null;
             if (canvas == null) return;
             built = true;
+            if (GetComponent<DockExploreController>() == null) gameObject.AddComponent<DockExploreController>();
 
             markerRoot = new GameObject("DockMarkers").AddComponent<RectTransform>();
             markerRoot.SetParent(canvas, false);
@@ -245,7 +249,7 @@ namespace DermagaLestari
             if (markerRoot == null) return;
             var cam = Camera.main;
             var gmL = GameManager.Instance;
-            bool show = cam != null && !OverlayOpen() && gmL != null && gmL.State != null && !gmL.State.IsAtSea;
+            bool show = cam != null && !OverlayOpen() && !DockExploreController.IsActive && gmL != null && gmL.State != null && !gmL.State.IsAtSea;
             markerRoot.gameObject.SetActive(show);
             if (!show) return;
             var canvasRt = (RectTransform)markerRoot.parent;
@@ -291,6 +295,7 @@ namespace DermagaLestari
             var hud = GameHUDController.Instance;
             var gm = GameManager.Instance;
             if (cam == null || hud == null || hud.modals == null || gm == null) return;
+            if (DockExploreController.IsActive) { hoverKey = ""; return; } // the explore mode owns the pointer
             bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
             if (markerRoot != null)

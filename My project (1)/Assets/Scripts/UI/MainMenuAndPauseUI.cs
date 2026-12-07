@@ -273,6 +273,7 @@ namespace DermagaLestari
         {
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
+                if (DockExploreController.IsActive) { DockExploreController.Instance.Back(); return; }
                 if (controlsPanel.activeSelf) { controlsPanel.SetActive(false); return; }
                 if (mainMenuPanel.activeSelf) { if (pausePanel.activeSelf) pausePanel.SetActive(false); return; }
                 TogglePause(!_paused);

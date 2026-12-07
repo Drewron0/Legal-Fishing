@@ -809,7 +809,8 @@ namespace DermagaLestari
 
             // action-based tutorial: the board says what to do, the guide points at the real button
             bool tutOn = TutorialGuide.Current(gm.State, out string tutText, out string tutTarget);
-            bool paused = MainMenuAndPauseUI.Instance != null && MainMenuAndPauseUI.Instance.IsOverlayOpen;
+            bool paused = (MainMenuAndPauseUI.Instance != null && MainMenuAndPauseUI.Instance.IsOverlayOpen)
+                          || DockExploreController.IsActive; // nothing of the tutorial over the explore view
             // any window or fishing panel on screen: the board steps aside (it used to peek out behind cards) and the
             // step text moves to a bubble at the bottom edge of the screen (audit 2026-12-01)
             bool panelCovers = modals != null && (modals.IsPanelOpen || modals.IsDialogueOpen)
