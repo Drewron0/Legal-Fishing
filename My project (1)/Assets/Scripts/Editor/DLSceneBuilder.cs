@@ -309,7 +309,7 @@ namespace DermagaLestari.EditorTools
                 while (probe.Y(p.x, p.z) < minY && Mathf.Abs(p.x) > 1f) p.x -= Mathf.Sign(p.x); // walk inland
                 return new Vector3(p.x, probe.Y(p.x, p.z), p.z);
             }
-            Vector3[] palms = { new Vector3(-27, 1, -12), new Vector3(-26, 1, -25), new Vector3(-12, 1, -27), new Vector3(3.5f, 1, -24),
+            Vector3[] palms = { new Vector3(-27, 1, -14), new Vector3(-26, 1, -25), new Vector3(-12, 1, -27), new Vector3(3.5f, 1, -24),
                                 new Vector3(20, 1, -24), new Vector3(26, 1, -20), new Vector3(-24, 1, -6), new Vector3(16, 1, -8),
                                 new Vector3(27, 1, -12), new Vector3(-27, 1, -17), new Vector3(-21, 1, -34), new Vector3(25, 1, -33),
                                 new Vector3(-4, 1, -37), new Vector3(13, 1, -38) };
@@ -379,18 +379,27 @@ namespace DermagaLestari.EditorTools
             var bomb = Place("Gear_BomPotasium", cargo, Vector3.zero, 0f);
             DropOnto(penadah, bomb.transform, new Vector3(0.1f, 0f, 0.2f), 100f);
             penadah.SetActive(false); // night / illegal branch only — Antigravity toggles it
-            var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(3.1f, 0f, 9f), 180f, 3.8f, 1.2f);
+            var patrol = Boat(c, "PatrolBoat_PSDKP", new Vector3(3.55f, 0f, 9f), 180f, 3.8f, 1.2f);
             var mover = patrol.AddComponent<PatrolBoatMover>();
             mover.patrolling = false; mover.showRadius = false; mover.lightsOn = false; // docked
             PatrolLights(mover);
             Place("Prop_SignalFlare", c.props, new Vector3(1.6f, 1.03f, 9.2f), 0f).name = "Prop_SignalFlare_Larasati";
-            var nb = Place("Prop_NoticeBoard", c.props, new Vector3(-2.1f, 1.03f, 6.2f), 162f);
+            // clear of the pier railing; its piles are Dock_BoardPiles in the pier model (move both together)
+            var nb = Place("Prop_NoticeBoard", c.props, new Vector3(-2.8f, 1.03f, 6.2f), 162f);
             nb.name = "Prop_NoticeBoard_KKP";
             mover.ringMaterial = RingMaterial();
-            mover.waypoints = new[] { new Vector3(3.1f, 0, 9f), new Vector3(40, 0, 60), new Vector3(-40, 0, 70) };
+            mover.waypoints = new[] { new Vector3(3.55f, 0, 9f), new Vector3(40, 0, 60), new Vector3(-40, 0, 70) };
             patrol.SetActive(false);   // user 2026-11-29: no police boat waiting when you arrive; gameplay can enable it (Day 7 audit)
             Traffic(c, new[] { new Vector3(22, 0, 48), new Vector3(-24, 0, 56), new Vector3(36, 0, 72), new Vector3(-12, 0, 84), new Vector3(8, 0, 66) },
                 new Vector3(0, 0, 170), 5, 0.9f);   // busy harbour
+
+            // seagulls over the harbour (model Fauna_Camar from Blender; HarborLife flies them)
+            var gulls = Child(c.fauna, "Seagulls");
+            for (int i = 0; i < 7; i++)
+                foreach (var r in Place("Fauna_Camar", gulls, new Vector3(i * 4f - 12f, 9f, 22f), 0f, 0.9f + (i % 3) * 0.12f)
+                             .GetComponentsInChildren<Renderer>())
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            gulls.gameObject.AddComponent<DermagaLestari.World.HarborLife>();
 
             // legal gear on display in front of Toko Pancing
             Place("Gear_BubuLipat", c.props, new Vector3(-9.7f, 1.05f, -12.3f), 20f).name = "Display_BubuLipat";
@@ -1230,19 +1239,44 @@ namespace DermagaLestari.EditorTools
             Place("Buoy_Marker", root, On(17.2f, -5.2f, 0.25f), 0f, 0.8f).transform.rotation = Quaternion.Euler(80f, 30f, 0f);
             Place("Buoy_Marker", root, On(18.1f, -5.9f, 0.25f), 0f, 0.8f).transform.rotation = Quaternion.Euler(85f, 140f, 0f);
             Place("Buoy_Marker", root, On(-21.3f, -6.4f, 0.25f), 0f, 0.8f).transform.rotation = Quaternion.Euler(80f, 260f, 0f);
-            Place("Prop_SortingTable", root, On(16.2f, -16.5f), 90f).name = "Village_SortingTable";
+            Place("Prop_SortingTable", root, On(16.85f, -16.5f), 90f).name = "Village_SortingTable";
 
             // bushes: a band along the foot of the hill and small clumps beside the houses
+            // nothing green may grow through a house, a drying rack or a boat (user 2026-12-07, seen with the free camera)
+            var solid = new List<Bounds>();
+            void Solid(Transform t)
+            {
+                var rs = t.GetComponentsInChildren<Renderer>();
+                if (rs.Length == 0) return;
+                var box = rs[0].bounds;
+                foreach (var r in rs) box.Encapsulate(r.bounds);
+                solid.Add(box);
+            }
+            foreach (Transform t in c.env) if (t.name.StartsWith("Bldg_")) Solid(t);
+            foreach (Transform t in root) Solid(t);
+
             var bush = BushMesh();
             var bushMat = AssetDatabase.LoadAssetAtPath<Material>($"{DLMaterialBuilder.MaterialsRoot}/M_Bush.mat");
             void Bush(float x, float z, float size)
             {
                 float y = probe.Y(x, z);
                 if (y < 0.6f) return;
+                var turn = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
+                var scale = new Vector3(size * (0.9f + (float)rng.NextDouble() * 0.4f), size * (0.55f + (float)rng.NextDouble() * 0.3f), size);
+                float reach = 1.16f * Mathf.Max(scale.x, scale.z);   // horizontal radius of the blob mesh
+                for (int step = 0; step < 60; step++)
+                {
+                    int hit = solid.FindIndex(b => x + reach > b.min.x && x - reach < b.max.x && z + reach > b.min.z && z - reach < b.max.z);
+                    if (hit < 0) break;
+                    var away = new Vector2(x - solid[hit].center.x, z - solid[hit].center.z);
+                    away = away.sqrMagnitude < 0.01f ? Vector2.down : away.normalized;
+                    x += away.x * 0.25f; z += away.y * 0.25f;
+                }
+                y = probe.Y(x, z);
                 var go = new GameObject("Bush");
                 go.transform.SetParent(root, false);
-                go.transform.SetPositionAndRotation(new Vector3(x, y - 0.1f * size, z), Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
-                go.transform.localScale = new Vector3(size * (0.9f + (float)rng.NextDouble() * 0.4f), size * (0.55f + (float)rng.NextDouble() * 0.3f), size);
+                go.transform.SetPositionAndRotation(new Vector3(x, y - 0.1f * size, z), turn);
+                go.transform.localScale = scale;
                 go.AddComponent<MeshFilter>().sharedMesh = bush;
                 go.AddComponent<MeshRenderer>().sharedMaterial = bushMat;
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
