@@ -21,6 +21,8 @@ namespace DermagaLestari
         Transform rodTip;
         Transform navLight;
         Transform lifeJacket;
+        Transform vmsDecor;    // Boat_VMS: transponder dome, shown with upg_vms_transponder
+        Transform coolerDecor; // Boat_CoolerLarge: big cool box, shown with upg_cooler_large
         LineRenderer fishingLine;
 
         void Awake()
@@ -83,6 +85,8 @@ namespace DermagaLestari
                 rodTip = children.FirstOrDefault(t => t.name.EndsWith("Boat_RodTip"));
                 navLight = children.FirstOrDefault(t => t.name.EndsWith("Boat_NavLight"));
                 lifeJacket = children.FirstOrDefault(t => t.name.EndsWith("Boat_LifeJacket"));
+                vmsDecor = children.FirstOrDefault(t => t.name.EndsWith("Boat_VMS"));
+                coolerDecor = children.FirstOrDefault(t => t.name.EndsWith("Boat_CoolerLarge"));
 
                 if (fishingLine == null)
                 {
@@ -174,7 +178,6 @@ namespace DermagaLestari
         // tidak terlihat efeknya"): grey hull paint, a VMS dome + antenna on the cabin roof, a second big cooler on deck.
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         MaterialPropertyBlock _paintBlock;
-        GameObject _vmsDecor, _coolerDecor;
 
         void SyncUpgradeDecor(GameState s)
         {
@@ -196,47 +199,9 @@ namespace DermagaLestari
                 }
             }
 
-            if (navLight != null && s.HasUpgrade("upg_vms_transponder") && _vmsDecor == null)
-            {
-                _vmsDecor = new GameObject("Boat_VMS");
-                _vmsDecor.transform.SetParent(navLight.parent, false);
-                _vmsDecor.transform.localPosition = navLight.localPosition + new Vector3(-0.55f, 0f, 0.25f);
-                _vmsDecor.transform.localRotation = navLight.localRotation;
-                MakePart(_vmsDecor.transform, PrimitiveType.Cylinder, new Vector3(0f, 0.07f, 0f), new Vector3(0.24f, 0.07f, 0.24f), new Color(0.92f, 0.93f, 0.95f));
-                MakePart(_vmsDecor.transform, PrimitiveType.Sphere, new Vector3(0f, 0.15f, 0f), new Vector3(0.22f, 0.12f, 0.22f), new Color(0.92f, 0.93f, 0.95f));
-                MakePart(_vmsDecor.transform, PrimitiveType.Cylinder, new Vector3(0.1f, 0.55f, 0f), new Vector3(0.02f, 0.45f, 0.02f), new Color(0.15f, 0.15f, 0.17f));
-            }
-            if (_vmsDecor != null) _vmsDecor.SetActive(s.HasUpgrade("upg_vms_transponder"));
-
-            var sortPoint = playerBoatRoot.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.EndsWith("Boat_SortPoint"));
-            if (sortPoint != null && s.HasUpgrade("upg_cooler_large") && _coolerDecor == null)
-            {
-                _coolerDecor = new GameObject("Boat_CoolerLarge");
-                _coolerDecor.transform.SetParent(sortPoint.parent, false);
-                _coolerDecor.transform.localPosition = sortPoint.localPosition;
-                _coolerDecor.transform.localRotation = sortPoint.localRotation;
-                MakePart(_coolerDecor.transform, PrimitiveType.Cube, new Vector3(0f, 0.24f, 0f), new Vector3(0.62f, 0.46f, 0.5f), new Color(0.16f, 0.45f, 0.82f));
-                MakePart(_coolerDecor.transform, PrimitiveType.Cube, new Vector3(0f, 0.5f, 0f), new Vector3(0.66f, 0.07f, 0.54f), new Color(0.95f, 0.95f, 0.95f));
-            }
-            if (_coolerDecor != null) _coolerDecor.SetActive(s.HasUpgrade("upg_cooler_large"));
-        }
-
-        static Material _decorMat;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetDecorStatics() => _decorMat = null; // Enter Play Mode without domain reload
-        static void MakePart(Transform parent, PrimitiveType type, Vector3 pos, Vector3 scale, Color col)
-        {
-            var go = GameObject.CreatePrimitive(type);
-            Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = pos;
-            go.transform.localScale = scale;
-            var r = go.GetComponent<MeshRenderer>();
-            if (_decorMat == null) _decorMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            r.sharedMaterial = _decorMat;
-            var mpb = new MaterialPropertyBlock();
-            mpb.SetColor(BaseColorId, col);
-            r.SetPropertyBlock(mpb);
+            // both parts are modelled in Blender/Boat_KMHarapanII.blend; the upgrade only shows them
+            if (vmsDecor != null) vmsDecor.gameObject.SetActive(s.HasUpgrade("upg_vms_transponder"));
+            if (coolerDecor != null) coolerDecor.gameObject.SetActive(s.HasUpgrade("upg_cooler_large"));
         }
 
         void OnFishCaughtVfx(FishItem fish)
