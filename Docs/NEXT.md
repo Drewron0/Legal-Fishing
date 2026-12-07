@@ -30,6 +30,7 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
    Lobster/rajungan hanya keluar dari Bubu Lipat (`SpeciesDef.trapOnly`).
 6. Build ulang `.exe` + `-uiclicktest` + `-perflog` lulus lagi 2026-12-07 (5 scene): EditMode 58/58, klik 6/6,
    1080p Dock 155 / Reef 102-104 / Open Sea 184-189 / Padang Lamun 112 / Palung Dalam 191-194 fps, 0 Exception.
+   Build terakhir 2026-12-07 18:58 (sesudah perbaikan es, bom, jaring): EditMode 60/60, klik 6/6, 0 Exception; fps tidak diukur ulang.
 7. Bubu v2 sudah di game (tombol Bubu di Terumbu Karang). Tutorial joran dan pancing ulur (dialog Pak Haji Sabar sebelum
    lemparan pertama) sudah ada. Latihan per alat + tombol Cara main sudah ada (2026-12-06), pencuri bubu malam sudah ada (2026-12-07).
    Sudah (2026-12-07): bubu NPC pesaing ikut mengambil bagian gerombolan (`TrapLogic.RivalSpots`, 30% per bubu), gerombolan bergeser
