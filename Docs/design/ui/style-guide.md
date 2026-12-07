@@ -5,7 +5,7 @@ bingkai putih dan alas tebal, tombol pil permen dengan kilap dan bevel 6 px, pil
 tekan membal. Font: Fredoka (SemiBold + Bold, lisensi SIL OFL di `Assets/Fonts/Fredoka/OFL.txt`), font asset TMP dinamis di `Assets/Resources/Fonts/`, cadangan LiberationSans untuk karakter langka. Screenshot: `Captures/UI/UI2_*.png`.
 **Pengerjaan UI di Unity adalah tugas Orang 2** (UI dibuat lewat kode di `Assets/Scripts/UI/`:
 `MainMenuAndPauseUI`, `UIStyleHelper`, `GameHUDController`, `DockModalsController`).
-Contoh yang sudah jadi dan bisa dilihat langsung: `Docs/prototipe/memancing.html`.
+Contoh yang sudah jadi dan bisa dilihat langsung: `Docs/prototypes/fishing.html`.
 
 ---
 

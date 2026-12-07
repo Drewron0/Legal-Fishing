@@ -2,9 +2,9 @@
 
 Status: usulan desain, 2026-11-28. Ditulis oleh Orang 1 (dibantu Claude Code) untuk dikerjakan terutama oleh
 Orang 2 (kode gameplay) dengan data dari Orang 3 dan aset dari Orang 1.
-Prototipe yang bisa dicoba: `Docs/prototipe/memancing.html` (buka di browser).
+Prototipe yang bisa dicoba: `Docs/prototypes/fishing.html` (buka di browser).
 
-Masalah yang mau diselesaikan (lihat `tinjauan-game.md`): sekarang memancing adalah satu kali tekan
+Masalah yang mau diselesaikan (lihat `game-review.md`): sekarang memancing adalah satu kali tekan
 saat jarum di zona hijau, spesies sudah ditentukan sebelum minigame, dan semua alat terasa sama.
 
 ---
@@ -411,7 +411,7 @@ Status dicek ulang terhadap kode 2026-12-01 (Claude). [~] = ada dengan bentuk la
 
 ## 11. Angka awal untuk tuning (ubah setelah playtest)
 
-Angka di bawah adalah nilai prototipe setelah tuning 2026-11-29 (`Docs/prototipe/memancing.html`,
+Angka di bawah adalah nilai prototipe setelah tuning 2026-11-29 (`Docs/prototypes/fishing.html`,
 cari konstanta dengan nama yang sama). Orang 2 bisa memakainya langsung sebagai titik awal di Unity.
 
 | Parameter | Nilai prototipe |
@@ -533,7 +533,7 @@ Tujuan: dunia 3D bukan latar belakang. Setiap aksi pemain harus terlihat di mode
 | Kamera per mekanik | `FishingCamera.Focus(mode)` dengan mode Joran, Ulur, BubuAtas | Baru |
 | Serok dan ganco | Model kecil untuk mendaratkan ikan | Baru (prioritas A di dokumen 09) |
 
-Semua hook baru dicatat di `../teknis/kontrak-aset.md` saat dibuat. Orang 2 memanggil hook ini dari logika minigame.
+Semua hook baru dicatat di `../technical/asset-contract.md` saat dibuat. Orang 2 memanggil hook ini dari logika minigame.
 
 ---
 

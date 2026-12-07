@@ -1,29 +1,29 @@
 # NEXT - mulai sesi baru di sini (baca ini dulu, ~3 menit)
 
 Diperbarui 2026-12-07 (malam). Ringkasan keadaan + apa yang dikerjakan berikutnya + cara kerja yang terbukti di proyek ini.
-Detail hanya dibuka bila perlu: `proyek/ringkasan.md` (gambaran besar), `proyek/riwayat-perubahan.md` (log), `pengujian/checklist.md` (checklist).
+Detail hanya dibuka bila perlu: `project/overview.md` (gambaran besar), `project/changelog.md` (log), `testing/checklist.md` (checklist).
 
 Model 3D disunting langsung di file grup atau kapal di `Blender/` (lihat `Blender/README.md`). Untuk musik, edit master MP4 di `Audio/` dan ekspor WAV untuk Unity (lihat `Audio/README.md`).
 
 ## 1. Keadaan sekarang (main, siap di-push ke GitHub)
 - Game jalan end-to-end: 3 scene (`DockScene`, `CoralReefScene`, `OpenSeaScene`), gameplay + cerita 7 hari + 4 ending, compile **0/0**, **24/24 EditMode tests Passed**, dan build `Build/Windows/LegalFishing.exe` lulus `-perflog -perfscenes` 1080p (angka terbaru di poin 2.6).
-- UI & Audio: judul New Rocker, isi Domine, dokumen Special Elite (`UIStyleHelper.cs`, aturan di `desain/antarmuka/prinsip-desain.md`), tombol 3D berlapis (bibir + enamel + cincin kuningan + kilap, `btn3d_*`/`circ3d_*`, semua tombol bulat seperti tombol X), Buku Saku bersampul kulit, tekstur kayu/perkamen + ikon warna + thumbnail 3D spesies & 5 NPC (`Assets/Resources/UI/`), HUD orb cair + CAST wheel + bar tensi, serta musik latar crossfade `BgmController`.
+- UI & Audio: judul New Rocker, isi Domine, dokumen Special Elite (`UIStyleHelper.cs`, aturan di `design/ui/design-principles.md`), tombol 3D berlapis (bibir + enamel + cincin kuningan + kilap, `btn3d_*`/`circ3d_*`, semua tombol bulat seperti tombol X), Buku Saku bersampul kulit, tekstur kayu/perkamen + ikon warna + thumbnail 3D spesies & 5 NPC (`Assets/Resources/UI/`), HUD orb cair + CAST wheel + bar tensi, serta musik latar crossfade `BgmController`.
 - Dunia & 3D memancing: `Prop_NoticeBoard_KKP` interaktif di dermaga (`DockInteractionController`), `FishingRig` terhubung penuh ke `BitePattern` + `RigGear.Handline` + `Tension01`, serta seluruh **18/18 spesies** aktif berenang di habitat `CoralReefScene` & `OpenSeaScene` + collision pushback kapal (`BoatMovementAndScouting.cs`).
 
 - Jelajah dermaga (2026-12-07): tombol "Jelajah dermaga" di panel pengaturan atau tombol C membuka kamera bebas + kartu model (`WorldBridge/DockExploreController.cs`, daftar model di `DockExhibits.cs`, UI `UI/DockExploreUI.cs`). Model baru cukup ditambahkan di `DockExhibits.Build()` memakai nama objeknya.
 - Toko, Penginapan, pier (`Dock_BoardPiles`), camar, dan perahu jaring diperbaiki tangan di `.blend` (2026-12-07). Sumber untuk penyuntingan berikutnya adalah file Blender grup `Dock_Buildings_Props` atau `Patrol_And_Trawler_Boats`.
 
-- Kritik 2026-11-30 sudah dikerjakan (detail di `proyek/riwayat-perubahan.md`): modal standar `UIStyleHelper.CreateModalCard`,
+- Kritik 2026-11-30 sudah dikerjakan (detail di `project/changelog.md`): modal standar `UIStyleHelper.CreateModalCard`,
   2 minigame (`FishingSession.Kind` Tahan / Hentak 3x), ukur ikan 3D (`UI/MeasureStage.cs`) lalu cek Buku Saku sendiri,
   picker Umpan/Makan/Tunggu, jam `GameState.ClockHour`, pity, `World/BoatWaterMask.cs` (air tidak masuk kapal).
   Aturan UI baru: teks hanya header/body/caption, jarak dari tepi pakai `CardPad`/`BoardPad`/`StripPad`, tanpa bayangan.
 
-- Cerita 3D bertahap (2026-12-07, desain `Docs/desain/animasi-cerita.md`): tahap 1 (kamera sinematik dari `Blender/Cerita_Adegan.blend` + dialog gaya film) dan tahap 2 (rig 5 NPC + 11 gerak di `Characters_NPC.blend`, dipilih per baris lewat properti kamera) selesai. Tahap 3 (18 adegan diperagakan: 4 ending, penyu, hiu martil, klimaks Hari 6) selesai; edit di `Cerita_Adegan.blend`, lalu jalankan `Dermaga Lestari/QA/Cek Tembus Adegan Cerita`. **Menunggu ulasan user** (bingkai, tempo, rasa tiap adegan). Semua gerak harus dibuat di Blender.
+- Cerita 3D bertahap (2026-12-07, desain `Docs/design/story-animation.md`): tahap 1 (kamera sinematik dari `Blender/Cerita_Adegan.blend` + dialog gaya film) dan tahap 2 (rig 5 NPC + 11 gerak di `Characters_NPC.blend`, dipilih per baris lewat properti kamera) selesai. Tahap 3 (18 adegan diperagakan: 4 ending, penyu, hiu martil, klimaks Hari 6) selesai; edit di `Cerita_Adegan.blend`, lalu jalankan `Dermaga Lestari/QA/Cek Tembus Adegan Cerita`. **Menunggu ulasan user** (bingkai, tempo, rasa tiap adegan). Semua gerak harus dibuat di Blender.
 - Save saat uji: terminal pengujian dapat memakai AppData terpisah; cadangkan save Unity Editor lewat `execute_code`, bukan `cp`.
 
 ## 2. Sisa pekerjaan (khusus tim/manual sebelum presentasi)
 1. [x] Nama tim dan dosen pengampu sudah di kredit ending (`DockModalsController.CreditsTeam` / `CreditsLecturers`, 2026-12-02).
-2. [~] (tim, diproses 2026-12-07) **Latihan demo live 4-5 menit (T5)** sesuai `Docs/presentasi/alur-demo-dan-tanya-jawab.md`: uji langsung klik `Lanjutkan`/`Hapus Save` + kemudi keyboard manual, siapkan save-state per babak (bisa dibantu menu jeda Skip Hari).
+2. [~] (tim, diproses 2026-12-07) **Latihan demo live 4-5 menit (T5)** sesuai `Docs/presentation/demo-and-questions.md`: uji langsung klik `Lanjutkan`/`Hapus Save` + kemudi keyboard manual, siapkan save-state per babak (bisa dibantu menu jeda Skip Hari).
 3. [~] (tim, diproses 2026-12-07) **Pembagian Q&A dosen & video bukti proses:** siapkan jawaban tiap anggota (modelling Blender, shader air Gerstner, validator hukum & rute cerita) serta rekam video singkat proses kerja bila diminta rubrik.
 4. *(Opsional / Tier 2)* Uji jalankan `.exe` di laptop anggota lain, atau tambah zona Mangrove. Atlas material ikan dilewati (2026-12-07).
 5. Angka ukuran sudah dicek (2026-11-29): Lm FishBase dibulatkan dan Permen KP 7/2024 jo. 5/2026 (sumber di `09`).
@@ -42,7 +42,7 @@ Model 3D disunting langsung di file grup atau kapal di `Blender/` (lihat `Blende
 ## 3. Tim dan aturan
 - 3 orang: Orang 1 = user, Orang 2/3 teman (Skozil45 pernah push branch `Gameplay-dan-UI-Fix`, sudah di-merge).
   Sebelum kerja: `git fetch` dan cek `git branch -r` untuk branch teman baru; merge dengan mengutamakan isi mereka.
-- Push hanya bila user bilang. Commit kecil, pesan satu kalimat tanpa prefiks `feat:` (lihat `proyek/kolaborasi.md` 4.5).
+- Push hanya bila user bilang. Commit kecil, pesan satu kalimat tanpa prefiks `feat:` (lihat `project/collaboration.md` 4.5).
 - Dokumen: bahasa Indonesia yang mudah dibaca, **tanpa emoji / simbol non-keyboard** (pakai `->`, `>=`, `[x]`).
 - Dokumen desain induk, cerita, katalog item, hukum perikanan, dan alur demo milik user: baca saja. Unity `ProjectSettings/UnityConnectSettings.asset` sering berubah sendiri: kembalikan, jangan commit.
 

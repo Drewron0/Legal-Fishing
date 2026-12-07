@@ -87,7 +87,7 @@ Untuk memperbarui model game, pilih **File > Export > FBX** dan simpan dengan na
 ## Aturan supaya game tidak rusak
 - Satuan meter. Depan aset menghadap **-Y**, atas **+Z**, tinggi 0 = permukaan air atau tanah.
 - **Jangan ganti nama objek.** Game mencari bagian tertentu lewat namanya (misalnya `Kakap_Tail`, penanda posisi di kapal).
-  Daftarnya ada di `Docs/teknis/kontrak-aset.md`. Menambah objek baru boleh, di dalam collection asetnya.
+  Daftarnya ada di `Docs/technical/asset-contract.md`. Menambah objek baru boleh, di dalam collection asetnya.
 - Jangan geser seluruh aset dari tempatnya di file. Geser bagian-bagiannya saja. Posisi aset di file dicatat di properti
   collection `dl_offset` dan dikurangi saat ekspor.
 - Material baru boleh, tapi namanya diawali `M_`; Unity memakai material bawaan FBX untuk nama yang belum dikenal.

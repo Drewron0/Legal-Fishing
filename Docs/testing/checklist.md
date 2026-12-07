@@ -6,6 +6,10 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 
 ---
 
+## Nama dokumentasi (2026-12-07)
+
+- [x] Indeks dan rujukan bukti proses memakai nama folder baru.
+
 ## Navigasi dokumentasi (2026-12-07)
 
 - [x] Tautan file lokal pada dokumentasi diperiksa dengan nama dan kapitalisasi jalur yang tersimpan di Git.
@@ -37,7 +41,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 | Cerita 7 hari + 4 ending (data & logic) | [x] | `StoryData.json` tervalidasi + **12/12 EditMode unit test Passed** (6 Logic + 6 Route/QA) |
 | QA / playtest | [x] otomatis / [~] demo | **T0, T1 (12/12), T2, T3 otomatis (4 ending priority `D->C->A->B`), & T4 Release `.exe` (`-perflog -perfscenes`) LULUS**; sisa: latihan demo manual T5 |
 | Bukti proses (rubrik 30%) | [x] | `.blend` + generator + repo Git terpadu di root (`Legal_Fishing/.git`) dengan riwayat commit + Git LFS |
-| Demo & presentasi | [~] | Naskah 4-5 menit & Q&A Cheat-Sheet tersedia (`../presentasi/alur-demo-dan-tanya-jawab.md`), + tombol Demo Shortcut di Menu Jeda |
+| Demo & presentasi | [~] | Naskah 4-5 menit & Q&A Cheat-Sheet tersedia (`../presentation/demo-and-questions.md`), + tombol Demo Shortcut di Menu Jeda |
 
 ---
 
@@ -155,7 +159,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 ### L. Rubrik, dokumentasi & demo (Pemilik: U, dibantu C/A)
 - [x] Repo Git + LFS di root `Legal_Fishing` (lihat baris status di bagian 0); lanjutkan commit berkala
 - [x] Dokumen desain (MASTER, Cerita, Katalog, Hukum) + docs teknis 01-05 + ini
-- [~] Bukti proses Blender -> FBX -> Unity: contoh bubu teammate di `Docs/presentasi/bukti-proses/` (5 gambar + README); video rekaman belum
+- [~] Bukti proses Blender -> FBX -> Unity: contoh bubu teammate di `Docs/presentation/process-evidence/` (5 gambar + README); video rekaman belum
 - [~] (tim, diproses 2026-12-07) Latihan demo 4-5 menit sesuai DOCS_CERITA Bab 9, siapkan save-state per babak
 - [~] (tim, diproses 2026-12-07) Jawaban tanya-jawab dosen (cara modelling prosedural, shader air, validator hukum) - tiap anggota paham bagiannya
 
@@ -527,7 +531,7 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 
 - [x] Build Windows QA berhasil.
 - [x] EditMode 24 lulus, 0 gagal. Uji klik 1280x720 6 lulus, 0 gagal.
-- [ ] Preset QA dan alur pancing/bubu lewat kontrol pemain. Ikuti [alur uji manual](uji-manual.md).
+- [ ] Preset QA dan alur pancing/bubu lewat kontrol pemain. Ikuti [alur uji manual](manual-testing.md).
 
 ### Dunia 3D, air, dan orang 2026-12-05
 

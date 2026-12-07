@@ -70,7 +70,7 @@ Urutan = prioritas. Centang `[x]` setelah dicek di Play Mode 1280x720 / 1920x108
 Status 2026-12-01: A-J dicek di Play Mode 1280x720 (TPI, dialog, bar dermaga, tutorial, toko, kedua minigame, pantai), hitbox 5 bangunan/kapal 30/30 ray kena, EditMode 21/21. Audit teks semua layar selesai (bagian K).
 
 ## K. Audit ulang semua menu (screenshot 1600x900, 2026-12-01 sore)
-31 layar dipotret, dievaluasi, diperbaiki, lalu dipotret ulang. Perbandingan: `../presentasi/bukti-proses/06_audit_ui_sebelum_sesudah.jpg`.
+31 layar dipotret, dievaluasi, diperbaiki, lalu dipotret ulang. Perbandingan: `../presentation/process-evidence/06-ui-before-and-after.jpg`.
 `DLTextAudit` di setiap layar: 0 teks kecil, 0 meluap, 0 tidak center.
 
 | Layar | Masalah yang terlihat | Perbaikan |

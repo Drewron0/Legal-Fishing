@@ -1,11 +1,15 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (nama folder dan dokumen)
+
+- Nama folder, berkas dokumentasi, dan gambar bukti proses menggunakan bahasa Inggris. Isi panduan tetap dalam bahasa Indonesia.
+
 ## 2026-12-07 (struktur dokumentasi)
 
 - Panduan dikelompokkan menurut pekerjaan tim. Indeks di `Docs/README.md` mengarah ke lokasi baru, termasuk panduan belajar dan bukti proses presentasi.
 
 ## 2026-12-07 (panduan belajar dan dokumen tim)
-- Dokumen induk, empat dokumen desain/presentasi, dan panduan kolaborasi dipindahkan ke `Docs/`. Panduan belajar memuat latihan edit mesh, render ikon toko, dan ekspor musik untuk Unity.
+- Dokumen induk, empat dokumen design/presentasi, dan panduan kolaborasi dipindahkan ke `Docs/`. Panduan belajar memuat latihan edit mesh, render ikon toko, dan ekspor musik untuk Unity.
 
 ## 2026-12-07 (aset siap disunting tanpa generator)
 - Seluruh generator Python aset dihapus setelah 29 model ikon toko disimpan per scene di `Blender/Ikon_Toko.blend`. Sumber mesh, animasi, tekstur, dan musik tersedia untuk edit langsung. Alat ekspor dan QA ada di `Tools/`.
@@ -14,10 +18,10 @@
 - Sumber Blender kapal patroli, pukat, dan penadah dipulihkan dari Git. Dua master musik MP4 lossless ada di `Audio/`, dengan petunjuk ekspor WAV untuk Unity.
 
 ## 2026-12-07 (struktur dokumentasi)
-- Spesifikasi animasi dan gambar referensi berada di `Docs/desain/`. Indeks dokumen memuat panduan dan bahan presentasi. Rencana implementasi tiga tahap yang sudah selesai dihapus.
+- Spesifikasi animasi dan gambar referensi berada di `Docs/design/`. Indeks dokumen memuat panduan dan bahan presentasi. Rencana implementasi tiga tahap yang sudah selesai dihapus.
 
 ## 2026-12-07 (panduan belajar tanya jawab)
-- `Docs/presentasi/panduan-belajar.md`: alur Blender, impor Unity, grafika, gameplay, angka, hukum, bank pertanyaan, latihan.
+- `Docs/presentation/study-guide.md`: alur Blender, impor Unity, grafika, gameplay, angka, hukum, bank pertanyaan, latihan.
 - Diperbaiki sesudahnya: es balok dipakai otomatis saat berangkat (Grade-A satu trip); jaring 2-4 ikan, bom 5-7 ikan tanpa minigame (diukur satu per satu).
 - Bom ternyata tidak pernah terpasang saat dibeli (tidak bisa dipakai pemain); kini terpasang, dan alat lama kembali setelah paket terakhir.
 - EditMode 60/60; alur beli, berangkat, bom, jaring, sandar diuji di Play Mode, save editor dikembalikan.
@@ -38,7 +42,7 @@
 - 18 adegan di `Blender/Cerita_Adegan.blend` (`Adegan_*`), diputar `WorldBridge/CutscenePlayer.cs`: 4 ending, penyu (bom ikan, terjerat, dilepas / diselundupkan), hiu martil (tersangkut, dilepas / disimpan), klimaks Hari 6 (4 pilihan). Adegan pembuka tampil sebelum dialognya, adegan akibat sesudah pilihan; bisa dilewati (Lewati / Spasi).
 - Bebas tembus: klip `silang` NPC dibuat ulang (`cek_tembus.py` 0 gerak bermasalah); menu `Dermaga Lestari/QA/Cek Tembus Adegan Cerita` 18 adegan, 0 sentuhan.
 - Properti adegan `ombak` meredam laut saat ada perahu dekat kamera. Tombol "Menu utama" di jeda disembunyikan selama adegan (memuat ulang tempat asal menutup menu itu).
-- Cara edit di `Blender/README.md`. Desain: `Docs/desain/animasi-cerita.md`.
+- Cara edit di `Blender/README.md`. Desain: `Docs/design/story-animation.md`.
 - EditMode 58/58; QA runner 91 lulus, 0 gagal, 1 tidak diuji (event acak); build 0 error; `-uiclicktest` 6/6; fps 1080p tidak turun. Belum: ulasan user.
 
 ## 2026-12-07 (cerita 3D tahap 2: tokoh bertulang dan bergerak saat bicara)
@@ -159,7 +163,7 @@
 - Diuji Play Mode (mulai dari scene laut, dua dialog beruntun, Menu utama lalu Lanjutkan), audit 91 lulus 0 gagal, EditMode 24/24.
 
 ## 2026-12-06 (penyempurnaan NPC, UI, nelayan latar)
-- UI: jarak dan ukuran elemen mengikuti `feat/ui-refinement` (font tetap Domine/New Rocker/Special Elite; skala 40/27/20/18/16). Slider volume tidak lagi lonjong. Detail di `../desain/antarmuka/prinsip-desain.md`.
+- UI: jarak dan ukuran elemen mengikuti `feat/ui-refinement` (font tetap Domine/New Rocker/Special Elite; skala 40/27/20/18/16). Slider volume tidak lagi lonjong. Detail di `../design/ui/design-principles.md`.
 - NPC: wanita lebih dewasa (mata/kepala lebih kecil, rahang, lipatan, bibir), kerudung berlipat dengan ciput dan bros, celemek berbentuk dengan saku dan pita, perut Darma dikecilkan, tekstur kain halus (`T_Cloth`), pose bertumpu satu kaki. `NpcIdle` (`Scripts/World`) memberi napas dan gerak kepala pelan tanpa rig.
 - Nelayan di perahu latar kini memakai badan dasar yang sama (`P.fisher`, didesimasi). Perahu: pancing 5541, jaring 8252 segitiga.
 - Pohon bakau di Dermaga berdiri di dasar laut, tidak lagi melayang di permukaan air (`DLSceneBuilder`).
@@ -182,7 +186,7 @@
 - Uji: EditMode 24/24, build Windows 0 error. Perflog 1080p (sebelum perubahan orang): Dermaga 147, Terumbu 94-95, Laut Lepas 167-179 fps, 0 Exception.
 
 ## 2026-12-04 (audit QA lengkap)
-- `DLQaRunner` (menu `Dermaga Lestari/QA/Jalankan Audit Play Mode`) menjalankan 92 langkah checklist `../pengujian/2026-12-03-audit.md` di Play Mode dengan screenshot per langkah. Run akhir 91 lulus, 0 gagal, 0 error.
+- `DLQaRunner` (menu `Dermaga Lestari/QA/Jalankan Audit Play Mode`) menjalankan 92 langkah checklist `../testing/2026-12-03-audit.md` di Play Mode dengan screenshot per langkah. Run akhir 91 lulus, 0 gagal, 0 error.
 - Diperbaiki: laporan harian tertimpa cerita pagi, event acak hilang saat BBM/Energi kurang, laporan tidak tampil di mode bebas, toast tergelapkan jendela, badge BBM toko meluap, petunjuk hentak meluap, volume tidak tersimpan.
 - Build: uiclicktest 6/6 (720p, 1080p), perflog 1080p Dock 75 / Terumbu 62 / Laut Lepas 81 fps, 0 Exception. EditMode 24/24.
 
@@ -197,13 +201,13 @@
 
 ## 2026-12-01 (panel dan uji QA)
 - Build Windows `Build/QA/LegalFishing.exe` berhasil. Uji EditMode 24/24 dan uji klik 720p 6/6.
-- `-qa` membuka preset di menu jeda dan memakai slot QA terpisah. Lihat `../pengujian/uji-manual.md` untuk alur pancing, bubu, laut lepas, dan pemeriksaan save.
+- `-qa` membuka preset di menu jeda dan memakai slot QA terpisah. Lihat `../testing/manual-testing.md` untuk alur pancing, bubu, laut lepas, dan pemeriksaan save.
 
 ## 2026-12-01 malam 4 (sistem desain UI, minigame per alat, tabrakan - Claude)
-- Prinsip desain baru: `Docs/desain/antarmuka/prinsip-desain.md` (acuan utama UI). Dua font: Barlow Condensed SemiBold untuk judul,
+- Prinsip desain baru: `Docs/design/ui/design-principles.md` (acuan utama UI). Dua font: Barlow Condensed SemiBold untuk judul,
   Barlow SemiBold untuk isi; 5 ukuran (36/24/18/16/14) dipaksakan di `UIStyleHelper.CreateText`; tanpa bold palsu, tag
   `<b>` dibuang, huruf kapital penuh diubah otomatis kecuali singkatan (`KeyboardText.SentenceCaps`). Fredoka ditolak user
-  (terlalu lucu); pilihan font judul A/B/C di `Docs/desain/antarmuka/tipografi/pilihan_font_A_B_C.png`, menunggu pilihan user.
+  (terlalu lucu); pilihan font judul A/B/C di `Docs/design/ui/typography/title-font-options.png`, menunggu pilihan user.
 - Badge/latar statistik: persegi bulat radius 8 (dulu ujungnya lancip karena 9-slice 28 px di badge 22-26 px); ikon 55%
   tinggi badge, 14 px dari tepi. Semua judul kartu punya ikon (`CreateModalCard(..., icon)`, `SetTitleIcon`).
 - Menu utama tanpa slogan dan teks kaki. Tooltip tidak lagi terpotong di tepi bawah. Papan tutorial padding 24, teks
@@ -250,11 +254,11 @@
 
 ## 2026-12-01 sore (audit ulang semua menu - Claude)
 - 31 layar dipotret di Play Mode, dievaluasi, diperbaiki dan dipotret ulang; `DLTextAudit` 0 temuan di semua layar.
-  Rincian: `../pengujian/2026-12-01-checklist-revisi.md` bagian K, gambar `../presentasi/bukti-proses/06_audit_ui_sebelum_sesudah.jpg`.
+  Rincian: `../testing/2026-12-01-revision-checklist.md` bagian K, gambar `../presentation/process-evidence/06-ui-before-and-after.jpg`.
 - Bug: Buku Saku dari menu utama tergambar di bawah menu (sekarang `DockModalsController.SetAboveMainMenu`).
 - Baris daftar: `UIStyleHelper.CentreLine` + `RowFrameScale`; tutorial tidak lagi menutupi isi jendela.
 
-## 2026-12-01 (checklist `../pengujian/2026-12-01-checklist-revisi.md` - Claude)
+## 2026-12-01 (checklist `../testing/2026-12-01-revision-checklist.md` - Claude)
 - Minigame: Tahan jadi cincin gulungan (busur hijau berputar mengikuti ikan), Hentak jadi dial setengah lingkaran; aset
   bervolume dari `AssetGenerator/UI/generate_ui_3d.py` (jalankan setelah `generate_ui_assets.py`, skrip ini memanggilnya).
 - Tutorial berbasis aksi (`UI/TutorialGuide.cs`): langkah menunggu aksi, panah + cincin di tombol asli, tombol Lewati.
@@ -304,7 +308,7 @@
   adegan pagi -> "Jaring Hantu di Terumbu Karang".
 - Nama game di layar: **Legal Fishing** (logo menu, kredit, nama produk/jendela, `LegalFishing.exe`; log di
   `LocalLow/LegalFishing/Legal Fishing`). Namespace kode `DermagaLestari` tetap. Build baru: `-uiclicktest` 6/6, 0 exception.
-- `Docs/pengujian/uji-rute-dan-ending.md`: panduan uji semua konten (4 rute ending, kartu uji sistem, 8 event, 18 spesies, visual).
+- `Docs/testing/route-and-ending-tests.md`: panduan uji semua konten (4 rute ending, kartu uji sistem, 8 event, 18 spesies, visual).
 
 ## 2026-11-29 malam (perbaikan bug sisa + uji klik di build - Claude)
 - Thumbnail rajungan dan lobster dirender dari atas (`DLThumbnailRenderer`), tidak lagi tampak seperti ikan.
@@ -398,7 +402,7 @@
   mekanik ulur (08) dibuat, uji build `.exe` ulang.
 
 ## 2026-11-29 (prototipe memancing v3 dan dokumen 08 - Claude, sesi samping)
-- Prototipe (`Docs/prototipe/memancing.html`, artifact sama): 3 model joran (bambu, spinning, carbon) yang
+- Prototipe (`Docs/prototypes/fishing.html`, artifact sama): 3 model joran (bambu, spinning, carbon) yang
   menentukan kesulitan, ikan 40% lebih lambat dan memberi tanda (berkedip) sebelum lari, ikon merah + "LARI!" selama lari.
   Pancing ulur dengan meter tensi bergaris merah dan aksi Ulur (tahan S); pesan kalah menyebut sebabnya. Bubu v2:
   gerombolan tersembunyi dengan tanda, arus dan jejak bau, tali tersangkut, pelampung bertanda nama. Tutorial + latihan per alat.
@@ -412,11 +416,11 @@
 - Performa build 1080p (Intel Arc iGPU): Dock 160 fps, Reef 115, Open Sea 135-178. `PerfProbe` (World) aktif hanya dengan
   argumen `-perflog [-perfscenes]`, menulis baris `[PERF]` ke Player.log. Nama produk jadi "Dermaga Lestari 3D".
 - QA Play Mode setelah Full Rebuild: SMK-04, VIS-07/08/09/12 lulus; 5 temuan gameplay untuk Orang 2 di 06 bagian 5.
-- Folder dirapikan: kode lama ke `Arsip/`, rubrik + prototipe web awal + audit ke `Docs/referensi/`, add-on Blender MCP ke
+- Folder dirapikan: kode lama ke `Archive/`, rubrik + prototipe web awal + audit ke `Docs/references/`, add-on Blender MCP ke
   `AssetGenerator/BlenderMCP/`. README ditulis ulang. Dokumen desain root (milik tim desain) tidak dipindah.
 - Dokumen baru: 07 review multi-perspektif, 08 desain mekanik memancing, 09 katalog spesies dan alat nyata, 10 panduan gaya UI.
   Dokumen teknis dibersihkan dari emoji/simbol non-keyboard.
-- Prototipe HTML memancing (joran, pancing ulur, bubu; 13 spesies nyata): `Docs/prototipe/memancing.html`.
+- Prototipe HTML memancing (joran, pancing ulur, bubu; 13 spesies nyata): `Docs/prototypes/fishing.html`.
 - Untuk Orang 2: UI baru (dokumen 10) dan mekanik memancing (dokumen 08) adalah tugasmu; prototipe adalah acuan rasa.
 - Untuk Orang 3: cek angka Lm dan status hukum di dokumen 09 (kolom Cek) sebelum dipakai di Fishdex.
 
@@ -450,7 +454,7 @@
 - UnityMCP: this Claude session reached it via direct HTTP; a new session loads the tools normally.
 
 ## 2026-11-28 malam (UI style reference - Claude)
-- New **`Docs/desain/antarmuka/gaya-awal.md`**: "Maritime Modern Glass" UI style (palette + bevels, 9-slice rounded panels, shadows,
+- New **`Docs/design/ui/original-style.md`**: "Maritime Modern Glass" UI style (palette + bevels, 9-slice rounded panels, shadows,
   ColorBlock, HUD pills, row-card lists, legality tags, minigame track, typography). Visual only - keep existing layout/anchors.
   Not implemented yet.
 - **Work split change (user):** UI (`Assets/Scripts/UI/`) is now Claude's lane (CLAUDE.md, 00 bagian 3). Next: fix blurry UI
@@ -458,7 +462,7 @@
 - UnityMCP config on this laptop pointed to 8080 -> re-added on 8081 (01 updated). Needs a new Claude session to load tools.
 
 ## 2026-11-28 malam (docs consolidation - Claude)
-- New **`Docs/proyek/ringkasan.md`**: whole project on one page for fresh sessions/teammates (design, numbers, law table, species
+- New **`Docs/project/overview.md`**: whole project on one page for fresh sessions/teammates (design, numbers, law table, species
   sizes, gear, characters, story flags, exact ending logic from code, architecture, hooks, controls, rebuild/run, gotchas, next steps).
 - `CLAUDE.md` points to it first; `INDEX.md` adds the brief, COLLABORATION_GUIDE, presentation guide and code-as-truth files;
   `01` gains MCP testing gotchas; `06` ending conditions now match `EndingEvaluator.cs`; README tree updated.
@@ -486,14 +490,14 @@
   - Compile bersih: **0 errors, 0 warnings** (`CS0618` sudah dibersihkan).
   - Unity EditMode Test Runner: **5/5 tests Passed** (`Economy`, `EndingEvaluator` A/B/C/D, `LawValidator` Pasal 84 vs 85, `StoryData.json` integrity).
   - Play Mode smoke test (`DockScene`): **0 runtime errors**.
-- **Git & Kolaborasi:** Repo terpadu di root `Legal_Fishing/` dengan `.gitignore` (mengecualikan `Library/`, `Temp/`, `Logs/`, `*.blend1`), Git LFS (`.fbx`, `.blend`, `.png`, `.pdf`), `kolaborasi.md`, dan `Tools/Export_Clean_Share_Zip.ps1`.
+- **Git & Kolaborasi:** Repo terpadu di root `Legal_Fishing/` dengan `.gitignore` (mengecualikan `Library/`, `Temp/`, `Logs/`, `*.blend1`), Git LFS (`.fbx`, `.blend`, `.png`, `.pdf`), `collaboration.md`, dan `Tools/Export_Clean_Share_Zip.ps1`.
 
 **Next (Uji Manual & Demo)**
 1. Playtest langsung di Unity Editor: rute `DockScene` -> `CoralReefScene` (memancing + Meja Sortir 3D) -> `OpenSeaScene` -> 4 Ending.
 2. (Opsional Claude Code): Model 3D alat tangkap (`Bubu Lipat`, `Jaring Mata Rapat`, `Bom`) & partikel hujan/kilat badai.
 
 ## 2026-11-28 (checklist & QA)
-- New **`../pengujian/checklist.md`**: honest status (game **not playable yet** - gameplay/UI code is still in `Tools/UnityStaging`,
+- New **`../testing/checklist.md`**: honest status (game **not playable yet** - gameplay/UI code is still in `Tools/UnityStaging`,
   never compiled in Unity), full checklist per area/owner, rubric gap table, QA plan (smoke -> unit -> functional -> 4 ending routes ->
   perf/build -> demo), law-validator boundary matrix, bug template, Definition of Done.
 - Blocking items: integrate staging into `Assets/` (watch the `DermagaLestari.EditorTools` asmdef - don't drop
