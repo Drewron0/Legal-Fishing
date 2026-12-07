@@ -78,19 +78,8 @@ namespace DermagaLestari
             go.transform.position = r.pos;
             var fl = go.AddComponent<WaveFloater>();
             fl.halfLength = 0.2f; fl.halfWidth = 0.2f; fl.draft = 0.15f; fl.tiltAmount = 1f;
-            // owner flag: a small orange board, so these read as someone else's gear
-            var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            board.name = "BenderaPemilik";
-            Destroy(board.GetComponent<Collider>());
-            board.transform.SetParent(go.transform, false);
-            board.transform.localPosition = new Vector3(0f, 1.9f, 0f);
-            board.transform.localScale = new Vector3(0.7f, 0.45f, 0.06f);
-            var src = go.GetComponentInChildren<Renderer>();
-            var br = board.GetComponent<Renderer>();
-            if (src != null && src.sharedMaterial != null) br.sharedMaterial = src.sharedMaterial;
-            var mpb = new MaterialPropertyBlock();
-            mpb.SetColor("_BaseColor", new Color(0.95f, 0.45f, 0.12f));
-            br.SetPropertyBlock(mpb);
+            // owner flag: the orange name board model, so these read as someone else's gear
+            TrapFieldVisuals.AddNameBoard(go.transform, _registry, new Color(0.95f, 0.45f, 0.12f));
             if (r.wrecked) Wreck(go.transform, false);
             return go.transform;
         }

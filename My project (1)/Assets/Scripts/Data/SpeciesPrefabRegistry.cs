@@ -10,6 +10,7 @@ namespace DermagaLestari
         public GameObject sortingTablePrefab;
         public GameObject trapPrefab;  // Gear_BubuLipat (bubu on the seabed)
         public GameObject buoyPrefab;  // Buoy_Marker (bubu buoy)
+        public GameObject buoyTagPrefab; // Prop_BuoyTag (owner name board on a bubu buoy, Environment_Corals_Trash.blend)
         public List<SpeciesPrefabEntry> speciesPrefabs = new List<SpeciesPrefabEntry>();
 
         public GameObject GetSpeciesPrefab(string modelId)

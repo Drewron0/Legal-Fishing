@@ -58,7 +58,7 @@ Not yet in `SpeciesPrefabRegistry` / `GameDatabase` (gameplay data): add them th
 
 ## Reef & environment
 `Coral_Branching`, `Coral_Brain`, `Coral_Fan`, `Coral_Table`, `Seaweed`, `Reef_Rock`, `Prop_Bioreeftek`, `Prop_GhostNet`,
-`Trash.fbx` (`Trash_Bottle`, `Trash_Bag`), `Buoy_Marker.fbx` (conservation zone marker, emissive top).
+`Trash.fbx` (`Trash_Bottle`, `Trash_Bag`), `Buoy_Marker.fbx` (conservation zone marker, emissive top). `Prop_BuoyTag.fbx` (papan nama pemilik di atas pelampung bubu: `BuoyTag_Pole`, `BuoyTag_Board`; game mewarnai `BuoyTag_Board` putih untuk pemain dan oranye untuk nelayan lain).
 Coral materials: `M_CoralPink`, `M_CoralOrange`, `M_CoralPurple`, `M_CoralYellow` - bleaching is done by the world-visual
 service (planned `ReefHealthVisual.SetHealth01(float)`), **don't edit these shared materials at runtime**.
 

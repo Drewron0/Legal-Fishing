@@ -135,7 +135,7 @@ namespace DermagaLestari
             buoyGo.transform.position = new Vector3(t.x, 0f, t.z) + new Vector3(_dir.x, 0f, _dir.y) * 0.6f; // tilted downstream
             var fl = buoyGo.AddComponent<WaveFloater>();
             fl.halfLength = 0.2f; fl.halfWidth = 0.2f; fl.draft = 0.15f; fl.tiltAmount = 1f;
-            if (t.tagged) AddNameBoard(buoyGo.transform);
+            if (t.tagged) AddNameBoard(buoyGo.transform, _registry, new Color(0.97f, 0.95f, 0.88f));
             v.buoy = buoyGo.transform;
 
             var rgo = new GameObject("TaliBubu");
@@ -157,20 +157,21 @@ namespace DermagaLestari
             return v;
         }
 
-        static void AddNameBoard(Transform buoy)
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static MaterialPropertyBlock _tagBlock;
+
+        /// <summary>Owner name board on a bubu buoy: the Prop_BuoyTag model from Environment_Corals_Trash.blend (pole + board),
+        /// its board tinted per owner (white = player, orange = other fishermen). Shared with RivalTraps.</summary>
+        public static void AddNameBoard(Transform buoy, SpeciesPrefabRegistry registry, Color tint)
         {
-            var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            board.name = "PapanNamaPemilik";
-            Destroy(board.GetComponent<Collider>());
-            board.transform.SetParent(buoy, false);
-            board.transform.localPosition = new Vector3(0f, 1.9f, 0f);
-            board.transform.localScale = new Vector3(0.7f, 0.45f, 0.06f);
-            var r = board.GetComponent<Renderer>();
-            var src = buoy.GetComponentInChildren<Renderer>();
-            if (src != null && src.sharedMaterial != null) r.sharedMaterial = src.sharedMaterial; // reuse a lit material
-            var mpb = new MaterialPropertyBlock();
-            mpb.SetColor("_BaseColor", new Color(0.97f, 0.95f, 0.88f));
-            r.SetPropertyBlock(mpb);
+            if (registry == null || registry.buoyTagPrefab == null) return;
+            var tag = Instantiate(registry.buoyTagPrefab, buoy, false);
+            tag.name = "PapanNamaPemilik";
+            foreach (var c in tag.GetComponentsInChildren<Collider>()) Destroy(c);
+            if (_tagBlock == null) _tagBlock = new MaterialPropertyBlock();
+            _tagBlock.SetColor(BaseColorId, tint);
+            foreach (var r in tag.GetComponentsInChildren<Renderer>())
+                if (r.name.StartsWith("BuoyTag_Board")) r.SetPropertyBlock(_tagBlock);
         }
 
         static float SeabedY(Vector3 pos)
