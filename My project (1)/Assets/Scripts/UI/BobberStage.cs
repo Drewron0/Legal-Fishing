@@ -120,24 +120,23 @@ namespace DermagaLestari
             surf.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             var sand = Prim(PrimitiveType.Cube, "Sand", transform, new Vector3(0f, SurfaceY - DepthSpan - 0.45f, 0.6f), new Vector3(Width * 2.4f, 0.4f, 2.0f), Lit(new Color(0.78f, 0.68f, 0.48f), 0.1f));
             sand.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
-            var weedMat = Lit(new Color(0.20f, 0.45f, 0.24f), 0.2f);
             float[] wx = { -1.7f, -1.35f, 1.4f, 1.75f, 1.15f };
-            for (int i = 0; i < wx.Length; i++)
+            for (int i = 0; i < wx.Length; i++) // clumps rooted on top of the sand
             {
-                var w = Prim(PrimitiveType.Capsule, "Weed", transform, new Vector3(wx[i], SurfaceY - DepthSpan - 0.05f + i % 2 * 0.1f, 0.9f), new Vector3(0.07f, 0.35f + i % 3 * 0.12f, 0.07f), weedMat);
-                w.transform.localRotation = Quaternion.Euler(0f, 0f, (i % 2 == 0 ? 8f : -10f));
+                var w = StageProps.Spawn("Seaweed", transform);
+                w.localPosition = new Vector3(wx[i], SurfaceY - DepthSpan - 0.27f, 0.9f);
+                w.localScale = Vector3.one * (0.45f + i % 3 * 0.12f);
+                w.localRotation = Quaternion.Euler(0f, i * 73f, 0f);
             }
 
             // strike zones: glowing layers in the water behind the float
             yellowT = Prim(PrimitiveType.Quad, "ZoneYellow", transform, new Vector3(0f, 0f, 0.7f), new Vector3(Width, 0.2f, 1f), Unlit(new Color(1f, 0.82f, 0.22f, 0.45f), true)).transform;
             greenT = Prim(PrimitiveType.Quad, "ZoneGreen", transform, new Vector3(0f, 0f, 0.65f), new Vector3(Width, 0.1f, 1f), Unlit(new Color(0.30f, 0.95f, 0.50f, 0.60f), true)).transform;
 
-            // the float: red cap, white body, thin antenna, lit
+            // the float (Blender/Fishing_Gear_Props.blend), drawn larger than life so it reads on screen
             floatT = new GameObject("Float").transform;
             floatT.SetParent(transform, false);
-            Prim(PrimitiveType.Sphere, "Cap", floatT, new Vector3(0f, 0.06f, 0f), new Vector3(0.22f, 0.16f, 0.22f), Lit(new Color(0.85f, 0.12f, 0.10f), 0.75f));
-            Prim(PrimitiveType.Sphere, "Body", floatT, new Vector3(0f, -0.06f, 0f), new Vector3(0.22f, 0.20f, 0.22f), Lit(new Color(0.95f, 0.95f, 0.92f), 0.7f));
-            Prim(PrimitiveType.Cylinder, "Antenna", floatT, new Vector3(0f, 0.24f, 0f), new Vector3(0.025f, 0.13f, 0.025f), Lit(new Color(0.95f, 0.75f, 0.15f), 0.6f));
+            StageProps.Spawn("Gear_Bobber", floatT).localScale = Vector3.one * 3.4f;
 
             var lineMat = Unlit(new Color(0.96f, 0.94f, 0.86f, 1f));
             lineTop = NewLine("LineTop", lineMat);

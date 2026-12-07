@@ -125,10 +125,11 @@ namespace DermagaLestari
             tapeMat = Mat("Universal Render Pipeline/Unlit", Color.white, TapeTexture());
             tapeStrip = Prim(PrimitiveType.Quad, "TapeStrip", transform, Vector3.zero, Vector3.one, tapeMat).transform;
             tapeStrip.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            tapeCase = Prim(PrimitiveType.Cube, "TapeCase", transform, Vector3.zero, new Vector3(0.07f, 0.06f, 0.075f),
-                Mat("Universal Render Pipeline/Lit", new Color(0.95f, 0.74f, 0.10f))).transform;
-            tapeHook = Prim(PrimitiveType.Cube, "TapeHook", transform, Vector3.zero, new Vector3(0.008f, 0.05f, 0.05f),
-                Mat("Universal Render Pipeline/Lit", new Color(0.72f, 0.72f, 0.70f))).transform;
+            var meter = StageProps.Spawn("Prop_Meteran", transform); // Blender/Fishing_Gear_Props.blend
+            tapeCase = meter.Find("Meteran_Kotak");
+            tapeHook = meter.Find("Meteran_Kait");
+            if (tapeCase == null) tapeCase = meter;
+            if (tapeHook == null) tapeHook = meter;
             labels = new TextMeshPro[(int)(MaxTapeM * 10f) + 1];
             var font = UIStyleHelper.DefaultFont;
             for (int i = 1; i < labels.Length; i++)

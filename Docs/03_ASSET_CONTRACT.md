@@ -9,7 +9,7 @@ Names below are child GameObject names inside each FBX - **stable; find them by 
 ## Boats
 | FBX | Children | Notes |
 |---|---|---|
-| `Boat_Jukung.fbx` (KM HARAPAN II, player) | `Boat_Hull`, `Boat_RodBasic`, `Boat_RodPro`, `Boat_RodTip` (empty), `Boat_NavLight`, `Boat_LifeJacket`, `Boat_SortPoint` (empty) | Waterline z=0, bow -> +Z. Show **one** rod (basic vs pro gear); both share pivot at the rod butt. `Boat_RodTip` = line start; re-parent it under the visible rod at runtime. `Boat_NavLight` = mandatory night light (toggle). `Boat_SortPoint` = where `Prop_SortingTable` sits on deck. |
+| `Boat_Jukung.fbx` (KM HARAPAN II, player) | `Boat_Hull`, `Boat_RodBasic`, `Boat_RodPro`, `Boat_RodTip` (empty), `Boat_NavLight`, `Boat_LifeJacket`, `Boat_SortPoint` (empty), `Boat_VMS`, `Boat_CoolerLarge` | Waterline z=0, bow -> +Z. Show **one** rod (basic vs pro gear); both share pivot at the rod butt. `Boat_RodTip` = line start; re-parent it under the visible rod at runtime. `Boat_NavLight` = mandatory night light (toggle). `Boat_SortPoint` = where `Prop_SortingTable` sits on deck. `Boat_VMS` and `Boat_CoolerLarge` are hidden until the matching upgrade is owned. |
 | `Trawler_Pukat.fbx` | `Trawler` | Unmarked (story Day 3: "kapal tanpa identitas"). Nets, drum, booms. |
 | `Boat_Penadah.fbx` | `Boat_Penadah` | Juragan Darma's black-market boat: dark paint, tarp cargo, no nav lights. |
 | `PatrolBoat_PSDKP.fbx` | `PatrolBoat` | White/orange, "PSDKP" on hull, red+blue light bar (emissive `M_LightRed`/`M_LightBlue`). |
@@ -86,6 +86,8 @@ Spawned at runtime by `FishermenTraffic` (colliders off, `WaveFloater` added).
 |---|---|---|
 | `Gear_PancingUlur` | 0.15 m spool + 0.3 m leader | Handline spool (kenur) with sinker and hook. On every KM HARAPAN II as `Boat_HandlineSpool` (shown by `FishingRig.SetGear(Handline)`). |
 | `Gear_JigCumi` | 0.10 m | Squid jig (egi) with umbrella hooks, faces +Z. |
+| `Gear_UmpanTonda` | 0.48 m (drawn big for the screen) | Metal trolling jig of the Kejar minigame (`ChaseStage`), head to +Z, hook behind. |
+| `Prop_Meteran` | 7 cm case | Tape measure of `MeasureStage`: `Meteran_Kotak` (case) and `Meteran_Kait` (end hook), each placed by name. |
 | `Gear_Serok` | 1.5 m | Landing net, lying flat. On deck as `Boat_Serok`. |
 | `Gear_Ganco` | 1.5 m | Gaff, lying flat. On deck as `Boat_Ganco`. |
 Deck copies have no collider and no `Interactable` tag (clicks still hit the boat).

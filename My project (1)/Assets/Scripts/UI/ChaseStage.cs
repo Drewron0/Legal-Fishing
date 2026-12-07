@@ -20,10 +20,11 @@ namespace DermagaLestari
         static readonly Vector3 StagePos = new Vector3(80f, -2000f, 0f);
         const float Lane = 3.0f;          // width of the lane in metres (x from -1.5 to +1.5)
         const float LureZ = 0.2f, FishZ = 2.1f;
+        static readonly Vector3 SternPoint = new Vector3(0.45f, 0.5f, -2.7f); // rod tip, just out of the picture
 
         Camera cam;
         RenderTexture rt;
-        Transform lureT, fishT, windowT, boatT;
+        Transform lureT, fishT, windowT;
         LineRenderer line;
         Material windowMat;
         Transform[] foam = new Transform[10];
@@ -60,16 +61,6 @@ namespace DermagaLestari
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.renderQueue = (int)RenderQueue.Transparent;
             }
-            return m;
-        }
-
-        static Material Lit(Color c, float smooth = 0.5f, float metal = 0f)
-        {
-            var sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            var m = new Material(sh);
-            m.color = c; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
-            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);
             return m;
         }
 
@@ -134,20 +125,10 @@ namespace DermagaLestari
             var win = Prim(PrimitiveType.Cylinder, "Window", transform, Vector3.zero, new Vector3(1f, 0.003f, 1f), windowMat);
             windowT = win.transform;
 
-            // the stern of the boat at the bottom of the picture and the line to the lure
-            boatT = new GameObject("Boat").transform;
-            boatT.SetParent(transform, false);
-            boatT.localPosition = new Vector3(0f, 0.05f, -2.3f);
-            Prim(PrimitiveType.Cube, "Hull", boatT, new Vector3(0f, 0f, 0f), new Vector3(1.5f, 0.35f, 1.1f), Lit(new Color(0.55f, 0.28f, 0.14f), 0.3f));
-            Prim(PrimitiveType.Cube, "Rail", boatT, new Vector3(0f, 0.22f, -0.5f), new Vector3(1.5f, 0.10f, 0.08f), Lit(new Color(0.92f, 0.88f, 0.78f), 0.3f));
-            Prim(PrimitiveType.Cylinder, "RodHolder", boatT, new Vector3(0.45f, 0.35f, -0.4f), new Vector3(0.05f, 0.35f, 0.05f), Lit(new Color(0.15f, 0.15f, 0.17f), 0.5f));
-
+            // a metal jig (Blender/Fishing_Gear_Props.blend); the line runs down to it from the stern below the picture
             lureT = new GameObject("Lure").transform;
             lureT.SetParent(transform, false);
-            // a metal jig: silver teardrop with a red head and a hook behind it
-            Prim(PrimitiveType.Capsule, "Body", lureT, new Vector3(0f, 0.02f, 0f), new Vector3(0.12f, 0.16f, 0.12f), Lit(new Color(0.85f, 0.88f, 0.92f), 0.9f, 0.9f)).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            Prim(PrimitiveType.Sphere, "Head", lureT, new Vector3(0f, 0.02f, 0.14f), new Vector3(0.11f, 0.11f, 0.11f), Lit(new Color(0.88f, 0.15f, 0.12f), 0.8f));
-            Prim(PrimitiveType.Cylinder, "Hook", lureT, new Vector3(0f, 0.02f, -0.18f), new Vector3(0.015f, 0.06f, 0.015f), Lit(new Color(0.75f, 0.75f, 0.78f), 0.8f, 0.8f)).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            StageProps.Spawn("Gear_UmpanTonda", lureT);
 
             var lineMat = Unlit(new Color(0.96f, 0.94f, 0.86f, 1f));
             var lg = new GameObject("Line");
@@ -220,7 +201,7 @@ namespace DermagaLestari
             fishT.localPosition = new Vector3(fishX, 0.04f, FishZ + Mathf.Sin(t * 1.7f) * 0.08f);
             fishT.localRotation = Quaternion.Euler(0f, headingToward + bob, 0f);
 
-            Vector3 stern = boatT.position + new Vector3(0.45f, 0.45f, -0.4f);
+            Vector3 stern = o + SternPoint;
             line.SetPosition(0, stern);
             line.SetPosition(1, lureT.position + new Vector3(0f, 0.04f, -0.1f));
 
