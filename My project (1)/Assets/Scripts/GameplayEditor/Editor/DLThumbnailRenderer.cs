@@ -173,6 +173,8 @@ namespace DermagaLestari.EditorTools
 
         static Bounds ComputeBounds(GameObject root)
         {
+            // a rigged person's stored bounds cover every gesture; frame the pose that is actually drawn
+            foreach (var skin in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) skin.updateWhenOffscreen = true;
             var rends = root.GetComponentsInChildren<Renderer>(true);
             if (rends.Length == 0) return new Bounds(root.transform.position, Vector3.one * 0.5f);
             var b = rends[0].bounds;
