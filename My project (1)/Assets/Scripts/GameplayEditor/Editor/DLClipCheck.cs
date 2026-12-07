@@ -47,7 +47,7 @@ namespace DermagaLestari.EditorTools
             return report.ToString();
         }
 
-        static void Colliders(List<GameObject> temp)
+        internal static void Colliders(List<GameObject> temp)
         {
             foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
             {
