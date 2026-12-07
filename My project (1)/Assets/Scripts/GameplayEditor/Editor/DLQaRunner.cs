@@ -564,7 +564,9 @@ namespace DermagaLestari.EditorTools
             Add("G6_hentak", "Pancing ulur: minigame Hentak 3 kali + pelampung", () => { Fresh(); Call(Hud, "OnCastClicked"); Time.timeScale = 0f; },
                 () => All(Expect(Fish.IsActive && Fish.Kind == MinigameKind.Timing, "minigame hentak tidak aktif"), Expect(FightOpen, "panel minigame tidak tampil")), 1f);
             Add("G7_potong_tali", "Potong tali: panel tertutup, ikan dilepas", () => { Time.timeScale = 1f; Call(Hud, "CutLineEarly"); },
-                () => All(Expect(!Fish.IsActive, "minigame masih aktif"), Expect(!FightOpen, "panel minigame masih tampil"), Toasted("dilepas")));
+                () => All(Expect(!Fish.IsActive, "minigame masih aktif"), Expect(!FightOpen, "panel minigame masih tampil"),
+                          // the bite is random: a protected animal answers with its own praise
+                          Toasted("dilepas") == null || Toasted("satwa dilindungi") == null ? null : Toasted("dilepas")));
             Add("H3_ikan_kecil", "Ikan kecil tertangkap lalu diukur", () => { CastFrozen("gear_handline", MakeSmall); Win(); Call(Hud, "RecordMeasurement"); },
                 () => Expect(CatchOpen, "kartu tangkapan tidak tampil"), 1.2f);
             Add("H3_lepas", "Lepas ikan kecil: +3 Reputasi, tidak masuk palka", () => { memo["h3r"] = S.reputation; memo["h3s"] = S.storage.Count; Call(Hud, "ResolveSort", false); },
