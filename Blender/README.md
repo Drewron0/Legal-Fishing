@@ -14,6 +14,13 @@ Kode pembuat aset (`AssetGenerator/`) tidak jalan sendiri dan tidak dijalankan U
 | `Fishing_Gear_Props.blend` | alat tangkap dan properti kecil |
 | `Bubu_Lipat.blend` | model bubu buatan teammate (sumber untuk generator, bukan file ekspor) |
 | `DermagaLestari_Assets.blend` | ruang kerja generator, **jangan diedit di sini** |
+| `Cerita_Adegan.blend` | bidikan kamera cerita (bukan model); petunjuk ada di teks `BACA_DULU` di dalamnya |
+
+## Bidikan kamera cerita (`Cerita_Adegan.blend`)
+Kamera `Shot_*` di file ini dipakai game saat dialog cerita. Ubah posisi atau keyframe-nya, jalankan teks
+`Ekspor_ke_Unity` (hasilnya `Assets/Resources/Story/StoryShots.json`), lalu commit `.blend` dan JSON bersama-sama.
+Nama kamera: `Shot_<tokoh>`, `Shot_radio`, `Shot_narator`, atau `Shot_<nodeId>_<baris>` (baris pertama = 0).
+Model dan dermaga di dalamnya hanya acuan (di-link dari file lain), jangan diedit di sana.
 
 ## Cara edit
 1. Buka file grupnya. Setiap aset ada di collection sendiri bernama `DL_<aset>` (lihat Outliner), berjajar dari titik 0.
