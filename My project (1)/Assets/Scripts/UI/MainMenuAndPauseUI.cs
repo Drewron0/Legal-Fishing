@@ -253,8 +253,9 @@ namespace DermagaLestari
         void SetPauseMode(bool inGame)
         {
             if (pauseTitleTxt != null) pauseTitleTxt.text = inGame ? "Jeda & pengaturan" : "Pengaturan";
-            if (btnMainMenuGo != null) btnMainMenuGo.SetActive(inGame);
-            if (pauseCardRt != null) pauseCardRt.sizeDelta = new Vector2(560f, SaveManager.IsQaSession ? 500f : inGame ? 360f : 296f); // no empty band (the QA panel only exists in -qa sessions)
+            bool toMenu = inGame && !CutscenePlayer.BlocksMainMenu; // not during an acted scene: Lewati comes first
+            if (btnMainMenuGo != null) btnMainMenuGo.SetActive(toMenu);
+            if (pauseCardRt != null) pauseCardRt.sizeDelta = new Vector2(560f, SaveManager.IsQaSession ? 500f : toMenu ? 360f : 296f); // no empty band (the QA panel only exists in -qa sessions)
         }
 
         void ToggleMute()

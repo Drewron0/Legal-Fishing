@@ -51,6 +51,7 @@ namespace DermagaLestari
         public bool unlockBlackMarket;
         public string giveItemId;
         public string nextNodeId;
+        public string adegan; // acted scene after the choice when it is not named like setFlag
     }
 
     [Serializable]

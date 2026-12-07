@@ -273,6 +273,7 @@
         {
           "label": "Lepaskan Penyu, Tapi Terima Rp25.000 Uang Tutup Mulut (-10 Reputasi, +15 Kecurigaan)",
           "setFlag": "took_hush_money",
+          "adegan": "saved_hawkbill_turtle",
           "reputationDelta": -10,
           "suspicionDelta": 15,
           "moneyDelta": 25000,

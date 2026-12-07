@@ -31,6 +31,7 @@ namespace DermagaLestari
     {
         public string label;
         public Action onPick;
+        public string scene; // acted scene shown after this choice (Resources/Story/Adegan/<scene>), may be empty
         public DialogueChoice(string label, Action onPick)
         {
             this.label = label;

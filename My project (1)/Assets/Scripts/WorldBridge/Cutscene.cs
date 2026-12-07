@@ -57,6 +57,7 @@ namespace DermagaLestari
     {
         public string id, lokasi, cuaca, suasana;
         public float jam = 8f, fps = 12f, durasi;
+        public float ombak; // wave height as a share of the place's own; 0 = follow the weather
         public List<string> sembunyikan = new List<string>();
         public List<CamSample> kamera = new List<CamSample>();
         public List<CutsceneActor> peran = new List<CutsceneActor>();

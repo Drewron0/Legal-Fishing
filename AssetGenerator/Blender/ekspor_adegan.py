@@ -15,11 +15,12 @@ Hasilnya My project (1)/Assets/Resources/Story/StoryShots.json.
 
 Adegan diperagakan = Blender Scene bernama Adegan_<id> (pilih di kanan atas jendela Blender):
   * properti Scene: lokasi (scene Unity), jam (0-24), cuaca (cerah/angin/badai), suasana, sembunyikan (nama objek
-    Unity dipisah koma)
+    Unity dipisah koma), ombak (tinggi ombak, 1 = biasa di tempat itu; kosong atau 0 = ikut cuaca. Perahu di adegan
+    diam, jadi ombak tinggi akan menembus geladaknya)
   * kamera berpindah lewat marker timeline yang diikat ke kamera (Marker > Bind Camera to Markers)
   * empty Peran_<nama> dengan properti model (nama prefab) atau objek (objek yang sudah ada di scene Unity);
     keyframe = gerak, hide_render (ikon kamera di Outliner) = muncul atau hilang
-  * marker bernama "gerak <nama peran> <klip>" atau "suara <SfxType>"
+  * marker bernama "gerak <nama peran> <klip>", "efek <nama peran> <VfxType>" atau "suara <SfxType>"
   * lampu bernama Lampu_* (point atau spot), warna dan daya boleh di-keyframe, properti jarak
 Hasilnya Resources/Story/Adegan/<id>.json. Skrip ini tidak mengubah .blend.
 """
@@ -142,15 +143,15 @@ def export_cutscene(scene):
     for m in sorted(scene.timeline_markers, key=lambda m: m.frame):
         words = m.name.split()
         at = round((m.frame - scene.frame_start) / fps, 3)
-        if len(words) == 3 and words[0] == "gerak":
-            cues.append({"detik": at, "jenis": "gerak", "peran": words[1], "nilai": words[2]})
+        if len(words) == 3 and words[0] in ("gerak", "efek"):
+            cues.append({"detik": at, "jenis": words[0], "peran": words[1], "nilai": words[2]})
         elif len(words) == 2 and words[0] == "suara":
             cues.append({"detik": at, "jenis": "suara", "peran": "", "nilai": words[1]})
 
     def name_of(ob, prefix):
         return ob.name[len(prefix):].split(".")[0]
 
-    return {
+    data = {
         "id": scene.name[len("Adegan_"):],
         "lokasi": str(scene.get("lokasi", "DockScene")),
         "jam": float(scene.get("jam", 8.0)),
@@ -168,6 +169,9 @@ def export_cutscene(scene):
                    "jalur": t} for o, t in zip(lamps, lights)],
         "tanda": cues,
     }
+    if float(scene.get("ombak", 0.0)) > 0.0:
+        data["ombak"] = float(scene.get("ombak"))
+    return data
 
 
 def write_json(path, data):

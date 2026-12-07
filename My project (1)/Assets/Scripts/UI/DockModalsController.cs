@@ -491,7 +491,8 @@ namespace DermagaLestari
         }
 
         public bool IsPanelOpen => (panelRoot != null && panelRoot.activeSelf) || (pickerRoot != null && pickerRoot.activeSelf);
-        public bool IsDialogueOpen => dialogueRoot != null && dialogueRoot.activeSelf;
+        public bool IsDialogueOpen => (dialogueRoot != null && dialogueRoot.activeSelf) || waitingScene;
+        bool waitingScene; // an acted scene has the screen and the dialogue waits for it
 
         /// <summary>The story line on screen, for the story camera. False for tutorials and other dialogues.</summary>
         public bool TryGetStoryLine(out string nodeId, out int line, out string npcId)
@@ -527,11 +528,12 @@ namespace DermagaLestari
                 else if (susPicker && !IsPanelOpen) pickerRoot.SetActive(true);
             }
             susDialogue = susPanel = susPicker = false;
+            ShowQueuedDialogue(); // a scene left half-way may have a follow-up waiting
         }
 
         public void DiscardSuspended()
         {
-            susDialogue = susPanel = susPicker = false;
+            susDialogue = susPanel = susPicker = waitingScene = false;
             activeDialogue = null;
             dialogueQueue.Clear();
             Close();
@@ -1155,11 +1157,51 @@ namespace DermagaLestari
         {
             if (holdMorning) { heldDialogue = req; return; }
             // a second dialogue waits for the first one instead of replacing it (its choices would be lost for good)
-            if (IsDialogueOpen && activeDialogue != null && activeDialogue != req) { dialogueQueue.Enqueue(req); return; }
+            if (waitingScene || (IsDialogueOpen && activeDialogue != null && activeDialogue != req)) { dialogueQueue.Enqueue(req); return; }
             susDialogue = false;
             activeDialogue = req;
             dialogueLineIdx = 0;
+            if (req.isStory && CutscenePlayer.Has(req.nodeId))
+            {
+                // the event is acted out first; its words then come up over the last picture
+                Close();
+                waitingScene = true;
+                if (CutscenePlayer.Play(req.nodeId, () => OpeningSceneDone(req), true, () => OpeningSceneDone(req))) return;
+                waitingScene = false;
+            }
             RenderDialogueLine();
+        }
+
+        static bool MainMenuUp => MainMenuAndPauseUI.Instance != null && MainMenuAndPauseUI.Instance.IsMainMenuOpen;
+
+        void OpeningSceneDone(DialogueRequest req)
+        {
+            if (!waitingScene || activeDialogue != req) return;
+            waitingScene = false;
+            if (MainMenuUp) susDialogue = true; // comes back when the menu is left
+            else RenderDialogueLine();
+        }
+
+        /// <summary>The choice is made: act out what follows. Returns false when there is nothing to act.</summary>
+        bool PlayChoiceScene(string scene)
+        {
+            if (!CutscenePlayer.Has(scene))
+            {
+                CutscenePlayer.Release();
+                return false;
+            }
+            activeDialogue = null; // the choice is spent: it must not come back after a visit to the menu
+            waitingScene = true;
+            if (CutscenePlayer.Play(scene, null, false, ChoiceSceneDone)) return true; // only once the world is back
+            waitingScene = false;
+            return false;
+        }
+
+        void ChoiceSceneDone()
+        {
+            if (!waitingScene) return;
+            waitingScene = false;
+            if (!MainMenuUp) ShowQueuedDialogue();
         }
 
         void RenderDialogueLine()
@@ -1184,7 +1226,13 @@ namespace DermagaLestari
                 {
                     var choice = c;
                     UIStyleHelper.CreateButton(dlgChoicesCol, "Choice", choice.label, Tone.Emerald,
-                        () => { Close(); choice.onPick?.Invoke(); ShowQueuedDialogue(); }, new Vector2(DialogueCinema.ChoiceWidth(activeDialogue.isStory), 48), Color.white, "ico_check");
+                        () =>
+                        {
+                            Close();
+                            bool acting = activeDialogue != null && activeDialogue.isStory && PlayChoiceScene(choice.scene);
+                            choice.onPick?.Invoke(); // saved at once; a follow-up dialogue waits for the scene
+                            if (!acting) ShowQueuedDialogue();
+                        }, new Vector2(DialogueCinema.ChoiceWidth(activeDialogue.isStory), 48), Color.white, "ico_check");
                 }
 
             dialogueRoot.SetActive(true);

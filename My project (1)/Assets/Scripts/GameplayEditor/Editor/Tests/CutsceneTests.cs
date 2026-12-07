@@ -83,6 +83,8 @@ namespace DermagaLestari.Tests
                         Assert.IsTrue(System.Enum.TryParse(cue.nilai, true, out SfxType _), scene.id + ": suara " + cue.nilai);
                     else
                         Assert.IsTrue(scene.peran.Exists(a => a.nama == cue.peran), scene.id + ": peran " + cue.peran);
+                    if (cue.jenis == "efek")
+                        Assert.IsTrue(System.Enum.TryParse(cue.nilai, true, out VfxType _), scene.id + ": efek " + cue.nilai);
                 }
             }
         }

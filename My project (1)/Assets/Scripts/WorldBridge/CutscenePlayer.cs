@@ -36,6 +36,9 @@ namespace DermagaLestari
         /// <summary>The last frame stays staged behind whatever the caller shows, until Release.</summary>
         public static bool IsHolding => Instance != null && Instance._phase == Phase.Held && Instance._scene != null;
 
+        /// <summary>Leaving for the main menu now would reload the place we came from, which closes that menu again.</summary>
+        public static bool BlocksMainMenu => IsPlaying || (IsActive && Instance._switched);
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Instance = null; // Enter Play Mode without domain reload
 
@@ -87,6 +90,9 @@ namespace DermagaLestari
         }
 
         // ------------------------------------------------------------------ API
+
+        /// <summary>Is there an acted scene of this name?</summary>
+        public static bool Has(string id) => !string.IsNullOrEmpty(id) && Resources.Load<TextAsset>(Cutscene.Folder + id) != null;
 
         /// <summary>The scene and its continuations; empty when there is no such scene.</summary>
         public static List<Cutscene> Parts(string id)
@@ -463,6 +469,9 @@ namespace DermagaLestari
             }
             if (_sky != null && (_sky.CurrentHour != _scene.jam || _sky.CurrentWeather != _weather)) ApplySky();
             Dive();
+            // a boat on stage stands still, so the sea is kept low enough not to wash through it
+            if (_scene.ombak > 0f && _sky != null && WaterSurface.Active != null)
+                WaterSurface.Active.SetAmplitude(_scene.ombak, true);
 
             for (int i = 0; i < _actors.Count; i++)
             {
@@ -525,7 +534,16 @@ namespace DermagaLestari
                 return;
             }
             for (int i = 0; i < _actors.Count; i++)
-                if (_actors[i].data.nama == cue.peran && _actors[i].gesture != null) _actors[i].gesture.Play(cue.nilai);
+            {
+                var actor = _actors[i];
+                if (actor.data.nama != cue.peran || actor.body == null) continue;
+                if (cue.jenis == "gerak")
+                {
+                    if (actor.gesture != null) actor.gesture.Play(cue.nilai);
+                }
+                else if (cue.jenis == "efek" && !_skipping && Enum.TryParse(cue.nilai, true, out VfxType vfx))
+                    GameEvents.RaiseVfx(vfx, _scene.ActorAt(actor.data, cue.detik, out _, out _).position); // may be a hidden marker
+            }
         }
 
         void Unstage()

@@ -76,7 +76,10 @@ namespace DermagaLestari
                 for (int i = 0; i < node.choices.Count; i++)
                 {
                     var c = node.choices[i];
-                    choices[i] = new DialogueChoice(c.label, () => ApplyChoice(state, c, onDone));
+                    choices[i] = new DialogueChoice(c.label, () => ApplyChoice(state, c, onDone))
+                    {
+                        scene = string.IsNullOrEmpty(c.adegan) ? c.setFlag : c.adegan
+                    };
                 }
             }
 
