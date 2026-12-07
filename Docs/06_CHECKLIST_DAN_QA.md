@@ -532,7 +532,7 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [ ] Dicek pemain: rasa Kejar baru (11 tekanan tonda biasa dalam 2,6 dtk, 7 untuk Jig Pro, bar menurun 8%/dtk) dan apakah piringan zona masih terasa aneh.
 - [ ] Dicek pemain: bubu sekarang cukup sering berisi (target: jarang kosong setelah 8 jam, hasil tetap lebih besar di hulu arus).
 - [ ] Dicek pemain: baris menu mengambang saat disorot (Istirahat, Umpan, Bekal, Kerja) dan tab toko Alat/BBM/Kapal terbaca rapi di 1080p dan 720p.
-- [ ] Build ulang `.exe` lalu uji `-perflog` dan `-uiclicktest` setelah revisi ini.
+- [x] Build ulang `.exe` lalu uji `-perflog` dan `-uiclicktest` setelah revisi ini (2026-12-07: klik 6/6, 0 Exception).
 
 ### Toko, Kejar, 4 laut 2026-12-07
 
@@ -559,7 +559,7 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] EditMode 47/47 (6 tes baru batas kamera orbit); compile 0 error; audit teks 0 temuan; 0 alokasi per frame.
 - [x] Play Mode 1920x1080 dan 1280x720: tombol Jelajah, 6 sudut, kartu kapal/bangunan/alat/orang, mode foto, senja; beberapa kali Play-Stop-Play; keluar mengembalikan kamera dan jam.
 - [x] Perbaikan model (Toko, Penginapan, perahu nelayan, tiang papan KKP, camar) dan tata letak (semak, kelapa, meja sortir, kapal patroli) dicek di Play Mode setelah Full Rebuild; hitbox "Papan KKP" ikut pindah.
-- [ ] Ukur ulang fps dermaga saat laptop lengang (2026-12-07: 122-129 fps, patokan ~170; A/B tanpa tambahan tidak lebih cepat).
+- [x] Ukur ulang fps (2026-12-07): Dock 155, Reef 102-104, Open Sea 184-189, Padang Lamun 112, Palung Dalam 191-194 fps di 1080p.
 - [ ] Dicek pemain: rasa kamera (kecepatan seret, zoom, tur) dan isi kartu model.
 
 ### Cerita 3D tahap 1 2026-12-07
@@ -568,7 +568,7 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] Play Mode: 4 pembicara, bidikan radio, narator, kapal pukat; dialog saat pulang dari laut; menu utama di tengah dialog; pilihan beruntun; keluar Jelajah saat dialog datang; tutorial tetap biasa; Play-Stop-Play.
 - [x] Peluncuran pertama tanpa save menampilkan cerita pembuka Hari 1.
 - [ ] Dicek pemain: kecepatan luncur kamera, kecepatan ketik, dan bingkai tiap bidikan.
-- [ ] Rapikan label tombol HUD yang meluap di 720p ("Istirahat", "Tunggu", "Angkat"/"Pasang", keterangan zona karang).
+- [x] Rapikan label tombol HUD yang meluap di 720p ("Istirahat", "Tunggu", "Angkat"/"Pasang", keterangan zona karang).
 
 ### Cerita 3D tahap 2 2026-12-07
 

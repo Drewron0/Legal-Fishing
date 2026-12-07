@@ -1,5 +1,11 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (sisa checklist komputer, kecuali Mangrove)
+- Label HUD tidak meluap lagi di 720p. "Lanjutkan" dari simpanan di laut memuat scene lautnya. Tombol Jelajah pindah ke Jeda & pengaturan.
+- Model baru di Blender, bukan kode: `Boat_VMS` dan `Boat_CoolerLarge` (kapal), `Gear_UmpanTonda` dan `Prop_Meteran` (minigame). Pelampung dan rumput laut minigame memakai prefab yang sudah ada; perahu kotak yang tidak pernah terlihat di panggung Kejar dihapus.
+- Build baru: `-uiclicktest` 6/6, `-perflog` 1080p Dock 155 / Reef 102-104 / Open Sea 184-189 / Padang Lamun 112 / Palung Dalam 191-194 fps, 0 Exception, EditMode 58/58. Penurunan 20% sebelumnya karena laptop sedang sibuk.
+- Atlas material ikan belum dikerjakan: ikan 185 dari 682 draw call di terumbu (editor), tetapi warna sirip dan mata tidak lagi bisa diubah per material. Menunggu keputusan user.
+
 ## 2026-12-07 (branch `feat/ui-refinement` milik GARYECH digabung ke riwayat main)
 - Jarak dan ukuran dari branch itu sudah dipakai sejak 2026-12-05. Sisanya diambil sekarang: 4 pesan toast tanpa huruf kapital penuh dan cek font di `DLTextAudit` (disesuaikan ke New Rocker / Domine / Special Elite).
 - Tidak diambil: pergantian font ke Barlow, aset font, setelan URP, dan dokumen gaya yang menyebut Barlow.

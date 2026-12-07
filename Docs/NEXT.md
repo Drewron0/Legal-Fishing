@@ -28,13 +28,13 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
    Napoleon, manta, hiu paus, hiu martil, Pasal 84/85/100B, PP 11/2023, Permen KP 36/2023 sudah dicek (2026-12-01). Lm ekor kuning: studi Kei 21,6-22,3 cm, game
    22 cm (disetujui user). Lm kakatua tidak ada (ganti kelamin 29 cm, game 20 cm).
    Lobster/rajungan hanya keluar dari Bubu Lipat (`SpeciesDef.trapOnly`).
-6. Build ulang `.exe` + `-uiclicktest` + `-perflog` lulus lagi 2026-12-07 (5 scene): EditMode 34/34, klik 6/6,
-   1080p Dock 172 / Reef 106 / Open Sea 191-195 / Padang Lamun 112 / Palung Dalam 175-187 fps, 0 Exception.
+6. Build ulang `.exe` + `-uiclicktest` + `-perflog` lulus lagi 2026-12-07 (5 scene): EditMode 58/58, klik 6/6,
+   1080p Dock 155 / Reef 102-104 / Open Sea 184-189 / Padang Lamun 112 / Palung Dalam 191-194 fps, 0 Exception.
 7. Bubu v2 sudah di game (tombol Bubu di Terumbu Karang). Tutorial joran dan pancing ulur (dialog Pak Haji Sabar sebelum
    lemparan pertama) sudah ada. Latihan per alat + tombol Cara main sudah ada (2026-12-06), pencuri bubu malam sudah ada (2026-12-07).
    Sudah (2026-12-07): bubu NPC pesaing ikut mengambil bagian gerombolan (`TrapLogic.RivalSpots`, 30% per bubu), gerombolan bergeser
    mengikuti pasang 12 jam (`TrapLogic.SchoolPosAt`, tanda gelembung ikut), derek untuk bubu berat 3+ ikan (`TrapWinchLogic` + `UI/TrapWinchUI.cs`),
-   badan lobster pasir disambung (thorax) di `Fish_Species_Pack.blend`. Belum: derek belum dicek pemain di build, `.exe` belum dibuild ulang.
+   badan lobster pasir disambung (thorax) di `Fish_Species_Pack.blend`. Belum: derek belum dicek pemain di build.
 
 ## 3. Tim dan aturan
 - 3 orang: Orang 1 = user (dibantu Claude Code), Orang 2/3 teman (Skozil45 pernah push branch `Gameplay-dan-UI-Fix`, sudah di-merge).
