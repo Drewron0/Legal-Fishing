@@ -480,7 +480,7 @@ namespace DermagaLestari
                 description = "+1 Energi, camilan murah untuk menambal sisa tenaga. Gelas bambu dibawa pulang, tanpa sampah." },
             new ShopItemDef { id = "cons_ice_block", name = "Es Batu Balok Palka", price = 4000, category = ShopItemCategory.Consumable, isPermanent = false,
                 subtype = "ice", iconKey = "item_ice",
-                description = "Menjaga seluruh tangkapan trip ini tetap segar Grade-A (+15% harga TPI)." },
+                description = "Dipakai otomatis saat berangkat: seluruh tangkapan trip itu Grade-A (+15% harga TPI)." },
             new ShopItemDef { id = "cons_guide_kkp", name = "Buku Saku & Penggaris KKP", price = 10000, category = ShopItemCategory.Consumable, isPermanent = true,
                 subtype = "guide", iconKey = "item_book_kkp",
                 description = "Menampilkan garis batas ukuran legal langsung di penggaris kayu Meja Sortir 3D." },

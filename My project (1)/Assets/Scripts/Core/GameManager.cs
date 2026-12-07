@@ -167,6 +167,8 @@ namespace DermagaLestari
             }
 
             State.fuel -= reqFuel;
+            bool usedIce = !State.iceActiveThisTrip && State.iceBlocks > 0;
+            if (usedIce) { State.iceBlocks--; State.iceActiveThisTrip = true; } // one block keeps this whole trip's catch Grade-A
             State.currentLocation = mapId;
             mapState.unlocked = true; // visited: from now on it counts in the Eco percentage
             SaveManager.Save(State);
@@ -174,7 +176,8 @@ namespace DermagaLestari
             GameEvents.RaiseLocationChanged(mapId);
             GameEvents.RaiseStateChanged();
             string hint = State.day == 1 ? " (Tip: Kemudikan kapal pakai WASD ke gerombolan ikan!)" : "";
-            GameEvents.RaiseToast($"Berlayar ke {mapDef.name} (-{reqFuel} BBM pulang-pergi).{hint}", ToastType.Success);
+            string ice = usedIce ? " Es balok dipasang di palka: tangkapan trip ini Grade-A." : "";
+            GameEvents.RaiseToast($"Berlayar ke {mapDef.name} (-{reqFuel} BBM pulang-pergi).{ice}{hint}", ToastType.Success);
             sceneLoader?.Invoke(mapDef.sceneName);
             return true;
         }
@@ -204,6 +207,7 @@ namespace DermagaLestari
 
             State.currentLocation = "dock";
             State.activeBaitId = "";
+            State.iceActiveThisTrip = false; // the ice has melted; fish already in the hold keep their grade
             SaveManager.Save(State);
             GameEvents.RaiseLocationChanged("dock");
             GameEvents.RaiseStateChanged();
