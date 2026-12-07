@@ -19,7 +19,7 @@ namespace DermagaLestari
         public Transform lineEnd;        // thin things (the rod) are picked along the line root -> lineEnd
 
         public Transform root;
-        public readonly List<MeshFilter> meshes = new List<MeshFilter>();
+        public readonly List<Renderer> meshes = new List<Renderer>(); // plain and skinned (the people)
         public Bounds pickBox;           // local to root; zero size = pick by the meshes
         public readonly List<Exhibit> parts = new List<Exhibit>();
         public Exhibit owner;            // set on boat parts
@@ -28,6 +28,13 @@ namespace DermagaLestari
 
         public float CameraYaw => float.IsNaN(fixedYaw) ? root.eulerAngles.y + 180f + yawOffset : fixedYaw;
 
+        /// <summary>Mesh a renderer draws (a skinned one in its rest pose), null for anything else.</summary>
+        public static Mesh MeshOf(Renderer r)
+        {
+            if (r is SkinnedMeshRenderer skin) return skin.sharedMesh;
+            return r is MeshRenderer && r.TryGetComponent(out MeshFilter mf) ? mf.sharedMesh : null;
+        }
+
         public Bounds WorldBounds()
         {
             bool any = false;
@@ -35,9 +42,9 @@ namespace DermagaLestari
             if (pickBox.size.sqrMagnitude > 0f) return Transformed(pickBox, root.localToWorldMatrix);
             for (int i = 0; i < meshes.Count; i++)
             {
-                var mf = meshes[i];
-                if (mf == null || !mf.gameObject.activeInHierarchy) continue;
-                var w = Transformed(mf.sharedMesh.bounds, mf.transform.localToWorldMatrix);
+                var r = meshes[i];
+                if (r == null || !r.gameObject.activeInHierarchy) continue;
+                var w = Transformed(MeshOf(r).bounds, r.transform.localToWorldMatrix);
                 if (!any) { b = w; any = true; } else b.Encapsulate(w);
             }
             return b;
@@ -64,9 +71,9 @@ namespace DermagaLestari
             float best = float.MaxValue;
             for (int i = 0; i < meshes.Count; i++)
             {
-                var mf = meshes[i];
-                if (mf == null || !mf.gameObject.activeInHierarchy) continue;
-                best = Mathf.Min(best, RayBox(ray, mf.transform, mf.sharedMesh.bounds));
+                var r = meshes[i];
+                if (r == null || !r.gameObject.activeInHierarchy) continue;
+                best = Mathf.Min(best, RayBox(ray, r.transform, MeshOf(r).bounds));
             }
             return best;
         }
@@ -246,10 +253,10 @@ namespace DermagaLestari
             }
         }
 
-        static void Collect(Transform root, List<MeshFilter> into)
+        public static void Collect(Transform root, List<Renderer> into)
         {
-            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(false))
-                if (mf.sharedMesh != null && mf.GetComponent<MeshRenderer>() != null) into.Add(mf);
+            foreach (var r in root.GetComponentsInChildren<Renderer>(false))
+                if (Exhibit.MeshOf(r) != null) into.Add(r);
         }
     }
 }

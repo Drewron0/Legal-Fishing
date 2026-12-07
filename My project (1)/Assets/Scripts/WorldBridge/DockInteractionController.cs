@@ -151,9 +151,8 @@ namespace DermagaLestari
             {
                 if (!IsSolid(r)) continue;
                 Bounds rb; Matrix4x4 m = target.worldToLocalMatrix * r.transform.localToWorldMatrix;
-                var mf = r.GetComponent<MeshFilter>();
-                if (mf != null && mf.sharedMesh != null) rb = mf.sharedMesh.bounds;
-                else if (r is SkinnedMeshRenderer smr) rb = smr.localBounds;
+                var mesh = Exhibit.MeshOf(r); // not localBounds: a skinned one measures that from its root bone
+                if (mesh != null) rb = mesh.bounds;
                 else { rb = r.bounds; m = target.worldToLocalMatrix; }
                 for (int i = 0; i < 8; i++)
                 {

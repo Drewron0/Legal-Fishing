@@ -89,6 +89,7 @@ namespace DermagaLestari
             if (_active) RestoreWorld();
             _ui?.Destroy();
             if (_highlight != null) Destroy(_highlight);
+            foreach (var mesh in _posed.Values) Destroy(mesh);
             if (Instance == this) Instance = null;
         }
 
@@ -683,12 +684,22 @@ namespace DermagaLestari
             var rp = new RenderParams(_highlight) { camera = _cam, matProps = _highlightBlock };
             for (int i = 0; i < e.meshes.Count; i++)
             {
-                var mf = e.meshes[i];
-                if (mf == null || !mf.gameObject.activeInHierarchy) continue;
-                var mesh = mf.sharedMesh;
-                var matrix = mf.transform.localToWorldMatrix;
+                var r = e.meshes[i];
+                if (r == null || !r.gameObject.activeInHierarchy) continue;
+                var mesh = r is SkinnedMeshRenderer skin ? Posed(skin) : Exhibit.MeshOf(r);
+                var matrix = r.transform.localToWorldMatrix;
                 for (int s = 0; s < mesh.subMeshCount; s++) Graphics.RenderMesh(rp, mesh, s, matrix);
             }
+        }
+
+        readonly Dictionary<SkinnedMeshRenderer, Mesh> _posed = new Dictionary<SkinnedMeshRenderer, Mesh>();
+
+        /// <summary>The glow has to follow the pose the person is in, so bake it (only while highlighted).</summary>
+        Mesh Posed(SkinnedMeshRenderer skin)
+        {
+            if (!_posed.TryGetValue(skin, out var mesh)) _posed[skin] = mesh = new Mesh();
+            skin.BakeMesh(mesh);
+            return mesh;
         }
 
         Exhibit _dockHover;
@@ -706,8 +717,7 @@ namespace DermagaLestari
                 var go = GameObject.Find(key);
                 if (go == null) return;
                 _dockHover = new Exhibit { root = go.transform };
-                foreach (var mf in go.GetComponentsInChildren<MeshFilter>(false))
-                    if (mf.sharedMesh != null && mf.GetComponent<MeshRenderer>() != null) _dockHover.meshes.Add(mf);
+                DockExhibits.Collect(go.transform, _dockHover.meshes);
             }
             if (_dockHover != null && _dockHover.Alive) Draw(_dockHover, 0.7f);
         }
