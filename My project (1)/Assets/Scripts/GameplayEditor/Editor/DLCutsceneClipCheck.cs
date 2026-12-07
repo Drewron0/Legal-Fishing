@@ -259,9 +259,7 @@ namespace DermagaLestari.EditorTools
                 {
                     var actor = actors[a];
                     if (!actor.visible) continue;
-                    float floor = float.MaxValue;
-                    foreach (var part in actor.parts) floor = Mathf.Min(floor, part.bounds.min.y);
-                    floor += Ground;
+                    float floor = Bottom(actor) + Ground;
 
                     foreach (var part in actor.parts)
                     {
@@ -271,13 +269,21 @@ namespace DermagaLestari.EditorTools
                         for (int b = 0; b < actors.Count; b++)
                         {
                             if (b == a || !actors[b].visible) continue;
+                            float deck = Mathf.Max(floor, Bottom(actors[b]) + Ground); // one of the two stands on the other
                             foreach (var theirs in actors[b].parts)
-                                if (theirs.bounds.Intersects(part.bounds) && Crosses(part, theirs.collider, float.MinValue))
+                                if (theirs.bounds.Intersects(part.bounds) && Crosses(part, theirs.collider, deck))
                                     Note(found, $"{actor.data.nama} menembus {actors[b].data.nama}", t);
                         }
                     }
                 }
             }
+        }
+
+        static float Bottom(Actor actor)
+        {
+            float low = float.MaxValue;
+            foreach (var part in actor.parts) low = Mathf.Min(low, part.bounds.min.y);
+            return low;
         }
 
         static bool Crosses(Part part, MeshCollider other, float floor)
@@ -300,7 +306,7 @@ namespace DermagaLestari.EditorTools
         }
 
         // sinking a few centimetres into what the actor stands or lies on is not passing through it
-        static bool Resting(RaycastHit hit, float floor) => hit.point.y < floor && hit.normal.y > 0.7f;
+        static bool Resting(RaycastHit hit, float floor) => hit.point.y < floor && Mathf.Abs(hit.normal.y) > 0.7f;
 
         static void Note(SortedDictionary<string, Vector2> found, string what, float t)
         {
