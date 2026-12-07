@@ -64,14 +64,28 @@ namespace DermagaLestari
         /// grey sky with no world until the player sailed somewhere. Load the scene of the saved location instead.</summary>
         static void LoadGameSceneIfMissing(GameManager gm)
         {
-            var active = SceneManager.GetActiveScene();
             if (GameObject.Find("World") != null) return; // a game scene is already open
-            string loc = gm != null && gm.State != null ? gm.State.currentLocation : "dock";
+            LoadSceneForSavedLocation(gm);
+        }
+
+        /// <summary>Scene that belongs to the saved location: DockScene, or the sea map's own scene.</summary>
+        public static string SceneForLocation(GameState s)
+        {
+            string loc = s != null ? s.currentLocation : "dock";
             var map = loc == "dock" ? null : GameDatabase.GetMap(loc);
-            string target = map != null && !string.IsNullOrEmpty(map.sceneName) ? map.sceneName : "DockScene";
-            if (active.name == target || !Application.CanStreamedLevelBeLoaded(target)) return;
-            Debug.Log($"[Bootstrap] Scene '{active.name}' bukan scene game, memuat {target}.");
+            return map != null && !string.IsNullOrEmpty(map.sceneName) ? map.sceneName : "DockScene";
+        }
+
+        /// <summary>Loads the saved location's scene when another one is open. The game saves at sea too (trap, catch), so
+        /// "Lanjutkan" after quitting at sea showed the sea HUD over the dock. Returns true when a load was started.</summary>
+        public static bool LoadSceneForSavedLocation(GameManager gm)
+        {
+            string target = SceneForLocation(gm != null ? gm.State : null);
+            var active = SceneManager.GetActiveScene();
+            if (active.name == target || !Application.CanStreamedLevelBeLoaded(target)) return false;
+            Debug.Log($"[Bootstrap] Scene '{active.name}' bukan scene lokasi tersimpan, memuat {target}.");
             SceneManager.LoadScene(target);
+            return true;
         }
 
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)

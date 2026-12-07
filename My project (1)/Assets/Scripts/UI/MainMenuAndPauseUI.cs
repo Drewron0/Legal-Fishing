@@ -115,6 +115,7 @@ namespace DermagaLestari
                 // first launch ("Mulai berlayar"): nothing to continue, so start properly or the Day 1 story never plays
                 if (!SaveManager.HasSave) GameManager.Instance.StartNewGame();
                 LeaveMainMenu();
+                GameBootstrap.LoadSceneForSavedLocation(GameManager.Instance); // saved at sea: continue there, not on the dock
             }, 60f, UIStyleHelper.H1Size);
             btnContinueRt = bCont.GetComponent<RectTransform>();
             continueTitleTxt = bCont.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
