@@ -1,5 +1,6 @@
 // The film look of a story dialogue: no flat portrait (the speaker is there in 3D), black bars slide in, the HUD
-// fades out of the way (toasts stay) and the line types itself out. Tutorials keep the plain dialogue box.
+// fades out of the way (toasts stay), the line types itself out and the choices stand at the right so the speaker's
+// hands stay in view. Tutorials keep the plain dialogue box.
 // Lives on the dialogue overlay; DockModalsController tells it what it is showing.
 using TMPro;
 using UnityEngine;
@@ -12,7 +13,11 @@ namespace DermagaLestari
         const float BarHeight = 80f, BarSeconds = 0.5f, CharsPerSecond = 45f;
         const float PlainDim = 0.36f, FilmDim = 0.08f, PortraitLeft = 252f, FilmLeft = 52f;
 
+        /// <summary>Width of one choice button.</summary>
+        public static float ChoiceWidth(bool film) => film ? 560f : 660f;
+
         Image _dim;
+        RectTransform _choices;
         GameObject _portrait;
         TextMeshProUGUI _line;
         RectTransform _top, _bottom;
@@ -23,9 +28,10 @@ namespace DermagaLestari
 
         public bool IsTyping => _line != null && _film && _typed < _line.text.Length;
 
-        public void Init(Image dim, GameObject portrait, TextMeshProUGUI line)
+        public void Init(Image dim, GameObject portrait, TextMeshProUGUI line, RectTransform choices)
         {
             _dim = dim;
+            _choices = choices;
             _portrait = portrait;
             _line = line;
             _top = Bar("FilmBarTop", 1f);
@@ -57,6 +63,9 @@ namespace DermagaLestari
             var dim = _dim.color;
             dim.a = film ? FilmDim : PlainDim;
             _dim.color = dim;
+            _choices.anchorMin = _choices.anchorMax = _choices.pivot = new Vector2(film ? 1f : 0.5f, 0f);
+            _choices.anchoredPosition = new Vector2(film ? -24f : 0f, _choices.anchoredPosition.y);
+            _choices.sizeDelta = new Vector2(ChoiceWidth(film) + 40f, _choices.sizeDelta.y);
             _top.gameObject.SetActive(film);
             _bottom.gameObject.SetActive(film);
             _typed = 0f;

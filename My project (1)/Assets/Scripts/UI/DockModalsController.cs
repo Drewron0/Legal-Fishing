@@ -418,7 +418,7 @@ namespace DermagaLestari
             vlg.childAlignment = TextAnchor.LowerCenter;
 
             dlgCinema = dialogueRoot.AddComponent<DialogueCinema>();
-            dlgCinema.Init(bg.GetComponent<Image>(), portraitFrame.gameObject, dlgLineTxt);
+            dlgCinema.Init(bg.GetComponent<Image>(), portraitFrame.gameObject, dlgLineTxt, dlgChoicesCol);
 
             dialogueRoot.SetActive(false);
         }
@@ -1182,7 +1182,7 @@ namespace DermagaLestari
                 {
                     var choice = c;
                     UIStyleHelper.CreateButton(dlgChoicesCol, "Choice", choice.label, Tone.Emerald,
-                        () => { Close(); choice.onPick?.Invoke(); ShowQueuedDialogue(); }, new Vector2(660, 48), Color.white, "ico_check");
+                        () => { Close(); choice.onPick?.Invoke(); ShowQueuedDialogue(); }, new Vector2(DialogueCinema.ChoiceWidth(activeDialogue.isStory), 48), Color.white, "ico_check");
                 }
 
             dialogueRoot.SetActive(true);
