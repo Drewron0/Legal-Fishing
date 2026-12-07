@@ -88,6 +88,7 @@ namespace DermagaLestari
         // Dialogue overlay
         GameObject dialogueRoot;
         Image dlgPortraitImg;
+        DialogueCinema dlgCinema;
         TextMeshProUGUI dlgSpeakerTxt, dlgLineTxt;
         RectTransform dlgChoicesCol;
         Button dlgNextBtn;
@@ -416,6 +417,9 @@ namespace DermagaLestari
             var vlg = UIStyleHelper.AddVerticalLayout(dlgChoicesCol.gameObject, 12, 0);
             vlg.childAlignment = TextAnchor.LowerCenter;
 
+            dlgCinema = dialogueRoot.AddComponent<DialogueCinema>();
+            dlgCinema.Init(bg.GetComponent<Image>(), portraitFrame.gameObject, dlgLineTxt);
+
             dialogueRoot.SetActive(false);
         }
 
@@ -486,6 +490,17 @@ namespace DermagaLestari
 
         public bool IsPanelOpen => (panelRoot != null && panelRoot.activeSelf) || (pickerRoot != null && pickerRoot.activeSelf);
         public bool IsDialogueOpen => dialogueRoot != null && dialogueRoot.activeSelf;
+
+        /// <summary>The story line on screen, for the story camera. False for tutorials and other dialogues.</summary>
+        public bool TryGetStoryLine(out string nodeId, out int line, out string npcId)
+        {
+            nodeId = null; line = 0; npcId = null;
+            if (!IsDialogueOpen || activeDialogue == null || !activeDialogue.isStory) return false;
+            nodeId = activeDialogue.nodeId;
+            line = dialogueLineIdx;
+            npcId = activeDialogue.lines[dialogueLineIdx].npcId;
+            return true;
+        }
 
         // ---- windows hidden while the main menu is open (they come back when the menu is left)
         bool susDialogue, susPanel, susPicker;
@@ -1171,11 +1186,13 @@ namespace DermagaLestari
                 }
 
             dialogueRoot.SetActive(true);
+            dlgCinema.Show(activeDialogue.isStory);
         }
 
         void AdvanceDialogue()
         {
             if (activeDialogue == null) return;
+            if (dlgCinema.FinishTyping()) return; // first click shows the whole line
             bool isLast = dialogueLineIdx >= activeDialogue.lines.Length - 1;
             if (!isLast) { dialogueLineIdx++; GameEvents.RaiseSfx(SfxType.Click); RenderDialogueLine(); return; }
             if (activeDialogue.choices != null && activeDialogue.choices.Length > 0) return; // must pick one

@@ -44,6 +44,7 @@ namespace DermagaLestari
         public DialogueLine[] lines;
         public DialogueChoice[] choices;
         public Action onComplete;
+        public bool isStory; // a story scene from StoryData: shown cinematically (camera shots, film bars)
     }
 
     public class EndingResult

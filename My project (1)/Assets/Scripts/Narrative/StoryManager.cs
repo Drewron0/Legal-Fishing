@@ -84,6 +84,7 @@ namespace DermagaLestari
             GameEvents.RaiseDialogue(new DialogueRequest
             {
                 nodeId = node.nodeId,
+                isStory = true,
                 lines = lines,
                 choices = choices,
                 onComplete = (choices == null) ? onDone : null
