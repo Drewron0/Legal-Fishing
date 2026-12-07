@@ -8,6 +8,8 @@ rename it first to get the first version back). The Actions are ordinary keyfram
 Action Editor. They are shared by all five characters; an Action called "<clip>.<npc>" (silang.darma) replaces the
 shared one for that character only. npc = raka, sabar, larasati, darma, sari.
 
+After making or editing a clip run cek_tembus.py: it lists where a hand goes through the body.
+
 Arm poses below are directions seen by the character: (out to the side, forward, up). Trunk poses are degrees
 (bend forward, turn to the character's left, tilt).
 """
@@ -52,6 +54,9 @@ def join(*dicts):
 
 
 REST = {}
+SILANG = join(arm("L", (0.18, 0.78, -0.72), (-0.68, 0.42, -0.14), (-0.92, -0.05, 0.06)),
+              arm("R", (0.02, 0.86, -0.46), (-0.56, 0.74, 0.18), (-0.92, 0.34, -0.14)))
+SILANG_HALF = join(arm("L", (0.28, 0.34, -0.90), (-0.30, 0.94, 0.08)), arm("R", (0.28, 0.40, -0.87), (-0.26, 0.95, 0.12)))
 
 # clip name -> [(frame, pose)]; every pose not mentioned in a key is the standing rest pose
 CLIPS = {
@@ -90,10 +95,12 @@ CLIPS = {
         (36, join(both((0.12, 0.66, -0.74), (-0.24, 0.95, 0.20), twist=-70.0), turn(9, bone="Spine"), head(4))),
         (54, join(both((0.12, 0.60, -0.79), (-0.25, 0.96, 0.12), twist=-70.0), turn(8, bone="Spine"), head(5))),
         (76, REST)],
-    "silang": [
+    "silang": [                     # right forearm over the left, both clear of the chest (checked by cek_tembus.py)
         (1, REST),
-        (18, join(arm("L", (0.24, 0.36, -0.90), (-0.95, 0.32, 0.04), (-0.72, -0.66, 0.20)), arm("R", (0.24, 0.42, -0.87), (-0.92, 0.40, -0.06), (-0.70, -0.70, 0.0)), head(-2, 0, -5))),
-        (70, join(arm("L", (0.24, 0.36, -0.90), (-0.95, 0.32, 0.04), (-0.72, -0.66, 0.20)), arm("R", (0.24, 0.42, -0.87), (-0.92, 0.40, -0.06), (-0.70, -0.70, 0.0)), head(2, 0, -3), turn(-2, bone="Chest"))),
+        (10, SILANG_HALF),
+        (20, join(SILANG, head(-2, 0, -5))),
+        (70, join(SILANG, head(2, 0, -3), turn(-2, bone="Chest"))),
+        (83, SILANG_HALF),
         (96, REST)],
     "angguk": [(1, REST), (8, head(18)), (15, head(-3)), (23, head(14)), (31, head(-1)), (38, REST)],
     "geleng": [(1, REST), (9, head(2, 20)), (18, head(2, -20)), (27, head(2, 14)), (36, head(1, -8)), (45, REST)],
