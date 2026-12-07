@@ -16,7 +16,7 @@ Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STAT
   picker Umpan/Makan/Tunggu, jam `GameState.ClockHour`, pity, `World/BoatWaterMask.cs` (air tidak masuk kapal).
   Aturan UI baru: teks hanya header/body/caption, jarak dari tepi pakai `CardPad`/`BoardPad`/`StripPad`, tanpa bayangan.
 
-- Cerita 3D bertahap (2026-12-07, desain `Docs/superpowers/specs/2026-12-07-animasi-cerita-design.md`): tahap 1 selesai (kamera sinematik dari `Blender/Cerita_Adegan.blend` + dialog gaya film). **Menunggu ulasan user** sebelum tahap 2 (rig 5 NPC + gestur di Blender), lalu tahap 3 (adegan penuh: 4 ending, penyu dan hiu martil, klimaks Hari 6). Semua gerak harus dibuat di Blender.
+- Cerita 3D bertahap (2026-12-07, desain `Docs/superpowers/specs/2026-12-07-animasi-cerita-design.md`): tahap 1 (kamera sinematik dari `Blender/Cerita_Adegan.blend` + dialog gaya film) dan tahap 2 (rig 5 NPC + 11 gerak di `Characters_NPC.blend`, dipilih per baris lewat properti kamera) selesai. **Menunggu ulasan user** sebelum tahap 3 (adegan penuh: 4 ending, penyu dan hiu martil, klimaks Hari 6). Semua gerak harus dibuat di Blender.
 - Save saat uji: terminal aplikasi Claude melihat salinan AppData terpisah; cadangkan save Unity Editor lewat `execute_code`, bukan `cp`.
 
 ## 2. Sisa pekerjaan (khusus tim/manual sebelum presentasi)

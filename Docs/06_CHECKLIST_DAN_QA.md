@@ -569,3 +569,9 @@ Status temuan sebelumnya: G-1 diperbaiki (Orang 1), G-2/G-3/G-4 sudah diperbaiki
 - [x] Peluncuran pertama tanpa save menampilkan cerita pembuka Hari 1.
 - [ ] Dicek pemain: kecepatan luncur kamera, kecepatan ketik, dan bingkai tiap bidikan.
 - [ ] Rapikan label tombol HUD yang meluap di 720p ("Istirahat", "Tunggu", "Angkat"/"Pasang", keterangan zona karang).
+
+### Cerita 3D tahap 2 2026-12-07
+
+- [x] EditMode 53/53 (2 tes baru: urutan pilihan gerak, nama klip di JSON cocok dengan model); QA runner 88 lulus / 0 gagal; build 0 error; `-uiclicktest` 6/6; 0 Exception.
+- [x] Play Mode: 4 pembicara memperagakan gerak, tangan terlihat; dialog ditutup di tengah gerak kembali diam; baris narator tidak menggerakkan siapa pun; nama gerak salah ketik = diam + satu peringatan; Jelajah memilih dan menyorot tokoh mengikuti pose; Play-Stop-Play.
+- [ ] Dicek pemain: bentuk dan kecepatan tiap gerak, pilihan gerak per baris, bingkai baru, posisi tombol pilihan.

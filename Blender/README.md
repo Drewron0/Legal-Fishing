@@ -22,6 +22,33 @@ Kamera `Shot_*` di file ini dipakai game saat dialog cerita. Ubah posisi atau ke
 Nama kamera: `Shot_<tokoh>`, `Shot_radio`, `Shot_narator`, atau `Shot_<nodeId>_<baris>` (baris pertama = 0).
 Model dan dermaga di dalamnya hanya acuan (di-link dari file lain), jangan diedit di sana.
 
+Gerak tubuh pembicara dipilih di sini juga, di Object Properties > Custom Properties kamera `Shot_<tokoh>`:
+- `gerak` = klip yang biasa dimainkan tokoh itu.
+- `gerak_<nodeId>_<baris>` = klip khusus untuk satu baris dialog (tambah properti bertipe String bila belum ada).
+
+Isi nilainya dengan nama klip di bawah, lalu jalankan `Ekspor_ke_Unity`. Nama yang salah membuat tokoh diam saja
+(muncul peringatan di Console Unity dan tes EditMode `StoryShotTests` gagal).
+
+## Gerak tubuh tokoh (`Characters_NPC.blend`)
+Kelima tokoh punya tulang (`NPC<Nama>_Rig`, nama tulang sama semua). Klip gerak adalah Action biasa:
+`diam` (berulang), `bicara1`, `bicara2`, `tunjuk`, `sodorkan`, `serahkan`, `silang`, `angguk`, `geleng`, `cemas`,
+`lambai`.
+
+1. Pilih rig tokoh, buka Dope Sheet > Action Editor, pilih Action-nya, ubah pose dan keyframe.
+2. Action dipakai bersama oleh kelima tokoh. Kalau satu tokoh butuh versi sendiri, gandakan Action lalu beri nama
+   `<klip>.<tokoh>` (misalnya `silang.darma`; tokoh = `raka`, `sabar`, `larasati`, `darma`, `sari`).
+3. Mulai dan akhiri setiap klip dengan pose berdiri santai supaya peralihannya mulus.
+4. Jalankan `Ekspor_ke_Unity`, commit `.blend` dan FBX bersama-sama.
+
+Klip baru: buat Action baru (aktifkan Fake User), beri nama, ekspor, lalu tulis nama itu di properti `gerak`.
+
+Kalau generator membuat ulang file NPC, pasang lagi tulang dan klip awalnya (keduanya tidak menimpa yang sudah ada):
+```
+blender -b Blender/Characters_NPC.blend --python AssetGenerator/Blender/rig_npc.py
+blender -b Blender/Characters_NPC.blend --python AssetGenerator/Blender/klip_npc.py
+```
+Editan tangan pada Action tidak ikut kembali dari generator: ambil dari salinan di `Blender/_cadangan/` atau dari Git.
+
 ## Cara edit
 1. Buka file grupnya. Setiap aset ada di collection sendiri bernama `DL_<aset>` (lihat Outliner), berjajar dari titik 0.
 2. Edit seperlunya: bentuk, detail, UV, material yang sudah ada. Simpan (Ctrl+S).

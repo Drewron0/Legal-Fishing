@@ -1,5 +1,13 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (cerita 3D tahap 2: tokoh bertulang dan bergerak saat bicara)
+- Kelima NPC diberi tulang dan 11 klip gerak di `Blender/Characters_NPC.blend` (`AssetGenerator/Blender/rig_npc.py`, `klip_npc.py`; keduanya tidak menimpa editan tangan). Bentuk mesh tidak berubah. FBX `NPC_*` diimpor sebagai animasi Legacy.
+- Pembicara memainkan klip yang dipilih per baris di properti kamera `gerak` / `gerak_<nodeId>_<baris>` (`Cerita_Adegan.blend`). `World/NpcGesture.cs` menggantikan `NpcIdle.cs` (napas kini klip `diam`).
+- Empat bidikan tokoh dimundurkan supaya tangan terlihat; pilihan dialog cerita pindah ke kanan.
+- Mode Jelajah, area klik, dan perender thumbnail disesuaikan dengan mesh bertulang.
+- EditMode 53/53; QA runner 88 lulus, 0 gagal, 4 tidak diuji (3 langkah ESC, 1 event acak); build 0 error; `-uiclicktest` 6/6; 0 Exception. `-perflog` 1080p: Dock 155 / Reef 100 / Open Sea 179-181 / Padang Lamun 108-109 / Palung Dalam 184-189 fps (tidak turun).
+- Belum: ulasan user; tahap 3 (adegan penuh: 4 ending, penyu dan hiu martil, klimaks Hari 6).
+
 ## 2026-12-07 (cerita 3D tahap 1: kamera sinematik dan dialog gaya film)
 - Dialog cerita kini 3D: kamera meluncur ke pembicara (di laut: bidikan radio / narator, DAY3 baris pertama menyorot kapal pukat), potret 2D disembunyikan, bar hitam masuk, HUD memudar (toast tetap), teks mengetik (klik pertama menampilkan seluruh baris). Tutorial tetap kotak biasa.
 - Bidikan dibuat di Blender: `Blender/Cerita_Adegan.blend` (kamera `Shot_*` di bawah `Jangkar_*`), diekspor dengan teks `Ekspor_ke_Unity` ke `Resources/Story/StoryShots.json`. Kode (`WorldBridge/StoryDirector.cs`, `UI/DialogueCinema.cs`) hanya memutarnya. Petunjuk edit di `Blender/README.md`.
