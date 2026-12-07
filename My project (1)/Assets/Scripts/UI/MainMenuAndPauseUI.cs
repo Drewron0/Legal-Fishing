@@ -110,7 +110,12 @@ namespace DermagaLestari
             vl.spacing = 4f; vl.childAlignment = TextAnchor.UpperRight;
             vl.childControlWidth = false; vl.childControlHeight = false; vl.childForceExpandWidth = false; vl.childForceExpandHeight = false;
 
-            var bCont = UIStyleHelper.CreateMenuItem(list, "BtnContinue", "Lanjutkan", () => LeaveMainMenu(), 60f, UIStyleHelper.H1Size);
+            var bCont = UIStyleHelper.CreateMenuItem(list, "BtnContinue", "Lanjutkan", () =>
+            {
+                // first launch ("Mulai berlayar"): nothing to continue, so start properly or the Day 1 story never plays
+                if (!SaveManager.HasSave) GameManager.Instance.StartNewGame();
+                LeaveMainMenu();
+            }, 60f, UIStyleHelper.H1Size);
             btnContinueRt = bCont.GetComponent<RectTransform>();
             continueTitleTxt = bCont.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
             var bNew = UIStyleHelper.CreateMenuItem(list, "BtnNew", "Permainan baru", () =>
