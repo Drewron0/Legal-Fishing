@@ -1,6 +1,6 @@
 # Desain: cerita diperagakan di dunia 3D (bertahap)
 
-Tanggal 2026-12-07. Status: menunggu persetujuan.
+Tanggal 2026-12-07. Status: disetujui; diperbarui 2026-12-07 (user: semua gerak dibuat di Blender).
 
 ## 1. Maksud
 Permintaan: "di cerita-ceritanya diberi animasi yang smooth dan tidak cuma 2D".
@@ -24,7 +24,15 @@ Yang dihindari:
 - Demo, tes otomatis, atau save rusak karena animasi. Animasi hanya tampilan, tidak mengubah `GameState`.
 - fps turun terasa di build 1080p.
 
-## 3. Pilihan yang dipertimbangkan
+## 3. Aturan utama: gerak dibuat di Blender
+Permintaan user: **harus pakai Blender, supaya bisa diedit lagi oleh manusia, bukan kode.**
+- Bidikan kamera, gerak tubuh, dan gerak benda di adegan disimpan sebagai objek dan keyframe di file `.blend`.
+- Kode game hanya memutar hasil ekspor dan menyambung dari satu bidikan ke bidikan berikutnya.
+- Mengubah adegan: buka `.blend` -> geser atau tambah keyframe -> jalankan `Ekspor_ke_Unity`. Tanpa menyentuh C#.
+- Yang tetap di kode hanya tampilan antarmuka (bilah hitam, teks bertahap).
+- Skrip boleh dipakai sekali untuk menyiapkan isi awal `.blend`, tetapi tidak boleh menimpa editan manusia.
+
+## 3b. Pilihan yang dipertimbangkan
 Cakupan:
 
 | | Isi | Untung rugi |
@@ -58,23 +66,28 @@ Berlaku untuk 24 node di `StoryData.json`.
 +------------------------------------------------+
 ```
 
-- Kamera meluncur dari pandangan pemain ke pembicara (sekitar 1 detik, lembut di awal dan akhir, pakai `OrbitPose`).
-- Baris berikutnya dari pembicara sama: kamera maju pelan. Ganti pembicara: kamera terbang ke orangnya.
+File sumbernya `Blender/Cerita_Adegan.blend`: dermaga dan tokoh sebagai acuan, plus satu kamera per bidikan.
+- Nama kamera menentukan kapan dipakai: `Shot_<tokoh>` (bawaan pembicara), `Shot_radio`, `Shot_narator`, dan
+  `Shot_<nodeId>_<nomor baris>` untuk baris tertentu. Menambah bidikan khusus cukup menduplikat kamera dan menamainya.
+- Kamera menempel pada jangkar (`Jangkar_sabar`, `Jangkar_kapal`, ...), jadi bidikan ikut bila tokoh atau kapal pindah.
+- Gerak pelan di dalam bidikan adalah keyframe kamera di Blender. Lama perpindahan: properti kamera `masuk_detik`.
+- Kamera meluncur dari pandangan pemain ke bidikan pembicara, lembut di awal dan akhir.
 - Dialog beruntun (pilihan -> balasan): kamera tidak pulang dulu di tengahnya. Selesai: kembali persis ke pandangan semula.
 - Kotak dialog tanpa potret 2D, latar penggelap dibuat lebih tipis.
 - Teks muncul bertahap. Klik pertama menampilkan seluruh baris, klik berikutnya lanjut. Tombol pilihan langsung tersedia.
-- Baris radio (tokoh tidak ada di lokasi, misalnya di laut) dan narator: kamera menyorot kapal atau kejadiannya, kotak
-  memakai ikon radio, bukan potret.
+- Baris radio (tokoh tidak ada di lokasi, misalnya di laut) dan narator: kamera menyorot kapal atau kejadiannya.
+  Kotaknya tanpa potret; nama pembicara sudah menyebut radio.
 
 ## 5. Tahap 2 - gerak tubuh
 - Kerangka sederhana dengan nama tulang yang sama untuk 5 NPC (termasuk Raka, dipakai di adegan).
 - Klip: diam bernapas, bicara (2 variasi), menunjuk, menyodorkan, menyerahkan, silang tangan, mengangguk, menggeleng,
   cemas, melambai.
-- Gerak per baris dialog disimpan di berkas data tersendiri (kunci: nodeId + nomor baris). Naskah tidak diubah.
+- Gerak per baris dipilih lewat properti `gerak` pada kamera bidikannya di Blender. Naskah tidak diubah.
 - Perpindahan antar gerak dibaurkan, tidak melompat.
 
 ## 6. Tahap 3 - adegan diperagakan
-Adegan 5-25 detik, selalu ada tombol **Lewati** (juga Spasi). Urutan pengerjaan: ending dulu (hal terakhir yang dilihat
+Adegan 5-25 detik, kamera dan benda di-keyframe di `Cerita_Adegan.blend`, selalu ada tombol **Lewati** (juga Spasi).
+Urutan pengerjaan: ending dulu (hal terakhir yang dilihat
 penguji), lalu laut, lalu klimaks.
 
 | Bagian | Adegan |
@@ -115,4 +128,5 @@ penguji), lalu laut, lalu klimaks.
 - `05_STATUS.md` dan `06_CHECKLIST_DAN_QA.md` diperbarui, commit kecil per perubahan.
 
 ## 9. Diserahkan ke pembuat
-Jarak dan sudut kamera, durasi, pilihan gerak per baris, bentuk berkas data adegan, nama kelas.
+Isi awal bidikan (jarak, sudut, durasi, bisa diubah di Blender), pilihan gerak per baris, bentuk hasil ekspor,
+nama kelas.
