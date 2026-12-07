@@ -1,5 +1,7 @@
 # AssetGenerator - kode pembuat aset (jalan hanya bila diminta)
 
+Sumber untuk penyuntingan sekarang adalah [file Blender](../Blender/README.md) dan [master musik MP4](../Audio/README.md). Skrip pembuat model dan musik di sini adalah resep awal.
+
 Folder ini di luar proyek Unity. Tidak ada yang menjalankannya otomatis: Unity tidak, build tidak, membuka Blender juga tidak.
 
 | Folder | Membuat | Cara jalan |

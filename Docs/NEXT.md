@@ -3,6 +3,8 @@
 Diperbarui 2026-12-07 (malam). Ringkasan keadaan + apa yang dikerjakan berikutnya + cara kerja yang terbukti di proyek ini.
 Detail hanya dibuka bila perlu: `00_PROJECT_BRIEF.md` (gambaran besar), `05_STATUS.md` (log), `06_CHECKLIST_DAN_QA.md` (checklist).
 
+Model 3D disunting langsung di file grup atau kapal di `Blender/` (lihat `Blender/README.md`). Untuk musik, edit master MP4 di `Audio/` dan ekspor WAV untuk Unity (lihat `Audio/README.md`).
+
 ## 1. Keadaan sekarang (main, siap di-push ke GitHub)
 - Game jalan end-to-end: 3 scene (`DockScene`, `CoralReefScene`, `OpenSeaScene`), gameplay + cerita 7 hari + 4 ending, compile **0/0**, **24/24 EditMode tests Passed**, dan build `Build/Windows/LegalFishing.exe` lulus `-perflog -perfscenes` 1080p (angka terbaru di poin 2.6).
 - UI & Audio: judul New Rocker, isi Domine, dokumen Special Elite (`UIStyleHelper.cs`, aturan di `13_PRINSIP_DESAIN_UI.md`), tombol 3D berlapis (bibir + enamel + cincin kuningan + kilap, `btn3d_*`/`circ3d_*`, semua tombol bulat seperti tombol X), Buku Saku bersampul kulit, tekstur kayu/perkamen + ikon warna + thumbnail 3D spesies & 5 NPC (`Assets/Resources/UI/`), HUD orb cair + CAST wheel + bar tensi, serta musik latar crossfade `BgmController`.

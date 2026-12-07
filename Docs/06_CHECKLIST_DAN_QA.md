@@ -6,6 +6,11 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 
 ---
 
+## Aset yang bisa diedit (2026-12-07)
+
+- [x] Seluruh 65 FBX memiliki mesh sumber di Blender. Ekspor ketiga kapal yang dipulihkan cocok dengan posisi vertex, jumlah poligon dan material FBX game.
+- [x] Kedua master MP4 menghasilkan sampel PCM yang identik dengan WAV Unity.
+
 ## Dokumentasi (2026-12-07)
 
 - [x] Tautan lokal di README dan indeks dokumen mengarah ke berkas proyek.

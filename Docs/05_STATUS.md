@@ -1,5 +1,8 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-07 (sumber model dan musik)
+- Sumber Blender kapal patroli, pukat, dan penadah dipulihkan dari Git. Dua master musik MP4 lossless ada di `Audio/`, dengan petunjuk ekspor WAV untuk Unity.
+
 ## 2026-12-07 (struktur dokumentasi)
 - Spesifikasi animasi dan gambar referensi berada di `Docs/Desain/`. Indeks dokumen memuat panduan dan bahan presentasi. Rencana implementasi tiga tahap yang sudah selesai dihapus.
 

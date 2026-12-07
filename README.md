@@ -3,7 +3,7 @@
 (Nama kode lama di dalam proyek: Dermaga Lestari 3D / namespace `DermagaLestari`.)
 
 Game simulasi nelayan 3D bertema SDG 14 (Life Below Water, target 14.4 dan 14.b) dan hukum perikanan Indonesia.
-Aset dibuat di Blender lewat skrip Python, game dibangun di Unity 6 (URP). Proyek kuliah Computer Graphics,
+Model disunting langsung di Blender, musik di editor audio, dan game dibangun di Unity 6 (URP). Proyek kuliah Computer Graphics,
 target nilai 85-100 (rubrik: `Docs/Referensi/20261-CG-Penilaian ALP.pdf`).
 
 ## Konsep singkat
@@ -47,6 +47,7 @@ Legal_Fishing/
     Bukti_Proses/            gambar alur Blender -> FBX -> Unity untuk presentasi
     Prototype/               prototipe HTML mekanik memancing (untuk dicoba dan diberi masukan)
   Blender/                   file .blend aset yang bisa DIEDIT MANUAL di Blender (panduan: Blender/README.md)
+  Audio/                     master musik MP4 lossless untuk editor audio (panduan: Audio/README.md)
   AssetGenerator/            kode pembuat aset; hanya dijalankan bila diminta, tidak pernah oleh Unity
     Blender/                 generator aset 3D (dl_lib.py, dl_assets*.py) + ekspor_ke_unity.py
     UI/                      generator gambar UI (ikon, panel, minigame)

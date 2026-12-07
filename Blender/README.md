@@ -6,7 +6,10 @@ Kode pembuat aset (`AssetGenerator/`) tidak jalan sendiri dan tidak dijalankan U
 | File | Isi |
 |---|---|
 | `Boat_KMHarapanII.blend` | kapal pemain (KM Harapan II) |
-| `Patrol_And_Trawler_Boats.blend` | kapal patroli PSDKP, pukat, penadah, perahu nelayan lain |
+| `Patrol_And_Trawler_Boats.blend` | perahu nelayan jaring dan pancing |
+| `PatrolBoat_PSDKP.blend` | kapal patroli PSDKP |
+| `Trawler_Pukat.blend` | kapal pukat |
+| `Boat_Penadah.blend` | kapal penadah |
 | `Dock_Buildings_Props.blend` | dermaga, pantai, TPI, toko, penginapan, SPBUN, palem, bakau, meja sortir, papan KKP |
 | `Fish_Species_Pack.blend` | 19 ikan dan satwa laut |
 | `Environment_Corals_Trash.blend` | karang, rumput laut, batu, sampah, pelampung, jaring hantu, bioreeftek |
@@ -71,7 +74,12 @@ blender -b Blender/Characters_NPC.blend --python AssetGenerator/Blender/klip_npc
 ```
 Editan tangan pada Action tidak ikut kembali dari generator: ambil dari salinan di `Blender/_cadangan/` atau dari Git.
 
-## Cara edit
+## Kapal patroli, pukat, dan penadah
+
+Ketiga kapal ini masing-masing berada di titik asal file sendiri. Pilih mesh, tekan Tab untuk Edit Mode, ubah bentuknya, lalu simpan dengan Ctrl+S.
+Untuk memperbarui model game, pilih **File > Export > FBX** dan simpan dengan nama yang sama di `My project (1)/Assets/Models/`. Pada panel ekspor, pilih **Apply Scalings = FBX All**, **Forward = -Z**, **Up = Y**, aktifkan **Apply Transform**, pilih **Geometry > Smoothing = Face**, nonaktifkan **Animation**, dan gunakan **Path Mode = Strip Path**. Commit FBX bersama file Blender. Ekspor ini dapat dilakukan dari menu standar Blender.
+
+## Cara edit file grup
 1. Buka file grupnya. Setiap aset ada di collection sendiri bernama `DL_<aset>` (lihat Outliner), berjajar dari titik 0.
 2. Edit seperlunya: bentuk, detail, UV, material yang sudah ada. Simpan (Ctrl+S).
 3. Ekspor ke Unity: buka tab **Scripting**, pilih teks **Ekspor_ke_Unity** di editor teks, tekan **Run Script** (Alt+P).
