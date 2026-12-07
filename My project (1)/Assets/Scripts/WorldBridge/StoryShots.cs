@@ -15,11 +15,19 @@ namespace DermagaLestari
     }
 
     [Serializable]
+    public class LineGesture
+    {
+        public string baris, gerak; // "<nodeId>_<line>" and the clip the speaker plays on it
+    }
+
+    [Serializable]
     public class StoryShot
     {
         public string name, anchor;
         public float masuk = 1f; // seconds to glide into this shot
         public float fps = 24f;
+        public string gerak;     // the clip played on lines without their own
+        public List<LineGesture> gerakBaris = new List<LineGesture>();
         public List<ShotFrame> frames = new List<ShotFrame>();
     }
 
@@ -56,6 +64,22 @@ namespace DermagaLestari
             return Usable(shots, "Shot_" + nodeId + "_" + line, hasAnchor)
                    ?? Usable(shots, "Shot_" + npcId, hasAnchor)
                    ?? Usable(shots, npcId == "narator" ? "Shot_narator" : "Shot_radio", hasAnchor);
+        }
+
+        /// <summary>Clip the speaker plays on this line: the line's own gesture on the speaker's camera, then the
+        /// gesture of the camera on screen, then the speaker's usual one.</summary>
+        public static string Gesture(List<StoryShot> shots, StoryShot shot, string nodeId, int line, string npcId)
+        {
+            var own = shots.Find(s => s.name == "Shot_" + npcId);
+            if (own != null)
+            {
+                string key = nodeId + "_" + line;
+                foreach (var g in own.gerakBaris)
+                    if (g.baris == key) return g.gerak;
+            }
+            if (shot != null && !string.IsNullOrEmpty(shot.gerak)) return shot.gerak;
+            if (own != null && !string.IsNullOrEmpty(own.gerak)) return own.gerak;
+            return World.NpcGesture.Idle;
         }
 
         static StoryShot Usable(List<StoryShot> shots, string name, Func<string, bool> hasAnchor)

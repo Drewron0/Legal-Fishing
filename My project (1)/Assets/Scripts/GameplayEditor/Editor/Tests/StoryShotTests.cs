@@ -63,6 +63,54 @@ namespace DermagaLestari.Tests
         }
 
         [Test]
+        public void Gesture_Prefers_Line_Then_Shot_Then_Speaker()
+        {
+            var shots = Library();
+            var sabar = shots[0];
+            var over = shots[4];
+            sabar.gerak = "bicara1";
+            sabar.gerakBaris.Add(new LineGesture { baris = "DAY3_X_1", gerak = "tunjuk" });
+            over.gerak = "cemas";
+
+            Assert.AreEqual("tunjuk", StoryShots.Gesture(shots, over, "DAY3_X", 1, "sabar"));
+            Assert.AreEqual("cemas", StoryShots.Gesture(shots, over, "DAY3_X", 0, "sabar"));
+            Assert.AreEqual("bicara1", StoryShots.Gesture(shots, sabar, "DAY3_X", 0, "sabar"));
+            Assert.AreEqual("diam", StoryShots.Gesture(shots, shots[1], "DAY3_X", 0, "darma"));
+            Assert.AreEqual("diam", StoryShots.Gesture(shots, null, "DAY3_X", 0, "narator"));
+        }
+
+        [Test]
+        public void Exported_Gestures_Name_Clips_The_Speaker_Has()
+        {
+            var shots = StoryShots.Parse(Resources.Load<TextAsset>("Story/StoryShots").text);
+            var story = new StoryManager().Database;
+            var spoken = new HashSet<string>();
+            int gestures = 0;
+
+            foreach (var node in story.storyNodes)
+                for (int i = 0; i < node.lines.Count; i++)
+                {
+                    string who = node.lines[i].npcId;
+                    spoken.Add("Shot_" + who + "/" + node.nodeId + "_" + i);
+                    string person = StoryShots.AnchorObjectName(who);
+                    if (person == null) continue; // the narrator has no body
+
+                    var model = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + person + ".fbx");
+                    var shot = StoryShots.Pick(shots, node.nodeId, i, who, a => true);
+                    string gesture = StoryShots.Gesture(shots, shot, node.nodeId, i, who);
+                    Assert.IsNotNull(model.GetComponent<Animation>().GetClip(gesture),
+                        node.nodeId + " baris " + i + ": " + person + " tidak punya klip " + gesture);
+                    if (gesture != "diam") gestures++;
+                }
+
+            foreach (var shot in shots)
+                foreach (var g in shot.gerakBaris)
+                    Assert.IsTrue(spoken.Contains(shot.name + "/" + g.baris),
+                        shot.name + ": gerak_" + g.baris + " bukan baris yang diucapkan tokoh itu");
+            Assert.Greater(gestures, 0, "belum ada properti gerak pada kamera di Cerita_Adegan.blend");
+        }
+
+        [Test]
         public void Exported_Shots_Cover_Every_Speaker_And_Overrides_Point_At_Real_Lines()
         {
             var asset = Resources.Load<TextAsset>("Story/StoryShots");

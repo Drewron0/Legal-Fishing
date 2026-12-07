@@ -79,7 +79,7 @@ namespace DermagaLestari.EditorTools
                         rb.isKinematic = true; rb.useGravity = false;
                         break;
                     case Kind.Npc:
-                        inst.AddComponent<DermagaLestari.World.NpcIdle>();
+                        inst.AddComponent<DermagaLestari.World.NpcGesture>();
                         var cap = inst.AddComponent<CapsuleCollider>();
                         cap.center = new Vector3(0, 0.9f, 0); cap.height = 1.8f; cap.radius = 0.3f;
                         inst.tag = InteractableTag;

@@ -1,6 +1,7 @@
 // Plays the Blender story shots while a story dialogue is on screen: glides from the player's view to the shot of the
-// line being read, follows its keyframes, and hands the camera back afterwards. Visual only: nothing in the game
-// state changes. The shots themselves are edited in Blender/Cerita_Adegan.blend. Spawned by GameBootstrap.
+// line being read, follows its keyframes, and hands the camera back afterwards. The person speaking plays the gesture
+// set on the camera. Visual only: nothing in the game state changes. Shots and gestures are edited in
+// Blender/Cerita_Adegan.blend, the clips in Blender/Characters_NPC.blend. Spawned by GameBootstrap.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -31,6 +32,7 @@ namespace DermagaLestari
         int _line = -1;
         StoryShot _shot;
         Transform _anchor;
+        World.NpcGesture _speaker;
         float _shotTime, _blend, _blendSeconds, _lift, _sceneWait;
 
         /// <summary>Name of the shot on screen ("" when none), for tests and debugging.</summary>
@@ -80,6 +82,7 @@ namespace DermagaLestari
                 _nodeId = nodeId;
                 _line = line;
                 Choose(StoryShots.Pick(_shots, nodeId, line, npcId, HasAnchor));
+                Act(nodeId, line, npcId);
             }
             if (_shot != null && _anchor != null) Hold(dt);
         }
@@ -135,6 +138,22 @@ namespace DermagaLestari
             StartBlend(StoryShots.Sample(shot, 0f, _anchor.position, _anchor.eulerAngles.y, out _).position, shot.masuk);
         }
 
+        /// <summary>Only the person speaking moves; a voice on the radio or the narrator moves nobody.</summary>
+        void Act(string nodeId, int line, string npcId)
+        {
+            var person = FindAnchor(npcId);
+            var who = person != null ? person.GetComponent<World.NpcGesture>() : null;
+            if (who != _speaker) Quiet();
+            _speaker = who;
+            if (who != null) who.Play(StoryShots.Gesture(_shots, _shot, nodeId, line, npcId));
+        }
+
+        void Quiet()
+        {
+            if (_speaker != null) _speaker.Rest();
+            _speaker = null;
+        }
+
         void StartBlend(Vector3 to, float seconds)
         {
             _from = new Pose(_cam.transform.position, _cam.transform.rotation);
@@ -154,6 +173,7 @@ namespace DermagaLestari
 
         void StartReturn()
         {
+            Quiet();
             _holding = false;
             _returning = true;
             StartBlend(_home.position, ReturnSeconds);
@@ -187,6 +207,7 @@ namespace DermagaLestari
 
         void Forget()
         {
+            Quiet();
             if (_follow != null) _follow.enabled = true;
             _follow = null;
             _holding = _returning = false;
