@@ -8,11 +8,11 @@ Dokumen ini menjelaskan cara agar seluruh anggota tim bisa mendapatkan **semua a
 
 Berdasarkan pengecekan langsung di proyek:
 * **Total di disk saat ini:** ~1.07 GB
-  * `My project (1)/Library/` = **~1,04 GB** *(Hanya cache lokal Unity — TIDAK PERLU dibagi/di-upload!)*
-  * `My project (1)/Temp/` + `Logs/` = **~5,8 MB** *(File sementara)*
+  * `Legal Fishing/Library/` = **~1,04 GB** *(Hanya cache lokal Unity — TIDAK PERLU dibagi/di-upload!)*
+  * `Legal Fishing/Temp/` + `Logs/` = **~5,8 MB** *(File sementara)*
 * **Total file penting yang benar-benar dibutuhkan tim:** hanya **~46 MB**!
-  * `My project (1)/Assets/` (`Models/`, `Textures/`, `Scenes/`, `Scripts/`, `Settings/`): **~27,6 MB**
-  * `My project (1)/ProjectSettings/` & `Packages/`: **~0,07 MB**
+  * `Legal Fishing/Assets/` (`Models/`, `Textures/`, `Scenes/`, `Scripts/`, `Settings/`): **~27,6 MB**
+  * `Legal Fishing/ProjectSettings/` & `Packages/`: **~0,07 MB**
   * `Blender/` (file mentah `.blend`): **~15,6 MB** *(di luar `.blend1` backup)*
   * `Tools/` + `Docs/` (termasuk dokumen desain): **~0,7 MB**
 
@@ -43,8 +43,9 @@ Karena proyek ini berisi file biner (`.fbx`, `.blend`, `.png`, `.pdf`), reposito
    > *(Jika temanmu terlanjur `git clone` tanpa `git lfs install` dan file `.fbx`/`.blend`/`.png` terlihat rusak/cuma 1 KB, suruh jalankan `git lfs install` lalu `git lfs pull` di dalam folder hasil clone.)*
 3. **Buka di Unity Hub:**
    * Gunakan versi Unity yang sama: **`6000.6.7f1` (Unity 6)**.
-   * Klik **Add $\rightarrow$ Add project from disk** $\rightarrow$ pilih folder **`My project (1)`** (bukan folder induknya).
+   * Klik **Add $\rightarrow$ Add project from disk** $\rightarrow$ pilih folder **`Legal Fishing`** (bukan folder induknya).
    * Saat pertama dibuka, Unity akan membangun folder `Library/` secara otomatis di PC temanmu (tunggu 2–5 menit).
+   * Jika entri lama di Hub menampilkan lokasi yang hilang setelah `git pull`, gunakan **Add project from disk** dan pilih `Legal Fishing/` di dalam repositori. Folder yang benar berisi `Assets/`, `Packages/`, dan `ProjectSettings/`.
 4. **Buka Aset Blender:**
    * Semua file mentah ada di folder `Blender/` (bukan di dalam Unity), agar tidak bentrok dengan *auto-import* Unity.
 
@@ -58,7 +59,7 @@ Jika ada anggota tim yang belum terbiasa memakai Git dan butuh paket file bersih
 powershell -ExecutionPolicy Bypass -File .\Tools\Export_Clean_Share_Zip.ps1
 ```
 
-Skrip ini otomatis mengemas **hanya file penting** (`My project (1)/Assets`, `ProjectSettings`, `Packages`, `Blender/*.blend`, `Tools`, `Docs`, dan semua `*.md`/`*.html`/`*.pdf`) ke satu file `.zip` ringan (**tanpa `Library/`, `Temp/`, `Logs/`, `.git/`, atau `*.blend1`**).
+Skrip ini otomatis mengemas **hanya file penting** (`Legal Fishing/Assets`, `ProjectSettings`, `Packages`, `Blender/*.blend`, `Tools`, `Docs`, dan semua `*.md`/`*.html`/`*.pdf`) ke satu file `.zip` ringan (**tanpa `Library/`, `Temp/`, `Logs/`, `.git/`, atau `*.blend1`**).
 
 ---
 

@@ -9,7 +9,7 @@ Headless (always every asset in the file):
   blender -b Blender/Boat_KMHarapanII.blend --python Tools/Blender/ekspor_ke_unity.py
 
 Each asset collection keeps two custom properties written by the generator:
-  dl_fbx    file name in My project (1)/Assets/Models (for example "Boat_KMHarapanII.fbx")
+  dl_fbx    file name in Legal Fishing/Assets/Models (for example "Boat_KMHarapanII.fbx")
   dl_offset where the asset sits in this file; it is subtracted so the asset is exported around the origin
 The export settings are the same as the generator's (dl_lib.export_fbx), so Unity sees no difference.
 Rules for hand edits: metres, front = -Y, up = +Z, z = 0 is the water line / ground, keep the object names that
@@ -29,7 +29,7 @@ def models_dir():
     if not blend:
         raise RuntimeError("Simpan file .blend dulu (File > Save) supaya folder Unity bisa ditemukan.")
     root = os.path.abspath(os.path.join(os.path.dirname(blend), ".."))  # Blender/<file>.blend -> repo root
-    out = os.path.join(root, "My project (1)", "Assets", "Models")
+    out = os.path.join(root, "Legal Fishing", "Assets", "Models")
     if not os.path.isdir(out):
         raise RuntimeError("Folder Unity tidak ditemukan: " + out)
     return out

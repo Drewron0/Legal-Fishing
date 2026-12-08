@@ -2,7 +2,7 @@
 
 ## Mulai dengan save QA
 
-1. Buka PowerShell di root repo dan jalankan `& '.\My project (1)\Build\QA\LegalFishing.exe' -qa`.
+1. Buka PowerShell di root repo dan jalankan `& '.\Legal Fishing\Build\QA\LegalFishing.exe' -qa`.
 2. Pilih **Mulai**. Jika ada save QA lama, pilih **Hapus Save** dan konfirmasi sebelum mulai ulang.
 3. Setelah dialog pembuka ditutup, tekan **Esc**. Gulir ke **Panel QA | Save Terpisah**. Pilih satu preset, lalu cek perubahan di HUD. Game kembali berjalan setelah preset diterapkan.
 

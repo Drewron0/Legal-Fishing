@@ -17,4 +17,4 @@ Cara mengulang (bisa ditunjukkan saat presentasi):
 blender -b Blender/DermagaLestari_Assets.blend --python <skrip yang memanggil dl_assets.run(["gear_bubu", "blends"])>
 Unity -> menu Dermaga Lestari/0 Full Rebuild (materials, prefabs, scenes)
 ```
-Screenshot lain per aset/fitur ada di `My project (1)/Captures/` (Verify_*, Hook_*, QA_*).
+Screenshot lain per aset/fitur ada di `Legal Fishing/Captures/` (Verify_*, Hook_*, QA_*).

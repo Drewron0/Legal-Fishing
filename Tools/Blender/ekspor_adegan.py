@@ -11,7 +11,7 @@ Aturannya:
   * properti kamera masuk_detik = lama meluncur masuk ke bidikan itu
   * properti kamera gerak = klip gerak tubuh pembicara (nama Action di Characters_NPC.blend)
   * properti kamera gerak_<nodeId>_<baris> pada Shot_<tokoh> = klip khusus untuk satu baris dialog
-Hasilnya My project (1)/Assets/Resources/Story/StoryShots.json.
+Hasilnya Legal Fishing/Assets/Resources/Story/StoryShots.json.
 
 Adegan diperagakan = Blender Scene bernama Adegan_<id> (pilih di kanan atas jendela Blender):
   * properti Scene: lokasi (scene Unity), jam (0-24), cuaca (cerah/angin/badai), suasana, sembunyikan (nama objek
@@ -22,7 +22,7 @@ Adegan diperagakan = Blender Scene bernama Adegan_<id> (pilih di kanan atas jend
     keyframe = gerak, hide_render (ikon kamera di Outliner) = muncul atau hilang
   * marker bernama "gerak <nama peran> <klip>", "efek <nama peran> <VfxType>" atau "suara <SfxType>"
   * lampu bernama Lampu_* (point atau spot), warna dan daya boleh di-keyframe, properti jarak
-Hasilnya Resources/Story/Adegan/<id>.json. Skrip ini tidak mengubah .blend.
+Hasilnya Resources/Story/Cutscenes/<id>.json. Skrip ini tidak mengubah .blend.
 """
 import bpy, json, math, os
 from mathutils import Vector
@@ -35,7 +35,7 @@ def out_path():
     if not blend:
         raise RuntimeError("Simpan file .blend dulu (File > Save) supaya folder Unity bisa ditemukan.")
     root = os.path.abspath(os.path.join(os.path.dirname(blend), ".."))
-    folder = os.path.join(root, "My project (1)", "Assets", "Resources", "Story")
+    folder = os.path.join(root, "Legal Fishing", "Assets", "Resources", "Story")
     if not os.path.isdir(folder):
         raise RuntimeError("Folder Unity tidak ditemukan: " + folder)
     return os.path.join(folder, "StoryShots.json")
@@ -182,7 +182,7 @@ def write_json(path, data):
 
 def export_cutscenes(story_folder):
     """One JSON per Adegan_ scene; files of scenes that no longer exist are removed."""
-    folder = os.path.join(story_folder, "Adegan")
+    folder = os.path.join(story_folder, "Cutscenes")
     scenes = [s for s in bpy.data.scenes if s.name.startswith("Adegan_")]
     if scenes:
         os.makedirs(folder, exist_ok=True)

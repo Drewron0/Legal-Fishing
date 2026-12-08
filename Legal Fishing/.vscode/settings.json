@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "My project (1).slnx",
+    "dotnet.defaultSolution": "Legal Fishing.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }

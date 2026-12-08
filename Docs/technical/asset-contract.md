@@ -1,6 +1,6 @@
 # Asset contract - what C# (Antigravity) can rely on
 
-Folder: `My project (1)/Assets/Models/` (prefab variant per FBX in `Assets/Prefabs/`, same name). Unity axes: **+Z forward, +Y up**,
+Folder: `Legal Fishing/Assets/Models/` (prefab variant per FBX in `Assets/Prefabs/`, same name). Unity axes: **+Z forward, +Y up**,
 1 unit = 1 m, pivot at base/waterline unless noted. **World layout (verified in Unity 2026-11-28): the sea is +Z, the shore is -Z.**
 Everything that "faces the sea" (buildings, signs, NPC defaults) faces **+Z**.
 Names below are child GameObject names inside each FBX - **stable; find them by suffix**, e.g. `t.Find(...)` or
@@ -116,7 +116,7 @@ Materials added: `M_Head<Name>`, `M_EyeNpc`, `M_Blouse`, `M_Leather`, `M_HairWhi
 Cloth materials share the smooth `T_Cloth` texture. `NpcIdle` (`Scripts/World`, added to the `NPC_*` prefabs by `DLPrefabBuilder`) animates `*_Body` (breath) and `*_Head` (slow turn) in code; the head origin follows the stance.
 `NPC_*` thumbnails are head-and-shoulders portraits (dialogue box); `Menu_Raka` stays full body.
 
-## Verified in Unity (2026-11-28, screenshots in `My project (1)/Captures/Verify_*.png`)
+## Verified in Unity (2026-11-28, screenshots in `Legal Fishing/Captures/Verify_*.png`)
 - **Sign text not mirrored**: "TPI LESTARI / TEMPAT PELELANGAN IKAN", "KM HARAPAN II" hull, shop/SPBUN signs read left-to-right.
 - **Fish face +Z**: every species' snout is +Z, tail pivot at local z = -0.48 (1 m nominal). `Quaternion.LookRotation(velocity)` is correct.
 - **Ruler**: 0 cm at local x = +0.5, 100 cm at x = -0.5 (see Props above).

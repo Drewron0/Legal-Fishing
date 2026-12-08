@@ -22,7 +22,7 @@ Gunakan Edit Mode untuk mesh dan Action Editor untuk klip animasi.
 
 ## Ikon toko
 
-Buka `Ikon_Toko.blend`, pilih scene `item_*` di kanan atas, lalu edit objek atau material. Tekan F12 untuk merender. Simpan PNG transparan lewat Image > Save As, sesuaikan bingkai dengan ikon sebelumnya di editor gambar, lalu ganti PNG bernama sama di `My project (1)/Assets/Resources/UI/Icons/`.
+Buka `Ikon_Toko.blend`, pilih scene `item_*` di kanan atas, lalu edit objek atau material. Tekan F12 untuk merender. Simpan PNG transparan lewat Image > Save As, sesuaikan bingkai dengan ikon sebelumnya di editor gambar, lalu ganti PNG bernama sama di `Legal Fishing/Assets/Resources/UI/Icons/`.
 
 ## Bidikan kamera cerita (`Cerita_Adegan.blend`)
 Kamera `Shot_*` di file ini dipakai game saat dialog cerita. Ubah posisi atau keyframe-nya, jalankan teks
@@ -42,7 +42,7 @@ Ending, penyu, hiu martil, dan klimaks Hari 6 diperagakan di dunia 3D. Tiap adeg
   `ENDING_A`..`ENDING_D` = sebelum kartu hasil. Akhiran `_2`, `_3` = lanjutan di tempat lain.
 
 Setelah mengubah: jalankan `Ekspor_ke_Unity`, lalu di Unity menu `Dermaga Lestari/QA/Cek Tembus Adegan Cerita`
-(laporan di `My project (1)/Captures/cek_tembus_adegan.txt`), dan commit `.blend` beserta JSON `Resources/Story/Adegan/`.
+(laporan di `Legal Fishing/Captures/cek_tembus_adegan.txt`), dan commit `.blend` beserta JSON `Resources/Story/Cutscenes/`.
 
 ## Gerak pembicara (`Cerita_Adegan.blend`)
 Gerak tubuh pembicara dipilih di sini juga, di Object Properties > Custom Properties kamera `Shot_<tokoh>`:
@@ -73,7 +73,7 @@ Klip baru: buat Action baru (aktifkan Fake User), beri nama, ekspor, lalu tulis 
 ## Kapal patroli, pukat, dan penadah
 
 Ketiga kapal ini masing-masing berada di titik asal file sendiri. Pilih mesh, tekan Tab untuk Edit Mode, ubah bentuknya, lalu simpan dengan Ctrl+S.
-Untuk memperbarui model game, pilih **File > Export > FBX** dan simpan dengan nama yang sama di `My project (1)/Assets/Models/`. Pada panel ekspor, pilih **Apply Scalings = FBX All**, **Forward = -Z**, **Up = Y**, aktifkan **Apply Transform**, pilih **Geometry > Smoothing = Face**, nonaktifkan **Animation**, dan gunakan **Path Mode = Strip Path**. Commit FBX bersama file Blender. Ekspor ini dapat dilakukan dari menu standar Blender.
+Untuk memperbarui model game, pilih **File > Export > FBX** dan simpan dengan nama yang sama di `Legal Fishing/Assets/Models/`. Pada panel ekspor, pilih **Apply Scalings = FBX All**, **Forward = -Z**, **Up = Y**, aktifkan **Apply Transform**, pilih **Geometry > Smoothing = Face**, nonaktifkan **Animation**, dan gunakan **Path Mode = Strip Path**. Commit FBX bersama file Blender. Ekspor ini dapat dilakukan dari menu standar Blender.
 
 ## Cara edit file grup
 1. Buka file grupnya. Setiap aset ada di collection sendiri bernama `DL_<aset>` (lihat Outliner), berjajar dari titik 0.
@@ -81,7 +81,7 @@ Untuk memperbarui model game, pilih **File > Export > FBX** dan simpan dengan na
 3. Ekspor ke Unity: buka tab **Scripting**, pilih teks **Ekspor_ke_Unity** di editor teks, tekan **Run Script** (Alt+P).
    - Ada objek yang dipilih: hanya aset yang berisi objek itu yang diekspor.
    - Tidak ada yang dipilih: semua aset di file diekspor.
-   File FBX langsung ditulis ke `My project (1)/Assets/Models/`. Kembali ke Unity, tunggu impor selesai.
+   File FBX langsung ditulis ke `Legal Fishing/Assets/Models/`. Kembali ke Unity, tunggu impor selesai.
 4. Commit file `.blend` dan FBX yang berubah bersama-sama.
 
 ## Aturan supaya game tidak rusak
@@ -91,4 +91,4 @@ Untuk memperbarui model game, pilih **File > Export > FBX** dan simpan dengan na
 - Jangan geser seluruh aset dari tempatnya di file. Geser bagian-bagiannya saja. Posisi aset di file dicatat di properti
   collection `dl_offset` dan dikurangi saat ekspor.
 - Material baru boleh, tapi namanya diawali `M_`; Unity memakai material bawaan FBX untuk nama yang belum dikenal.
-- Tekstur disambungkan ke `My project (1)/Assets/Models/Textures/` (jalur relatif), jadi buka file dari dalam folder repo ini.
+- Tekstur disambungkan ke `Legal Fishing/Assets/Models/Textures/` (jalur relatif), jadi buka file dari dalam folder repo ini.

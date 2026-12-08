@@ -8,7 +8,7 @@ MCP servers load when a Claude Code session **starts**. After changing config, s
 - Panduan penyuntingan model dan animasi ada di [Blender/README.md](../../Blender/README.md).
 
 ## Unity (fixed 2026-11-28 - needs a new session to appear)
-- Package `com.coplaydev.unity-mcp` (MCP for Unity 3.4.x) in `My project (1)/Packages/manifest.json`.
+- Package `com.coplaydev.unity-mcp` (MCP for Unity 3.4.x) in `Legal Fishing/Packages/manifest.json`.
 - **Port 8080 is taken by Apache (XAMPP, PID varies)** -> the Unity HTTP server now runs on **8081**
   (Unity: Window -> MCP for Unity -> HTTP URL). Log line to look for: `Server ready on http://127.0.0.1:8081`.
 - Claude config, project `Legal_Fishing` (local): `UnityMCP` -> http `http://127.0.0.1:8081/mcp`.
@@ -20,7 +20,7 @@ MCP servers load when a Claude Code session **starts**. After changing config, s
   Run `netstat -ano | grep LISTENING | grep 808` to see who owns which port.
 
 ## Without Unity MCP (fallback)
-- Unity's log is live at `My project (1)/Logs/Editor.log` (compile errors land there).
+- Unity's log is live at `Legal Fishing/Logs/Editor.log` (compile errors land there).
 - Project uses **Input System only** (`activeInputHandler: 1`): use `UnityEngine.InputSystem`, never `Input.GetKey`.
 - Editor menus `Dermaga Lestari/...` rebuild materials, prefabs and scenes without MCP (see 04).
 

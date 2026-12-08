@@ -820,14 +820,14 @@ PlayerSettings:
   editorAssembliesCompatibilityLevel: 1
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
-  metroPackageName: My project (1)
+  metroPackageName: LegalFishing
   metroPackageVersion: 
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
   metroCertificateIssuer: 
   metroCertificateNotAfter: 0000000000000000
-  metroApplicationDescription: My project (1)
+  metroApplicationDescription: Legal Fishing
   wsaImages: {}
   metroTileShortName: 
   metroTileShowName: 0
@@ -901,7 +901,7 @@ PlayerSettings:
   cloudProjectId: 1ebf2dc9-83d3-4c82-851c-16c369b7f7ac
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: My project (1)
+  projectName: Legal Fishing
   organizationId: aaronhans0606
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0

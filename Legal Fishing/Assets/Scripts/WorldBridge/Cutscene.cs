@@ -1,5 +1,5 @@
 // An acted story scene: camera, actors and lights sampled out of one Adegan_<id> scene of Blender/Cerita_Adegan.blend
-// into Resources/Story/Adegan/<id>.json by its Ekspor_ke_Unity script. Edit the scenes in Blender, not here.
+// into Resources/Story/Cutscenes/<id>.json by its Ekspor_ke_Unity script. Edit the scenes in Blender, not here.
 // This file only reads them and answers "where is everything at second t".
 using System;
 using System.Collections.Generic;
@@ -64,7 +64,7 @@ namespace DermagaLestari
         public List<CutsceneLight> lampu = new List<CutsceneLight>();
         public List<CutsceneCue> tanda = new List<CutsceneCue>();
 
-        public const string Folder = "Story/Adegan/";
+        public const string Folder = "Story/Cutscenes/";
 
         public static Cutscene Parse(string json)
         {

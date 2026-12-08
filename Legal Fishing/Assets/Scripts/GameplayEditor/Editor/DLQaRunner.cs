@@ -4,7 +4,7 @@
 // Two ways to run it (both in Play Mode, Game view at a fixed size such as Full HD):
 //  - menu "Dermaga Lestari/QA/Jalankan Audit Play Mode": steps run by themselves on EditorApplication.update;
 //  - from Unity MCP, step by step: Begin(), then Act(i) / Verify(i) per step, then Finish() (screenshots by MCP).
-// Output: My project (1)/Assets/Screenshots/qa14/ (git-ignored): one PNG per step and report.txt.
+// Output: Legal Fishing/Assets/Screenshots/qa14/ (git-ignored): one PNG per step and report.txt.
 // The player's own save is copied away in Begin() and put back in Finish().
 using System;
 using System.Collections.Generic;

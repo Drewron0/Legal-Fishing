@@ -23,13 +23,13 @@ foreach ($dir in @("Docs", "Tools", "Blender", "Audio", "UI")) {
     $src = Join-Path $root $dir
     if (Test-Path $src) {
         $dst = Join-Path $stageDir $dir
-        robocopy $src $dst /E /XD __pycache__ _cadangan /XF *.blend1 *.blend2 *.blend@ *.pyc | Out-Null
+        robocopy $src $dst /E /XD __pycache__ _backups /XF *.blend1 *.blend2 *.blend@ *.pyc | Out-Null
     }
 }
 
 # 3. Copy ONLY essential Unity folders (Assets, ProjectSettings, Packages)
-$unitySrc = Join-Path $root "My project (1)"
-$unityDst = Join-Path $stageDir "My project (1)"
+$unitySrc = Join-Path $root "Legal Fishing"
+$unityDst = Join-Path $stageDir "Legal Fishing"
 New-Item -ItemType Directory -Path $unityDst | Out-Null
 
 foreach ($uDir in @("Assets", "ProjectSettings", "Packages")) {

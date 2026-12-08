@@ -25,11 +25,11 @@ Last verified against the repo: 2026-11-28.
 | `Docs/project/collaboration.md`, `README.md`, `Tools/Export_Clean_Share_Zip.ps1` | Team sharing (Git LFS / clean zip), anti-conflict rules |
 | `Docs/technical/`, `Docs/project/`, `Docs/testing/` | Tech docs (MCP setup, asset pipeline, asset contract + hooks, scenes/perf, status log, checklist + QA) |
 | `Blender/*.blend` | Per-group source files (generated, evidence for rubric) |
-| `My project (1)/` | **The Unity project** (folder name kept on purpose - renaming breaks Unity Hub) |
+| `Legal Fishing/` | **The Unity project** (registered in Unity Hub) |
 | `.../Assets/Models, Materials, Prefabs, Shaders, Scenes, Scripts/World, Scripts/Editor` | Generated assets, water shader, world services, editor tooling |
 | `.../Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge,GameplayEditor}`, `.../Assets/Resources/` | Gameplay, UI, story data, tests |
 | `Archive/UnityDraft/`, `Archive/UnityStaging/` | Old drafts / pre-integration staging - **archive, not compiled** |
-| `My project (1)/Captures/*.png` | Reference screenshots (scene shots, `Verify_*`, `Hook_*`) |
+| `Legal Fishing/Captures/*.png` | Reference screenshots (scene shots, `Verify_*`, `Hook_*`) |
 
 ## 3. Collaboration rules
 - Coordinate changes in `../testing/checklist.md`. Keep world hooks in `../technical/asset-contract.md`.
@@ -125,7 +125,7 @@ Sabar SOS, restaurant order, surprise inspection, dolphin guides, fin collector,
   2 shadow cascades / 45 m. Measured draw calls (incl. shadow+post): Dock 263, Reef 232, Open Sea 143.
 
 ## 6. How to run, rebuild, verify
-- Open `My project (1)` in Unity Hub (6000.6.7f1). Play from `DockScene` (gameplay bootstraps itself).
+- Open `Legal Fishing` in Unity Hub (6000.6.7f1). Play from `DockScene` (gameplay bootstraps itself).
 - Menus `Dermaga Lestari/`: `0 Full Rebuild` (materials -> prefabs -> scenes), `1`/`2`/`3` individually, `4 Build Species Prefab
   Registry` (Antigravity), `Capture All Scenes` (1600x900 PNGs to `Captures/`). Tests: Test Runner -> EditMode (5 tests).
 - Assets: edit the source model and export the FBX

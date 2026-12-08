@@ -5,6 +5,8 @@ Dicocokkan dengan kode pada 2026-12-07. Kalau dokumen lain berbeda angka, yang b
 
 ## 0. Cara pakai
 
+Untuk latihan demo, buka `Legal Fishing/` di Unity Hub dengan Unity `6000.6.7f1`, lalu buka `Assets/Scenes/DockScene.unity`. File model ada di folder `Blender/` di sebelah proyek Unity. Data 18 adegan hasil ekspor berada di `Legal Fishing/Assets/Resources/Story/Cutscenes/`.
+
 Rubrik GAME (`../references/20261-CG-ALP-assessment.pdf`):
 
 | Aspek | Bobot | Bagian yang dipelajari |
@@ -60,7 +62,7 @@ Cerita_Adegan.blend --> JSON kamera/adegan   |
 | `Blender/` | sumber mesh, rig dan Action NPC, kamera cerita, serta ikon toko |
 | `Audio/` | dua master MP4 lossless untuk disunting di editor audio |
 | `Tools/Blender/`, `Tools/Audio/` | ekspor FBX dan JSON, pemeriksaan gerak NPC dan birama |
-| `My project (1)/Assets/Scripts/Editor/` | alat Unity: impor, material, prefab, pembangun scene |
+| `Legal Fishing/Assets/Scripts/Editor/` | alat Unity: impor, material, prefab, pembangun scene |
 | `.../Scripts/Core`, `Fishing`, `LawAndEco`, `Narrative` | aturan game (C# murni, bisa dites) |
 | `.../Scripts/WorldBridge` | penghubung data game ke dunia 3D |
 | `.../Scripts/World` | visual dan suara: air, cahaya, ikan, partikel |
@@ -165,13 +167,13 @@ meja sortir 7.900, patroli 5.600.
 
 ### 3.9 Dari model ikon ke gambar toko
 
-Buka `Blender/Ikon_Toko.blend`. Sebagai contoh, pilih scene `item_book_kkp`, lalu periksa bentuk buku, material, kamera, dan lampunya. Tekan F12 untuk melihat apa yang dilihat kamera. Simpan render sebagai PNG transparan, sesuaikan bingkainya dengan ikon lama, lalu ganti PNG bernama sama di `My project (1)/Assets/Resources/UI/Icons/`. Saat toko terbuka, Unity menampilkan gambar hasil render. Untuk mengubah sudut pandang ikon, ubah kamera di Blender dan render ulang.
+Buka `Blender/Ikon_Toko.blend`. Sebagai contoh, pilih scene `item_book_kkp`, lalu periksa bentuk buku, material, kamera, dan lampunya. Tekan F12 untuk melihat apa yang dilihat kamera. Simpan render sebagai PNG transparan, sesuaikan bingkainya dengan ikon lama, lalu ganti PNG bernama sama di `Legal Fishing/Assets/Resources/UI/Icons/`. Saat toko terbuka, Unity menampilkan gambar hasil render. Untuk mengubah sudut pandang ikon, ubah kamera di Blender dan render ulang.
 
 ### 3.10 Dari master musik ke loop dalam game
 
 Musik dermaga berdurasi 24 detik pada 80 BPM. Musik laut berdurasi 19,2 detik pada 100 BPM. Keduanya berisi delapan birama 4/4. Coba hitung empat ketukan sambil mendengarkan peralihan dari akhir rekaman kembali ke awal.
 
-Master MP4 berisi campuran akhir mono berformat Apple Lossless. Untuk mengubah volume atau menyunting sambungan loop, buka master di editor audio. Simpan master hasil edit lalu ekspor WAV PCM 16-bit, mono, 22050 Hz dengan nama yang sama di `My project (1)/Assets/Resources/Audio/`. Di Unity, `BgmController` memuat klip dermaga dan laut untuk transisi musik. [Panduan edit dan ekspor musik](../../Audio/README.md)
+Master MP4 berisi campuran akhir mono berformat Apple Lossless. Untuk mengubah volume atau menyunting sambungan loop, buka master di editor audio. Simpan master hasil edit lalu ekspor WAV PCM 16-bit, mono, 22050 Hz dengan nama yang sama di `Legal Fishing/Assets/Resources/Audio/`. Di Unity, `BgmController` memuat klip dermaga dan laut untuk transisi musik. [Panduan edit dan ekspor musik](../../Audio/README.md)
 
 ## 4. Alur impor di Unity (`Scripts/Editor/`)
 

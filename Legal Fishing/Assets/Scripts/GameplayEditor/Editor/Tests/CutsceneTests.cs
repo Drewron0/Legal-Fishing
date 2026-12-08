@@ -1,4 +1,4 @@
-// EditMode tests for the acted story scenes authored in Blender (Blender/Cerita_Adegan.blend -> Story/Adegan/*.json).
+// EditMode tests for the acted story scenes authored in Blender (Blender/Cerita_Adegan.blend -> Story/Cutscenes/*.json).
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using DermagaLestari.World;

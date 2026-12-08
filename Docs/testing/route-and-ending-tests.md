@@ -16,7 +16,7 @@ Cara memakai dokumen ini:
 ## 1. Persiapan
 
 ### 1.1 Cara menjalankan
-- Build: `My project (1)/Build/Windows/LegalFishing.exe` (jendela: tambahkan `-screen-fullscreen 0`).
+- Build: `Legal Fishing/Build/Windows/LegalFishing.exe` (jendela: tambahkan `-screen-fullscreen 0`).
 - Editor: buka `DockScene`, tekan Play.
 - Resolusi uji: 1920x1080 dan 1280x720. Semua teks harus terbaca, tidak terpotong, dan tombol bisa diklik.
 - Save otomatis tersimpan setiap aksi. Setelah nama game diganti ke Legal Fishing, save lama (folder `DermagaLestari`)

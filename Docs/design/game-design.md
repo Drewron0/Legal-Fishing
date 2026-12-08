@@ -82,8 +82,8 @@ Untuk menjamin game selesai utuh dan ter-polish sesuai rubrik **85–100**, tim 
 ### B. Kontrak Pembagian Kerja & Status Proyek
 | Pihak | Tanggung Jawab Utama | Catatan Teknis |
 | :--- | :--- | :--- |
-| **Claude Code** | Aset 3D Blender (`.blend` per objek di `Blender/` + generator `Tools/Blender/dl_assets.py` + `.fbx` ke `My project (1)/Assets/Models/`), perakitan scene Unity (`DockScene`, `ReefScene`, `OpenSeaScene`), air, pencahayaan URP, efek visual/partikel, & menulis **`ASSET_CONTRACT.md`** (daftar nama prefab/objek, pivot, material, animasi sirip penyu). | Unity project tetap memakai folder `My project (1)` agar referensi Unity Hub aman. Jika Unity MCP port `8080` bentrok dengan XAMPP, gunakan port `8081` atau Editor Script `"Build Scenes"`. |
-| **Antigravity** | Seluruh skrip C# di `My project (1)/Assets/Scripts/` (`Core`, `Fishing`, `LawAndEco`, `Narrative`, `UI`), sistem dialog 7 hari bercabang, validator hukum `FishingLawValidator.cs`, UI Canvas, serta integrasi ke `ASSET_CONTRACT.md`. | Skrip lama di `Tools/UnityDraft/` diperlakukan sebagai **arsip referensi awal** dan disinkronkan dengan Tabel Angka Resmi di atas saat ditulis ke `Assets/Scripts/`. |
+| **Claude Code** | Aset 3D Blender (`.blend` per objek di `Blender/` + generator `Tools/Blender/dl_assets.py` + `.fbx` ke `Legal Fishing/Assets/Models/`), perakitan scene Unity (`DockScene`, `ReefScene`, `OpenSeaScene`), air, pencahayaan URP, efek visual/partikel, & menulis **`ASSET_CONTRACT.md`** (daftar nama prefab/objek, pivot, material, animasi sirip penyu). | Unity project tetap memakai folder `Legal Fishing` agar referensi Unity Hub aman. Jika Unity MCP port `8080` bentrok dengan XAMPP, gunakan port `8081` atau Editor Script `"Build Scenes"`. |
+| **Antigravity** | Seluruh skrip C# di `Legal Fishing/Assets/Scripts/` (`Core`, `Fishing`, `LawAndEco`, `Narrative`, `UI`), sistem dialog 7 hari bercabang, validator hukum `FishingLawValidator.cs`, UI Canvas, serta integrasi ke `ASSET_CONTRACT.md`. | Skrip lama di `Tools/UnityDraft/` diperlakukan sebagai **arsip referensi awal** dan disinkronkan dengan Tabel Angka Resmi di atas saat ditulis ke `Assets/Scripts/`. |
 
 ---
 
@@ -156,7 +156,7 @@ Legal_Fishing/
 │   ├── Blender/                                       <-- dl_assets.py & dl_lib.py
 │   └── UnityDraft/                                    <-- Arsip draf C# awal (di luar Assets/)
 ├── Blender/                                           <-- File mentah .blend (dipecah per aset)
-└── My project (1)/                                    <-- Proyek Unity 3D (URP)
+└── Legal Fishing/                                    <-- Proyek Unity 3D (URP)
     └── Assets/
         ├── Models/                                    <-- Hasil export .fbx + Textures/ PBR
         ├── Resources/

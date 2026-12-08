@@ -2,8 +2,8 @@
 
 | Aset | Sumber yang diedit | Hasil untuk Unity |
 |---|---|---|
-| Model, rig, dan klip NPC | File grup atau kapal di `Blender/` | FBX di `My project (1)/Assets/Models/` |
-| Kamera dan adegan cerita | `Blender/Cerita_Adegan.blend` | `Resources/Story/StoryShots.json` dan `Resources/Story/Adegan/` |
+| Model, rig, dan klip NPC | File grup atau kapal di `Blender/` | FBX di `Legal Fishing/Assets/Models/` |
+| Kamera dan adegan cerita | `Blender/Cerita_Adegan.blend` | `Resources/Story/StoryShots.json` dan `Resources/Story/Cutscenes/` |
 | Ikon toko | Scene per ikon dalam `Blender/Ikon_Toko.blend` | PNG di `Resources/UI/Icons/` |
 | Tekstur dan gambar UI | PNG di `Assets/Models/Textures/` dan `Assets/Resources/UI/`, ikon datar di `UI/FlatIcons/` | PNG dengan nama dan ukuran yang sama |
 | Musik latar | MP4 lossless di `Audio/` | WAV di `Resources/Audio/` |

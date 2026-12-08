@@ -57,7 +57,7 @@ Legal_Fishing/
     Export_Clean_Share_Zip.ps1   paket zip ringan untuk dibagikan tanpa Git
   Archive/                     kode lama sebelum integrasi (tidak dipakai Unity, hanya referensi)
   Build/                     hasil build .exe (tidak masuk Git)
-  My project (1)/            proyek Unity (nama folder sengaja tidak diganti)
+  Legal Fishing/            proyek Unity (folder yang dibuka di Unity Hub)
     Assets/Models            FBX dan tekstur yang dipakai game
     Assets/Prefabs           prefab dengan collider dan tag
     Assets/Scenes            DockScene, CoralReefScene, OpenSeaScene (dibangun dari kode)
@@ -78,7 +78,7 @@ Hanya Orang 1 yang menjalankan `Dermaga Lestari/0 Full Rebuild` dan meng-commit 
 
 ## Menjalankan
 
-1. Buka `My project (1)` di Unity Hub (Unity 6000.6.7f1), buka `Assets/Scenes/DockScene.unity`, tekan Play.
-2. Atau jalankan build: `Build/Windows/LegalFishing.exe` (dibuat lewat File > Build Profiles, target Windows).
+1. Di Unity Hub pilih **Add project from disk**, lalu pilih folder `Legal Fishing/` di dalam repositori. Buka dengan Unity **6000.6.7f1**, pilih `Assets/Scenes/DockScene.unity`, lalu tekan Play.
+2. Atau jalankan build lokal dari root repositori: `Legal Fishing/Build/Windows/LegalFishing.exe` (dibuat lewat File > Build Profiles, target Windows).
 3. Uji performa build: `LegalFishing.exe -perflog -perfscenes` lalu lihat baris `[PERF]` di
    `%USERPROFILE%\AppData\LocalLow\LegalFishing\Legal Fishing\Player.log`.

@@ -6,6 +6,12 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 
 ---
 
+## Migrasi proyek Unity (2026-12-08)
+
+- [x] Unity Hub mengenali folder baru dan 60/60 tes EditMode lulus.
+- [x] Build Windows baru dari folder ini lulus 6/6 pemeriksaan klik. Seluruh 934 file .meta di indeks Git identik dengan versi sebelum migrasi.
+- [x] Ekspor Blender menghasilkan 65 FBX dan data 18 adegan yang sesuai dengan JSON game.
+
 ## Nama dokumentasi (2026-12-07)
 
 - [x] Indeks dan rujukan bukti proses memakai nama folder baru.
@@ -21,7 +27,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 
 - [x] Blender berhasil mengekspor 65 FBX ke folder sementara setelah generator dihapus. Ekspor data bidikan dan 18 adegan cocok dengan JSON Unity.
 - [x] Buka ulang 29 scene Ikon_Toko, periksa mesh dan kamera tiap scene, serta render satu contoh PNG transparan.
-- [x] Build Windows `My project (1)/Build/Windows/LegalFishing.exe` lulus uji klik 6/6.
+- [x] Build Windows `Legal Fishing/Build/Windows/LegalFishing.exe` lulus uji klik 6/6.
 - [x] Seluruh 65 FBX memiliki mesh sumber di Blender. Ekspor ketiga kapal yang dipulihkan cocok dengan posisi vertex, jumlah poligon dan material FBX game.
 - [x] Kedua master MP4 menghasilkan sampel PCM yang identik dengan WAV Unity.
 
@@ -31,7 +37,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 
 ## 0. Jawaban singkat: gamenya sudah jadi?
 
-**Sudah terintegrasi, ter-compile bersih (0 error / 0 warning), dan lulus EditMode test + smoke test Play Mode `DockScene`.** Dunia 3D (aset, 3 scene, air, cahaya, ikan berenang, hook visual) dan seluruh sistem gameplay/UI/cerita (`Assets/Scripts/` + `Assets/Resources/`) kini sudah menyatu di dalam `My project (1)/Assets/`. Yang tersisa adalah **playtest penuh 4 rute ending** di Unity Editor & polish opsional.
+**Sudah terintegrasi, ter-compile bersih (0 error / 0 warning), dan lulus EditMode test + smoke test Play Mode `DockScene`.** Dunia 3D (aset, 3 scene, air, cahaya, ikan berenang, hook visual) dan seluruh sistem gameplay/UI/cerita (`Assets/Scripts/` + `Assets/Resources/`) kini sudah menyatu di dalam `Legal Fishing/Assets/`. Yang tersisa adalah **playtest penuh 4 rute ending** di Unity Editor & polish opsional.
 
 | Area | Perkiraan | Kondisi |
 |---|---|---|
@@ -83,7 +89,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - [~] Zona Mangrove (Tier 2) - tidak dikerjakan sampai Tier 1 lulus QA
 
 ### C. Integrasi kode (selesai)
-- [x] Pindahkan `Tools/UnityStaging/Scripts/*` -> `My project (1)/Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}`
+- [x] Pindahkan `Tools/UnityStaging/Scripts/*` -> `Legal Fishing/Assets/Scripts/{Core,Data,Fishing,LawAndEco,Narrative,UI,WorldBridge}`
 - [x] Pindahkan `Tools/UnityStaging/Resources/*` -> `Assets/Resources/` (StoryData.json, LawReferenceData.json)
 - [x] **Risiko compile diatasi:** `DLGameplayIntegrator.cs` & `DermagaLestariLogicTests.cs` ditempatkan di `Assets/Scripts/GameplayEditor/Editor/` (tidak di `Assets/Scripts/Editor/` yang dibatasi asmdef `DermagaLestari.EditorTools`).
 - [x] Compile bersih (**0 error, 0 warning** - seluruh `CS0618` sudah dibersihkan), `SpeciesPrefabRegistry.asset` terhubung **13/13 spesies + Prop_SortingTable**.
@@ -189,7 +195,7 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 - Resolusi uji: 1920x1080, 1280x720, dan 1366x768 (laptop dosen).
 - Build: Windows x64 Development (untuk log) + Release (untuk demo).
 - Log: Unity Console, `%USERPROFILE%\AppData\LocalLow\<Company>\<Product>\Player.log` untuk build.
-- Screenshot pembanding: menu `Dermaga Lestari/Capture All Scenes` -> `My project (1)/Captures/`.
+- Screenshot pembanding: menu `Dermaga Lestari/Capture All Scenes` -> `Legal Fishing/Captures/`.
 - Unit test: Window -> General -> Test Runner (EditMode).
 
 ### 3.2 Tahapan & kriteria lulus

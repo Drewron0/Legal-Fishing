@@ -37,7 +37,7 @@ def analyse(p):
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[2]
-AUDIO = ROOT / "My project (1)" / "Assets" / "Resources" / "Audio"
+AUDIO = ROOT / "Legal Fishing" / "Assets" / "Resources" / "Audio"
 OUT = str(ROOT / "Docs" / "presentation" / "process-evidence" / "07-music-meter-comparison.png")
 files = sys.argv[1:] or [str(AUDIO / "bgm_dock_calm.wav"), str(AUDIO / "bgm_sea_adventure.wav")]
 def per_beat(x, r, beat, nbeats):

@@ -1,5 +1,9 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-08 (migrasi proyek Unity)
+
+- Proyek Unity sekarang di `Legal Fishing/`. Jalur tekstur, alat ekspor Blender, data adegan, solusi editor kode, dan paket ZIP mengikuti lokasi baru.
+
 ## 2026-12-07 (nama folder dan dokumen)
 
 - Nama folder, berkas dokumentasi, dan gambar bukti proses menggunakan bahasa Inggris. Isi panduan tetap dalam bahasa Indonesia.
@@ -85,7 +89,7 @@
 - Gerombolan bergeser mengikuti arus tiap jam (pasang 12 jam, amplitudo 6 m, `SchoolPosAt`). Hasil bubu dirata-rata per jam rendaman (maks 12 sampel); gelembung tanda ikut bergeser (`TrapFieldVisuals`). Hulu arus tetap lebih baik (tes 300 kali).
 - Derek: bubu dengan 3+ ikan membuka kartu "Derek Bubu" (tahan Putar atau Spasi, jarum tegangan harus di zona hijau, merah membuat ikan lepas hingga 50% per ikan). `GameManager.FinishTrapHaul` dipecah jadi hitung + `ApplyTrapHaul`; tanpa handler (QA, tes) hasilnya langsung tanpa derek.
 - Lobster pasir: ditambah thorax penyambung kepala dan perut (`Fish_Species_Pack.blend`, FBX dan thumbnail diekspor ulang hanya untuk lobster; generator ikut diubah).
-- `.gitignore`: `.codex/`, `AGENTS.md`, dan `My project (1)/Captures/` tidak ikut di-push (57 PNG lama dilepas dari git, file lokal tetap). Branch `feat/ui-refinement` diabaikan.
+- `.gitignore`: `.codex/`, `AGENTS.md`, dan `Legal Fishing/Captures/` tidak ikut di-push (57 PNG lama dilepas dari git, file lokal tetap). Branch `feat/ui-refinement` diabaikan.
 - EditMode 41/41. Belum dibuild ulang ke `.exe`, derek belum dicoba di Play Mode.
 
 ## 2026-12-07 (revisi Kejar, bubu, istirahat, toko)
@@ -450,7 +454,7 @@
   Shop/Fishdex row cards in a ScrollRect, legality tag on Catch Sort, framed minigame track. Layout/anchors unchanged.
 - **Bug fixed:** minigame green zone / sweet spot were drawn half a width left of the logic (pivot 0.5 vs left-edge values).
 - Build default resolution 1920x1080. (Standalone quality was already PC.) TMP Essential Resources imported.
-- Verified in play mode (DockScene, two play sessions): 0 errors / 0 warnings; captures `My project (1)/Captures/UI/`.
+- Verified in play mode (DockScene, two play sessions): 0 errors / 0 warnings; captures `Legal Fishing/Captures/UI/`.
 - UnityMCP: this Claude session reached it via direct HTTP; a new session loads the tools normally.
 
 ## 2026-11-28 malam (UI style reference - Claude)
@@ -480,7 +484,7 @@
 
 ## 2026-11-28 (Integrasi Gameplay, UI, Hukum & Tests - Antigravity)
 **Done**
-- **Integrasi penuh ke `My project (1)/Assets/`:** Seluruh skrip (`Core`, `Data`, `Fishing`, `LawAndEco`, `Narrative`, `UI`, `WorldBridge`, `GameplayEditor/Editor`, `GameplayEditor/Editor/Tests`) dan `Resources` (`StoryData.json`, `LawReferenceData.json`, `SpeciesPrefabRegistry.asset` 13/13 spesies + `Prop_SortingTable`) sudah terpasang di Unity.
+- **Integrasi penuh ke `Legal Fishing/Assets/`:** Seluruh skrip (`Core`, `Data`, `Fishing`, `LawAndEco`, `Narrative`, `UI`, `WorldBridge`, `GameplayEditor/Editor`, `GameplayEditor/Editor/Tests`) dan `Resources` (`StoryData.json`, `LawReferenceData.json`, `SpeciesPrefabRegistry.asset` 13/13 spesies + `Prop_SortingTable`) sudah terpasang di Unity.
 - **Perbaikan QA dari 06_CHECKLIST:**
   - `SortingTable3DController`: menyesuaikan arah penggaris `Prop_SortingTable` yang ter-mirror di Unity (`0 cm` di `x = +0.5`, `100 cm` di `x = -0.5`).
   - Migrasi penuh ke **New Input System** (`activeInputHandler: 1`) + 12 spesies sesuai habitat `FishSchool` di `CoralReefScene` & `OpenSeaScene`.
@@ -511,7 +515,7 @@
 - `Assets/Shaders/DL_Water.shader` (Gerstner x4, depth colour + refraction, shore/crest foam, fog) + world services in `Assets/Scripts/World`
   (`DermagaLestari.World` asmdef): WaterSurface, WaveFloater, FishSwimmer/FishSchool, ReefHealthVisual, DayNightLighting, PatrolBoatMover,
   VfxLibrary, SfxLibrary (procedural). **Hook API table + scene markers in 03.**
-- `DockScene`, `CoralReefScene`, `OpenSeaScene` built and in Build Settings. 0 console errors/warnings on rebuild. Screenshots: `My project (1)/Captures/`.
+- `DockScene`, `CoralReefScene`, `OpenSeaScene` built and in Build Settings. 0 console errors/warnings on rebuild. Screenshots: `Legal Fishing/Captures/`.
 - Verified in Unity: signs not mirrored, fish face +Z, ruler **0 cm at local x=+0.5** (mirrored vs Blender), **sea is +Z / shore -Z** (03 corrected).
 - Hooks exercised in play mode: SetHealth01 (bleach/murk/fish 38->14), SetWeather(Storm), SetTime(21.5), VFX + SFX play.
 - Perf (04): Dock 263 / Reef 232 / OpenSea 143 draw calls incl. shadows+post, 45-52 SetPass, water 14.6k verts, <= 40 swimmers.
