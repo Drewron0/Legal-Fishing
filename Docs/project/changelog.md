@@ -1,5 +1,14 @@
 # Status & hand-off log (keep short, newest first)
 
+## 2026-12-08 (insentif ilegal dan target survive diterapkan)
+
+- Setoran harian di HUD, tunggakan, talangan Darma atau perahu disita; Dermaga Tikus bernilai besar; Perfect jadi Grade-S; razia dermaga berbasis peluang; audit Hari 7. Angka akhir dan hasil simulasi: `Docs/design/illegal-incentives-and-survival.md` bagian 8.
+- Dokumen induk, cerita, katalog, dan run-sheet presentasi belum diperbarui: angka lama di sana tidak berlaku lagi.
+
+## 2026-12-08 (konsep insentif ilegal dan target survive)
+
+- Menambahkan dokumen konsep `Docs/design/illegal-incentives-and-survival.md` dan menautkannya di `Docs/README.md`: skala insentif ilegal ratusan ribu, target survive harian agar kepepet waktu, hadiah *Perfect* (Grade-S + hemat waktu/energi) agar jalur legal tetap *possible* bagi pemain optimal, serta konsekuensi tertunda di Hari 6-7 dengan jalur aman bersyarat (`ENDING_B`).
+
 ## 2026-12-08 (migrasi proyek Unity)
 
 - Proyek Unity sekarang di `Legal Fishing/`. Jalur tekstur, alat ekspor Blender, data adegan, solusi editor kode, dan paket ZIP mengikuti lokasi baru.

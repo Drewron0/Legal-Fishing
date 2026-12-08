@@ -6,6 +6,13 @@ Legenda: [x] selesai & terverifikasi, [~] ada tapi belum terintegrasi/teruji, [ 
 
 ---
 
+## Insentif ilegal dan target survive (2026-12-08)
+
+- [x] 82/82 tes EditMode lulus, termasuk simulasi balance 150 minggu per tipe pemain.
+- [x] Audit Play Mode: 94 lulus, 0 gagal, 4 dilewati (ESC tidak tersimulasi di editor); teks setoran di HUD tidak meluap lagi.
+- [ ] Teks sedikit meluap menurut audit: judul "Jeda & pengaturan" dan keterangan zona karang di peta (tidak disentuh perubahan ini).
+- [ ] Playtest manusia: apakah setoran Hari 3-6 terasa berat tapi mungkin, dan apakah Perfect joran terasa bisa dilatih.
+
 ## Migrasi proyek Unity (2026-12-08)
 
 - [x] Unity Hub mengenali folder baru dan 60/60 tes EditMode lulus.

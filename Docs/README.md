@@ -16,6 +16,7 @@ Untuk menyiapkan demo kuliah, mulai dari [panduan belajar](presentation/study-gu
 - [Prinsip desain UI](design/ui/design-principles.md)
 - [Tinjauan game dari sisi pemain dan pemangku kepentingan](design/game-review.md)
 - [Mekanik memancing](design/fishing-mechanics.md)
+- [Insentif ilegal, target survive, dan jalur legal berbasis skill](design/illegal-incentives-and-survival.md)
 - [Animasi cerita di Blender dan Unity](design/story-animation.md)
 - [Dokumen induk desain](design/game-design.md)
 - [Cerita dan skenario](design/story-and-scenarios.md)
