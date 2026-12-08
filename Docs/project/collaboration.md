@@ -45,6 +45,7 @@ Karena proyek ini berisi file biner (`.fbx`, `.blend`, `.png`, `.pdf`), reposito
    * Gunakan versi Unity yang sama: **`6000.6.7f1` (Unity 6)**.
    * Klik **Add $\rightarrow$ Add project from disk** $\rightarrow$ pilih folder **`Legal Fishing`** (bukan folder induknya).
    * Saat pertama dibuka, Unity akan membangun folder `Library/` secara otomatis di PC temanmu (tunggu 2–5 menit).
+   * Nama folder dan nama produk adalah `Legal Fishing`. Proyek Unity Cloud masih memakai nama lamanya. Unity dapat mengisi kembali `projectName` di ProjectSettings saat tersambung ke Cloud.
    * Jika entri lama di Hub menampilkan lokasi yang hilang setelah `git pull`, gunakan **Add project from disk** dan pilih `Legal Fishing/` di dalam repositori. Folder yang benar berisi `Assets/`, `Packages/`, dan `ProjectSettings/`.
 4. **Buka Aset Blender:**
    * Semua file mentah ada di folder `Blender/` (bukan di dalam Unity), agar tidak bentrok dengan *auto-import* Unity.
