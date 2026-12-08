@@ -613,7 +613,7 @@ namespace DermagaLestari.EditorTools
             Add("L1_bom_habis", "Bom tanpa paket: ditolak", () =>
                 {
                     if (Fish.IsActive) { Time.timeScale = 1f; Call(Hud, "CutLineEarly"); }
-                    Fresh(); S.bombPacks = 0; Call(Hud, "OnCastClicked");
+                    Fresh(); S.bombPacks = 0; S.equippedGearId = "gear_bomb_potas_illegal"; Call(Hud, "OnCastClicked");
                 },
                 () => All(Expect(!Fish.IsActive, "bom jalan tanpa paket"), Toasted("habis")));
 
