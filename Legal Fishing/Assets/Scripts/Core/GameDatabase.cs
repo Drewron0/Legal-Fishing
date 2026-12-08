@@ -252,7 +252,7 @@ namespace DermagaLestari
             new SpeciesDef
             {
                 id = "fish_napoleon", localName = "Ikan Napoleon", scientificName = "Cheilinus undulatus",
-                mapId = "coral_reef", modelId = "Fish_Napoleon", priceTPI = 0, blackMarketPrice = 55000,
+                mapId = "coral_reef", modelId = "Fish_Napoleon", priceTPI = 0, blackMarketPrice = 150000,
                 minLegalSizeCm = 0, sizeMinCm = 40, sizeMaxCm = 95, rarity = Rarity.Protected,
                 isCitesRestricted = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
                 educationalFact = "Dilindungi Terbatas (Kepmen KP 37/2013): ukuran 100 g-1 kg dan di atas 3 kg dilindungi; 1-3 kg hanya lewat kuota resmi. CITES II. Nelayan tanpa izin kuota wajib melepasnya!"
@@ -260,7 +260,7 @@ namespace DermagaLestari
             new SpeciesDef
             {
                 id = "fauna_penyu_sisik", localName = "Penyu Sisik", scientificName = "Eretmochelys imbricata",
-                mapId = "coral_reef", modelId = "Fish_Penyu", priceTPI = 0, blackMarketPrice = 65000,
+                mapId = "coral_reef", modelId = "Fish_Penyu", priceTPI = 0, blackMarketPrice = 180000,
                 minLegalSizeCm = 0, sizeMinCm = 45, sizeMaxCm = 75, rarity = Rarity.Protected,
                 isProtected = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
                 educationalFact = "Dilindungi Penuh (PP 7/1999 & CITES Appendix I). Tarikannya berat konstan, kenali polanya & segera lepaskan!"
@@ -346,7 +346,7 @@ namespace DermagaLestari
             new SpeciesDef
             {
                 id = "fauna_pari_manta", localName = "Pari Manta", scientificName = "Mobula birostris",
-                mapId = "open_sea", modelId = "Fauna_PariManta", priceTPI = 0, blackMarketPrice = 75000,
+                mapId = "open_sea", modelId = "Fauna_PariManta", priceTPI = 0, blackMarketPrice = 350000,
                 minLegalSizeCm = 0, sizeMinCm = 140, sizeMaxCm = 220, rarity = Rarity.Protected,
                 isProtected = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
                 educationalFact = "Dilindungi Penuh (Kepmen KP No. 4/2014). Pari Manta adalah ikon ekowisata laut, wajib dilepas!"
@@ -354,7 +354,7 @@ namespace DermagaLestari
             new SpeciesDef
             {
                 id = "fauna_hiu_martil", localName = "Hiu Martil", scientificName = "Sphyrna spp.",
-                mapId = "open_sea", modelId = "Fish_HiuMartil", priceTPI = 0, blackMarketPrice = 90000,
+                mapId = "open_sea", modelId = "Fish_HiuMartil", priceTPI = 0, blackMarketPrice = 250000,
                 minLegalSizeCm = 0, sizeMinCm = 65, sizeMaxCm = 110, rarity = Rarity.Protected,
                 isCitesRestricted = true, pullStyle = PullStyle.SlowSteadyProtected, favoriteBaitId = "",
                 educationalFact = "CITES Appendix II & dilarang ekspor (Permen KP 5/2018). Tanpa izin SAJI/SIPJI wajib dilepas."
@@ -381,7 +381,7 @@ namespace DermagaLestari
                 id = "gear_rod_carbon_pro", name = "Joran Carbon Pro", price = 45000,
                 category = GearCategory.Rod, legalClass = GearLegalClass.LegalAllZones,
                 greenZoneBonus = 0.16f, needleSpeedMultiplier = 0.90f,
-                description = "Zona hijau +16% dan gulungan lebih stabil; tangkapan sempurna menjadi ikan Grade-A (+15% harga)."
+                description = "Zona hijau +16% dan gulungan lebih stabil: tangkapan sempurna (Grade-S, +60% harga) jauh lebih mudah diraih."
             },
             new GearDef
             {
@@ -429,15 +429,15 @@ namespace DermagaLestari
             {
                 id = "gear_net_fine_illegal", name = "Jaring Mata Rapat (Mini Trawl)", price = 20000,
                 category = GearCategory.NetIllegal, method = FishingMethod.Net, legalClass = GearLegalClass.IllegalDestructive,
-                minYield = 2, maxYield = 4, coralEcoDamagePerUse = 2, requiresBlackMarket = true,
-                description = "[ILEGAL - Pasal 85] Tangkap 2-4 ekor sekaligus, tapi 70% juvenile & merusak karang (-2 Eco/pakai)."
+                minYield = 3, maxYield = 5, coralEcoDamagePerUse = 2, requiresBlackMarket = true,
+                description = "[ILEGAL - Pasal 85] 3-5 ekor sekali tebar tanpa minigame, tapi 70% masih kecil dan merusak karang."
             },
             new GearDef
             {
-                id = "gear_bomb_potas_illegal", name = "Bom Ikan & Potasium (1 Pak)", price = 15000,
+                id = "gear_bomb_potas_illegal", name = "Bom Ikan & Potasium (1 Pak)", price = 25000,
                 category = GearCategory.Destructive, method = FishingMethod.Bomb, legalClass = GearLegalClass.IllegalDestructive,
                 minYield = 5, maxYield = 7, energyCost = 0, coralEcoDamagePerUse = 12, requiresBlackMarket = true,
-                description = "[PIDANA - Pasal 84] 5-7 ikan instan tanpa minigame, tapi menghancurkan karang (-12 Eco) & radar patroli 3x!"
+                description = "[PIDANA - Pasal 84] 5-7 ikan seketika tanpa energi dan waktu, tapi karang hancur dan radar patroli 3x!"
             }
         };
 

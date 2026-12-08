@@ -224,6 +224,7 @@ namespace DermagaLestari
             float r = patrolBoat.detectionRadius;
             var gm = GameManager.Instance;
             if (gm != null && gm.State != null && gm.State.HasDecoration("dec_paint_stealth")) r *= GameConfig.StealthPaintRadarMultiplier;
+            if (gm != null && gm.State != null && GameDatabase.GetGear(gm.State.equippedGearId)?.category == GearCategory.Destructive) r *= GameConfig.BombRadarMultiplier;
             return Mathf.Clamp01(1f - (GetPatrolDistance() - r) / (r * 1.5f));
         }
 

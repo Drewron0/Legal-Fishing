@@ -52,6 +52,7 @@ namespace DermagaLestari
         public string giveItemId;
         public string nextNodeId;
         public string adegan; // acted scene after the choice when it is not named like setFlag
+        public bool illegalMoney; // dirty money: counted by the day 7 audit
     }
 
     [Serializable]

@@ -16,6 +16,9 @@ namespace DermagaLestari
 
         readonly System.Random rng = new System.Random();
 
+        /// <summary>Set by tests and QA to force or skip the dock inspection (roll below the chance = inspected).</summary>
+        public Func<double> InspectionRoll;
+
         public static GameManager Ensure()
         {
             if (Instance != null) return Instance;
@@ -187,18 +190,20 @@ namespace DermagaLestari
             if (State.currentLocation == "dock") return null;
 
             string prevMap = State.currentLocation;
-            var report = FishingLawValidator.EvaluateDockInspection(State, prevMap);
+            double roll = InspectionRoll != null ? InspectionRoll() : rng.NextDouble();
+            bool inspected = roll < FishingLawValidator.GetInspectionChance(State);
+            var report = inspected ? FishingLawValidator.EvaluateDockInspection(State, prevMap) : new DockInspectionReport();
 
             if (report.totalFine > 0 || report.violationPointsAdded > 0)
             {
-                State.money = Mathf.Max(0, State.money - report.totalFine);
-                State.dailyLedger.fines += report.totalFine;
-                State.suspicion = Mathf.Clamp(State.suspicion + report.suspicionAdded, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
-                State.reputation = Mathf.Clamp(State.reputation - (report.violationPointsAdded * 5), GameConfig.MinReputation, GameConfig.MaxReputation);
-                EcoPopulationManager.AddMapViolation(State, prevMap, report.violationPointsAdded, "Inspeksi TPI / Dermaga");
+                FishingLawValidator.ApplyDockInspection(State, prevMap, report);
 
                 GameEvents.RaiseSfx(SfxType.Alarm);
                 GameEvents.RaiseToast($"Inspeksi Dermaga: {report.confiscatedCount} sitaan, denda Rp{report.totalFine:N0}!", ToastType.Danger);
+            }
+            else if (!inspected && State.storage.Exists(f => f.status != FishLegalStatus.LegalSize))
+            {
+                GameEvents.RaiseToast("Lolos razia kali ini. Ikan bermasalah masih di palka.", ToastType.Warn);
             }
             else
             {
@@ -238,9 +243,12 @@ namespace DermagaLestari
                 return false;
             }
 
-            if (State.ClockHour >= GameConfig.NightStartHour && !State.HasDecoration("dec_nav_lights"))
+            float lastCast = GameConfig.LastCastHour(State.day);
+            if (State.ClockHour >= lastCast && !State.HasDecoration("dec_nav_lights"))
             {
-                GameEvents.RaiseToast("Sudah malam. Memancing malam butuh Lampu Navigasi Kapal (Toko, Upgrade Kapal).", ToastType.Warn);
+                GameEvents.RaiseToast(lastCast < GameConfig.NightStartHour
+                    ? $"Angin sore kencang: lewat pukul {lastCast:00}:00 tidak aman tanpa Lampu Navigasi (Toko, Upgrade Kapal)."
+                    : "Sudah malam. Memancing malam butuh Lampu Navigasi Kapal (Toko, Upgrade Kapal).", ToastType.Warn);
                 return false;
             }
 
@@ -281,11 +289,12 @@ namespace DermagaLestari
             }
 
             // Consume bait if armed (a bomb needs none)
+            bool illegalGear = gear.legalClass == GearLegalClass.IllegalDestructive;
             bool blast = gear.category == GearCategory.Destructive;
             string usedBait = blast ? "" : TakeActiveBait();
 
             // Evaluate Illegal Gear Usage immediately (Bomb / Fine Net)
-            if (gear.legalClass == GearLegalClass.IllegalDestructive)
+            if (illegalGear)
             {
                 if (gear.category == GearCategory.Destructive)
                 {
@@ -296,23 +305,9 @@ namespace DermagaLestari
                     GameEvents.RaiseCameraShake(0.45f, 0.4f);
                 }
 
-                EcoPopulationManager.ApplyCoralDamage(State, State.currentLocation, gear.coralEcoDamagePerUse);
-                var gearLaw = FishingLawValidator.EvaluateGearUse(gear, isPatrolNearby);
+                var gearLaw = FishingLawValidator.ApplyGearUse(State, gear, State.currentLocation, isPatrolNearby);
                 if (!gearLaw.isLegal)
-                {
-                    State.suspicion = Mathf.Clamp(State.suspicion + gearLaw.suspicionGain, 0, 100);
-                    if (gearLaw.fineAmount > 0)
-                    {
-                        State.money = Mathf.Max(0, State.money - gearLaw.fineAmount);
-                        State.dailyLedger.fines += gearLaw.fineAmount;
-                    }
-                    if (gearLaw.violationPoints > 0)
-                        EcoPopulationManager.AddMapViolation(State, State.currentLocation, gearLaw.violationPoints, gearLaw.lawReference);
-
                     GameEvents.RaiseToast(gearLaw.message, isPatrolNearby ? ToastType.Danger : ToastType.Warn);
-                    if (isPatrolNearby && gear.category == GearCategory.Destructive)
-                        State.story.caughtByPatrolMajor = true;
-                }
             }
 
             // Encounter chance scales with current population ratio
@@ -335,7 +330,8 @@ namespace DermagaLestari
 
             // Pre-roll species + pull personality (habitat-aware if near a visible FishSchool)
             var previewFish = ActiveFishing.PreparePreRolledCatch(State, mapDef, gear, usedBait, rng, preferredSpeciesId);
-            if (blast && previewFish != null) ActiveFishing.CompleteInstantly(); // no fight: the stunned fish just float up
+            // net and bomb: no fight, no skill, the haul is simply there (that is the temptation)
+            if (illegalGear && previewFish != null) ActiveFishing.CompleteInstantly();
             SaveManager.Save(State);
             GameEvents.RaiseSfx(SfxType.Cast);
             GameEvents.RaiseStateChanged();
@@ -390,7 +386,7 @@ namespace DermagaLestari
             if (mapState != null)
             {
                 mapState.population = Mathf.Max(0, mapState.population - 1);
-                mapState.dailyKeptFish += 1;
+                if (!fish.illegalCatch) mapState.dailyKeptFish += 1; // an illegal haul is off the books until someone checks
 
                 if (mapState.dailyKeptFish > mapDef.sustainableLimit && !mapState.overfishedToday)
                 {
@@ -402,7 +398,8 @@ namespace DermagaLestari
 
             if (!lawResult.isLegal && lawResult.violationCode != "OVERFISHING_QUOTA")
             {
-                State.suspicion = Mathf.Clamp(State.suspicion + lawResult.suspicionGain, 0, 100);
+                // nobody saw it yet: the real risk is the inspection at the dock
+                State.suspicion = Mathf.Clamp(State.suspicion + lawResult.suspicionGain / 3, 0, 100);
                 GameEvents.RaiseToast(lawResult.message + " (Berisiko disita saat inspeksi!)", ToastType.Warn);
             }
             else
@@ -740,7 +737,12 @@ namespace DermagaLestari
 
                 if (evt.eventId == "EVT_PAK_SABAR_SOS") State.baitUdangPacks++;
                 if (evt.eventId == "EVT_DOLPHIN_GUIDE") State.dolphinGuideDay = State.day;
-                if (evt.eventId == "EVT_FIN_COLLECTOR_OFFER") State.story.storyFlags.Add("took_fin_collector_advance");
+                if (evt.eventId == "EVT_FIN_COLLECTOR_OFFER")
+                {
+                    State.story.storyFlags.Add("took_fin_collector_advance");
+                    State.illegalProfit += evt.moneyDelta;
+                    State.usedIllegalMethod = true;
+                }
                 if (evt.eventId == "EVT_EXPORT_DEMAND")
                 {
                     State.bonusDemandSpeciesId = "fish_kerapu_macan";

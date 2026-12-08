@@ -40,7 +40,7 @@ namespace DermagaLestari.Tests
             try
             {
                 Assert.IsNotNull(session.PreparePreRolledCatch(s, GameDatabase.GetMap("coral_reef"), gear, "", new System.Random(seed)));
-                if (gear.method == FishingMethod.Bomb) session.CompleteInstantly();
+                if (gear.legalClass == GearLegalClass.IllegalDestructive) session.CompleteInstantly();
                 else
                 {
                     if (session.Kind == MinigameKind.Tracking) { typeof(FishingSession).GetProperty("FishPos").SetValue(session, 0.5f); typeof(FishingSession).GetProperty("PointerPos").SetValue(session, session.GreenZoneStart + session.GreenZoneWidth * 0.5f); }
@@ -61,7 +61,7 @@ namespace DermagaLestari.Tests
             {
                 Assert.AreEqual(1, Haul("gear_rod_bamboo", seed).Count, "a rod takes one fish");
                 var net = Haul("gear_net_fine_illegal", seed);
-                Assert.That(net.Count, Is.InRange(2, 4));
+                Assert.That(net.Count, Is.InRange(3, 5));
                 var bomb = Haul("gear_bomb_potas_illegal", seed);
                 Assert.That(bomb.Count, Is.InRange(5, 7));
                 foreach (var f in net) { netTotal++; if (f.status == FishLegalStatus.TooSmall) small++; }

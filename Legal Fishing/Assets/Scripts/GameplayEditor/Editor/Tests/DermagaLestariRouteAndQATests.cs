@@ -77,11 +77,11 @@ namespace DermagaLestari.Tests
             EconomyManager.SleepAndAdvanceDay(s, true);
             Assert.AreEqual(5, s.energy);
 
-            // Upkeep day 1-3 vs day 4-6
+            // The nightly target grows through the week
             var sDay2 = GameState.CreateNew(); sDay2.day = 2;
-            Assert.AreEqual(GameConfig.DailyUpkeepNormal, EconomyManager.GetCurrentDailyUpkeep(sDay2));
+            Assert.AreEqual(EconomyManager.GetDailyTarget(2), EconomyManager.GetCurrentDailyUpkeep(sDay2));
             var sDay5 = GameState.CreateNew(); sDay5.day = 5;
-            Assert.AreEqual(GameConfig.DailyUpkeepCrisis, EconomyManager.GetCurrentDailyUpkeep(sDay5));
+            Assert.AreEqual(EconomyManager.GetDailyTarget(5), EconomyManager.GetCurrentDailyUpkeep(sDay5));
         }
 
         [Test]

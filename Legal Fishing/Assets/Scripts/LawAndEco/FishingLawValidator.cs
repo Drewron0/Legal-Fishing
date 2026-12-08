@@ -110,7 +110,7 @@ namespace DermagaLestari
                         ? "Tertangkap PSDKP! Penggunaan Bom Ikan melanggar Pasal 84 UU Perikanan."
                         : "Bom Ikan merusak karang berat! Ledakan berisiko tinggi mengundang patroli.",
                     fineAmount = detectedByPatrol ? GameConfig.BombIllegalFine : 0,
-                    violationPoints = detectedByPatrol ? 3 : 1,
+                    violationPoints = detectedByPatrol ? 3 : 2,
                     suspicionGain = detectedByPatrol ? 50 : 25
                 };
             }
@@ -124,9 +124,52 @@ namespace DermagaLestari
                     ? "Terdeteksi patroli! Jaring Mata Rapat melanggar Pasal 85; nelayan kecil didenda (Pasal 100B)."
                     : "Jaring Mata Rapat merusak anakan ikan & karang. Awas radar PSDKP!",
                 fineAmount = detectedByPatrol ? GameConfig.FineNetAdminFine : 0,
-                violationPoints = detectedByPatrol ? 2 : 0,
+                violationPoints = detectedByPatrol ? 2 : 1,
                 suspicionGain = detectedByPatrol ? 25 : 10
             };
+        }
+
+        /// <summary>Records one use of illegal gear: suspicion, coral damage, violation points and, when the patrol sees
+        /// it, the fine and the zone closure. Unseen use stays in the books only (it feels safe until the audit).</summary>
+        public static LegalityCheckResult ApplyGearUse(GameState state, GearDef gear, string mapId, bool detectedByPatrol)
+        {
+            var law = EvaluateGearUse(gear, detectedByPatrol);
+            if (state == null || law.isLegal) return law;
+
+            state.usedIllegalMethod = true;
+            state.coralDamage += gear.coralEcoDamagePerUse;
+            EcoPopulationManager.ApplyCoralDamage(state, mapId, Mathf.CeilToInt(gear.coralEcoDamagePerUse / 3f));
+            state.suspicion = Mathf.Clamp(state.suspicion + law.suspicionGain, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
+            if (!detectedByPatrol)
+            {
+                state.totalViolationPoints += law.violationPoints;
+                return law;
+            }
+            state.money = Mathf.Max(0, state.money - law.fineAmount);
+            state.dailyLedger.fines += law.fineAmount;
+            EcoPopulationManager.AddMapViolation(state, mapId, law.violationPoints, law.lawReference);
+            if (gear.category == GearCategory.Destructive) state.story.caughtByPatrolMajor = true;
+            return law;
+        }
+
+        /// <summary>Chance that the harbour officers check the boat when it comes in.</summary>
+        public static float GetInspectionChance(GameState state)
+        {
+            if (state == null) return GameConfig.InspectionBaseChance;
+            if (state.story.lastRandomEventId == "EVT_TPI_SURPRISE_INSPECTION" && state.story.lastRandomEventDay == state.day)
+                return 1f; // Larasati said she checks every hold today
+            return Mathf.Clamp01(GameConfig.InspectionBaseChance + state.suspicion / 200f);
+        }
+
+        /// <summary>Charges what an inspection found.</summary>
+        public static void ApplyDockInspection(GameState state, string fromMapId, DockInspectionReport report)
+        {
+            if (report.totalFine <= 0 && report.violationPointsAdded <= 0) return;
+            state.money = Mathf.Max(0, state.money - report.totalFine);
+            state.dailyLedger.fines += report.totalFine;
+            state.suspicion = Mathf.Clamp(state.suspicion + report.suspicionAdded, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
+            state.reputation = Mathf.Clamp(state.reputation - report.violationPointsAdded * 5, GameConfig.MinReputation, GameConfig.MaxReputation);
+            EcoPopulationManager.AddMapViolation(state, fromMapId, report.violationPointsAdded, "Inspeksi TPI / Dermaga");
         }
 
         /// <summary>Evaluates littering plastic wrappers into the ocean (Perpres 83/2018).</summary>
@@ -150,6 +193,7 @@ namespace DermagaLestari
             var report = new DockInspectionReport();
             if (state == null) return report;
 
+            bool hadSmall = false;
             // 1. Inspect Fish Hold for undersized or protected species
             for (int i = state.storage.Count - 1; i >= 0; i--)
             {
@@ -167,7 +211,8 @@ namespace DermagaLestari
                 else
                 {
                     report.totalFine += GameConfig.UndersizedFine;
-                    report.violationPointsAdded += 1;
+                    if (!hadSmall) report.violationPointsAdded += 1; // one point for the batch, a fine for every fish
+                    hadSmall = true;
                     report.suspicionAdded += 10;
                     var sp = GameDatabase.GetSpecies(fish.speciesId);
                     string rule = sp != null ? sp.SizeRuleShort : "Lm";
@@ -193,6 +238,7 @@ namespace DermagaLestari
                 report.notes.Add($"Terpasang {equipped.name} saat sandar (Pasal 85 UU 45/2009): denda Rp{GameConfig.FineNetAdminFine:N0}");
             }
 
+            report.violationPointsAdded = Mathf.Min(report.violationPointsAdded, GameConfig.MaxInspectionViolationPoints);
             return report;
         }
 

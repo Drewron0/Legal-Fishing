@@ -126,7 +126,10 @@ namespace DermagaLestari
                 int overfishPenalty = m.overfishedToday ? 2 : 0;
                 int effectiveRecovery = Mathf.Max(0, def.baseRecovery - trashPenalty - overfishPenalty);
 
-                int nextPop = Mathf.Clamp(prevPop + effectiveRecovery, 0, def.maxPopulation);
+                int cap = def.maxPopulation;
+                if (m.id == "coral_reef" && state.day >= GameConfig.ReefDamageShowsDay)
+                    cap = Mathf.Max(4, cap - state.coralDamage / 3); // bleaching shows days after the damage
+                int nextPop = Mathf.Clamp(prevPop + effectiveRecovery, 0, cap);
                 m.population = nextPop;
                 m.dailyKeptFish = 0;
                 m.overfishedToday = false;

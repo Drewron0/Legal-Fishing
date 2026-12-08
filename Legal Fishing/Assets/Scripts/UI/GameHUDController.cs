@@ -25,7 +25,7 @@ namespace DermagaLestari
         UIStyleHelper.OrbGauge orbEnergyDock, orbFuelDock, orbEnergySea, orbFuelSea;
 
         GameObject dockBar, seaBar, toastBox, tutorialBox;
-        TextMeshProUGUI tutorialTxt;
+        TextMeshProUGUI tutorialTxt, setoranTxt;
         bool patrolWasNear;
         float reelSfxTimer;
         int fightEndFrame = -10;
@@ -54,6 +54,7 @@ namespace DermagaLestari
         bool steerLeftHeld, steerRightHeld;
         TextMeshProUGUI mgTitleTxt, mgHintTxt;
         RectTransform mgFish, mgNeedle;
+        Image mgGoldArc;
         Image mgArc, mgProgress, mgYellowArc, mgGreenArc, mgCenterFish;
         Image[] mgPips = new Image[FishingSession.TimingRounds];
         bool reelHeld;
@@ -168,6 +169,14 @@ namespace DermagaLestari
             locTxt.rectTransform.offsetMin = new Vector2(UIStyleHelper.StripPad, 12f);
             locTxt.rectTransform.offsetMax = new Vector2(-UIStyleHelper.StripPad, -36f);
             locTxt.textWrappingMode = TextWrappingModes.NoWrap; locTxt.enableAutoSizing = true; locTxt.fontSizeMin = UIStyleHelper.MinFontFit; locTxt.fontSizeMax = UIStyleHelper.CaptionSize;
+
+            // tonight's bill, always in sight under the day plaque: the pressure has to be visible to be felt
+            setoranTxt = UIStyleHelper.CreatePill(hudCanvas.transform, "SetoranPill", "", Tone.Amber, new Vector2(316f, 32f), false, UIStyleHelper.CaptionSize);
+            var sr = (RectTransform)setoranTxt.transform.parent;
+            sr.anchorMin = sr.anchorMax = sr.pivot = new Vector2(0f, 1f);
+            sr.anchoredPosition = new Vector2(106f, -96f);
+            setoranTxt.enableAutoSizing = true; setoranTxt.fontSizeMin = UIStyleHelper.MinFontFit; setoranTxt.fontSizeMax = UIStyleHelper.CaptionSize;
+            UIStyleHelper.AddTooltip(sr.gameObject, "Setoran malam ini: makan keluarga, tambat, cicilan perahu");
 
             // ================================================================== Top-Right: badges (hover = what they mean) + book/pause
             var topRight = UIStyleHelper.CreatePanel(hudCanvas.transform, "TopRightBadges", Color.clear,
@@ -447,6 +456,7 @@ namespace DermagaLestari
             track.fillAmount = RingSpan / 360f;
             track.rectTransform.localEulerAngles = new Vector3(0f, 0f, RingSpan * 0.5f);
             mgArc = RingImage(trRoot, "CatchArc", UIStyleHelper.LoadUISprite("UI/ui_ring_band"), new Color(0.30f, 0.86f, 0.50f, 1f), RingD, true);
+            mgGoldArc = RingImage(trRoot, "GoldArc", UIStyleHelper.LoadUISprite("UI/ui_ring_band"), new Color(0.99f, 0.84f, 0.28f, 0.95f), RingD, true);
             mgProgress = RingImage(trRoot, "Progress", UIStyleHelper.LoadUISprite("UI/ui_ring_band"), UIStyleHelper.GoldBrass, RingD * 0.62f, true);
             mgCenterFish = UIStyleHelper.CreateThumbnailImage(trRoot, "CenterFish", "Fish_Kembung", "ico_fish", RingD * 0.30f);
             mgCenterFish.rectTransform.anchorMin = mgCenterFish.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
@@ -702,6 +712,11 @@ namespace DermagaLestari
                 ? $"{locName} | <color=#{(s.hullDamage >= GameConfig.HullBlocksDepartAt ? "FF7A6B" : "F3B14E")}>Rusak {s.hullDamage}%</color>"
                 : locName;
 
+            int due = EconomyManager.GetCurrentDailyUpkeep(s);
+            bool covered = s.money >= due;
+            setoranTxt.text = covered ? $"Setoran Rp{due:N0}: cukup" : $"Kurang Rp{due - s.money:N0} dari Rp{due:N0}";
+            UIStyleHelper.SetPillTone(setoranTxt, covered ? Tone.Emerald : s.missedTargetStreak > 0 ? Tone.Crimson : Tone.Amber, false);
+
             int eco = EcoPopulationManager.CalculateEcoPercent(s);
             Tone ecoTone = eco >= 70 ? Tone.Emerald : eco >= 40 ? Tone.Amber : Tone.Crimson;
             ecoGauge.ringFill.fillAmount = eco / 100f;
@@ -921,7 +936,7 @@ namespace DermagaLestari
                 var spc = f.PendingFish != null ? GameDatabase.GetSpecies(f.PendingFish.speciesId) : null;
                 mgCenterFish.sprite = UIStyleHelper.GetThumbnail(spc != null ? spc.modelId : "", "ico_fish");
                 mgHintTxt.text = (tracking
-                    ? "Tahan Spasi: jaga ikan di dalam busur hijau."
+                    ? "Tahan Spasi: ikan di hijau, emas = sempurna."
                     : chase ? "A/D atau panah: ikuti ikan. Saat ikan menyambar, tekan Spasi berkali-kali sampai bar penuh."
                     : "Spasi saat pelampung di kuning atau hijau, 3 kali. Meleset -1.") // fits two lines with the pull style (QA 2026-12-04)
                     + "\n" + DescribePullStyle(f.CurrentPullStyle)
@@ -939,6 +954,7 @@ namespace DermagaLestari
                 float start = -RingSpan * 0.5f;
                 SetArc(mgArc, start + f.BarPos * RingSpan, f.BarSize * RingSpan);
                 mgArc.color = f.InZone ? new Color(0.32f, 0.92f, 0.52f, 1f) : new Color(0.24f, 0.62f, 0.44f, 1f);
+                SetArc(mgGoldArc, start + f.GoldStart * RingSpan, f.GoldWidth * RingSpan);
                 float th = (start + f.FishPos * RingSpan) * Mathf.Deg2Rad, r = RingD * 0.37f;
                 mgFish.anchoredPosition = new Vector2(Mathf.Sin(th) * r, Mathf.Cos(th) * r);
                 SetArc(mgProgress, 0f, f.Progress01 * 360f);
@@ -1046,7 +1062,7 @@ namespace DermagaLestari
             var spec = GameDatabase.GetSpecies(fish.speciesId);
             catchTitleTxt.text = fish.speciesName;
             catchThumbImg.sprite = UIStyleHelper.GetThumbnail(spec != null ? spec.modelId : "", "ico_fish");
-            catchGradeStar.gameObject.SetActive(fish.isGradeA);
+            catchGradeStar.gameObject.SetActive(fish.isPerfect || fish.isGradeA);
             catchSizeTxt.text = $"<color=#F0C04E>Panjang terukur: {measured} cm</color>\nCek batas ukuran dan status perlindungan di Buku Saku, lalu putuskan.";
             catchPanel.SetActive(true);
         }
@@ -1106,7 +1122,8 @@ namespace DermagaLestari
                         new DialogueLine("sabar", who, "Joran itu soal gulungan. Lempar dulu, lalu tunggu sampai ikan menyambar umpan."),
                         new DialogueLine("sabar", who, "Busur hijau di lingkaran itu tarikanmu. Tahan Spasi untuk menggeser busur, lepas supaya busur kembali."),
                         new DialogueLine("sabar", who, "Jaga ikan tetap di dalam busur hijau, cincin emas akan penuh. Kalau ikan lepas dari busur terlalu lama, ia kabur."),
-                        new DialogueLine("sabar", who, "Ikan besar dan ikan tanpa umpan lebih liar. Umpan favoritnya membuat ikan lebih tenang.")
+                        new DialogueLine("sabar", who, "Ikan besar dan ikan tanpa umpan lebih liar. Umpan favoritnya membuat ikan lebih tenang."),
+                        new DialogueLine("sabar", who, "Mau harga tinggi? Jangan biarkan ikan keluar dari busur hijau, dan sering tahan ia di tengah yang emas. Tangkapan sempurna dibayar jauh lebih mahal dan menghemat waktu.")
                     };
                 case FishingMethod.Handline:
                     return new[]
@@ -1296,13 +1313,31 @@ namespace DermagaLestari
         void OpenSellPicker()
         {
             var s = GameManager.Instance.State;
-            if (!s.story.blackMarketUnlocked) { modals.OpenMarket(false); return; }
+            // Darma makes his offer exactly when it tempts: the hold has fish TPI refuses
+            bool offer = !s.story.blackMarketUnlocked && s.day >= GameConfig.DarmaOpenDay
+                         && s.storage.Exists(f => f.status != FishLegalStatus.LegalSize);
+            if (!s.story.blackMarketUnlocked && !offer) { modals.OpenMarket(false); return; }
             var rows = new List<DockModalsController.PickRow>
             {
                 new DockModalsController.PickRow("TPI Resmi", "Lelang ikan legal, harga resmi", "", "ico_anchor", false, true, () => modals.OpenMarket(false)),
-                new DockModalsController.PickRow("Dermaga Tikus", "Pasar gelap Juragan Darma: berisiko", "", "ico_siren", false, true, () => modals.OpenMarket(true))
+                offer
+                    ? new DockModalsController.PickRow("Tawaran Juragan Darma", "Ikan yang ditolak TPI dibayar tunai", "", "ico_siren", false, true, OpenDarmaOffer)
+                    : new DockModalsController.PickRow("Dermaga Tikus", EconomyManager.IsDarmaLayingLow(s) ? "Darma tiarap: patroli terlalu waspada" : "Pasar gelap Juragan Darma: berisiko", "", "ico_siren", false, true, () => modals.OpenMarket(true))
             };
             modals.OpenPicker("Jual Tangkapan", $"Palka: {s.storage.Count} ekor.", rows, "ico_coin");
+        }
+
+        void OpenDarmaOffer()
+        {
+            var s = GameManager.Instance.State;
+            int quote = EconomyManager.GetBlackMarketQuote(s, out int count);
+            var rows = new List<DockModalsController.PickRow>
+            {
+                new DockModalsController.PickRow("Terima tawaran", "Reputasi -10, Kecurigaan +10", "", "ico_coin", false, true,
+                    () => { if (EconomyManager.OpenDarmaAccess(s)) modals.OpenMarket(true); }),
+                new DockModalsController.PickRow("Tolak", "Jual yang legal di TPI saja", "", "ico_anchor", false, true, () => modals.OpenMarket(false))
+            };
+            modals.OpenPicker("Tawaran Juragan Darma", $"{count} ekor ditolak TPI. Darma bayar Rp{quote:N0} tunai.", rows, "ico_warn");
         }
 
         /// <summary>Makan, menunggu, tidur siang dan tidur malam in one place (was three separate dock buttons).</summary>
@@ -1335,7 +1370,7 @@ namespace DermagaLestari
             };
             if (!s.IsAtSea)
                 rows.Add(new DockModalsController.PickRow("Tidur siang 2 jam", "+1 Energi", "", "ico_energy", false, true, () => gm.WaitHours(2f, true)));
-            modals.OpenPicker("Tunggu", $"Sekarang pukul {Mathf.FloorToInt(s.ClockHour):00}:00. Memancing setelah 18:00 butuh Lampu Navigasi.", rows, "ico_clock");
+            modals.OpenPicker("Tunggu", $"Sekarang pukul {Mathf.FloorToInt(s.ClockHour):00}:00. Memancing setelah {GameConfig.LastCastHour(s.day):00}:00 butuh Lampu Navigasi.", rows, "ico_clock");
         }
 
         void EatMeal(string mealId)

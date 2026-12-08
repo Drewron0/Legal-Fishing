@@ -1,17 +1,25 @@
-// Handles TPI Official Market (+25% Ecolabel), Black Market (Dermaga Tikus), Fuel (-30% Subsidy),
-// Shop purchases, Darma Debt, Daily Upkeep vs Emergency Rest, and Harbor Helper.
+// Handles TPI Official Market (+25% Ecolabel, Grade-S), Black Market (Dermaga Tikus), Fuel (-30% Subsidy),
+// Shop purchases, Darma Debt, the nightly survival target (arrears, bailout), the day 7 audit and Harbor Helper.
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace DermagaLestari
 {
+    /// <summary>What happens if the player goes to sleep now.</summary>
+    public enum SleepOutcome
+    {
+        Paid,   // the target is covered
+        Short,  // allowed once: arrears and a tired morning
+        Broke   // second short night in a row: Darma's loan or the boat is seized
+    }
+
     public static class EconomyManager
     {
         public static bool IsCrisisDay(int day) => day >= GameConfig.CrisisStartDay && day <= GameConfig.CrisisEndDay;
 
         public static bool HasEcolabelBonus(GameState state)
         {
-            if (state == null) return false;
+            if (state == null || state.illegalAudited) return false;
             bool hasActiveViolation = false;
             foreach (var m in state.maps)
                 if (m.violationPoints > 0 || state.day < m.closedUntilDay) hasActiveViolation = true;
@@ -32,9 +40,44 @@ namespace DermagaLestari
             return basePrice;
         }
 
+        public static int GetDailyTarget(int day) =>
+            GameConfig.DailyTargets[Mathf.Clamp(day, 1, GameConfig.DailyTargets.Length) - 1];
+
+        /// <summary>Tonight's bill: the day's survival target plus what is still owed from short nights.</summary>
         public static int GetCurrentDailyUpkeep(GameState state)
         {
-            return (state != null && IsCrisisDay(state.day)) ? GameConfig.DailyUpkeepCrisis : GameConfig.DailyUpkeepNormal;
+            if (state == null) return GetDailyTarget(1);
+            if (state.story.freePlay) return GameConfig.FreePlayUpkeep;
+            return GetDailyTarget(state.day) + state.arrears;
+        }
+
+        public static SleepOutcome GetSleepOutcome(GameState state)
+        {
+            if (state.money >= GetCurrentDailyUpkeep(state)) return SleepOutcome.Paid;
+            // the last night and free play never take the boat: there is nothing left to lose it for
+            if (state.missedTargetStreak > 0 && state.day < GameConfig.CampaignDays && !state.story.freePlay)
+                return SleepOutcome.Broke;
+            return SleepOutcome.Short;
+        }
+
+        public static int GetBailoutDebt(GameState state) =>
+            Mathf.Max(GameConfig.BailoutMinDebt, (GetCurrentDailyUpkeep(state) - state.money) * GameConfig.BailoutDebtMultiplier);
+
+        /// <summary>Darma covers tonight's bill once. The debt is large and the dark route opens.</summary>
+        public static bool TakeDarmaBailout(GameState state)
+        {
+            if (state == null || state.darmaBailoutUsed || GetSleepOutcome(state) != SleepOutcome.Broke) return false;
+            int debt = GetBailoutDebt(state);
+            state.money = GetCurrentDailyUpkeep(state);
+            state.tengkulakDebt += debt;
+            state.darmaBailoutUsed = true;
+            state.story.blackMarketUnlocked = true;
+            state.suspicion = Mathf.Clamp(state.suspicion + 15, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
+            state.reputation = Mathf.Clamp(state.reputation - 10, GameConfig.MinReputation, GameConfig.MaxReputation);
+            GameEvents.RaiseToast($"Juragan Darma menalangi setoran malam ini. Utangmu bertambah Rp{debt:N0}.", ToastType.Warn);
+            SaveManager.Save(state);
+            GameEvents.RaiseStateChanged();
+            return true;
         }
 
         public static int GetMaxStorage(GameState state)
@@ -46,19 +89,38 @@ namespace DermagaLestari
         {
             if (fish == null || fish.status != FishLegalStatus.LegalSize) return 0;
             float mult = 1f;
-            if (fish.isGradeA) mult += 0.15f;
+            if (fish.isGradeA) mult += GameConfig.IcePriceBonus;
+            if (fish.isPerfect) mult += GameConfig.PerfectPriceBonus;
             if (HasEcolabelBonus(state)) mult += GameConfig.EcolabelPriceBonusRate;
             if (state != null && state.bonusDemandSpeciesId == fish.speciesId)
                 mult += (state.bonusDemandMultiplier - 1f);
             return Mathf.RoundToInt(fish.basePrice * mult);
         }
 
+        /// <summary>Darma's price for a fish TPI refuses (0 for legal fish: sell those at TPI).</summary>
         public static int GetBlackMarketPrice(FishItem fish)
         {
-            if (fish == null) return 0;
+            if (fish == null || fish.status == FishLegalStatus.LegalSize) return 0;
             var def = GameDatabase.GetSpecies(fish.speciesId);
-            if (def != null && def.blackMarketPrice > 0) return def.blackMarketPrice;
-            return Mathf.RoundToInt(fish.basePrice * GameConfig.BlackMarketFishRate);
+            if (fish.status != FishLegalStatus.TooSmall) return def != null ? def.blackMarketPrice : 0;
+            if (def == null || def.rarity == Rarity.Common) return GameConfig.DarmaPriceSmallCommon;
+            return def.rarity == Rarity.Medium ? GameConfig.DarmaPriceSmallMedium : GameConfig.DarmaPriceSmallHigh;
+        }
+
+        public static bool IsDarmaLayingLow(GameState state) =>
+            state != null && state.day >= GameConfig.DarmaLaysLowDay && state.suspicion >= GameConfig.SuspicionAlertThreshold;
+
+        /// <summary>Accepting Darma's standing offer from the sell menu (day 2 on).</summary>
+        public static bool OpenDarmaAccess(GameState state)
+        {
+            if (state == null || state.story.blackMarketUnlocked || state.day < GameConfig.DarmaOpenDay) return false;
+            state.story.blackMarketUnlocked = true;
+            state.suspicion = Mathf.Clamp(state.suspicion + 10, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
+            state.reputation = Mathf.Clamp(state.reputation - 10, GameConfig.MinReputation, GameConfig.MaxReputation);
+            GameEvents.RaiseToast("Jalur Juragan Darma terbuka: Dermaga Tikus dan alat terlarang di Toko.", ToastType.Warn);
+            SaveManager.Save(state);
+            GameEvents.RaiseStateChanged();
+            return true;
         }
 
         public static int SellAllLegalAtTpi(GameState state)
@@ -71,6 +133,7 @@ namespace DermagaLestari
             {
                 var fish = state.storage[i];
                 if (fish.status != FishLegalStatus.LegalSize) continue;
+                if (fish.illegalCatch) state.illegalProfit += GetLegalTpiPrice(state, fish); // the audit traces it
                 total += GetLegalTpiPrice(state, fish);
                 count++;
                 state.storage.RemoveAt(i);
@@ -89,23 +152,55 @@ namespace DermagaLestari
             return total;
         }
 
+        /// <summary>What Darma would pay for the hold right now; his daily order applies.</summary>
+        public static int GetBlackMarketQuote(GameState state, out int count)
+        {
+            count = 0;
+            int total = 0;
+            for (int i = state.storage.Count - 1; i >= 0 && state.darmaFishSoldToday + count < GameConfig.DarmaDailyFishLimit; i--)
+            {
+                int price = GetBlackMarketPrice(state.storage[i]);
+                if (price <= 0) continue;
+                total += price;
+                count++;
+            }
+            return total;
+        }
+
+        /// <summary>Darma takes the fish TPI refuses, up to his order for the day. Legal fish stay in the hold.</summary>
         public static int SellAllAtBlackMarket(GameState state)
         {
-            if (state == null || !state.story.blackMarketUnlocked || state.storage.Count == 0) return 0;
-            int total = 0;
-            int count = state.storage.Count;
+            if (state == null || !state.story.blackMarketUnlocked) return 0;
+            if (IsDarmaLayingLow(state))
+            {
+                GameEvents.RaiseToast("Darma tiarap: kecurigaan patroli terlalu tinggi. Tidak ada transaksi.", ToastType.Warn);
+                return 0;
+            }
+            int total = 0, count = 0, protectedCount = 0;
+            for (int i = state.storage.Count - 1; i >= 0 && state.darmaFishSoldToday < GameConfig.DarmaDailyFishLimit; i--)
+            {
+                var fish = state.storage[i];
+                int price = GetBlackMarketPrice(fish);
+                if (price <= 0) continue;
+                total += price;
+                count++;
+                if (fish.status != FishLegalStatus.TooSmall) protectedCount++;
+                state.darmaFishSoldToday++;
+                state.storage.RemoveAt(i);
+            }
+            if (count == 0) return 0;
 
-            foreach (var fish in state.storage)
-                total += GetBlackMarketPrice(fish);
-
-            state.storage.Clear();
+            int sus = GameConfig.DarmaSaleSuspicion + count * GameConfig.DarmaSuspicionPerFish + protectedCount * GameConfig.DarmaSuspicionPerProtected;
             state.money += total;
             state.dailyLedger.blackMarketIncome += total;
-            state.suspicion = Mathf.Clamp(state.suspicion + 20, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
-            state.reputation = Mathf.Clamp(state.reputation - 10, GameConfig.MinReputation, GameConfig.MaxReputation);
+            state.illegalProfit += total;
+            state.usedIllegalMethod = true;
+            state.totalViolationPoints += protectedCount; // on record, nobody has seen it yet
+            state.suspicion = Mathf.Clamp(state.suspicion + sus, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
+            state.reputation = Mathf.Clamp(state.reputation - GameConfig.DarmaSaleReputationLoss, GameConfig.MinReputation, GameConfig.MaxReputation);
 
             GameEvents.RaiseSfx(SfxType.Coin);
-            GameEvents.RaiseToast($"Transaksi Dermaga Tikus ({count} ikan): +Rp{total:N0} (+20 Kecurigaan).", ToastType.Warn);
+            GameEvents.RaiseToast($"Dermaga Tikus ({count} ekor): +Rp{total:N0} tunai (+{sus} Kecurigaan).", ToastType.Warn);
             SaveManager.Save(state);
             GameEvents.RaiseStateChanged();
             return total;
@@ -324,25 +419,33 @@ namespace DermagaLestari
         {
             if (state == null) return new List<DailyZoneRecoverySummary>();
             int upkeep = GetCurrentDailyUpkeep(state);
+            var outcome = GetSleepOutcome(state);
             bool usedEmergency = false;
 
-            if (state.money >= upkeep)
+            if (outcome == SleepOutcome.Paid)
             {
                 state.money -= upkeep;
                 state.dailyLedger.upkeepCost += upkeep;
                 state.energy = GameConfig.MaxEnergy;
+                state.arrears = 0;
+                state.missedTargetStreak = 0;
             }
-            else if (allowEmergencyRest)
+            else if (outcome == SleepOutcome.Short && allowEmergencyRest)
             {
                 usedEmergency = true;
+                int shortfall = upkeep - state.money;
+                state.dailyLedger.upkeepCost += state.money;
+                state.money = 0;
+                state.arrears = state.story.freePlay ? 0 : Mathf.RoundToInt(shortfall * (1f + GameConfig.LateFeeRate));
+                state.missedTargetStreak++;
                 state.energy = GameConfig.EmergencyRestEnergy;
             }
             else
             {
-                return null;
+                return null; // short and not chosen on purpose, or broke: bailout or bankruptcy first
             }
 
-            // Escalate unpaid Day 1 debt to Rp80.000 entering Day 4
+            // Escalate unpaid Day 1 debt entering Day 4
             if (state.day == 3 && state.tengkulakDebt > 0 && state.tengkulakDebt < GameConfig.DarmaLoanEscalatedDay4)
                 state.tengkulakDebt = GameConfig.DarmaLoanEscalatedDay4;
 
@@ -354,18 +457,43 @@ namespace DermagaLestari
             state.openSeaCastsToday = 0;
             state.harborHelperUsedToday = false;
             state.iceActiveThisTrip = false;
+            state.darmaFishSoldToday = 0;
+            state.hoursSavedToday = 0f;
+            state.perfectStreak = 0;
+            state.suspicion = Mathf.Max(GameConfig.MinSuspicion, state.suspicion - GameConfig.SuspicionNightDecay);
+            if (state.day == GameConfig.AuditDay) RunAudit(state);
 
             var summary = EcoPopulationManager.ProcessNightlyRecovery(state);
             RollDailyMarketDemand(state);
 
             if (usedEmergency)
-                GameEvents.RaiseToast("Emergency Rest: Energi pulih ke 5/10 tanpa biaya.", ToastType.Warn);
+                GameEvents.RaiseToast(state.arrears > 0
+                    ? $"Setoran kurang: tunggakan Rp{state.arrears:N0}, tidur tidak nyenyak (Energi {GameConfig.EmergencyRestEnergy}/{GameConfig.MaxEnergy})."
+                    : $"Istirahat darurat: Energi {GameConfig.EmergencyRestEnergy}/{GameConfig.MaxEnergy}.", ToastType.Warn);
 
             GameEvents.RaiseSfx(SfxType.Sleep);
             GameEvents.RaiseDayAdvanced(state.day);
             SaveManager.Save(state);
             GameEvents.RaiseStateChanged();
             return summary;
+        }
+
+        /// <summary>Morning of day 7: PSDKP checks the books of anyone who used the dark route. A big fine and no more
+        /// Ecolabel; the boat is only taken by the ending rules (violation points, caught bombing, blockade).</summary>
+        public static int RunAudit(GameState state)
+        {
+            if (state == null || state.illegalAudited || (!state.usedIllegalMethod && state.illegalProfit <= 0)) return 0;
+            float rate = state.HasFlag("whistleblower_redemption") ? GameConfig.AuditFineRateWhistleblower : GameConfig.AuditFineRate;
+            int fine = Mathf.Max(GameConfig.AuditMinFine, Mathf.RoundToInt(state.illegalProfit * rate));
+            int paid = Mathf.Min(fine, state.money);
+            state.money -= paid;
+            state.tengkulakDebt += fine - paid;
+            state.dailyLedger.fines += paid;
+            state.illegalAudited = true;
+            GameEvents.RaiseSfx(SfxType.Alarm);
+            GameEvents.RaiseToast($"Audit PSDKP: denda Rp{fine:N0} atas hasil gelap dan Ekolabel dicabut." +
+                                  (fine > paid ? $" Sisa Rp{fine - paid:N0} menjadi utang." : ""), ToastType.Danger);
+            return fine;
         }
 
         public static void RollDailyMarketDemand(GameState state)

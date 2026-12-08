@@ -5,7 +5,7 @@
 //    Progress fills while the fish is inside and drains outside. Bar size depends on the rod and the bait.
 //  - Timing ("Hentak"): a needle sweeps a bar with a green centre and yellow edges. Three presses in a row; every press
 //    must land in a zone and at least one must be green. Zone sizes depend on the species and the sea, needle speed on
-//    the rod and the bait. Three greens = Grade-A.
+//    the rod and the bait. Three greens = perfect.
 //  - Chase ("Kejar", troll line behind the moving boat, user 2026-12-06): top-down view, the fish swims left and right
 //    behind the lure. The player steers the lure (A/D or the two arrow buttons) to stay under the fish and strikes
 //    (SPACE / Sentak) over and over while the fish surges: a bar fills tap by tap (taps needed depend on the gear) and must
@@ -14,6 +14,9 @@
 // The FISH and the BAIT change the controls inside it: pull style sets the movement (darting dashes, heavy fish sink and
 // drag, giants surge, protected animals are slow and heavy), the size of this fish makes it faster and stronger, and the
 // bait calms it (favourite bait most, no bait = jumpy fish).
+// A PERFECT fight (legal gear only) lands a Grade-S fish, saves part of the cast's time, gives energy back every second
+// time in a row and, from a streak of three, draws bigger fish. Rod: the fish never leaves the bar and stays in its gold
+// middle long enough. Troll: the lure is almost never off the fish and no surge is lost.
 using System;
 using UnityEngine;
 
@@ -79,11 +82,18 @@ namespace DermagaLestari
         public float BaitCalm { get; private set; } = 1f;
         float barVel, fishTarget, fishSpeed, fishTimer, fishJitter;
         bool slipped;
+        float trackedTime, goldTime, offTime;   // perfect bookkeeping, counted after the opening grace
+        GameState castState;                    // null in a practice round
+
+        /// <summary>Tracking: the gold middle of the catch bar (0..1 on the same track as the fish).</summary>
+        public float GoldWidth => BarSize * GameConfig.GoldZoneRatio;
+        public float GoldStart => BarPos + (BarSize - GoldWidth) * 0.5f;
         System.Random rng = new System.Random();
 
         public FishItem PreparePreRolledCatch(GameState state, MapDef mapDef, GearDef gear, string usedBaitId, System.Random rng, string preferredSpeciesId = "")
         {
             this.rng = rng ?? new System.Random();
+            castState = state;
             ExtraFish.Clear();
             var fish = RollFish(state, mapDef, gear, usedBaitId, preferredSpeciesId, out SpeciesDef species);
             if (fish == null) return null;
@@ -121,6 +131,7 @@ namespace DermagaLestari
             for (int i = 0; i < Results.Length; i++) Results[i] = 0;
             Misses = 0;
             slipped = false;
+            trackedTime = goldTime = offTime = 0f;
 
             if (Kind == MinigameKind.Timing)
             {
@@ -200,6 +211,11 @@ namespace DermagaLestari
             int wHigh = mapDef.wHigh;
             int wProtected = Mathf.Max(1, Mathf.RoundToInt(mapDef.wProtected * gear.protectedBycatchMod));
 
+            bool illegalGear = gear.legalClass == GearLegalClass.IllegalDestructive;
+            bool focused = !illegalGear && state != null && state.perfectStreak >= GameConfig.PerfectStreakFocus;
+            if (focused) wHigh += 10;
+            if (gear.category == GearCategory.Destructive) { wHigh += 20; wProtected *= 3; } // a blast takes everything
+
             var baitDef = GameDatabase.IsBait(usedBaitId) ? GameDatabase.GetShopItem(usedBaitId) : null;
             bool baited = baitDef != null;
             if (baited)
@@ -221,11 +237,13 @@ namespace DermagaLestari
 
             // 2. Roll Size (Guaranteed Day 1 cast 2/3 juvenile Kakap for tutorial/QA-FSH-06)
             int sizeCm = this.rng.Next(species.sizeMinCm, species.sizeMaxCm + 1);
+            bool scripted = false;
             if (state != null && state.day == 1 && mapDef.id == "coral_reef" && state.reefCastsToday >= 2 && !state.HasFlag("seen_day1_juvenile"))
             {
                 species = GameDatabase.GetSpecies("fish_kakap_merah") ?? species;
                 sizeCm = 45; // Below Lm kakap (58)
                 state.story.storyFlags.Add("seen_day1_juvenile");
+                scripted = true;
             }
             else if (gear.category == GearCategory.NetIllegal && species.minLegalSizeCm > 0 && this.rng.NextDouble() < 0.70)
             {
@@ -238,6 +256,16 @@ namespace DermagaLestari
             else if (state != null && state.dolphinGuideDay == state.day && species.minLegalSizeCm > 0 && sizeCm < species.minLegalSizeCm && this.rng.NextDouble() < 0.40)
             {
                 sizeCm = this.rng.Next(species.minLegalSizeCm, species.sizeMaxCm + 1); // dolphins lead to adult schools
+            }
+
+            if (!scripted && species.minLegalSizeCm > species.sizeMinCm)
+            {
+                if (focused && sizeCm < species.minLegalSizeCm && this.rng.NextDouble() < 0.5)
+                    sizeCm = this.rng.Next(species.minLegalSizeCm, species.sizeMaxCm + 1);
+                // a damaged reef raises fewer adults, days after the damage
+                if (state != null && state.coralDamage > 0 && state.day >= GameConfig.ReefDamageShowsDay && mapDef.id == "coral_reef"
+                    && sizeCm >= species.minLegalSizeCm && this.rng.NextDouble() < Mathf.Min(0.5f, state.coralDamage / 50f))
+                    sizeCm = this.rng.Next(species.sizeMinCm, species.minLegalSizeCm);
             }
 
             FishLegalStatus status = FishLegalStatus.LegalSize;
@@ -255,6 +283,7 @@ namespace DermagaLestari
                 minLegalSizeCm = species.minLegalSizeCm,
                 basePrice = species.priceTPI,
                 isGradeA = state != null && state.iceActiveThisTrip,
+                illegalCatch = illegalGear,
                 status = status
             };
         }
@@ -371,10 +400,15 @@ namespace DermagaLestari
             bool grace = dashTimer < 1f; // the first second never drains: time to find the fish
             Progress01 = Mathf.Clamp01(Progress01 + (inside ? 0.28f : (grace ? 0f : -0.15f)) * dt);
             if (Practice) Progress01 = Mathf.Max(Progress01, 0.2f); // a practice round cannot be lost
-            if (!inside) slipped = true;
+            if (!grace)
+            {
+                trackedTime += dt;
+                if (!inside) slipped = true;
+                else if (FishPos >= GoldStart && FishPos <= GoldStart + GoldWidth) goldTime += dt;
+            }
             Tension01 = Mathf.MoveTowards(Tension01, inside ? 0.3f : 0.85f, dt * 1.5f);
 
-            if (Progress01 >= 1f) Complete(true, !slipped);
+            if (Progress01 >= 1f) Complete(true, !slipped && goldTime >= trackedTime * GameConfig.GoldTimeRatio);
             else if (Progress01 <= 0f) Complete(false, false, "Ikan lolos! Jaga ikan tetap di dalam zona hijau.");
         }
 
@@ -418,7 +452,7 @@ namespace DermagaLestari
             bool grace = dashTimer < 1.2f;
             Progress01 = Mathf.Clamp01(Progress01 + (inside ? ChaseGainPerSec : (grace ? 0f : -0.14f)) * dt);
             if (Practice) Progress01 = Mathf.Max(Progress01, 0.2f);
-            if (!inside) slipped = true;
+            if (!inside && !grace && (offTime += dt) > GameConfig.ChaseSlipTolerance) slipped = true;
             Tension01 = Mathf.MoveTowards(Tension01, inside ? 0.3f : 0.85f, dt * 1.5f);
 
             if (Progress01 >= 1f) Complete(true, !slipped && SentakHits >= 2);
@@ -485,7 +519,7 @@ namespace DermagaLestari
             if (IsActive) Complete(true, false);
         }
 
-        void Complete(bool success, bool gradeA, string failMessage = null)
+        void Complete(bool success, bool perfect, string failMessage = null)
         {
             IsActive = false;
             if (Practice)
@@ -493,12 +527,13 @@ namespace DermagaLestari
                 PendingFish = null;
                 LastCaught = false;
                 GameEvents.RaiseSfx(SfxType.Success);
-                GameEvents.RaiseToast(gradeA ? "Latihan selesai, sempurna! Putaran ini tidak dihitung." : "Latihan selesai. Putaran ini tidak dihitung.", ToastType.Success);
+                GameEvents.RaiseToast(perfect ? "Latihan selesai, sempurna! Putaran ini tidak dihitung." : "Latihan selesai. Putaran ini tidak dihitung.", ToastType.Success);
                 return;
             }
             LastCaught = success;
             if (!success)
             {
+                if (castState != null) castState.perfectStreak = 0;
                 PendingFish = null;
                 ExtraFish.Clear();
                 GameEvents.RaiseSfx(SfxType.LineSnap);
@@ -509,14 +544,31 @@ namespace DermagaLestari
             haul.AddRange(ExtraFish);
             PendingFish = null;
             ExtraFish.Clear();
-            if (gradeA)
+            var gear = GameDatabase.GetGear(ActiveGearId);
+            bool legalGear = gear != null && gear.legalClass != GearLegalClass.IllegalDestructive;
+            if (perfect && legalGear && castState != null) RewardPerfect(castState, gear, haul);
+            else
             {
-                foreach (var f in haul) f.isGradeA = true;
-                GameEvents.RaiseSfx(SfxType.Success);
+                if (legalGear && castState != null) castState.perfectStreak = 0;
+                GameEvents.RaiseSfx(SfxType.Splash);
             }
-            else GameEvents.RaiseSfx(SfxType.Splash);
             if (haul.Count > 1) GameEvents.RaiseToast($"{haul.Count} ikan terangkat sekaligus. Periksa satu per satu.", ToastType.Warn);
             foreach (var f in haul) GameEvents.RaiseFishCaught(f);
+        }
+
+        /// <summary>The legal answer to easy illegal money: a better price, time and energy back.</summary>
+        static void RewardPerfect(GameState state, GearDef gear, System.Collections.Generic.List<FishItem> haul)
+        {
+            foreach (var f in haul) f.isPerfect = true;
+            state.perfectStreak++;
+            if (gear.energyCost > 0) state.hoursSavedToday += GameConfig.HoursPerEnergy - GameConfig.PerfectCastHours;
+            bool energyBack = state.perfectStreak % GameConfig.PerfectsPerEnergy == 0 && state.energy < GameConfig.MaxEnergy;
+            if (energyBack) state.energy++;
+            GameEvents.RaiseSfx(SfxType.Success);
+            string more = energyBack ? " Energi +1." : "";
+            if (state.perfectStreak >= GameConfig.PerfectStreakFocus) more += $" Fokus x{state.perfectStreak}: ikan besar mendekat.";
+            GameEvents.RaiseToast($"Tangkapan sempurna! Grade-S (+{Mathf.RoundToInt(GameConfig.PerfectPriceBonus * 100)}% di TPI).{more}", ToastType.Success);
+            GameEvents.RaiseStateChanged();
         }
 
         /// <summary>Player eases the line (kept for older callers and tests): lowers tension and calms the needle.</summary>

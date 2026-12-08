@@ -95,7 +95,7 @@ namespace DermagaLestari
         TextMeshProUGUI dlgNextLbl;
 
         // Ending & credits
-        GameObject endingRoot, creditsRoot;
+        GameObject endingRoot, creditsRoot, endFreePlayBtn;
         Sprite endPlanks;
         Color endPlankColor;
         TextMeshProUGUI endTitle, endBody, endCta, endTag, endEco, endRep, endViol, endDebt;
@@ -692,14 +692,14 @@ namespace DermagaLestari
 
             Header(blackMarket ? "Dermaga Tikus (Pasar Gelap)" : "TPI Resmi, Lelang Ikan", blackMarket ? "ico_warn" : "ico_anchor");
 
-            int estTotal = 0, legalCount = 0;
-            foreach (var f in s.storage)
-            {
-                if (blackMarket) estTotal += EconomyManager.GetBlackMarketPrice(f);
-                else if (f.status == FishLegalStatus.LegalSize) { estTotal += EconomyManager.GetLegalTpiPrice(s, f); legalCount++; }
-            }
+            int estTotal = 0, legalCount = 0, darmaCount = 0;
+            bool layingLow = blackMarket && EconomyManager.IsDarmaLayingLow(s);
+            if (blackMarket) estTotal = EconomyManager.GetBlackMarketQuote(s, out darmaCount);
+            else
+                foreach (var f in s.storage)
+                    if (f.status == FishLegalStatus.LegalSize) { estTotal += EconomyManager.GetLegalTpiPrice(s, f); legalCount++; }
             splitListHeader.text = blackMarket
-                ? $"Palka: {s.storage.Count} ekor"
+                ? (layingLow ? "Darma tiarap: patroli waspada" : $"Pesanan Darma: {s.darmaFishSoldToday}/{GameConfig.DarmaDailyFishLimit} hari ini")
                 : $"Legal: {legalCount}/{s.storage.Count}" + (EconomyManager.HasEcolabelBonus(s) ? "  |  Eko +25%" : "");
 
             splitEmptyTxt.gameObject.SetActive(s.storage.Count == 0);
@@ -713,9 +713,9 @@ namespace DermagaLestari
                     var sp = GameDatabase.GetSpecies(fish.speciesId);
                     bool legal = fish.status == FishLegalStatus.LegalSize;
                     int price = blackMarket ? EconomyManager.GetBlackMarketPrice(fish) : (legal ? EconomyManager.GetLegalTpiPrice(s, fish) : 0);
-                    string badge = price > 0 ? $"Rp{price:N0}" : (fish.status == FishLegalStatus.TooSmall ? "Kecil" : "Dilindungi");
-                    Tone t = blackMarket ? Tone.Crimson : (legal ? Tone.Emerald : (fish.status == FishLegalStatus.TooSmall ? Tone.Amber : Tone.Crimson));
-                    string sub = $"{fish.sizeCm} cm" + (fish.isGradeA ? "  |  Grade-A" : "");
+                    string badge = price > 0 ? $"Rp{price:N0}" : blackMarket ? "TPI saja" : (fish.status == FishLegalStatus.TooSmall ? "Kecil" : "Dilindungi");
+                    Tone t = blackMarket ? (price > 0 ? Tone.Crimson : Tone.Slate) : (legal ? Tone.Emerald : (fish.status == FishLegalStatus.TooSmall ? Tone.Amber : Tone.Crimson));
+                    string sub = $"{fish.sizeCm} cm" + (fish.isPerfect ? "  |  Grade-S" : "") + (fish.isGradeA ? "  |  Es" : "");
                     var row = UIStyleHelper.CreateSpeciesRow(splitListContent, sp, badge, sub, t, t, () => PreviewCatchInSplit(fish, blackMarket, s), true, 78f);
                     row.sizeDelta = new Vector2(540f, 78f);
                 }
@@ -723,7 +723,7 @@ namespace DermagaLestari
             }
 
             if (blackMarket)
-                UIStyleHelper.CreateButton(splitActionBar, "SellAllBM", $"Jual semua (+Rp{estTotal:N0})", Tone.Crimson, () =>
+                UIStyleHelper.CreateButton(splitActionBar, "SellAllBM", layingLow ? "Darma tiarap" : darmaCount == 0 ? "Tak ada pesanan" : $"Jual {darmaCount} (+Rp{estTotal:N0})", layingLow || darmaCount == 0 ? Tone.Slate : Tone.Crimson, () =>
                 {
                     EconomyManager.SellAllAtBlackMarket(s);
                     OpenMarket(true);
@@ -747,7 +747,7 @@ namespace DermagaLestari
             UIStyleHelper.SetPillTone(splitShowTag, blackMarket ? Tone.Crimson : Tone.Emerald, true);
             splitShowMeta.text = "";
             splitShowFact.text = blackMarket
-                ? "Menjual di sini cepat dan tanpa batas ukuran, tapi menaikkan Kecurigaan +20 dan Reputasi -10."
+                ? $"Darma hanya membeli yang ditolak TPI, tunai, maksimal {GameConfig.DarmaDailyFishLimit} ekor per hari. Tiap transaksi menaikkan Kecurigaan dan tercatat untuk audit Hari {GameConfig.AuditDay}."
                 : "TPI hanya membeli ikan legal (cukup Lm dan tidak dilindungi). Reputasi >= 70 membuka Ekolabel +25%.";
         }
 
@@ -763,7 +763,8 @@ namespace DermagaLestari
             UIStyleHelper.SetPillTone(splitShowTag, legal ? Tone.Emerald : (fish.status == FishLegalStatus.TooSmall ? Tone.Amber : Tone.Crimson), true);
 
             int price = blackMarket ? EconomyManager.GetBlackMarketPrice(fish) : (legal ? EconomyManager.GetLegalTpiPrice(s, fish) : 0);
-            splitShowMeta.text = price > 0 ? $"Rp{price:N0}" + (fish.isGradeA ? " (Grade-A)" : "") : "Tidak diterima TPI";
+            string grade = fish.isPerfect ? " (Grade-S)" : fish.isGradeA ? " (Es)" : "";
+            splitShowMeta.text = price > 0 ? $"Rp{price:N0}" + grade : blackMarket ? "Jual di TPI" : "Tidak diterima TPI";
             splitShowFact.text = sp != null ? sp.educationalFact : "";
         }
 
@@ -929,9 +930,9 @@ namespace DermagaLestari
                 {
                     BeginShopGroup("Utang");
                     var debtTile = UIStyleHelper.CreateItemTile(shopGroup, "Tile_Debt", $"Cicil Utang ({s.tengkulakDebt / 1000}K)",
-                        UIStyleHelper.GetIcon("badge_coin_stack"), "Rp20.000", Tone.Amber, false, false,
-                        () => { EconomyManager.PayDarmaDebt(s, 20000); PopulateShopGrid(); });
-                    AttachShopHint(debtTile, "Cicil utang ke Juragan Darma Rp20.000. Utang lunas membuka akhir cerita terbaik.");
+                        UIStyleHelper.GetIcon("badge_coin_stack"), $"Rp{GameConfig.DebtInstalment:N0}", Tone.Amber, false, false,
+                        () => { EconomyManager.PayDarmaDebt(s, GameConfig.DebtInstalment); PopulateShopGrid(); });
+                    AttachShopHint(debtTile, $"Cicil utang ke Juragan Darma Rp{GameConfig.DebtInstalment:N0}. Utang lunas membuka akhir cerita terbaik.");
                 }
             }
             else
@@ -964,18 +965,35 @@ namespace DermagaLestari
         {
             var s = GameManager.Instance.State;
             int upkeep = EconomyManager.GetCurrentDailyUpkeep(s);
+            var outcome = EconomyManager.GetSleepOutcome(s);
             SwitchMode(0);
             ClearChildren(contentList, listScroll);
-            SwitchMode(0, false, true, 360f);
+            SwitchMode(0, false, true, outcome == SleepOutcome.Broke ? 460f : 380f);
             Header($"Penginapan, Akhir Hari {s.day}", "ico_inn");
-            bodyTxt.text = s.money >= upkeep
-                ? $"Biaya hidup, tambat dan perawatan hari ini: Rp{upkeep:N0}. Energi pulih penuh."
-                : $"Uangmu kurang dari Rp{upkeep:N0}. Istirahat darurat gratis hanya memulihkan Energi {GameConfig.EmergencyRestEnergy}/{GameConfig.MaxEnergy}.";
 
-            if (s.money >= upkeep)
+            if (outcome == SleepOutcome.Paid)
+            {
+                string owed = s.arrears > 0 ? $" (termasuk tunggakan Rp{s.arrears:N0})" : "";
+                string next = s.day < GameConfig.CampaignDays && !s.story.freePlay ? $" Besok malam Rp{EconomyManager.GetDailyTarget(s.day + 1):N0}." : "";
+                bodyTxt.text = $"Setoran hari ini: Rp{upkeep:N0}{owed}. Energi pulih penuh.{next}";
                 AddActionBtn($"Istirahat, lanjut ke Hari {s.day + 1} (-Rp{upkeep:N0})", UIStyleHelper.ToneColor(Tone.Amber), () => SleepNow(false), "ico_inn");
-            else
+            }
+            else if (outcome == SleepOutcome.Short)
+            {
+                string warn = s.day < GameConfig.CampaignDays && !s.story.freePlay
+                    ? " Sisanya jadi tunggakan plus denda. Kurang lagi besok malam, penagih datang." : "";
+                bodyTxt.text = $"Setoran Rp{upkeep:N0}, uangmu Rp{s.money:N0}. Energi besok hanya {GameConfig.EmergencyRestEnergy}/{GameConfig.MaxEnergy}.{warn}";
                 AddActionBtn($"Istirahat darurat (Energi {GameConfig.EmergencyRestEnergy}/{GameConfig.MaxEnergy})", UIStyleHelper.ToneColor(Tone.Ocean), () => SleepNow(true), "ico_inn");
+            }
+            else
+            {
+                bodyTxt.text = $"Dua malam setoran tidak terbayar: perlu Rp{upkeep:N0}, uangmu Rp{s.money:N0}. Penagih menunggu. Tutup jendela ini kalau masih bisa mencari uang.";
+                if (!s.darmaBailoutUsed)
+                    AddActionBtn($"Ambil talangan Darma (utang +Rp{EconomyManager.GetBailoutDebt(s):N0})", UIStyleHelper.ToneColor(Tone.Crimson),
+                        () => { if (EconomyManager.TakeDarmaBailout(s)) SleepNow(false); }, "ico_coin");
+                AddActionBtn("Menyerah: perahu disita", UIStyleHelper.ToneColor(Tone.Slate),
+                    () => GameEvents.RaiseEnding(EndingEvaluator.Bankrupt(s)), "ico_warn");
+            }
             panelRoot.SetActive(true);
         }
 
@@ -1319,6 +1337,7 @@ namespace DermagaLestari
             string subHex = ColorUtility.ToHtmlStringRGB(Color.Lerp(UIStyleHelper.ToneColor(tone), Color.white, 0.35f));
             endBody.text = $"<size=22><color=#{subHex}>{res.subtitle}</color></size>\n\n{res.body}";
             endCta.text = res.callToAction;
+            endFreePlayBtn.SetActive(res.id != EndingEvaluator.BankruptId); // no boat left to sail
             SetStat(endEco, res.ecoPercent >= 70 ? Tone.Emerald : res.ecoPercent >= 40 ? Tone.Amber : Tone.Crimson, "Eco", $"{res.ecoPercent}%");
             SetStat(endRep, res.reputation >= 70 ? Tone.Emerald : res.reputation >= 40 ? Tone.Amber : Tone.Crimson, "Reputasi", $"{res.reputation}/100");
             SetStat(endViol, res.totalViolations == 0 ? Tone.Emerald : res.totalViolations <= 3 ? Tone.Amber : Tone.Crimson, "Pelanggaran", res.totalViolations.ToString());
@@ -1389,13 +1408,14 @@ namespace DermagaLestari
             var row = Box(body, "Buttons", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 60f));
             UIStyleHelper.AddHorizontalLayout(row.gameObject, 24, 0).childAlignment = TextAnchor.MiddleCenter;
             UIStyleHelper.CreateButton(row, "BtnCredits", "Kredit", Tone.Slate, OpenCredits, new Vector2(220, 54), Color.white, "ico_star");
-            UIStyleHelper.CreateButton(row, "BtnFreePlay", "Mode bebas", Tone.Emerald, () =>
+            var freePlayBtn = UIStyleHelper.CreateButton(row, "BtnFreePlay", "Mode bebas", Tone.Emerald, () =>
             {
                 endingRoot.SetActive(false);
                 CutscenePlayer.Release();
                 EndingEvaluator.EnableFreePlay(GameManager.Instance.State);
                 SetHudVisible(true);
             }, new Vector2(240, 54), Color.white, "ico_sail");
+            endFreePlayBtn = freePlayBtn.gameObject;
             UIStyleHelper.CreateButton(row, "BtnNewGame", "Main baru", Tone.Ocean, () =>
             {
                 endingRoot.SetActive(false);

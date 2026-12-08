@@ -3,6 +3,31 @@ namespace DermagaLestari
 {
     public static class EndingEvaluator
     {
+        public const string BankruptId = "ENDING_BANKRUPT";
+
+        /// <summary>Not one of the four story endings: two short nights and nobody left to lend, so the boat is seized.</summary>
+        public static EndingResult Bankrupt(GameState state)
+        {
+            state.bankrupt = true;
+            state.story.endingShown = true;
+            state.story.endingId = BankruptId;
+            SaveManager.Save(state);
+            return new EndingResult
+            {
+                id = BankruptId,
+                title = "Perahu Disita Penagih",
+                subtitle = "Setoran tak terbayar dua malam berturut-turut",
+                body = "Penagih mengikat KM HARAPAN II di tiang dermaga. Tanpa perahu tidak ada ikan, tanpa ikan tidak ada setoran. " +
+                       "Banyak nelayan kecil berada di titik ini, dan di titik inilah tawaran jalur gelap terdengar paling masuk akal.",
+                callToAction = "Coba lagi: kejar tangkapan sempurna, pasang bubu, dan jaga reputasi sebelum setoran membesar.",
+                isGood = false,
+                ecoPercent = EcoPopulationManager.CalculateEcoPercent(state),
+                reputation = state.reputation,
+                debtRemaining = state.tengkulakDebt,
+                totalViolations = state.totalViolationPoints
+            };
+        }
+
         public static EndingResult Evaluate(GameState state, StoryDatabase db)
         {
             int ecoPercent = EcoPopulationManager.CalculateEcoPercent(state);
@@ -23,6 +48,8 @@ namespace DermagaLestari
             else if (ecoPercent >= GameConfig.EndingAEcoThreshold
                   && state.reputation >= GameConfig.EndingAReputationThreshold
                   && state.tengkulakDebt <= 0
+                  && state.arrears <= 0
+                  && !state.illegalAudited
                   && !state.HasFlag("smuggled_turtle")
                   && !state.HasFlag("kept_hammerhead"))
             {

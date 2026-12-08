@@ -107,6 +107,11 @@ namespace DermagaLestari
             state.reputation = Mathf.Clamp(state.reputation + choice.reputationDelta, GameConfig.MinReputation, GameConfig.MaxReputation);
             state.suspicion = Mathf.Clamp(state.suspicion + choice.suspicionDelta, GameConfig.MinSuspicion, GameConfig.MaxSuspicion);
             state.money = Mathf.Max(0, state.money + choice.moneyDelta);
+            if (choice.illegalMoney)
+            {
+                state.usedIllegalMethod = true;
+                state.illegalProfit += Mathf.Max(0, choice.moneyDelta);
+            }
             state.tengkulakDebt = Mathf.Max(0, state.tengkulakDebt + choice.debtDelta);
 
             if (choice.ecoDelta != 0)

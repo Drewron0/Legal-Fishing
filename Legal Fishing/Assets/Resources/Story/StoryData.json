@@ -24,7 +24,7 @@
         {
           "npcId": "sari",
           "speaker": "Mbak Sari (TPI & Warung)",
-          "text": "Jangan lupa biaya tambat, perawatan perahu, dan makan harian Rp15.000 saat beristirahat nanti malam, ya. Kalau uang tipis, kamu bisa kerja serabutan di dermaga (Harbor Helper)."
+          "text": "Ingat setoran harian (makan keluarga, tambat, cicilan perahu): Rp50.000 nanti malam, Rp60.000 besok, lalu jauh lebih besar. Kurang bayar jadi tunggakan, dan dua malam berturut-turut bisa membuat perahumu disita."
         }
       ],
       "choices": [],
@@ -44,7 +44,7 @@
         {
           "npcId": "darma",
           "speaker": "Juragan Darma",
-          "text": "Raka, jual ke TPI paling dapat berapa? Anak buahku di Kapal Penadah siap bayar tunai untuk Kakap kecil buat resto bakar-bakar, tanpa ukur sentimeter. Atau butuh modal cepat beli Joran Carbon Pro? Kupinjamkan Rp50.000 sekarang."
+          "text": "Raka, jual ke TPI paling dapat berapa? Anak buahku di Kapal Penadah siap bayar tunai untuk Kakap kecil buat resto bakar-bakar, tanpa ukur sentimeter. Atau butuh modal cepat beli Joran Carbon Pro? Kupinjamkan Rp100.000 sekarang."
         }
       ],
       "choices": [
@@ -62,12 +62,12 @@
           "nextNodeId": "DAY1_AFTER_HONEST"
         },
         {
-          "label": "Pinjam Modal Rp50.000 (Utang Rp60.000, +10 Kecurigaan)",
+          "label": "Pinjam Modal Rp100.000 (Utang Rp130.000, +10 Kecurigaan)",
           "setFlag": "took_darma_loan",
           "reputationDelta": -5,
           "suspicionDelta": 10,
-          "moneyDelta": 50000,
-          "debtDelta": 60000,
+          "moneyDelta": 100000,
+          "debtDelta": 130000,
           "ecoDelta": 0,
           "violationPointsDelta": 0,
           "unlockBlackMarket": false,
@@ -124,7 +124,7 @@
         {
           "npcId": "darma",
           "speaker": "Juragan Darma",
-          "text": "Pilihan cerdas. Ini Rp50.000 tunai, catatannya cukup Rp60.000 nanti. Ingat, kalau kepepet, dermaga belakang selalu terbuka."
+          "text": "Pilihan cerdas. Ini Rp100.000 tunai, catatannya cukup Rp130.000 nanti. Ingat, kalau kepepet, dermaga belakang selalu terbuka."
         }
       ],
       "choices": [],
@@ -170,6 +170,11 @@
           "npcId": "sari",
           "speaker": "Mbak Sari",
           "text": "Hari ini permintaan Kakap Merah layak tangkap (>= 58 cm) di TPI naik +20%! Pastikan tidak membuang bungkus bekal ke laut ya."
+        },
+        {
+          "npcId": "sari",
+          "speaker": "Mbak Sari",
+          "text": "Satu lagi. Darma titip pesan: ikan yang ditolak TPI dibayarnya Rp18.000 sampai Rp25.000 per ekor. Aku cuma menyampaikan, hati-hati kalau setoranmu seret."
         }
       ],
       "choices": [
@@ -209,6 +214,11 @@
           "npcId": "larasati",
           "speaker": "Inspektur Larasati",
           "text": "Perhatian semua nelayan: patroli laut PSDKP mulai beroperasi dengan radar jarak jauh. Jaring mata rapat melanggar Pasal 85 UU 45/2009 dan Permen KP 36/2023."
+        },
+        {
+          "npcId": "darma",
+          "speaker": "Juragan Darma",
+          "text": "Radar tidak melihat segalanya, Raka. Ikan kecil yang ditolak TPI kubayar Rp18.000 sampai Rp25.000 per ekor, tunai. Setoranmu sebentar lagi Rp100.000, bukan?"
         }
       ],
       "choices": [],
@@ -229,6 +239,11 @@
           "npcId": "larasati",
           "speaker": "Inspektur Larasati",
           "text": "Kami mendapat laporan aktivitas kapal pukat tanpa identitas dan indikasi bom ikan di Teluk Timur. Mulai hari ini, pastikan Pelampung Keselamatan terpasang di kapal dan laporkan jika melihat kapal mencurigakan."
+        },
+        {
+          "npcId": "sari",
+          "speaker": "Mbak Sari",
+          "text": "Dan siap-siap, Raka: mulai malam ini setoran Rp100.000. Angin sore juga kencang, lewat pukul 15.00 tanpa lampu navigasi jangan menebar."
         }
       ],
       "choices": [],
@@ -253,7 +268,7 @@
         {
           "npcId": "darma",
           "speaker": "Radio Gelap (Juragan Darma)",
-          "text": "Ssst, Raka! Itu anak buahku. Lepas atau bawa penyunya diam-diam, kalau kamu tutup mulut, kupindah Rp25.000 sekarang. Kalau kamu bawa penyunya ke Kapal Penadah malam ini, kubayar Rp65.000!"
+          "text": "Ssst, Raka! Itu anak buahku. Lepas atau bawa penyunya diam-diam, kalau kamu tutup mulut, kupindah Rp60.000 sekarang. Kalau kamu bawa penyunya ke Kapal Penadah malam ini, kubayar Rp180.000!"
         }
       ],
       "choices": [
@@ -271,12 +286,13 @@
           "nextNodeId": "DAY3_LARASATI_THANKS"
         },
         {
-          "label": "Lepaskan Penyu, Tapi Terima Rp25.000 Uang Tutup Mulut (-10 Reputasi, +15 Kecurigaan)",
+          "label": "Lepaskan Penyu, Tapi Terima Rp60.000 Uang Tutup Mulut (-10 Reputasi, +15 Kecurigaan)",
           "setFlag": "took_hush_money",
           "adegan": "saved_hawkbill_turtle",
           "reputationDelta": -10,
           "suspicionDelta": 15,
-          "moneyDelta": 25000,
+          "moneyDelta": 60000,
+          "illegalMoney": true,
           "debtDelta": 0,
           "ecoDelta": 0,
           "violationPointsDelta": 0,
@@ -285,11 +301,12 @@
           "nextNodeId": "DAY3_SILENT_RETURN"
         },
         {
-          "label": "Simpan Penyu untuk Pasar Gelap (+Rp65.000 jika lolos, +35 Kecurigaan, +2 Poin Pelanggaran)",
+          "label": "Simpan Penyu untuk Pasar Gelap (+Rp180.000 tunai, +35 Kecurigaan, +2 Poin Pelanggaran)",
           "setFlag": "smuggled_turtle",
           "reputationDelta": -30,
           "suspicionDelta": 35,
-          "moneyDelta": 65000,
+          "moneyDelta": 180000,
+          "illegalMoney": true,
           "debtDelta": 0,
           "ecoDelta": -5,
           "violationPointsDelta": 2,
@@ -374,7 +391,7 @@
         {
           "npcId": "sari",
           "speaker": "Mbak Sari",
-          "text": "Musim paceklik dan angin kencang! Pasokan BBM terhambat sehingga harga normal naik menjadi Rp1.500/unit, dan biaya harian naik ke Rp20.000."
+          "text": "Musim paceklik dan angin kencang! Pasokan BBM terhambat sehingga harga normal naik menjadi Rp1.500/unit, dan setoran malam ini Rp115.000."
         },
         {
           "npcId": "larasati",
@@ -413,12 +430,12 @@
         {
           "npcId": "sari",
           "speaker": "Mbak Sari",
-          "text": "Cuaca memburuk, harga BBM melonjak jadi Rp1.500/unit dan biaya harian Rp20.000!"
+          "text": "Cuaca memburuk, harga BBM melonjak jadi Rp1.500/unit dan setoran malam ini Rp115.000!"
         },
         {
           "npcId": "darma",
           "speaker": "Juragan Darma",
-          "text": "Utangmu sekarang berbunga jadi Rp80.000, Raka! Besok di Laut Lepas, kalau mau utangmu kuanggap lunas tanpa bayar tunai, bawakan aku sirip Hiu Martil. Menolak? KM HARAPAN II akan kutagih paksa!"
+          "text": "Utangmu sekarang berbunga jadi Rp200.000, Raka! Besok di Laut Lepas, kalau mau utangmu kuanggap lunas tanpa bayar tunai, bawakan aku sirip Hiu Martil. Menolak? KM HARAPAN II akan kutagih paksa!"
         }
       ],
       "choices": [],
@@ -438,7 +455,7 @@
         {
           "npcId": "sari",
           "speaker": "Mbak Sari",
-          "text": "Cuaca berangin dan pasokan solar menipis! Harga BBM naik ke Rp1.500/unit dan biaya harian Rp20.000. Kumpulkan modal untuk membeli Mesin Hemat agar besok bisa melaut ke Laut Lepas!"
+          "text": "Cuaca berangin dan pasokan solar menipis! Harga BBM naik ke Rp1.500/unit dan setoran malam ini Rp115.000. Kumpulkan modal untuk membeli Mesin Hemat agar besok bisa melaut ke Laut Lepas!"
         },
         {
           "npcId": "sabar",
@@ -488,7 +505,7 @@
         {
           "npcId": "darma",
           "speaker": "Juragan Darma (Radio Gelap)",
-          "text": "Jangan dilepas, Raka! Itu Hiu Martil, eksportir gelapku bayar Rp90.000 tunai untuk siripnya! Patroli lagi menjauh ke selatan, ini kesempatan emas!"
+          "text": "Jangan dilepas, Raka! Itu Hiu Martil, eksportir gelapku bayar Rp250.000 tunai untuk siripnya! Patroli lagi menjauh ke selatan, ini kesempatan emas!"
         },
         {
           "npcId": "sabar",
@@ -511,11 +528,12 @@
           "nextNodeId": ""
         },
         {
-          "label": "Simpan Hiu Martil untuk Pasar Gelap (+Rp90.000 jika lolos, +40 Suspicion, +2 Poin)",
+          "label": "Simpan Hiu Martil untuk Pasar Gelap (+Rp250.000 tunai, +40 Suspicion, +2 Poin)",
           "setFlag": "kept_hammerhead",
           "reputationDelta": -35,
           "suspicionDelta": 40,
-          "moneyDelta": 90000,
+          "moneyDelta": 250000,
+          "illegalMoney": true,
           "debtDelta": 0,
           "ecoDelta": -8,
           "violationPointsDelta": 2,
@@ -545,7 +563,7 @@
         {
           "npcId": "darma",
           "speaker": "Juragan Darma (Panggilan Terakhir)",
-          "text": "Raka! Pura-pura tidak lihat saja malam ini. Biarkan kapalku masuk karang 2 jam, semua utangmu kuhapus dan kutambah Rp100.000 tunai!"
+          "text": "Raka! Pura-pura tidak lihat saja malam ini. Biarkan kapalku masuk karang 2 jam, semua utangmu kuhapus dan kutambah Rp400.000 tunai!"
         }
       ],
       "choices": [
@@ -563,11 +581,12 @@
           "nextNodeId": "DAY6_CLIMAX_A_WIN"
         },
         {
-          "label": "Terima Suap Rp100.000 & Biarkan Pukat Masuk Karang (-35 Eco, -40 Reputasi)",
+          "label": "Terima Suap Rp400.000 & Biarkan Pukat Masuk Karang (-35 Eco, -40 Reputasi)",
           "setFlag": "betrayed_reef_day6",
           "reputationDelta": -40,
           "suspicionDelta": 45,
-          "moneyDelta": 100000,
+          "moneyDelta": 400000,
+          "illegalMoney": true,
           "debtDelta": 0,
           "ecoDelta": -35,
           "violationPointsDelta": 2,
@@ -647,7 +666,7 @@
           "reputationDelta": 30,
           "suspicionDelta": -40,
           "moneyDelta": -10000,
-          "debtDelta": -80000,
+          "debtDelta": -1000000,
           "ecoDelta": 5,
           "violationPointsDelta": 0,
           "unlockBlackMarket": false,
@@ -655,11 +674,12 @@
           "nextNodeId": "DAY6_CLIMAX_B_REDEEM"
         },
         {
-          "label": "Nekat Terobos Blokade Radar Patroli (+Rp60.000, Risiko Sita Berat!)",
+          "label": "Nekat Terobos Blokade Radar Patroli (+Rp250.000, Risiko Sita Berat!)",
           "setFlag": "ran_blockade_day6",
           "reputationDelta": -30,
           "suspicionDelta": 40,
-          "moneyDelta": 60000,
+          "moneyDelta": 250000,
+          "illegalMoney": true,
           "debtDelta": 0,
           "ecoDelta": -20,
           "violationPointsDelta": 3,
@@ -684,7 +704,7 @@
         {
           "npcId": "larasati",
           "speaker": "Inspektur Larasati",
-          "text": "Keputusan berani, Raka. Sebagai nelayan kecil, hukumanmu diperingan (Pasal 100B UU Cipta Kerja), dan kerja samamu membongkar jaringan penadah ikut meringankan. Kamu hanya didenda Rp10.000 dan utang ilegal Darma dibatalkan hukum."
+          "text": "Keputusan berani, Raka. Sebagai nelayan kecil, hukumanmu diperingan (Pasal 100B UU Cipta Kerja), dan kerja samamu membongkar jaringan penadah ikut meringankan. Kamu hanya didenda Rp10.000, utang ilegal Darma dibatalkan hukum, dan denda audit besok dipangkas setengah."
         }
       ],
       "choices": [],
@@ -837,12 +857,12 @@
       "maxDay": 6,
       "minSuspicion": 25,
       "title": "Tawaran Ilegal Kolektor Sirip",
-      "description": "Malam itu anak buah Juragan Darma mengetuk pintu penginapan. Mereka menawarkan uang muka Rp15.000 jika besok kamu membawa sirip hiu atau penyu untuk kolektor.",
-      "acceptLabel": "Terima Uang Muka (+Rp15.000, +15 Kecurigaan, -8 Reputasi)",
+      "description": "Malam itu anak buah Juragan Darma mengetuk pintu penginapan. Mereka menawarkan uang muka Rp60.000 jika besok kamu membawa sirip hiu atau penyu untuk kolektor.",
+      "acceptLabel": "Terima Uang Muka (+Rp60.000, +15 Kecurigaan, -8 Reputasi)",
       "declineLabel": "Tolak Tegas (+3 Reputasi, -5 Kecurigaan)",
       "energyCost": 0,
       "fuelCost": 0,
-      "moneyDelta": 15000,
+      "moneyDelta": 60000,
       "reputationDelta": -8,
       "ecoDelta": 0,
       "suspicionDelta": 15

@@ -6,7 +6,7 @@
       "shortTag": "Larangan Bom Ikan & Racun",
       "summary": "Melarang keras penangkapan ikan memakai bahan peledak (bom ikan), bahan beracun (potasium/sianida), atau bahan biologis yang merusak kelestarian sumber daya ikan.",
       "realPenalty": "Pidana penjara maks. 6 tahun (hingga 10 tahun bagi nakhoda) & denda maks. Rp1,2 Miliar.",
-      "gameEffect": "Denda skala game Rp60.000, penyitaan palka, +3 Poin Pelanggaran, -12 Eco, & radius deteksi patroli 3x lipat."
+      "gameEffect": "Denda skala game Rp250.000, penyitaan palka, +3 Poin Pelanggaran, karang rusak berat, & radius deteksi patroli 3x lipat."
     },
     {
       "lawId": "LAW_PASAL_85_GEAR",
@@ -14,7 +14,7 @@
       "shortTag": "Alat Tangkap Merusak & Jalur API",
       "summary": "Melarang memiliki, membawa, atau menggunakan alat penangkap ikan yang merusak keberlanjutan sumber daya ikan. Permen KP 36/2023 Pasal 8 menyebut jenisnya (cantrang, dogol, pukat hela, pukat harimau, muro ami) dan menetapkan ukuran mata jaring minimum tiap alat.",
       "realPenalty": "Pidana penjara maks. 5 tahun & denda maks. Rp2 Miliar. Bagi nelayan kecil diperingan: penjara maks. 1 tahun atau denda maks. Rp250 juta (Pasal 100B UU 6/2023).",
-      "gameEffect": "Jaring Mata Rapat: denda Rp15.000 + 2 Poin Pelanggaran + kerusakan karang."
+      "gameEffect": "Jaring Mata Rapat: denda Rp50.000 + 2 Poin Pelanggaran + kerusakan karang."
     },
     {
       "lawId": "LAW_UU_CIPTAKER_100B",
@@ -46,7 +46,7 @@
       "shortTag": "Perlindungan Penuh Penyu Sisik",
       "summary": "Penyu Sisik (Eretmochelys imbricata) berstatus dilindungi penuh di Indonesia. Dilarang ditangkap, disimpan, atau diperjualbelikan dalam kondisi hidup maupun mati.",
       "realPenalty": "Pidana sesuai UU KSDAE (penjara maks. 5 tahun & denda maks. Rp100 Juta).",
-      "gameEffect": "Wajib Release! Jika di-Keep: denda Rp15.000, +2 Poin Pelanggaran, +35 Kecurigaan."
+      "gameEffect": "Wajib Release! Jika di-Keep: denda Rp75.000, +2 Poin Pelanggaran, +35 Kecurigaan."
     },
     {
       "lawId": "LAW_CITES_HAMMERHEAD",
@@ -54,7 +54,7 @@
       "shortTag": "Pembatasan & Larangan Ekspor Hiu Martil",
       "summary": "Hiu Martil (Sphyrna spp.) berstatus CITES Appendix II: pemanfaatannya dibatasi ketat (wajib SAJI & kuota SIPJI) dan pengeluarannya/ekspornya dari wilayah RI dilarang.",
       "realPenalty": "Penyitaan barang bukti & sanksi hukum tanpa dokumen SAJI/SIPJI.",
-      "gameEffect": "Nelayan tanpa izin SAJI wajib melepasnya! Menyimpannya untuk pasar gelap: denda Rp15.000, +2 Poin Pelanggaran, +35 Kecurigaan."
+      "gameEffect": "Nelayan tanpa izin SAJI wajib melepasnya! Menyimpannya untuk pasar gelap: denda Rp75.000, +2 Poin Pelanggaran, +35 Kecurigaan."
     },
     {
       "lawId": "LAW_PERPRES_83_2018",

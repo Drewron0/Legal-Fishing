@@ -283,6 +283,7 @@ namespace DermagaLestari.EditorTools
         {
             var s = S;
             s.energy = GameConfig.MaxEnergy; s.energyUsedToday = 0; s.hoursWaitedToday = 0f;
+            s.hoursSavedToday = 0f; s.perfectStreak = 0;
             s.dryCastStreak = 2; // the next cast always gets a bite
             foreach (var m in s.maps) if (m.population <= 0) m.population = GameDatabase.GetMap(m.id).maxPopulation;
         }
@@ -337,6 +338,7 @@ namespace DermagaLestari.EditorTools
             s.story.storyFlags.Remove("betrayed_reef_day6"); s.story.storyFlags.Remove("ran_blockade_day6");
             s.story.storyFlags.Remove("smuggled_turtle"); s.story.storyFlags.Remove("kept_hammerhead");
             s.totalViolationPoints = 0; s.tengkulakDebt = 0;
+            s.arrears = 0; s.missedTargetStreak = 0; s.illegalAudited = false; s.usedIllegalMethod = false; s.illegalProfit = 0;
             foreach (var m in s.maps) { var d = GameDatabase.GetMap(m.id); m.population = d.maxPopulation; m.trashCount = 0; m.violationPoints = 0; m.closedUntilDay = 0; }
         }
 
@@ -663,10 +665,12 @@ namespace DermagaLestari.EditorTools
             Add("H5_inspeksi", "Pulang: inspeksi menyita ikan kecil dan mendenda", () =>
                 {
                     S.hoursWaitedToday = 0f; S.energyUsedToday = 0; memo["h5m"] = S.money;
+                    GM.InspectionRoll = () => 0d; // the inspection is a chance in play: force it for the check
                     Click("BtnReturn");
                 },
                 () =>
                 {
+                    GM.InspectionRoll = null;
                     bool small = S.storage.Exists(f => f.status == FishLegalStatus.TooSmall);
                     return All(Expect(S.currentLocation == "dock", "lokasi " + S.currentLocation), Expect(!small, "ikan kecil tidak disita"),
                                Expect(S.dailyLedger.fines > 0, "tidak ada denda"), Toasted("Inspeksi"));
@@ -763,6 +767,28 @@ namespace DermagaLestari.EditorTools
                     var b = FindButtonByLabel("Mulai Hari Baru"); if (b != null) b.onClick.Invoke();
                 },
                 () => eventsRaised == 0 ? "SKIP tidak ada event acak hari ini (acak)" : Expect(Modals.IsPanelOpen, "event acak hilang setelah laporan ditutup"), 1f);
+            // survival target and the dark route
+            Add("N1_tawaran", "Palka berisi ikan kecil di Hari 2: Jual menampilkan tawaran Darma", () =>
+                {
+                    Modals.Close(); ResetEndingState(); S.story.blackMarketUnlocked = false; S.day = 2; S.currentLocation = "dock";
+                    S.storage.Clear(); var small = DummyFish(); small.status = FishLegalStatus.TooSmall; S.storage.Add(small);
+                    GameEvents.RaiseStateChanged(); Click("BtnSell");
+                }, () => Expect(FindButtonByLabel("Tawaran Juragan Darma") != null, "baris tawaran tidak ada"));
+            Add("N2_konfirmasi", "Tawaran Darma: terima atau tolak", () => ClickLabel("Tawaran Juragan Darma"),
+                () => Expect(FindButtonByLabel("Terima tawaran") != null, "pilihan terima tidak ada"));
+            Add("N3_pasar_gelap", "Terima: Dermaga Tikus terbuka dengan pesanan Darma", () => ClickLabel("Terima tawaran"),
+                () => All(Expect(S.story.blackMarketUnlocked, "akses belum terbuka"), Expect(AnyText("Pesanan Darma"), "daftar pesanan tidak tampil")));
+            Add("N4_penagih", "Kurang bayar dua malam: talangan Darma atau menyerah", () =>
+                {
+                    Modals.Close(); S.day = 3; S.money = 0; S.missedTargetStreak = 1; S.arrears = 30000; S.darmaBailoutUsed = false;
+                    GameEvents.RaiseStateChanged(); Modals.OpenSleep();
+                }, () => All(Expect(FindButtonByLabel("Ambil talangan Darma") != null, "tombol talangan tidak ada"),
+                             Expect(FindButtonByLabel("Menyerah") != null, "tombol menyerah tidak ada")));
+            Add("N5_bangkrut", "Menyerah: kartu perahu disita, tanpa Mode Bebas", () => { endingsRaised = 0; ClickLabel("Menyerah"); CutscenePlayer.Skip(); },
+                () => All(Expect(endingsRaised == 1 && S.bankrupt, "kebangkrutan tidak tercatat"), Expect(AnyText("Perahu Disita"), "judul tidak tampil"),
+                          Expect(FindButton("BtnFreePlay") == null, "Mode Bebas masih tampil"), Expect(FindButton("BtnNewGame") != null, "tombol Main baru tidak ada")), 1.5f);
+            Add("N6_main_baru", "Main baru setelah bangkrut", () => Click("BtnNewGame"), () => Expect(S.day == 1 && !S.bankrupt, "state tidak baru"), 1f);
+
             Add("Z_bersih", "Kembali ke state awal", () =>
                 {
                     Modals.Close(); ResetEndingState(); GM.StartNewGame();

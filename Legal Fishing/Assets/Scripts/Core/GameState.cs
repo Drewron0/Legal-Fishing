@@ -22,7 +22,9 @@ namespace DermagaLestari
         public int sizeCm;
         public int minLegalSizeCm;
         public int basePrice;
-        public bool isGradeA;
+        public bool isGradeA;      // iced hold
+        public bool isPerfect;     // Grade-S: a perfect fight
+        public bool illegalCatch;  // taken with a net or a bomb
         public FishLegalStatus status;
     }
 
@@ -123,6 +125,23 @@ namespace DermagaLestari
         public int totalViolationPoints = 0;
         public float masterVolume = 0.8f;
 
+        // Survival target
+        public int arrears;               // unpaid target carried to tonight, late fee included
+        public int missedTargetStreak;    // short nights in a row
+        public bool darmaBailoutUsed;
+        public bool bankrupt;
+
+        // Dark-route record (shows its cost at the day 7 audit)
+        public int illegalProfit;
+        public bool usedIllegalMethod;
+        public bool illegalAudited;       // Ecolabel revoked for good
+        public int coralDamage;
+        public int darmaFishSoldToday;
+
+        // Perfect streak
+        public int perfectStreak;
+        public float hoursSavedToday;
+
         // Inventory & Gear
         public string equippedGearId = "gear_rod_bamboo";
         public List<string> ownedGearIds = new List<string> { "gear_rod_bamboo", "gear_handline" }; // a rod and a handline from day 1
@@ -183,8 +202,8 @@ namespace DermagaLestari
 
         public MapState GetMap(string mapId) => maps.Find(m => m.id == mapId);
         public bool IsAtSea => currentLocation != "dock";
-        /// <summary>In-game clock hour: 06:00 + energy spent today + hours waited (HUD, lighting, bubu soak time).</summary>
-        public float ClockHour => GameConfig.DayStartHour + energyUsedToday * GameConfig.HoursPerEnergy + hoursWaitedToday;
+        /// <summary>In-game clock hour: 06:00 + energy spent today + hours waited - hours saved by perfect catches.</summary>
+        public float ClockHour => GameConfig.DayStartHour + energyUsedToday * GameConfig.HoursPerEnergy + hoursWaitedToday - hoursSavedToday;
         public int ActiveBaitCount => GetStock(activeBaitId);
 
         /// <summary>How many of a consumable the player holds. The first five keep their old fields (old saves, tests); the rest live in <see cref="stock"/>.</summary>

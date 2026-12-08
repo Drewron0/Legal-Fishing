@@ -113,7 +113,8 @@ namespace DermagaLestari
             var bCont = UIStyleHelper.CreateMenuItem(list, "BtnContinue", "Lanjutkan", () =>
             {
                 // first launch ("Mulai berlayar"): nothing to continue, so start properly or the Day 1 story never plays
-                if (!SaveManager.HasSave) GameManager.Instance.StartNewGame();
+                // a seized boat ends the run: continuing starts a new one
+                if (!SaveManager.HasSave || GameManager.Instance.State.bankrupt) GameManager.Instance.StartNewGame();
                 LeaveMainMenu();
                 GameBootstrap.LoadSceneForSavedLocation(GameManager.Instance); // saved at sea: continue there, not on the dock
             }, 60f, UIStyleHelper.H1Size);
@@ -217,7 +218,7 @@ namespace DermagaLestari
             bool hasSave = SaveManager.HasSave;
             if (continueTitleTxt != null)
             {
-                if (hasSave && GameManager.Instance != null && GameManager.Instance.State != null)
+                if (hasSave && GameManager.Instance != null && GameManager.Instance.State != null && !GameManager.Instance.State.bankrupt)
                     continueTitleTxt.text = $"Lanjutkan  -  Hari {GameManager.Instance.State.day}";
                 else
                     continueTitleTxt.text = "Mulai berlayar";
